@@ -35,6 +35,31 @@ and its `sources`. The template `src/pages/history/[slug].astro` renders it at `
 and the history page lists it automatically. No page code is needed. Use relative links
 (`../../places/`) so the site works under any base path.
 
+## Building blocks (`src/components/`)
+
+Reuse these instead of writing new markup:
+
+| Component | Use |
+|---|---|
+| `CompareBars` | Madison vs nearby counties, bar panels by period |
+| `RegionalCompare` | the comparison with summary, table and Page County note |
+| `LineChart` | a value over time |
+| `CensusTable` | Census estimates with margins of error |
+| `MarketPanel`, `ClosedCounts` | home value and sales panels |
+| `SalesMap` | sales on a map; `src/scripts/places-map.ts` for places |
+| `Provenance` | "source, last checked, data through" note under a figure |
+| `PlaceSources` | a record's source list |
+| `ListingLinks` | links out to listing sites |
+
+The layout (`Base.astro`) adds the menu, breadcrumbs, structured data, sharing image, Official
+sources and Related pages, all from `sections.yaml`.
+
+## No new pages
+
+`tests/pages-guard.test.ts` lists every file allowed under `src/pages/`. Adding one fails the tests.
+Changing that list needs the owner's agreement; almost everything belongs in `src/content/` or
+`data/manual/` instead.
+
 ## Checks
 
 `npm run lint && npm run check && npm test`, then `npm run build && npm run check:seo && npm run smoke && npm run a11y`.
