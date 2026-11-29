@@ -99,6 +99,28 @@
    "sources": [
     "acs5"
    ]
+  },
+  {
+   "data_through": "2026-05-08",
+   "dataset": "parcels",
+   "imported_at": "2026-11-29T16:46:48Z",
+   "rows": 9767,
+   "source_sha256": "148286bf06820a5a425429276fc6f7b825f48bce26f648a9879f2ca424844e62",
+   "sources": [
+    "vgin_parcels",
+    "fema_nfhl"
+   ]
+  },
+  {
+   "data_through": "2026-05-08",
+   "dataset": "parcels",
+   "imported_at": "2026-11-29T16:47:20Z",
+   "rows": 9602,
+   "source_sha256": "148286bf06820a5a425429276fc6f7b825f48bce26f648a9879f2ca424844e62",
+   "sources": [
+    "vgin_parcels",
+    "fema_nfhl"
+   ]
   }
  ]
 }

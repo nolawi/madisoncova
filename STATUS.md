@@ -16,11 +16,12 @@ https://nolawi.github.io/madisoncova/ (public repo nolawi/madisoncova, branch gh
 
 ## PRs, runs, merged SHAs
 - R1: https://github.com/nolawi/madison-va-watch/pull/1 (CI green: python-tests, web-checks, build), squash-merged as 56d856f
+- R2: https://github.com/nolawi/madison-va-watch/pull/2 (CI green), squash-merged as c8892ee
 
 ## Release checklist
 - [x] R1 sales route, filters in URL, parcel search, map (validated join), provenance, coverage label
 - [x] R2 county market (ZHVI + trailing periods, closed counts), ZIP 22727 page, ACS with MOE, listing links
-- [ ] R3 parcel lookup, flood overlay, zoning links, county export request draft
+- [x] R3 parcel lookup (tax map ID; no addresses in open layer), mapped acreage, FEMA SFHA overlay + per-parcel indication, official links, county request draft (docs/COUNTY_DATA_REQUEST.md, not sent)
 - [ ] R4 Black population history, landmarks, construction
 
 ## Source gaps

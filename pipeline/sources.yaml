@@ -31,6 +31,17 @@ sources:
       Historical verified sales used for the 2025 general reassessment. Not every recorded deed;
       the reassessor screened sales for arm's-length validity. No recurring feed verified.
 
+  fema_nfhl:
+    title: FEMA National Flood Hazard Layer, Flood Hazard Zones
+    owner: Federal Emergency Management Agency
+    url: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28
+    format: arcgis-mapserver
+    cadence: irregular (map revisions)
+    poll_every: monthly
+    reuse_status: public-domain
+    geography: county
+    dataset: flood
+
   vgin_parcels:
     title: Virginia Parcels (VGIN)
     owner: Virginia Geographic Information Network, VDEM
@@ -43,17 +54,6 @@ sources:
     geography: county
     dataset: parcels
     min_rows: 9000
-
-  fema_nfhl:
-    title: FEMA National Flood Hazard Layer, Flood Hazard Zones
-    owner: Federal Emergency Management Agency
-    url: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28
-    format: arcgis-mapserver
-    cadence: irregular (map revisions)
-    poll_every: monthly
-    reuse_status: public-domain
-    geography: county
-    dataset: flood
 
   zillow_zhvi_county:
     title: Zillow Home Value Index (ZHVI), all homes, smoothed, seasonally adjusted, county

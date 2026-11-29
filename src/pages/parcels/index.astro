@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import Provenance from '../../components/Provenance.astro';
+import { readPublished } from '../../lib/data';
+import { OFFICIAL } from '../../lib/parcel-links';
+import { fmtDate } from '../../lib/filters';
+
+const parcels = readPublished<any>('parcels');
+const flood = readPublished<any>('flood');
+const sales = readPublished<any>('sales');
+// Sale history keyed by parcel, embedded so lookups work offline.
+const history: Record<string, { date: string | null; price: number | null; n: number; id: string }[]> = {};
+for (const t of sales?.transactions ?? []) for (const p of t.parcels) (history[p.map_id] ??= []).push({ date: t.date, price: t.price, n: t.parcel_count, id: t.id });
+const base = import.meta.env.BASE_URL;
+const fm = parcels?.meta.flood;
+---
+<Base title="Madison County, Virginia parcel lookup: outline, mapped acreage and flood zones" description="Look up a Madison County, Virginia parcel by tax map ID to see its mapped outline and acreage, FEMA flood hazard indication, verified sales and links to official county zoning and land records.">
+  <h1>Parcel lookup, Madison County, Virginia</h1>
+  <p class="lede">Enter a tax map ID such as <code>21-75A</code> or <code>27A-1-10</code>. You'll see the parcel's mapped outline, its mapped acreage, whether FEMA's flood map shows a special flood hazard area on it, and any verified sale.</p>
+
+  <form class="filters" id="parcel-form" role="search" aria-label="Find a parcel">
+    <label>Tax map ID<input name="q" id="parcel-q" autocomplete="off" required placeholder="e.g. 21-75A" aria-describedby="parcel-help" /></label>
+    <div class="actions"><button type="submit">Find parcel</button></div>
+    <p id="parcel-help" class="stat-label" style="grid-column: 1 / -1; margin: 0">
+      Address search is not available here: the open parcel layer has no addresses. Search by address or owner in the <a href={OFFICIAL.gis.href} rel="noopener">county GIS</a>, then enter the map ID.
+    </p>
+  </form>
+
+  <div id="parcel-result" aria-live="polite"></div>
+  <div id="parcel-map" class="map" role="img" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" hidden></div>
+  <p class="stat-label">Map key: orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels. The details above are the text version of this map.</p>
+
+  <section aria-labelledby="about-h">
+    <h2 id="about-h">What these map details mean</h2>
+    <ul>
+      <li><strong>Mapped acreage</strong> is calculated from the parcel outline in the Virginia parcel layer. It often differs from the deeded or assessed acreage, and it is not a survey.</li>
+      <li><strong>Flood indication</strong> means the parcel outline overlaps a FEMA Special Flood Hazard Area (zones A or AE) on the National Flood Hazard Layer{fm?.effective && <> (latest panel effective {fmtDate(fm.effective)})</>}. Boundaries are generalized for the web. Only the effective FIRM, an elevation certificate or a survey can determine flood status. {fm && <>{fm.parcels_touching_sfha.toLocaleString('en-US')} of {parcels.meta.rows.toLocaleString('en-US')} parcels show an indication.</>}</li>
+      <li><strong>Zoning</strong> is not shown on this site. The county publishes a zoning layer only in its GIS viewer, and a reusable zoning feed and its terms have not been verified. Zoning districts, split zoning, buildability and permits are determined by the county; see the official links below.</li>
+    </ul>
+    <h3>Official county and federal sources</h3>
+    <ul>{Object.values(OFFICIAL).map((l) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}</ul>
+  </section>
+
+  <Provenance meta={parcels?.meta} sourceIds={['vgin_parcels']} extra={[['Parcels', `${parcels?.meta.rows ?? 0}`]]} />
+  <Provenance meta={flood?.meta} sourceIds={['fema_nfhl']} />
+  <p class="provenance">{parcels?.meta.attribution} {flood?.meta.attribution} No basemap tiles are used.</p>
+
+  <script type="application/json" id="parcel-sales" set:html={JSON.stringify(history)} />
+  <script type="application/json" id="parcel-cfg" set:html={JSON.stringify({ base, bbox: parcels?.meta.bbox, salesUrl: `${base}sales/` })} />
+  <script>
+    import { initParcelLookup } from '../../scripts/parcel-lookup';
+    initParcelLookup();
+  </script>
+</Base>

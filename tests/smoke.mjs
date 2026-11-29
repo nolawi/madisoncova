@@ -75,6 +75,23 @@ try {
     }
     if (shots) await page.screenshot({ path: `${shots}/sales-${label}.png`, fullPage: false });
 
+    // Parcel lookup (Release 3): known parcel, sale link, flood text; unknown parcel suggestions.
+    await page.goto(`${BASE}/parcels/?q=21-75f`);
+    await page.waitForSelector('#pr-h', { timeout: 15000 });
+    const card = await page.textContent('#parcel-result');
+    if (!card.includes('Parcel 21-75F') || !card.includes('$2,396,000') || !/acres/.test(card)) fail('parcel card');
+    if (!/FEMA|flood/i.test(card)) fail('flood text');
+    await page.waitForSelector('#parcel-map canvas', { timeout: 15000 });
+    ok(`${label}: parcel lookup shows acreage, flood indication, sale and map`);
+    if (shots) await page.screenshot({ path: `${shots}/parcel-${label}.png`, fullPage: !!process.env.SMOKE_FULL });
+    await page.fill('#parcel-q', '21-75');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /No parcel|Parcel 21-75/.test(document.getElementById('parcel-result').textContent));
+    ok(`${label}: partial parcel ID handled`);
+    await page.goto(`${BASE}/parcels/?q=ZZ-999`);
+    await page.waitForSelector('#parcel-result .notice');
+    ok(`${label}: unknown parcel shows a clear message`);
+
     // Horizontal overflow check on mobile.
     if (label === 'mobile') {
       const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);

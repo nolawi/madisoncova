@@ -70,7 +70,7 @@ from . import parcels as parcel_mod  # noqa: E402
 import json as _json  # noqa: E402
 import urllib.parse as _up  # noqa: E402
 
-PARCEL_PARSER = "parcels-v1"
+PARCEL_PARSER = "parcels-v3"
 
 
 def _arcgis_pages(ctx: Context, base: str, params: dict[str, str], page: int = 2000) -> bytes:
@@ -111,7 +111,9 @@ def run_parcels(ctx: Context) -> dict[str, Any]:
     # The sales join is part of this dataset, so a sales change also invalidates it.
     sales_meta = (c.read_json(c.PUBLISHED / "sales.json") or {}).get("meta", {})
     sales_key = f"{sales_meta.get('source_sha256')}:{sales_meta.get('parser_version')}".encode()
-    digest = c.sha256_bytes(data + b"|" + sales_key)
+    flood_meta = (c.read_json(c.PUBLISHED / "flood.json") or {}).get("meta", {})
+    flood_key = f"{flood_meta.get('source_sha256')}:{flood_meta.get('parser_version')}".encode()
+    digest = c.sha256_bytes(data + b"|" + sales_key + b"|" + flood_key)
     prev = unchanged_digest("parcels", digest, PARCEL_PARSER)
     if prev:
         return {"status": "unchanged", "rows": prev["rows"], "data_through": prev["data_through"]}
@@ -138,7 +140,14 @@ def run_parcels(ctx: Context) -> dict[str, Any]:
         "sales_unmatched": join["unmatched"][:200],
         "attribution": "Parcel boundaries: Virginia Geographic Information Network (VGIN), VDEM. Cartographic use only; not a survey.",
     }
-    changed, _ = publish("parcels", {"meta": meta, "centroids": index}, source_ids=[ctx.source_id], source_digest=digest)
+    flood_fc = c.read_json(c.PUBLISHED / "flood.geojson")
+    zones = parcel_mod.flood_index(geo, flood_fc) if flood_fc else {}
+    acres = {f["properties"]["id"]: parcel_mod.mapped_acres(f["geometry"]) for f in geo["features"]}
+    records = {pid: {"c": pt, "a": acres.get(pid), **({"f": zones[pid]["zones"], "fs": zones[pid]["share"]} if pid in zones else {})}
+               for pid, pt in index.items()}
+    meta["flood"] = {"source": flood_meta.get("source_title"), "effective": flood_meta.get("data_through"),
+                     "parcels_touching_sfha": len(zones), "method": "outline overlap with FEMA special flood hazard areas (map indication)"} if flood_fc else None
+    changed, _ = publish("parcels", {"meta": meta, "parcels": records}, source_ids=[ctx.source_id, "fema_nfhl"], source_digest=digest)
     gpath = c.PUBLISHED / "parcels.geojson"
     gtext = _json.dumps(geo, separators=(",", ":"), sort_keys=True) + "\n"
     if not gpath.exists() or gpath.read_text() != gtext:
