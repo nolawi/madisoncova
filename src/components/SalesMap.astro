@@ -1,10 +1,9 @@
 ---
-import { readPublished } from '../lib/data';
+import { load } from '../lib/data';
 import { subset, MAP_MIN_JOIN_RATE } from '../lib/geo';
-import type { Transaction } from '../lib/filters';
 
-const sales = readPublished<{ transactions: Transaction[] }>('sales');
-const parcels = readPublished<{ meta: any }>('parcels');
+const sales = load('sales');
+const parcels = load('parcels');
 const join = parcels?.meta.sales_join;
 const ok = !!(sales && join && join.rate >= MAP_MIN_JOIN_RATE);
 let geo = null;
@@ -14,7 +13,7 @@ if (ok) {
   geo = subset(new Set(owner.keys()));
   for (const f of geo.features) f.properties.tx = owner.get(f.properties.id);
 }
-const unmatched: string[] = parcels?.meta.sales_unmatched ?? [];
+const unmatched = parcels?.meta.sales_unmatched ?? [];
 ---
 <section aria-labelledby="sales-map-h">
   <h2 id="sales-map-h">Map of sold parcels</h2>

@@ -1,7 +1,7 @@
 ---
 import { getFacts, getPlaces } from '../lib/collections';
 import Base from '../layouts/Base.astro';
-import { readPublished } from '../lib/data';
+import { load } from '../lib/data';
 import { totals, usd, fmtDate } from '../lib/filters';
 import { placePath, placeHref, placesGeo, fmtDay, TYPE_LABEL, LAYERS } from '../lib/places';
 import { STATUS_LABEL } from '../lib/growth';
@@ -16,15 +16,15 @@ const base = import.meta.env.BASE_URL;
 const origin = new URL(base, Astro.site).toString();
 const today = new Date().toISOString().slice(0, 10);
 
-const sales = readPublished<any>('sales');
+const sales = load('sales');
 const t = sales ? totals(sales.transactions) : null;
 const last = sales ? latestSale<any>(sales.transactions) : null;
 
-const market = readPublished<any>('market_county');
+const market = load('market_county');
 const madison = market?.series?.['51-113']?.trailing ?? null;
 const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
 const valueRank = rows.findIndex((r) => r.k === '51-113') + 1;
-const top10y = !!madison && rows.every((r) => r.k === '51-113' || (r.t.change_10y?.pct ?? -Infinity) < madison.change_10y?.pct);
+const top10y = !!madison && rows.every((r) => r.k === '51-113' || (r.t.change_10y?.pct ?? -Infinity) < (madison.change_10y?.pct ?? -Infinity));
 const pct = (v?: number) => (typeof v === 'number' ? `${v > 0 ? '+' : ''}${v}%` : '');
 const month = (ym?: string) => (ym ? new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
 
@@ -38,7 +38,7 @@ const taxes = taxRows(COMPARE.tax.rates, rows);
 const myTax = taxes.find((x) => x.k === '51-113');
 const dists = distances(COMPARE.distances);
 const crow = dists.find((d) => d.name === 'Charlottesville') ?? dists[0];
-const metros = madison?.latest_value ? metroRows(readPublished<any>('market_metro'), madison.latest_value) : [];
+const metros = madison?.latest_value ? metroRows(load('market_metro'), madison.latest_value) : [];
 const ord = (n: number) => ['', 'fastest', 'second fastest', 'third fastest'][n] ?? `${n}th`;
 
 const places = await getPlaces();
@@ -47,14 +47,14 @@ const cases = places.filter((p) => p.type === 'development');
 const live = cases.filter((p) => ['proposed', 'under-review'].includes(p.development!.status)).length;
 const featured = featuredPlaces(places);
 const register = places.filter((p) => p.register?.dhr_id).length;
-const agenda = lastAgenda(readPublished<any>('agenda_watch'));
+const agenda = lastAgenda(load('agenda_watch'));
 const geo = placesGeo(places, base);
 const layerCounts = LAYERS.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n);
-const communities = communityRows(readPublished<any>('communities')?.communities ?? [], places);
+const communities = communityRows(load('communities')?.communities ?? [], places);
 const mainComm = mainCommunities(communities);
 // Live figures first, then the first written facts from src/content/facts.yaml (all of them are on /history/).
 const facts = [
-  ...hubFacts({ decennial: readPublished<any>('decennial'), permits: readPublished<any>('permits'), communities: readPublished<any>('communities')?.communities?.length }),
+  ...hubFacts({ decennial: load('decennial'), permits: load('permits'), communities: load('communities')?.communities?.length }),
   ...(await getFacts(places)).slice(0, 3).map((f) => ({ text: f.text, href: f.href ?? 'history/#facts-h', link: f.link ?? 'More facts' })),
 ];
 
@@ -74,7 +74,7 @@ const hubList = {
     <ul class="pitch-tiles">
       {big?.median && (
         <li><span class="pitch-figure">{usdRound(big.median)}</span><span class="pitch-label">median price per acre, 25 acres or more</span>
-          <span class="stat-label">{mid?.median && <>5 to 25 acres: {usdRound(mid.median)} per acre. </>}{big.n + (mid?.n ?? 0)} county-verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}; prices include any buildings.</span>
+          <span class="stat-label">{mid?.median && <>5 to 25 acres: {usdRound(mid.median)} per acre. </>}{big.n + (mid?.n ?? 0)} county-verified sales, {fmtDate(sales!.meta.data_from)} to {fmtDate(sales!.meta.data_through)}; prices include any buildings.</span>
           <a href={`${base}sales/`}>Every sale</a></li>
       )}
       {gap && (
@@ -146,7 +146,7 @@ const hubList = {
     </section>
     <section class="hub-block" aria-labelledby="sold-h">
       <h2 id="sold-h"><a href={`${base}sales/`}>What sold</a></h2>
-      {t && <p><span class="stat">{t.count}</span> <span class="stat-label">verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}</span></p>}
+      {t && <p><span class="stat">{t.count}</span> <span class="stat-label">verified sales, {fmtDate(sales!.meta.data_from)} to {fmtDate(sales!.meta.data_through)}</span></p>}
       {t && <p>Median price {usd(t.median)}. Filter by price, acreage and year, and see each sale on the map.</p>}
     </section>
     <section class="hub-block hub-wide" aria-labelledby="market-h">

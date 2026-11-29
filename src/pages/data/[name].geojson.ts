@@ -1,14 +1,9 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import type { APIRoute } from 'astro';
+import { geojsonText } from '../../lib/data';
 
 export function getStaticPaths() {
-  return ['parcels', 'flood', 'context']
-    .filter((n) => fs.existsSync(path.join(process.cwd(), 'data', 'published', `${n}.geojson`)))
-    .map((name) => ({ params: { name } }));
+  return ['parcels', 'flood', 'context'].filter((n) => geojsonText(n) !== null).map((name) => ({ params: { name } }));
 }
 
 export const GET: APIRoute = ({ params }) =>
-  new Response(fs.readFileSync(path.join(process.cwd(), 'data', 'published', `${params.name}.geojson`)), {
-    headers: { 'Content-Type': 'application/geo+json' },
-  });
+  new Response(geojsonText(params.name!), { headers: { 'Content-Type': 'application/geo+json' } });

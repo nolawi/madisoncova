@@ -3,11 +3,11 @@ import Base from '../../layouts/Base.astro';
 import { sources } from '../../lib/sources';
 import Provenance from '../../components/Provenance.astro';
 import SalesMap from '../../components/SalesMap.astro';
-import { readPublished } from '../../lib/data';
+import { load } from '../../lib/data';
 import { parcelLinks } from '../../lib/parcel-links';
-import { apply, DEFAULT_FILTERS, totals, usd, acres, fmtDate, type Transaction } from '../../lib/filters';
+import { apply, DEFAULT_FILTERS, totals, usd, acres, fmtDate } from '../../lib/filters';
 
-const sales = readPublished<{ meta: any; transactions: Transaction[] }>('sales');
+const sales = load('sales');
 const txs = sales ? apply(sales.transactions, DEFAULT_FILTERS) : [];
 const t = totals(txs);
 const years = [...new Set(txs.map((x) => x.year).filter(Boolean))].sort() as number[];

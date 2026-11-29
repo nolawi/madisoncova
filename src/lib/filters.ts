@@ -1,24 +1,8 @@
 // Pure filter/sort logic for the sales table. Shared by the browser script and unit tests.
 
-export interface Parcel {
-  map_id: string;
-  acreage: number | null;
-}
+import type { Transaction } from './data/schemas';
 
-export interface Transaction {
-  id: string;
-  date: string | null;
-  year: number | null;
-  price: number | null;
-  instrument: { year: number; number: string } | null;
-  parcels: Parcel[];
-  parcel_count: number;
-  total_acreage: number | null;
-  acreage_complete: boolean;
-  land_use: string;
-  flags: string[];
-  uncertain: boolean;
-}
+export type { Transaction };
 
 export interface SalesFilters {
   minPrice: number | null;

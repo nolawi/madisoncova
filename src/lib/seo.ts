@@ -100,3 +100,6 @@ export function graphFor(opts: { origin: string; url: string; title: string; des
 
 /** Safe for an inline <script type="application/ld+json">. */
 export const serializeJson = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+
+/** True for the public build; preview builds are kept out of search engines. */
+export const isIndexable = process.env.PUBLIC_INDEXABLE === '1';

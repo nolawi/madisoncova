@@ -1,6 +1,8 @@
 // Typed access to the content collections for pages. Library code stays free of `astro:content` so unit tests can
 // import it; pages call these helpers instead.
 import { getCollection, getEntry } from 'astro:content';
+import { z } from 'astro/zod';
+import { readYaml } from './data/files';
 import type { Place } from './places';
 
 /** Every place and land-use case, validated by src/content.config.ts, sorted by id. */
@@ -25,9 +27,7 @@ export async function getPagesIn(folder: string) {
 export async function getFacts(places?: Place[]) {
   const { resolveFacts } = await import('./facts');
   // The collection store sorts by id; keep the order the facts are written in.
-  const { parse } = await import('yaml');
-  const { readFileSync } = await import('node:fs');
-  const order: string[] = (parse(readFileSync('src/content/facts.yaml', 'utf8')) as { id: string }[]).map((f) => f.id);
+  const order = readYaml('src/content/facts.yaml', z.array(z.object({ id: z.string() }).loose())).map((f) => f.id);
   const entries = (await getCollection('facts')).map((e) => e.data).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   return resolveFacts(entries, places ?? await getPlaces());
 }

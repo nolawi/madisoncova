@@ -2,10 +2,8 @@
 // Navigation, breadcrumbs, the homepage hub, the footer, sharing images, which official sources each section shows
 // (from src/content/sources.yaml) and the test page lists
 // all come from here, so adding or renaming a section is a single YAML edit (docs/CONTENT.md).
-import fs from 'node:fs';
-import path from 'node:path';
-import { parse } from 'yaml';
 import { z } from 'astro/zod';
+import { checkYaml, readYaml } from './data/files';
 import { hasSource, sources, type SourceDef } from './sources';
 
 const Path = z.string().regex(/^([a-z0-9-]+\/)+$/, 'a path like "growth/" (no leading slash, trailing slash)');
@@ -41,16 +39,11 @@ const Registry = z.object({
 type SectionDef = z.infer<typeof Section>;
 type RegistryDef = z.infer<typeof Registry>;
 
-const REGISTRY_FILE = path.resolve(process.cwd(), 'src/content/sections.yaml');
 
 /** Parse and validate a registry document; throws with every problem listed. */
-export function parseRegistry(text: string): RegistryDef {
-  const r = Registry.safeParse(parse(text));
-  if (!r.success) throw new Error(`src/content/sections.yaml: ${r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`);
-  return r.data;
-}
+export const parseRegistry = (text: string): RegistryDef => checkYaml('src/content/sections.yaml', Registry, text);
 
-export const REGISTRY: RegistryDef = parseRegistry(fs.readFileSync(REGISTRY_FILE, 'utf8'));
+export const REGISTRY: RegistryDef = readYaml('src/content/sections.yaml', Registry);
 export const SECTIONS = REGISTRY.sections;
 
 /** Section that owns a path relative to the base ('' = homepage → undefined). */

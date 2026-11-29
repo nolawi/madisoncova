@@ -7,17 +7,17 @@ import CensusTable from '../../components/CensusTable.astro';
 import ListingLinks from '../../components/ListingLinks.astro';
 import RegionalCompare from '../../components/RegionalCompare.astro';
 import Provenance from '../../components/Provenance.astro';
-import { readPublished } from '../../lib/data';
+import { load } from '../../lib/data';
 import { compareRows } from '../../lib/compare';
 import { COMPARE, taxRows, metroRows } from '../../lib/pitch';
 import { usd } from '../../lib/filters';
 
-const market = readPublished<any>('market_county');
-const census = readPublished<any>('census');
+const market = load('market_county');
+const census = load('census');
 const series = market?.series?.['51-113'] ?? null;
 const base = import.meta.env.BASE_URL;
 const taxes = taxRows(COMPARE.tax.rates, compareRows(market));
-const metroData = readPublished<any>('market_metro');
+const metroData = load('market_metro');
 const metros = series?.trailing?.latest_value ? metroRows(metroData, series.trailing.latest_value) : [];
 const ym = (m?: string) => (m ? new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
 ---
@@ -36,11 +36,11 @@ const ym = (m?: string) => (m ? new Date(`${m}-01T00:00:00Z`).toLocaleDateString
         <div class="table-wrap" tabindex="0" role="region" aria-label="Metro comparison table"><table>
           <thead><tr><th scope="col">Area</th><th scope="col">Typical home value</th><th scope="col">Difference from Madison County</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Madison County</th><td>{usd(series.trailing.latest_value)}</td><td>—</td></tr>
+            <tr><th scope="row">Madison County</th><td>{usd(series!.trailing!.latest_value)}</td><td>—</td></tr>
             {metros.map((m) => <tr><th scope="row">{m.name}</th><td>{usd(m.value)}</td><td>{m.diff >= 0 ? `${usd(m.diff)} more` : `${usd(-m.diff)} less`}</td></tr>)}
           </tbody>
         </table></div>
-        <p class="provenance">{metroData.meta.attribution} Metro areas are Census-defined metropolitan areas.</p>
+        <p class="provenance">{metroData!.meta.attribution} Metro areas are Census-defined metropolitan areas.</p>
       </>
     ) : <p class="notice">Metro home values have not been imported yet.</p>}
   </section>

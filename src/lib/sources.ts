@@ -1,8 +1,6 @@
 // Loads and checks src/content/sources.yaml: every official source and outside link the site shows, by key.
-import fs from 'node:fs';
-import path from 'node:path';
-import { parse } from 'yaml';
 import { z } from 'astro/zod';
+import { checkYaml, readYaml } from './data/files';
 
 const Key = z.string().regex(/^[a-z][A-Za-z0-9]*$/, 'a camelCase key');
 const Source = z.object({
@@ -29,13 +27,9 @@ export type SourceDef = z.infer<typeof Source>;
 type SourcesFile = z.infer<typeof File>;
 
 /** Parse and validate a sources document; throws with every problem listed. */
-export function parseSources(text: string): SourcesFile {
-  const r = File.safeParse(parse(text));
-  if (!r.success) throw new Error(`src/content/sources.yaml: ${r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`);
-  return r.data;
-}
+export const parseSources = (text: string): SourcesFile => checkYaml('src/content/sources.yaml', File, text);
 
-const FILE = parseSources(fs.readFileSync(path.resolve(process.cwd(), 'src/content/sources.yaml'), 'utf8'));
+const FILE = readYaml('src/content/sources.yaml', File);
 
 /** True when the key names a source. */
 export const hasSource = (key: string) => key in FILE.sources;

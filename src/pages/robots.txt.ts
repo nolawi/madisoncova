@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { isIndexable } from '../lib/data';
+import { isIndexable } from '../lib/seo';
 
 // Public builds (PUBLIC_INDEXABLE=1) allow crawling and point to the sitemap; previews block it.
 export const GET: APIRoute = ({ site }) => {

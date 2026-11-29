@@ -3,9 +3,9 @@ import { getPage } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
 import { sources } from '../../lib/sources';
 import Provenance from '../../components/Provenance.astro';
-import { readPublished } from '../../lib/data';
+import { load } from '../../lib/data';
 import { byDecade, type PermitYear } from '../../lib/history';
-const p = readPublished<any>('permits');
+const p = load('permits');
 const years: PermitYear[] = p?.years ?? [];
 const dec = byDecade(years);
 const imputed = years.filter((y) => y.imputed).map((y) => y.year);
@@ -73,7 +73,7 @@ const page = await getPage('history/construction');
         <li>Coverage: the county reported in {years.length - imputed.length} of {years.length} years{imputed.length ? `; ${imputed.join(' and ')} were imputed by the Census Bureau` : ''}.</li>
         <li>Counts cover the whole county, including the Town of Madison. Manufactured (mobile) homes are not counted by this survey.</li>
       </ul>
-      <Provenance meta={p.meta} sourceIds={['census_bps']} />
+      <Provenance meta={p!.meta} sourceIds={['census_bps']} />
     </>
   ) : <p class="notice">Building permit data has not been imported yet.</p>}
   <p><a href={`${base}history/`}>More on Madison County history and growth</a></p>

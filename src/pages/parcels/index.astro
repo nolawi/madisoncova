@@ -1,13 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
-import { readPublished } from '../../lib/data';
+import { load } from '../../lib/data';
 import { fmtDate } from '../../lib/filters';
 import { linkText, source, sourceList, sources } from '../../lib/sources';
 
-const parcels = readPublished<any>('parcels');
-const flood = readPublished<any>('flood');
-const sales = readPublished<any>('sales');
+const parcels = load('parcels');
+const flood = load('flood');
+const sales = load('sales');
 // Sale history keyed by parcel, embedded so lookups work offline.
 const history: Record<string, { date: string | null; price: number | null; n: number; id: string }[]> = {};
 for (const t of sales?.transactions ?? []) for (const p of t.parcels) (history[p.map_id] ??= []).push({ date: t.date, price: t.price, n: t.parcel_count, id: t.id });
@@ -36,7 +36,7 @@ const fm = parcels?.meta.flood;
     <h2 id="about-h">What these map details mean</h2>
     <ul>
       <li><strong>Mapped acreage</strong> is calculated from the parcel outline in the Virginia parcel layer. It often differs from the deeded or assessed acreage, and it is not a survey.</li>
-      <li><strong>Flood indication</strong> means the parcel outline overlaps a FEMA Special Flood Hazard Area (zones A or AE) on the National Flood Hazard Layer{fm?.effective && <> (latest panel effective {fmtDate(fm.effective)})</>}. Boundaries are generalized for the web. Only the effective FIRM, an elevation certificate or a survey can determine flood status. {fm && <>{fm.parcels_touching_sfha.toLocaleString('en-US')} of {parcels.meta.rows.toLocaleString('en-US')} parcels show an indication.</>}</li>
+      <li><strong>Flood indication</strong> means the parcel outline overlaps a FEMA Special Flood Hazard Area (zones A or AE) on the National Flood Hazard Layer{fm?.effective && <> (latest panel effective {fmtDate(fm.effective)})</>}. Boundaries are generalized for the web. Only the effective FIRM, an elevation certificate or a survey can determine flood status. {fm && <>{fm.parcels_touching_sfha.toLocaleString('en-US')} of {(parcels!.meta.rows ?? 0).toLocaleString('en-US')} parcels show an indication.</>}</li>
       <li><strong>Zoning</strong> is not shown on this site. The county publishes a zoning layer only in its GIS viewer, and a reusable zoning feed and its terms have not been verified. Zoning districts, split zoning, buildability and permits are determined by the county; see the official links below.</li>
     </ul>
     <h3>Official county and federal sources</h3>

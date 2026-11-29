@@ -1,9 +1,7 @@
 // The homepage "Why Madison County" pitch: words from src/content/pitch.yaml, figures computed from published data.
 // Pure functions (no astro:content) so tests can import them.
-import fs from 'node:fs';
-import path from 'node:path';
-import { parse } from 'yaml';
 import { z } from 'astro/zod';
+import { checkYaml, readYaml } from './data/files';
 import type { CompareRow } from './compare';
 
 const Pitch = z.object({
@@ -14,12 +12,8 @@ const Pitch = z.object({
 }).strict();
 type PitchCopy = z.infer<typeof Pitch>;
 
-export function parsePitch(text: string): PitchCopy {
-  const r = Pitch.safeParse(parse(text));
-  if (!r.success) throw new Error(`src/content/pitch.yaml: ${r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`);
-  return r.data;
-}
-export const PITCH: PitchCopy = parsePitch(fs.readFileSync(path.resolve(process.cwd(), 'src/content/pitch.yaml'), 'utf8'));
+export const parsePitch = (text: string): PitchCopy => checkYaml('src/content/pitch.yaml', Pitch, text);
+export const PITCH: PitchCopy = readYaml('src/content/pitch.yaml', Pitch);
 
 export interface Sale { date: string | null; price: number | null; total_acreage: number | null; acreage_complete: boolean; uncertain: boolean; flags: string[] }
 interface AcreBand { label: string; min: number; max: number; n: number; median: number | null }
@@ -82,12 +76,8 @@ const Compare = z.object({
 }).strict();
 type CompareData = z.infer<typeof Compare>;
 
-export function parseCompare(text: string): CompareData {
-  const r = Compare.safeParse(parse(text));
-  if (!r.success) throw new Error(`data/manual/compare.yaml: ${r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`);
-  return r.data;
-}
-export const COMPARE: CompareData = parseCompare(fs.readFileSync(path.resolve(process.cwd(), 'data/manual/compare.yaml'), 'utf8'));
+export const parseCompare = (text: string): CompareData => checkYaml('data/manual/compare.yaml', Compare, text);
+export const COMPARE: CompareData = readYaml('data/manual/compare.yaml', Compare);
 
 interface TaxRow { k: string; name: string; rate: number; value?: number; bill?: number }
 

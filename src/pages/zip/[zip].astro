@@ -1,22 +1,19 @@
 ---
-import fs from 'node:fs';
 import Base from '../../layouts/Base.astro';
 import { sources } from '../../lib/sources';
 import MarketPanel from '../../components/MarketPanel.astro';
 import CensusTable from '../../components/CensusTable.astro';
 import ListingLinks from '../../components/ListingLinks.astro';
 import Provenance from '../../components/Provenance.astro';
-import { readPublished } from '../../lib/data';
+import { load, pipelineConfig } from '../../lib/data';
 import { share } from '../../lib/census';
-import { parse as yaml } from 'yaml';
 
 export function getStaticPaths() {
-  const cfg = yaml(fs.readFileSync('pipeline/sources.yaml', 'utf8'));
-  return (cfg.county.zips as string[]).map((zip) => ({ params: { zip } }));
+  return pipelineConfig().county.zips.map((zip) => ({ params: { zip } }));
 }
 const { zip } = Astro.params as { zip: string };
-const market = readPublished<any>('market_zip');
-const census = readPublished<any>('census');
+const market = load('market_zip');
+const census = load('census');
 const series = market?.series?.[zip] ?? null;
 const zcta = census?.geos?.[`zcta-${zip}`];
 const county = census?.geos?.county;

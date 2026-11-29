@@ -2,13 +2,13 @@
 import { getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
 import { placesGeo, placeHref, layerOf, LAYERS, TYPE_LABEL } from '../../lib/places';
-import { readPublished } from '../../lib/data';
+import { load } from '../../lib/data';
 import { communityRows } from '../../lib/communities';
 import { sources } from '../../lib/sources';
 const base = import.meta.env.BASE_URL;
 const places = await getPlaces();
 const geo = placesGeo(places, base);
-const comm = readPublished<any>('communities');
+const comm = load('communities');
 const communities = communityRows(comm?.communities ?? [], places);
 const origin = new URL(base, Astro.site).toString();
 const communityList = {

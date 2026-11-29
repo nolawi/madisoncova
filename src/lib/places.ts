@@ -1,5 +1,5 @@
 // Shared place records (data/published/places.json, built by `python3 -m pipeline.places`).
-import { readPublished } from './data';
+import { load } from './data';
 import { source } from './sources';
 
 export interface Source { title: string; url: string; accessed: string; reuse: string }
@@ -17,11 +17,11 @@ export interface Place {
 }
 
 export function allPlaces(): Place[] {
-  return readPublished<{ places: Place[] }>('places')?.places ?? [];
+  return (load('places')?.places ?? []) as unknown as Place[];
 }
 
-export function placesMeta(): Record<string, any> {
-  return readPublished<any>('places')?.meta?.collections ?? {};
+export function placesMeta() {
+  return load('places')?.meta.collections ?? {};
 }
 
 export const slugOf = (p: Place) => p.id.replace(/^mcva-/, '');

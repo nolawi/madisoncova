@@ -2,14 +2,12 @@
 import { render } from 'astro:content';
 import { getPage } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { readPublished, readStatus } from '../../lib/data';
+import { load, pipelineConfig, readStatus } from '../../lib/data';
 import { fmtDate } from '../../lib/filters';
-import fs from 'node:fs';
-import { parse as yaml } from 'yaml';
 
-const cfg = yaml(fs.readFileSync('pipeline/sources.yaml', 'utf8'));
+const cfg = pipelineConfig();
 const status = readStatus();
-const prov = readPublished<any>('provenance');
+const prov = load('provenance');
 const d = (s?: string) => (s ? fmtDate(s.slice(0, 10)) : '—');
 const page = await getPage('about/data');
 const { Content } = await render(page.entry);

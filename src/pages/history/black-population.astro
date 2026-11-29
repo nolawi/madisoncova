@@ -4,12 +4,12 @@ import { getPage } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
 import { source, sources } from '../../lib/sources';
 import Provenance from '../../components/Provenance.astro';
-import { readPublished } from '../../lib/data';
+import { load } from '../../lib/data';
 import { share, fmtN, moe, reliability } from '../../lib/census';
 import { decennialRows, change } from '../../lib/history';
 
-const dec = readPublished<any>('decennial');
-const census = readPublished<any>('census');
+const dec = load('decennial');
+const census = load('census');
 const rows = dec ? decennialRows(dec.counts) : [];
 const ch = change(rows, 'black');
 const chTotal = change(rows, 'total');
@@ -54,8 +54,8 @@ const { Content } = await render(page.entry);
             </tbody>
           </table>
         </div>
-        <p class="notice">{dec.meta.note} People who reported Black together with another race are counted in "two or more races" and are not in these columns, so the 2010 to 2020 drop partly reflects coding, not only people moving away.</p>
-        <Provenance meta={dec.meta} sourceIds={['decennial']} />
+        <p class="notice">{dec!.meta.note} People who reported Black together with another race are counted in "two or more races" and are not in these columns, so the 2010 to 2020 drop partly reflects coding, not only people moving away.</p>
+        <Provenance meta={dec!.meta} sourceIds={['decennial']} />
       </>
     ) : <p class="notice">Decennial census counts have not been imported yet.</p>}
   </section>

@@ -1,0 +1,97 @@
+// Schemas for every published dataset in data/published (written by the pipeline). They check the fields the site
+// reads; extra fields pass through, so the pipeline can add detail without a site change. A malformed refresh
+// fails the build here, naming the file and the field.
+import { z } from 'astro/zod';
+
+const num = z.number();
+const month = z.string().regex(/^\d{4}-\d{2}$/);
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}/);
+
+/** Metadata every snapshot carries. */
+const Meta = z.object({
+  dataset: z.string(),
+  source_id: z.string().optional(),
+  source_title: z.string().optional(),
+  source_url: z.string().optional(),
+  imported_at: z.string().optional(),
+  data_through: z.string().optional(),
+  rows: z.number().int().nonnegative().optional(),
+  attribution: z.string().optional(),
+}).loose();
+
+const Change = z.object({ from: month, from_value: num, pct: num }).loose();
+const Trailing = z.object({
+  latest_month: month, latest_value: num,
+  change_1y: Change.optional(), change_3y: Change.optional(), change_5y: Change.optional(), change_10y: Change.optional(),
+}).loose();
+const Series = z.object({
+  available: z.boolean(),
+  region: z.string().optional(),
+  points: z.array(z.tuple([month, num])).optional(),
+  trailing: Trailing.optional(),
+}).loose();
+const Market = z.object({ meta: Meta, series: z.record(z.string(), Series) });
+
+const Parcel = z.object({ map_id: z.string(), acreage: num.nullable() });
+const Transaction = z.object({
+  id: z.string(),
+  date: day.nullable(),
+  year: z.number().int().nullable(),
+  price: num.nullable(),
+  total_acreage: num.nullable(),
+  acreage_complete: z.boolean(),
+  uncertain: z.boolean(),
+  flags: z.array(z.string()),
+  parcel_count: z.number().int().positive(),
+  parcels: z.array(Parcel).min(1),
+  land_use: z.string(),
+  instrument: z.object({ year: z.number().int(), number: z.string() }).nullable(),
+});
+
+const Cell = z.object({ e: num.nullable(), m: num.nullable().optional(), m_note: z.string().optional() });
+
+export const DATASETS = {
+  sales: z.object({
+    meta: Meta.extend({
+      data_from: day, data_through: day, coverage_note: z.string(), label: z.string().optional(), landing_page: z.string().optional(),
+      summary: z.object({ transactions_by_year: z.record(z.string(), z.number().int()) }).loose(),
+    }),
+    transactions: z.array(Transaction),
+  }),
+  market_county: Market,
+  market_zip: Market,
+  market_metro: Market,
+  census: z.object({ meta: Meta.extend({ geographies: z.record(z.string(), z.string()) }), geos: z.record(z.string(), z.record(z.string(), Cell)) }),
+  decennial: z.object({ meta: Meta, counts: z.record(z.string().regex(/^\d{4}$/), z.record(z.string(), num)) }),
+  permits: z.object({
+    meta: Meta.extend({ data_from: z.string().optional() }),
+    years: z.array(z.object({ year: z.number().int(), units_total: num, units_1: num, imputed: z.boolean(), value_total: num.optional() }).loose()),
+  }),
+  communities: z.object({
+    meta: Meta,
+    communities: z.array(z.object({ name: z.string(), lat: num, lon: num, gnis_id: num.optional(), class: z.string().optional() }).loose()),
+  }),
+  parcels: z.object({
+    meta: Meta.extend({
+      bbox: z.array(num).length(4).optional(),
+      flood: z.object({ effective: z.string().optional(), parcels_touching_sfha: z.number().int() }).loose().optional(),
+      sales_join: z.object({ matched: z.number().int(), parcels: z.number().int(), rate: num }).optional(),
+      sales_unmatched: z.array(z.string()).optional(),
+    }),
+    parcels: z.record(z.string(), z.object({ a: num.optional(), c: z.tuple([num, num]).optional(), f: z.array(z.string()).optional(), fs: num.optional() }).loose()),
+  }),
+  flood: z.object({ meta: Meta }),
+  agenda_watch: z.object({ meta: Meta, seen: z.record(z.string(), z.object({ date: day, body: z.string().optional() }).loose()) }),
+  provenance: z.object({
+    versions: z.array(z.object({ dataset: z.string(), sources: z.array(z.string()), imported_at: z.string().optional(), data_through: z.string().optional(), rows: z.number().int().optional() }).loose()),
+  }),
+  places: z.object({
+    meta: Meta.extend({ collections: z.record(z.string(), z.object({ title: z.string(), source_url: z.string(), checked: z.string() }).loose()) }),
+    places: z.array(z.object({ id: z.string() }).loose()),
+  }),
+} as const;
+
+export type DatasetName = keyof typeof DATASETS;
+export type Dataset<N extends DatasetName> = z.infer<(typeof DATASETS)[N]>;
+export type Transaction = z.infer<typeof Transaction>;
+export type Parcel = z.infer<typeof Parcel>;
