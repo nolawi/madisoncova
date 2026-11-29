@@ -3,7 +3,7 @@ import { getPlaces } from '../lib/collections';
 import Base from '../layouts/Base.astro';
 import { readPublished } from '../lib/data';
 import { totals, usd, fmtDate } from '../lib/filters';
-import { placePath, placesGeo, fmtDay, TYPE_LABEL, LAYERS } from '../lib/places';
+import { placePath, placeHref, placesGeo, fmtDay, TYPE_LABEL, LAYERS } from '../lib/places';
 import { STATUS_LABEL } from '../lib/growth';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/compare';
 import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts } from '../lib/hub';
@@ -124,7 +124,7 @@ const hubList = {
       <p class="stat-label">{register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
       <ul class="hub-places">
         {featured.map((p) => (
-          <li><a href={`${base}${placePath(p)}`}>{p.name}</a> <span class="stat-label">{TYPE_LABEL[p.type]}{p.era && `, ${p.era}`}</span></li>
+          <li><a href={placeHref(p, base)} rel="noopener">{p.name}</a> <span class="stat-label">{TYPE_LABEL[p.type]}{p.era && `, ${p.era}`}</span></li>
         ))}
       </ul>
     </section>

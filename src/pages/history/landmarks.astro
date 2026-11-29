@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import { getPage, getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { placePath, placeSchema, placesMeta } from '../../lib/places';
+import { placePath, placeSchema, placesMeta, officialUrl } from '../../lib/places';
 import { fmtDate } from '../../lib/filters';
 const base = import.meta.env.BASE_URL;
 const sites = (await getPlaces()).filter((p) => p.collections.includes('county-landmarks')).sort((a, b) => (a.era ?? '').localeCompare(b.era ?? ''));
@@ -22,7 +22,7 @@ const { Content } = await render(page.entry);
   <div class="lede"><Content /></div>
   <ul class="cards">
     {sites.map((s) => (
-      <li class="card"><h2><a href={`${base}${placePath(s)}`}>{s.name}</a></h2><p class="stat-label">{s.era}{s.register?.dhr_id && ' · on the state and national registers'}</p><p>{s.summary}</p></li>
+      <li class="card"><h2><a href={officialUrl(s)} rel="noopener">{s.name}</a></h2><p class="stat-label">{s.era}{s.register?.dhr_id && ' · on the state and national registers'}</p><p>{s.summary}</p></li>
     ))}
   </ul>
   <h2>Find out more</h2>

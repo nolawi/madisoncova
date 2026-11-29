@@ -1,7 +1,7 @@
 ---
 import { getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { placesGeo, placePath, layerOf, LAYERS, TYPE_LABEL } from '../../lib/places';
+import { placesGeo, placeHref, layerOf, LAYERS, TYPE_LABEL } from '../../lib/places';
 import { readPublished } from '../../lib/data';
 const base = import.meta.env.BASE_URL;
 const places = await getPlaces();
@@ -28,7 +28,7 @@ const groups = LAYERS.map((l) => ({ ...l, items: places.filter((p) => layerOf(p)
     {groups.map((g) => (
       <>
         <h3>{g.label}</h3>
-        <ul>{g.items.map((p) => <li><a href={`${base}${placePath(p)}`}>{p.name}</a> <span class="stat-label">{TYPE_LABEL[p.type]}{p.location.community && ` · ${p.location.community}`}{p.location.precision === 'withheld' && ' · not mapped'}</span></li>)}</ul>
+        <ul>{g.items.map((p) => <li><a href={placeHref(p, base)}>{p.name}</a> <span class="stat-label">{TYPE_LABEL[p.type]}{p.location.community && ` · ${p.location.community}`}{p.location.precision === 'withheld' && ' · not mapped'}</span></li>)}</ul>
       </>
     ))}
   </section>

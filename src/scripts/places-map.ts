@@ -48,7 +48,7 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
     const p = f.properties;
     const note = p.precision === 'community' ? '<br><small>Private: shown at its community</small>' : p.precision === 'approximate' ? '<br><small>Approximate location</small>' : '';
     new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(at)
-      .setHTML(`<strong>${esc(p.name)}</strong><br>${esc(p.kind)}${note}<br><a href="${esc(p.href)}">Read more</a>`).addTo(map);
+      .setHTML(`<strong>${esc(p.name)}</strong><br>${esc(p.kind)}${note}<br><a href="${esc(p.href)}"${p.external ? ' rel="noopener"' : ''}>${p.external ? 'Official record' : 'Read more'}</a>`).addTo(map);
   };
   map.on('click', 'mc-places', (e: any) => { const f = e.features?.[0]; if (f) popup(f, f.geometry.coordinates); });
   map.on('mouseenter', 'mc-places', () => { map.getCanvas().style.cursor = 'pointer'; });

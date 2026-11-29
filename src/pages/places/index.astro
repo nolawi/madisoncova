@@ -1,14 +1,14 @@
 ---
 import { getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { placePath, TYPE_LABEL, layerOf, LAYERS } from '../../lib/places';
+import { placePath, placeSchema, slugOf, officialUrl, officialLabel, TYPE_LABEL, layerOf, LAYERS } from '../../lib/places';
 const base = import.meta.env.BASE_URL;
 const places = (await getPlaces()).filter((p) => p.type !== 'development');
 const groups = LAYERS.filter((l) => l.id !== 'development').map((l) => ({ ...l, items: places.filter((p) => layerOf(p) === l.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length);
 const listed = places.filter((p) => p.register?.dhr_id).length;
 const listSchema = {
   '@type': 'ItemList', name: 'Historic places in Madison County, Virginia',
-  itemListElement: places.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: new URL(`${base}${placePath(p)}`, Astro.site).toString() })),
+  itemListElement: places.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: officialUrl(p), item: placeSchema(p, new URL(`${base}${placePath(p)}`, Astro.site).toString()) })),
 };
 ---
 <Base schema={[listSchema]} title="Historic places in Madison County, Virginia: homes, churches, mills and landmarks" description={`${listed} Madison County, Virginia places on the state and national historic registers, plus county landmarks and log buildings, each with a short history and sources.`}
@@ -20,9 +20,10 @@ const listSchema = {
       <h2 id={`g-${g.id}`}>{g.label}</h2>
       <ul class="cards">
         {g.items.map((p) => (
-          <li class="card"><h3><a href={`${base}${placePath(p)}`}>{p.name}</a></h3>
+          <li class="card" id={slugOf(p)}><h3><a href={officialUrl(p)} rel="noopener">{p.name}</a></h3>
             <p class="stat-label">{TYPE_LABEL[p.type]}{p.era && <> · {p.era}</>}{p.location.community && <> · {p.location.community}</>}</p>
-            <p>{p.summary.split('. ')[0]}.</p></li>
+            <p>{p.summary}</p>
+            <p class="stat-label"><a href={officialUrl(p)} rel="noopener">{officialLabel(p)}</a>{p.location.precision !== 'withheld' && <> · <a href={`${base}map/?place=${p.id}`}>On the map</a></>}</p></li>
         ))}
       </ul>
     </section>

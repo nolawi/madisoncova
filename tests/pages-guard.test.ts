@@ -20,7 +20,6 @@ const ALLOWED = [
   'map/index.astro',
   'market/index.astro',
   'parcels/index.astro',
-  'places/[slug].astro',
   'places/index.astro',
   'robots.txt.ts',
   'sales/index.astro',

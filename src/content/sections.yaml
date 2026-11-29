@@ -46,7 +46,7 @@ sections:
     hub: true
     image: { kicker: "Historic places", title: "Historic Madison County", sub: "Register homes, churches, mills, landmarks and log buildings.", alt: "Historic Madison County places: a Log Cabin Scout guide" }
     official: [dhr, nrhp, countyHistoric]
-    test: [/places/, /places/hebron-lutheran-church/]
+    test: [/places/]
   - path: map/
     key: map
     name: Map

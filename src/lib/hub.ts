@@ -68,9 +68,9 @@ export function hubFacts(d: {
     out.push({ text: `${p20.toLocaleString('en-US')} people lived in the county at the 2020 Census, ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch)}% from 2010.`, href: 'history/black-population/', link: 'Census history' });
   }
   const byId = new Map(d.places.map((p) => [p.id, p]));
-  if (byId.has('mcva-hebron-lutheran-church')) out.push({ text: 'Hebron Lutheran Church, begun in 1740, is described by the state as the oldest church in America in continuous use by Lutherans.', href: 'places/hebron-lutheran-church/', link: 'Hebron Lutheran Church' });
-  if (byId.has('mcva-camp-hoover')) out.push({ text: "President Herbert Hoover's summer retreat, Camp Hoover on the Rapidan, is in the county's part of Shenandoah National Park.", href: 'places/camp-hoover/', link: 'Camp Hoover' });
-  if (byId.has('mcva-madison-county-courthouse')) out.push({ text: "The 1830 courthouse was built by master builders who learned their style building Jefferson's University of Virginia.", href: 'places/madison-county-courthouse/', link: 'The courthouse' });
+  if (byId.has('mcva-hebron-lutheran-church')) out.push({ text: 'Hebron Lutheran Church, begun in 1740, is described by the state as the oldest church in America in continuous use by Lutherans.', href: 'places/#hebron-lutheran-church', link: 'Hebron Lutheran Church' });
+  if (byId.has('mcva-camp-hoover')) out.push({ text: "President Herbert Hoover's summer retreat, Camp Hoover on the Rapidan, is in the county's part of Shenandoah National Park.", href: 'places/#camp-hoover', link: 'Camp Hoover' });
+  if (byId.has('mcva-madison-county-courthouse')) out.push({ text: "The 1830 courthouse was built by master builders who learned their style building Jefferson's University of Virginia.", href: 'places/#madison-county-courthouse', link: 'The courthouse' });
   const years: any[] = d.permits?.years ?? [];
   if (years.length) {
     const units = years.reduce((s, y) => s + (y.units_total ?? 0), 0);

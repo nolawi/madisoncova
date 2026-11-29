@@ -9,9 +9,13 @@ validates them and writes `data/published/places.json`, which the site renders. 
 ## Stable IDs (Log Cabin Scout compatible)
 
 `id` is `mcva-` plus a lowercase slug, for example `mcva-hebron-lutheran-church`. Once published an ID never
-changes or gets reused: Log Cabin Scout (LCS-08 shared listing model) and outside links point at it. The page
-lives at `/places/<id without mcva->/` (developments: `/growth/<slug>/`). If a place is renamed, change
-`name`, not `id`.
+changes or gets reused: Log Cabin Scout (LCS-08 shared listing model) and outside links point at it. If a
+place is renamed, change `name`, not `id`.
+
+Historic places have no page of their own (#40). Each is an entry on `/places/` (anchor `#<id without mcva->`)
+and on the map, and its name links to its official record: `website` if set (for example NPS), otherwise the
+Virginia DHR register page for `register.dhr_id`, otherwise its first source. Old `/places/<slug>/` URLs redirect
+to the `/places/` entry (`astro.config.mjs`). Land-use cases keep their page at `/growth/<slug>/`.
 
 ## Fields
 
@@ -28,7 +32,7 @@ lives at `/places/<id without mcva->/` (developments: `/growth/<slug>/`). If a p
 | `tags`, `collections` | no | collections group records for pages (the file's `meta.collection` is added automatically) |
 | `sources` | yes | each: `title`, `url` (https), `accessed` (YYYY-MM-DD), `reuse` (terms in a few words) |
 | `status` | yes | verified, needs-check |
-| `website`, `links` | no | official site; internal links (`label`, `href`) |
+| `website`, `links` | no | official site (used as the place's official link); internal links (`label`, `href`) |
 | `development` | developments only | `status`, `kind`, `case`, `acres`, `units`, `megawatts`, `applicant` (business names only), `tax_map`, `timeline` (`date`, `event`, `body`, `url`), `last_checked`, `scope` |
 
 ## Location rules
