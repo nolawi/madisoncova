@@ -15,6 +15,11 @@
     "checked": "2026-11-29",
     "source_url": "https://www.dhr.virginia.gov/location/madison-county/",
     "title": "Madison County places on the Virginia and National historic registers"
+   },
+   "wine": {
+    "checked": "2026-11-29",
+    "source_url": "https://www.madisonco.virginia.gov/resourcedirectory",
+    "title": "Madison County wineries, vineyards and breweries"
    }
   },
   "dataset": "places",
@@ -248,6 +253,41 @@
    "type": "development"
   },
   {
+   "access": "public",
+   "collections": [
+    "wine"
+   ],
+   "id": "mcva-bald-top-brewing",
+   "location": {
+    "community": "Madison",
+    "lat": 38.38041,
+    "lon": -78.2575,
+    "precision": "community"
+   },
+   "name": "Bald Top Brewing Company",
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County resource directory: Breweries & Wineries",
+     "url": "https://www.madisonco.virginia.gov/resourcedirectory"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Holler Guide: Bald Top Brewing Co.",
+     "url": "https://holler.guide/venues/91585418-89d5-4e19-adb8-f9ccc4fd9738"
+    }
+   ],
+   "status": "verified",
+   "summary": "Farm brewery on Thrift Road near the town of Madison, listed in the county's resource directory.",
+   "tags": [
+    "brewery"
+   ],
+   "type": "brewery",
+   "website": "https://www.baldtopbrewing.com/"
+  },
+  {
    "access": "private",
    "collections": [
     "historic-register",
@@ -325,6 +365,42 @@
     "shenandoah-national-park"
    ],
    "type": "archaeological"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "wine"
+   ],
+   "id": "mcva-blue-quartz-winery",
+   "location": {
+    "community": "Etlan",
+    "lat": 38.5254,
+    "lon": -78.2625,
+    "precision": "community"
+   },
+   "name": "Blue Quartz Winery and Shotwell Run Brewing",
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County resource directory: Breweries & Wineries",
+     "url": "https://www.madisonco.virginia.gov/resourcedirectory"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County Visitor Center & Chamber: Blue Quartz Winery & Shotwell Run Brewery",
+     "url": "https://madisonva.com/members/auto-draft-12/"
+    }
+   ],
+   "status": "verified",
+   "summary": "Winery and brewery sharing a tasting room on F.T. Valley Road in Etlan, near Old Rag Mountain.",
+   "tags": [
+    "winery",
+    "brewery"
+   ],
+   "type": "winery",
+   "website": "https://www.bluequartzwinery.com/"
   },
   {
    "access": "private",
@@ -746,6 +822,66 @@
     "criglersville"
    ],
    "type": "development"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "wine"
+   ],
+   "id": "mcva-ducard-vineyards",
+   "location": {
+    "community": "Etlan",
+    "lat": 38.5254,
+    "lon": -78.2625,
+    "precision": "community"
+   },
+   "name": "DuCard Vineyards",
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County resource directory: Breweries & Wineries",
+     "url": "https://www.madisonco.virginia.gov/resourcedirectory"
+    }
+   ],
+   "status": "verified",
+   "summary": "Winery in Etlan that grows its own grapes and makes its wine on site, listed in the county's resource directory.",
+   "tags": [
+    "winery",
+    "vineyard"
+   ],
+   "type": "winery",
+   "website": "https://ducardvineyards.com/"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "wine"
+   ],
+   "id": "mcva-early-mountain-vineyards",
+   "location": {
+    "community": "Madison",
+    "lat": 38.38041,
+    "lon": -78.2575,
+    "precision": "community"
+   },
+   "name": "Early Mountain Vineyards",
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia Wine: Early Mountain Vineyards",
+     "url": "https://www.virginiawine.org/wineries/early-mountain-vineyards"
+    }
+   ],
+   "status": "verified",
+   "summary": "Vineyard and winery with a tasting room on Wolftown-Hood Road, Madison.",
+   "tags": [
+    "winery",
+    "vineyard"
+   ],
+   "type": "winery",
+   "website": "https://www.earlymountain.com/"
   },
   {
    "access": "mixed",

@@ -1,0 +1,59 @@
+# Wineries, vineyards and breweries in Madison County (issue #15: a simple list). Each one is listed by the
+# county's resource directory or the Madison County Visitor Center & Chamber, and links to its own website.
+# Shown at its community on the map (no exact points); summaries are factual, not reviews.
+meta:
+  collection: wine
+  title: Madison County wineries, vineyards and breweries
+  source_url: https://www.madisonco.virginia.gov/resourcedirectory
+  checked: "2026-11-29"
+places:
+  - id: mcva-bald-top-brewing
+    name: Bald Top Brewing Company
+    type: brewery
+    access: public
+    location: { community: Madison, precision: community }
+    summary: Farm brewery on Thrift Road near the town of Madison, listed in the county's resource directory.
+    tags: [brewery]
+    collections: [wine]
+    website: https://www.baldtopbrewing.com/
+    sources:
+      - { title: "Madison County resource directory: Breweries & Wineries", url: "https://www.madisonco.virginia.gov/resourcedirectory", accessed: "2026-11-29", reuse: facts restated }
+      - { title: "Holler Guide: Bald Top Brewing Co.", url: "https://holler.guide/venues/91585418-89d5-4e19-adb8-f9ccc4fd9738", accessed: "2026-11-29", reuse: facts restated }
+    status: verified
+  - id: mcva-blue-quartz-winery
+    name: Blue Quartz Winery and Shotwell Run Brewing
+    type: winery
+    access: public
+    location: { community: Etlan, precision: community }
+    summary: Winery and brewery sharing a tasting room on F.T. Valley Road in Etlan, near Old Rag Mountain.
+    tags: [winery, brewery]
+    collections: [wine]
+    website: https://www.bluequartzwinery.com/
+    sources:
+      - { title: "Madison County resource directory: Breweries & Wineries", url: "https://www.madisonco.virginia.gov/resourcedirectory", accessed: "2026-11-29", reuse: facts restated }
+      - { title: "Madison County Visitor Center & Chamber: Blue Quartz Winery & Shotwell Run Brewery", url: "https://madisonva.com/members/auto-draft-12/", accessed: "2026-11-29", reuse: facts restated }
+    status: verified
+  - id: mcva-ducard-vineyards
+    name: DuCard Vineyards
+    type: winery
+    access: public
+    location: { community: Etlan, precision: community }
+    summary: Winery in Etlan that grows its own grapes and makes its wine on site, listed in the county's resource directory.
+    tags: [winery, vineyard]
+    collections: [wine]
+    website: https://ducardvineyards.com/
+    sources:
+      - { title: "Madison County resource directory: Breweries & Wineries", url: "https://www.madisonco.virginia.gov/resourcedirectory", accessed: "2026-11-29", reuse: facts restated }
+    status: verified
+  - id: mcva-early-mountain-vineyards
+    name: Early Mountain Vineyards
+    type: winery
+    access: public
+    location: { community: Madison, precision: community }
+    summary: Vineyard and winery with a tasting room on Wolftown-Hood Road, Madison.
+    tags: [winery, vineyard]
+    collections: [wine]
+    website: https://www.earlymountain.com/
+    sources:
+      - { title: "Virginia Wine: Early Mountain Vineyards", url: "https://www.virginiawine.org/wineries/early-mountain-vineyards", accessed: "2026-11-29", reuse: facts restated }
+    status: verified

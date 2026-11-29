@@ -10,7 +10,7 @@ const base = process.env.PUBLIC_BASE_PATH || '/';
 // Historic places no longer have their own pages (#40). Each old /places/<slug>/ URL becomes a small redirect page
 // (meta refresh, noindex, canonical) to its entry on /places/. Remove these after mid-2027.
 const places = JSON.parse(fs.readFileSync(new URL('./data/published/places.json', import.meta.url), 'utf8')).places;
-const redirects = Object.fromEntries(places.filter((p) => p.type !== 'development').map((p) => {
+const redirects = Object.fromEntries(places.filter((p) => p.type !== 'development' && !(p.collections ?? []).includes('wine')).map((p) => {
   const slug = p.id.replace(/^mcva-/, '');
   return [`/places/${slug}/`, `${base}places/#${slug}`];
 }));

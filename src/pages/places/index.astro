@@ -14,7 +14,7 @@ const listSchema = {
 <Base schema={[listSchema]} title="Historic places in Madison County, Virginia: homes, churches, mills and landmarks" description={`${listed} Madison County, Virginia places on the state and national historic registers, plus county landmarks and log buildings, each with a short history and sources.`}
   related={[['map/', 'Map of historic places'], ['history/', 'Madison County history'], ['growth/', 'Growth and new developments']]}>
   <h1>Historic places in Madison County, Virginia</h1>
-  <p class="lede">{listed} places in the county are on the Virginia Landmarks Register and the National Register of Historic Places. This guide gives each one a short history in our own words, with links to the official nomination. Private homes are shown on the <a href={`${base}map/`}>map</a> only at their community.</p>
+  <p class="lede">{listed} places in the county are on the Virginia Landmarks Register and the National Register of Historic Places. This guide gives each one a short history in our own words, with links to the official nomination. Private homes are shown on the <a href={`${base}map/`}>map</a> only at their community. The county's wineries and breweries are listed too, each linking to its own website.</p>
   {groups.map((g) => (
     <section aria-labelledby={`g-${g.id}`}>
       <h2 id={`g-${g.id}`}>{g.label}</h2>

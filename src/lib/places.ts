@@ -43,6 +43,7 @@ export function officialUrl(p: Place): string {
 /** Short name of the body that keeps a place's official record. */
 export function officialLabel(p: Place): string {
   const u = officialUrl(p);
+  if (['winery', 'vineyard', 'brewery'].includes(p.type) && p.website) return 'Official website';
   if (u.includes('dhr.virginia.gov')) return 'Virginia DHR register entry';
   if (u.includes('nps.gov')) return 'National Park Service';
   if (u.includes('madisonco.virginia.gov')) return 'Madison County historic sites';
@@ -93,7 +94,7 @@ export function placesGeo(places: Place[], base: string) {
     type: 'FeatureCollection',
     features: places.filter((p) => typeof p.location.lat === 'number').map((p) => ({
       type: 'Feature',
-      properties: { id: p.id, name: p.name, layer: layerOf(p), kind: TYPE_LABEL[p.type] ?? p.type, precision: p.location.precision, href: placeHref(p, base), external: p.type !== 'development' },
+      properties: { id: p.id, name: p.name, layer: layerOf(p), kind: TYPE_LABEL[p.type] ?? p.type, precision: p.location.precision, href: placeHref(p, base), external: p.type !== 'development', linkText: p.type === 'development' ? 'Read more' : officialLabel(p) },
       geometry: { type: 'Point', coordinates: [p.location.lon, p.location.lat] },
     })),
   };
