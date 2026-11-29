@@ -1,7 +1,7 @@
 ---
+import { usd } from '../lib/figures/format';
 import LineChart from './LineChart.astro';
 import Provenance from './Provenance.astro';
-import { usd } from '../lib/filters';
 
 interface Props { series: any; meta: any; sourceId: string; place: string; id: string }
 const { series, meta, sourceId, place, id } = Astro.props;

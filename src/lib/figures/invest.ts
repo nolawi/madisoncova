@@ -1,19 +1,7 @@
-// The homepage "Why Madison County" pitch: words from src/content/pitch.yaml, figures computed from published data.
-// Pure functions (no astro:content) so tests can import them.
-import { z } from 'astro/zod';
-import { checkYaml, readYaml } from './data/files';
+// Figures for the "Why Madison County" pitch and the market page: price per acre, value and growth rank among
+// neighbors, tax bills, distances and the metro comparison. Pure functions so tests can import them.
+import type { CompareData } from '../data/manual';
 import type { CompareRow } from './compare';
-
-const Pitch = z.object({
-  heading: z.string().min(1).max(60),
-  intro: z.string().min(40).max(320),
-  cta: z.object({ label: z.string().min(1).max(40), url: z.string().regex(/^https:\/\/\S+$/) }).strict(),
-  note: z.string().min(20).max(240),
-}).strict();
-type PitchCopy = z.infer<typeof Pitch>;
-
-export const parsePitch = (text: string): PitchCopy => checkYaml('src/content/pitch.yaml', Pitch, text);
-export const PITCH: PitchCopy = readYaml('src/content/pitch.yaml', Pitch);
 
 export interface Sale { date: string | null; price: number | null; total_acreage: number | null; acreage_complete: boolean; uncertain: boolean; flags: string[] }
 interface AcreBand { label: string; min: number; max: number; n: number; median: number | null }
@@ -63,21 +51,7 @@ export function growthRank(rows: CompareRow[], focus: string): { rank: number; o
   return { rank: 1 + ranked.filter((r) => r.t.change_10y.pct > pct).length, of: ranked.length, pct };
 }
 
-/** Round to the nearest $100 for display. */
-export const usdRound = (n: number) => `$${(Math.round(n / 100) * 100).toLocaleString('en-US')}`;
-
-// ---- Phase 2: taxes, distances and metro comparison (data/manual/compare.yaml, data/published/market_metro.json)
-
-const Src = z.object({ name: z.string().min(1), url: z.string().regex(/^https:\/\/\S+$/) }).strict();
-const Pt = z.object({ name: z.string().min(1), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).strict();
-const Compare = z.object({
-  tax: z.object({ year: z.number().int().min(2000), source: Src, rates: z.record(z.string().regex(/^\d{2}-\d{3}$/), z.number().positive().max(5)) }).strict(),
-  distances: z.object({ source: Src, from: Pt, to: z.array(Pt).min(1) }).strict(),
-}).strict();
-type CompareData = z.infer<typeof Compare>;
-
-export const parseCompare = (text: string): CompareData => checkYaml('data/manual/compare.yaml', Compare, text);
-export const COMPARE: CompareData = readYaml('data/manual/compare.yaml', Compare);
+// Taxes, distances and the metro comparison (data/manual/compare.yaml, data/published/market_metro.json).
 
 interface TaxRow { k: string; name: string; rate: number; value?: number; bill?: number }
 

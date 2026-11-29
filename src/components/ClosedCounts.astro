@@ -1,7 +1,8 @@
 ---
 // Closed sales per quarter from the county's verified sales file (the only closed-sale source in use).
+import { usd } from '../lib/figures/format';
 import { load } from '../lib/data';
-import { totals, usd, type Transaction } from '../lib/filters';
+import { totals, type Transaction } from '../lib/figures/sales';
 const sales = load('sales');
 const q = new Map<string, Transaction[]>();
 for (const t of sales?.transactions ?? []) {

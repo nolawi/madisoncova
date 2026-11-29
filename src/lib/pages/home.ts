@@ -1,0 +1,160 @@
+// Everything the homepage shows, computed in one place so the page only renders and tests can check every figure.
+import { load } from '../data';
+import { COMPARE } from '../data/manual';
+import { compareRows, EXCLUDED_FROM_COMPARE } from '../figures/compare';
+import { communityRows, mainCommunities } from '../figures/communities';
+import { fmtDate, fmtDay, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
+import { STATUS_LABEL } from '../figures/growth';
+import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from '../figures/hub';
+import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
+import { totals } from '../figures/sales';
+import type { Fact } from '../site/facts';
+import { PITCH } from '../site/pitch';
+import { LAYERS, placeHref, placePath, placesGeo, TYPE_LABEL, type Place } from '../site/places';
+import { HUB_SECTIONS } from '../site/seo';
+
+/** The county's FIPS key in the market data. */
+const FOCUS = '51-113';
+
+/** One "Why Madison County" tile: a headline figure, what it measures, the detail behind it and a link. */
+interface Tile { figure: string; label: string; detail: string; href: string; link: string }
+/** One line of the "Latest" strip: a kicker, a linked lead and the rest of the sentence. */
+interface Latest { kicker: string; href: string; link: string; rest: string }
+
+const county = (rs: { name: string }[]) => listNames(rs.map((r) => r.name.replace(' County', '')));
+const ORD = ['', 'fastest', 'second fastest', 'third fastest'];
+const sentence = (s: string) => s.replace(/\.$/, '');
+
+export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; origin: string; today: string }) {
+  const { places, base, origin, today } = opts;
+  const sales = load('sales');
+  const market = load('market_county');
+  const madison = market?.series[FOCUS]?.trailing ?? null;
+  const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
+  const salesSpan = sales ? `${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}` : '';
+
+  // "Why Madison County" tiles, each shown only when its data is present.
+  const tiles: Tile[] = [];
+  const acre = sales ? pricePerAcre(sales.transactions) : [];
+  const big = acre.find((b) => b.min === 25), mid = acre.find((b) => b.min === 5);
+  if (big?.median) {
+    tiles.push({
+      figure: usdRound(big.median), label: 'median price per acre, 25 acres or more',
+      detail: `${mid?.median ? `5 to 25 acres: ${usdRound(mid.median)} per acre. ` : ''}${big.n + (mid?.n ?? 0)} county-verified sales, ${salesSpan}; prices include any buildings.`,
+      href: `${base}sales/`, link: 'Every sale',
+    });
+  }
+  const gap = valueGap(rows, FOCUS);
+  if (gap) {
+    const parts = [gap.higher.length ? `Below ${county(gap.higher)}` : '', gap.lower.length ? `above ${county(gap.lower)}` : ''].filter(Boolean);
+    tiles.push({
+      figure: usdRound(gap.focus.t.latest_value), label: 'typical home value',
+      detail: `${parts.join('; ')}. Zillow, ${monthYear(madison?.latest_month)}.`,
+      href: `${base}market/#region-h`, link: 'Compare counties',
+    });
+  }
+  const rank = growthRank(rows, FOCUS);
+  if (rank) {
+    tiles.push({
+      figure: pct(rank.pct), label: 'typical home value over 10 years',
+      detail: `The ${ORD[rank.rank] ?? `${rank.rank}th`} rise among Madison and ${rank.of - 1} nearby counties.`,
+      href: `${base}market/`, link: 'Housing market',
+    });
+  }
+  const metros = madison?.latest_value ? metroRows(load('market_metro'), madison.latest_value) : [];
+  if (metros[0] && metros[0].diff > 0) {
+    tiles.push({
+      figure: usdRound(metros[0].diff), label: `less than a typical home in the ${metros[0].name}`,
+      detail: `${metros.slice(1).map((m) => `${m.name} homes cost ${m.diff >= 0 ? `${usdRound(m.diff)} more` : `${usdRound(-m.diff)} less`}`).join('. ')}. Same Zillow index.`,
+      href: `${base}market/#metro-h`, link: 'Metro comparison',
+    });
+  }
+  const taxes = taxRows(COMPARE.tax.rates, rows);
+  const myTax = taxes.find((x) => x.k === FOCUS);
+  if (myTax) {
+    tiles.push({
+      figure: `$${myTax.rate.toFixed(2)}`, label: `real estate tax per $100, ${COMPARE.tax.year}`,
+      detail: `${myTax.bill ? `About ${usdRound(myTax.bill)} a year on the typical home. ` : ''}Lower than ${county(taxes.filter((x) => x.rate > myTax.rate))}.`,
+      href: `${base}market/#tax-h`, link: 'Tax by county',
+    });
+  }
+  const dists = distances(COMPARE.distances);
+  const crow = dists.find((d) => d.name === 'Charlottesville') ?? dists[0];
+  if (crow) {
+    tiles.push({
+      figure: `${crow.miles} miles`, label: `to ${crow.name}, as the crow flies`,
+      detail: `From the town of Madison: ${dists.filter((d) => d !== crow).map((d) => `${d.name} ${d.miles}`).join(', ')} miles. Driving distances are longer.`,
+      href: `${base}map/`, link: 'County map',
+    });
+  }
+
+  // "Latest in Madison County": the next or latest county step, the latest sale and the latest home value.
+  const tracker = growthTracker(places, today);
+  const last = sales ? latestSale(sales.transactions) : null;
+  const latest: Latest[] = [];
+  if (tracker[0]) {
+    latest.push({ kicker: tracker[0].upcoming ? 'Coming up' : 'Latest county record', href: `${base}${placePath(tracker[0].place)}`,
+      link: tracker[0].place.name, rest: `: ${fmtDay(tracker[0].date)}, ${sentence(tracker[0].event)}.` });
+  }
+  if (last) {
+    latest.push({ kicker: 'Latest recorded sale', href: `${base}sales/`, link: usd(last.price),
+      rest: ` for ${last.total_acreage ? `${Math.round(last.total_acreage * 10) / 10} acres` : 'a property'}, recorded ${fmtDate(last.date)}.` });
+  }
+  if (madison) {
+    latest.push({ kicker: 'Typical home value', href: `${base}market/`, link: usd(madison.latest_value),
+      rest: ` in ${monthYear(madison.latest_month)}, ${pct(madison.change_1y?.pct)} over the past year.` });
+  }
+  const agenda = lastAgenda(load('agenda_watch'));
+
+  // Live figures first, then the first written facts from src/content/facts.yaml (all of them are on /history/).
+  const comm = load('communities')?.communities ?? [];
+  const facts = [
+    ...hubFacts({ decennial: load('decennial'), permits: load('permits'), communities: comm.length }),
+    ...opts.facts.slice(0, 3).map((f) => ({ text: f.text, href: f.href ?? 'history/#facts-h', link: f.link ?? 'More facts' })),
+  ];
+
+  // Map block: layer counts for the legend, the mini map's points and the better-known communities.
+  const geo = placesGeo(places, base);
+  const communities = communityRows(comm, places);
+  const map = {
+    geo, layers: LAYERS,
+    legend: LAYERS.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n),
+    communities: mainCommunities(communities).map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })),
+    communityCount: communities.length,
+  };
+
+  const t = sales ? totals(sales.transactions) : null;
+  const sold = t ? { count: t.count, median: usd(t.median), span: salesSpan } : null;
+
+  const valueRank = rows.findIndex((r) => r.k === FOCUS) + 1;
+  const top10y = !!madison && rows.every((r) => r.k === FOCUS || (r.t.change_10y?.pct ?? -Infinity) < (madison.change_10y?.pct ?? -Infinity));
+  const marketBlock = {
+    data: market,
+    tenYear: madison ? pct(madison.change_10y?.pct) : null,
+    rank: rows.length > 1 && valueRank > 0
+      ? `Compared with ${rows.length - 1} nearby counties: rank ${valueRank} of ${rows.length} by typical value${top10y ? ', with the biggest 10-year rise among them' : ''}.`
+      : null,
+  };
+
+  const cases = places.filter((p) => p.type === 'development');
+  const growth = {
+    cases: cases.length,
+    live: cases.filter((p) => ['proposed', 'under-review'].includes(p.development!.status)).length,
+    tracker: tracker.map((r) => ({
+      name: r.place.name, href: `${base}${placePath(r.place)}`, status: r.place.development!.status,
+      statusLabel: STATUS_LABEL[r.place.development!.status], when: r.upcoming ? 'Next' : 'Latest', text: `${fmtDay(r.date)}, ${sentence(r.event)}`,
+    })),
+  };
+
+  const historic = {
+    register: places.filter((p) => p.register?.dhr_id).length,
+    featured: featuredPlaces(places).map((p) => ({ name: p.name, href: placeHref(p, base), kind: `${TYPE_LABEL[p.type]}${p.era ? `, ${p.era}` : ''}` })),
+  };
+
+  const hubList = {
+    '@type': 'ItemList', '@id': origin + '#sections', name: 'Sections of the Madison County, Virginia guide',
+    itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
+  };
+
+  return { pitch: { ...PITCH, tiles }, latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+}

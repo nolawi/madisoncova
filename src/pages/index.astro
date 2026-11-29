@@ -1,130 +1,46 @@
 ---
-import { getFacts, getPlaces } from '../lib/collections';
 import Base from '../layouts/Base.astro';
-import { load } from '../lib/data';
-import { totals, usd, fmtDate } from '../lib/filters';
-import { placePath, placeHref, placesGeo, fmtDay, TYPE_LABEL, LAYERS } from '../lib/places';
-import { STATUS_LABEL } from '../lib/growth';
-import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/compare';
-import { communityRows, mainCommunities } from '../lib/communities';
-import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts } from '../lib/hub';
 import CompareBars from '../components/CompareBars.astro';
-import { PUBLISHER_URL, HUB_SECTIONS } from '../lib/seo';
-import { PITCH, COMPARE, pricePerAcre, valueGap, growthRank, usdRound, taxRows, distances, metroRows } from '../lib/pitch';
+import { getFacts, getPlaces } from '../lib/site/collections';
+import { homeData } from '../lib/pages/home';
+import { PUBLISHER_URL } from '../lib/site/seo';
 
 const base = import.meta.env.BASE_URL;
-const origin = new URL(base, Astro.site).toString();
-const today = new Date().toISOString().slice(0, 10);
-
-const sales = load('sales');
-const t = sales ? totals(sales.transactions) : null;
-const last = sales ? latestSale<any>(sales.transactions) : null;
-
-const market = load('market_county');
-const madison = market?.series?.['51-113']?.trailing ?? null;
-const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
-const valueRank = rows.findIndex((r) => r.k === '51-113') + 1;
-const top10y = !!madison && rows.every((r) => r.k === '51-113' || (r.t.change_10y?.pct ?? -Infinity) < (madison.change_10y?.pct ?? -Infinity));
-const pct = (v?: number) => (typeof v === 'number' ? `${v > 0 ? '+' : ''}${v}%` : '');
-const month = (ym?: string) => (ym ? new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
-
-// "Why Madison County" pitch (src/content/pitch.yaml words, figures from the published data).
-const acre = sales ? pricePerAcre(sales.transactions) : [];
-const big = acre.find((b) => b.min === 25), mid = acre.find((b) => b.min === 5);
-const gap = valueGap(rows, '51-113');
-const gRank = growthRank(rows, '51-113');
-const names = (rs: { name: string }[]) => { const n = rs.map((r) => r.name.replace(' County', '')); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0] ?? ''; };
-const taxes = taxRows(COMPARE.tax.rates, rows);
-const myTax = taxes.find((x) => x.k === '51-113');
-const dists = distances(COMPARE.distances);
-const crow = dists.find((d) => d.name === 'Charlottesville') ?? dists[0];
-const metros = madison?.latest_value ? metroRows(load('market_metro'), madison.latest_value) : [];
-const ord = (n: number) => ['', 'fastest', 'second fastest', 'third fastest'][n] ?? `${n}th`;
-
 const places = await getPlaces();
-const tracker = growthTracker(places, today);
-const cases = places.filter((p) => p.type === 'development');
-const live = cases.filter((p) => ['proposed', 'under-review'].includes(p.development!.status)).length;
-const featured = featuredPlaces(places);
-const register = places.filter((p) => p.register?.dhr_id).length;
-const agenda = lastAgenda(load('agenda_watch'));
-const geo = placesGeo(places, base);
-const layerCounts = LAYERS.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n);
-const communities = communityRows(load('communities')?.communities ?? [], places);
-const mainComm = mainCommunities(communities);
-// Live figures first, then the first written facts from src/content/facts.yaml (all of them are on /history/).
-const facts = [
-  ...hubFacts({ decennial: load('decennial'), permits: load('permits'), communities: load('communities')?.communities?.length }),
-  ...(await getFacts(places)).slice(0, 3).map((f) => ({ text: f.text, href: f.href ?? 'history/#facts-h', link: f.link ?? 'More facts' })),
-];
-
-const sections = HUB_SECTIONS;
-const hubList = {
-  '@type': 'ItemList', '@id': origin + '#sections', name: 'Sections of the Madison County, Virginia guide',
-  itemListElement: sections.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
-};
+const d = homeData({ places, facts: await getFacts(places), base, origin: new URL(base, Astro.site).toString(), today: new Date().toISOString().slice(0, 10) });
 ---
-<Base title="Buying land or a home in Madison County, Virginia: prices, growth, history and map" description="Land prices per acre, home values against nearby counties, growth and history for Madison County, Virginia, each figure from a public record." schema={[hubList]}>
+<Base title="Buying land or a home in Madison County, Virginia: prices, growth, history and map" description="Land prices per acre, home values against nearby counties, growth and history for Madison County, Virginia, each figure from a public record." schema={[d.hubList]}>
   <h1>Madison County, Virginia: what sold, what's changing, and what makes it distinct</h1>
   <p class="lede">A Log Cabin Scout guide for buyers, residents and anyone considering a move to Madison County in Virginia's Piedmont, at the edge of Shenandoah National Park. Every figure links to its public source and shows how current it is.</p>
 
   <section class="pitch" aria-labelledby="pitch-h">
-    <h2 id="pitch-h">{PITCH.heading}</h2>
-    <p>{PITCH.intro}</p>
+    <h2 id="pitch-h">{d.pitch.heading}</h2>
+    <p>{d.pitch.intro}</p>
     <ul class="pitch-tiles">
-      {big?.median && (
-        <li><span class="pitch-figure">{usdRound(big.median)}</span><span class="pitch-label">median price per acre, 25 acres or more</span>
-          <span class="stat-label">{mid?.median && <>5 to 25 acres: {usdRound(mid.median)} per acre. </>}{big.n + (mid?.n ?? 0)} county-verified sales, {fmtDate(sales!.meta.data_from)} to {fmtDate(sales!.meta.data_through)}; prices include any buildings.</span>
-          <a href={`${base}sales/`}>Every sale</a></li>
-      )}
-      {gap && (
-        <li><span class="pitch-figure">{usdRound(gap.focus.t.latest_value)}</span><span class="pitch-label">typical home value</span>
-          <span class="stat-label">{gap.higher.length > 0 && <>Below {names(gap.higher)}</>}{gap.higher.length > 0 && gap.lower.length > 0 && '; '}{gap.lower.length > 0 && <>above {names(gap.lower)}</>}. Zillow, {month(madison?.latest_month)}.</span>
-          <a href={`${base}market/#region-h`}>Compare counties</a></li>
-      )}
-      {gRank && (
-        <li><span class="pitch-figure">{pct(gRank.pct)}</span><span class="pitch-label">typical home value over 10 years</span>
-          <span class="stat-label">The {ord(gRank.rank)} rise among Madison and {gRank.of - 1} nearby counties.</span>
-          <a href={`${base}market/`}>Housing market</a></li>
-      )}
-      {metros[0] && metros[0].diff > 0 && (
-        <li><span class="pitch-figure">{usdRound(metros[0].diff)}</span><span class="pitch-label">less than a typical home in the {metros[0].name}</span>
-          <span class="stat-label">{metros.slice(1).map((m) => `${m.name} homes cost ${m.diff >= 0 ? `${usdRound(m.diff)} more` : `${usdRound(-m.diff)} less`}`).join('. ')}. Same Zillow index.</span>
-          <a href={`${base}market/#metro-h`}>Metro comparison</a></li>
-      )}
-      {myTax && (
-        <li><span class="pitch-figure">{`$${myTax.rate.toFixed(2)}`}</span><span class="pitch-label">real estate tax per $100, {COMPARE.tax.year}</span>
-          <span class="stat-label">{myTax.bill && <>About {usdRound(myTax.bill)} a year on the typical home. </>}Lower than {names(taxes.filter((x) => x.rate > myTax.rate))}.</span>
-          <a href={`${base}market/#tax-h`}>Tax by county</a></li>
-      )}
-      {crow && (
-        <li><span class="pitch-figure">{crow.miles} miles</span><span class="pitch-label">to {crow.name}, as the crow flies</span>
-          <span class="stat-label">From the town of Madison: {dists.filter((d) => d !== crow).map((d) => `${d.name} ${d.miles}`).join(', ')} miles. Driving distances are longer.</span>
-          <a href={`${base}map/`}>County map</a></li>
-      )}
+      {d.pitch.tiles.map((t) => (
+        <li><span class="pitch-figure">{t.figure}</span><span class="pitch-label">{t.label}</span>
+          <span class="stat-label">{t.detail}</span>
+          <a href={t.href}>{t.link}</a></li>
+      ))}
     </ul>
-    <p class="pitch-cta"><a class="button" href={PITCH.cta.url}>{PITCH.cta.label}</a></p>
-    <p class="pitch-note">{PITCH.note}</p>
+    <p class="pitch-cta"><a class="button" href={d.pitch.cta.url}>{d.pitch.cta.label}</a></p>
+    <p class="pitch-note">{d.pitch.note}</p>
   </section>
 
   <section class="hub-latest" aria-labelledby="latest-h">
     <h2 id="latest-h">Latest in Madison County</h2>
     <ul>
-      {tracker[0] && <li><span class="hub-kicker">{tracker[0].upcoming ? 'Coming up' : 'Latest county record'}</span>
-        <a href={`${base}${placePath(tracker[0].place)}`}>{tracker[0].place.name}</a>: {fmtDay(tracker[0].date)}, {tracker[0].event.replace(/\.$/, '')}.</li>}
-      {last && <li><span class="hub-kicker">Latest recorded sale</span>
-        <a href={`${base}sales/`}>{usd(last.price)}</a> for {last.total_acreage ? `${Math.round(last.total_acreage * 10) / 10} acres` : 'a property'}, recorded {fmtDate(last.date)}.</li>}
-      {madison && <li><span class="hub-kicker">Typical home value</span>
-        <a href={`${base}market/`}>{usd(madison.latest_value)}</a> in {month(madison.latest_month)}, {pct(madison.change_1y?.pct)} over the past year.</li>}
+      {d.latest.map((l) => <li><span class="hub-kicker">{l.kicker}</span>
+        <a href={l.href}>{l.link}</a>{l.rest}</li>)}
     </ul>
-    {agenda && <p class="stat-label">County agendas are checked weekly for new land-use items. Latest agenda read: {fmtDay(agenda)}.</p>}
+    {d.agenda && <p class="stat-label">County agendas are checked weekly for new land-use items. Latest agenda read: {d.agenda}.</p>}
   </section>
 
-  {facts.length > 0 && (
+  {d.facts.length > 0 && (
     <section class="hub-facts" aria-labelledby="facts-h">
       <h2 id="facts-h">Madison County facts</h2>
       <ul>
-        {facts.map((f) => <li><p>{f.text}</p><a href={`${base}${f.href}`}>{f.link}</a></li>)}
+        {d.facts.map((f) => <li><p>{f.text}</p><a href={`${base}${f.href}`}>{f.link}</a></li>)}
       </ul>
       <p class="hub-more"><a href={`${base}history/#facts-h`}>More Madison County facts, with sources</a></p>
     </section>
@@ -134,26 +50,26 @@ const hubList = {
     <section class="hub-block hub-wide" aria-labelledby="map-h">
       <h2 id="map-h"><a href={`${base}map/`}>County map</a></h2>
       <ul class="hub-legend">
-        {layerCounts.map((l) => <li><span class="swatch" style={`--c:${l.color};--cd:${l.darkColor}`} aria-hidden="true"></span> {l.label} ({l.n})</li>)}
+        {d.map.legend.map((l) => <li><span class="swatch" style={`--c:${l.color};--cd:${l.darkColor}`} aria-hidden="true"></span> {l.label} ({l.n})</li>)}
       </ul>
       <div id="places-map" class="map map-mini" data-base={base} role="region" aria-label="Map of Madison County places" aria-describedby="mini-map-help"></div>
       <p id="mini-map-help" class="stat-label">Select a dot for its page. Use two fingers or Ctrl and scroll to zoom. <a href={`${base}map/`}>Open the full map</a> to turn layers on and off and see every place as a list.</p>
-      {mainComm.length > 0 && (
-        <p class="hub-communities">Communities: {mainComm.map((c, i) => <>{i > 0 && ' · '}<a href={`${base}map/?community=${c.slug}`}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {communities.length}</a></p>
+      {d.map.communities.length > 0 && (
+        <p class="hub-communities">Communities: {d.map.communities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {d.map.communityCount}</a></p>
       )}
-      <script type="application/json" id="places-geo" set:html={JSON.stringify(geo)} />
-      <script type="application/json" id="places-layers" set:html={JSON.stringify(LAYERS)} />
+      <script type="application/json" id="places-geo" set:html={JSON.stringify(d.map.geo)} />
+      <script type="application/json" id="places-layers" set:html={JSON.stringify(d.map.layers)} />
     </section>
     <section class="hub-block" aria-labelledby="sold-h">
       <h2 id="sold-h"><a href={`${base}sales/`}>What sold</a></h2>
-      {t && <p><span class="stat">{t.count}</span> <span class="stat-label">verified sales, {fmtDate(sales!.meta.data_from)} to {fmtDate(sales!.meta.data_through)}</span></p>}
-      {t && <p>Median price {usd(t.median)}. Filter by price, acreage and year, and see each sale on the map.</p>}
+      {d.sold && <p><span class="stat">{d.sold.count}</span> <span class="stat-label">verified sales, {d.sold.span}</span></p>}
+      {d.sold && <p>Median price {d.sold.median}. Filter by price, acreage and year, and see each sale on the map.</p>}
     </section>
     <section class="hub-block hub-wide" aria-labelledby="market-h">
       <h2 id="market-h"><a href={`${base}market/`}>Housing market</a></h2>
-      {madison && <p><span class="stat">{pct(madison.change_10y?.pct)}</span> <span class="stat-label">typical home value over 10 years</span></p>}
-      {rows.length > 1 && valueRank > 0 && <p>Compared with {rows.length - 1} nearby counties: rank {valueRank} of {rows.length} by typical value{top10y ? ', with the biggest 10-year rise among them' : ''}.</p>}
-      <CompareBars market={market} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
+      {d.market.tenYear !== null && <p><span class="stat">{d.market.tenYear}</span> <span class="stat-label">typical home value over 10 years</span></p>}
+      {d.market.rank && <p>{d.market.rank}</p>}
+      <CompareBars market={d.market.data} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
     </section>
     <section class="hub-block" aria-labelledby="history-h">
       <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
@@ -165,13 +81,13 @@ const hubList = {
     </section>
     <section class="hub-block hub-wide" aria-labelledby="growth-h">
       <h2 id="growth-h"><a href={`${base}growth/`}>Growth and new developments</a></h2>
-      <p class="stat-label">{cases.length} land-use cases and plans from county records, {live} still being decided.</p>
+      <p class="stat-label">{d.growth.cases} land-use cases and plans from county records, {d.growth.live} still being decided.</p>
       <ul class="hub-tracker">
-        {tracker.map((r) => (
+        {d.growth.tracker.map((r) => (
           <li>
-            <a href={`${base}${placePath(r.place)}`}>{r.place.name}</a>
-            <span class={`badge status-${r.place.development!.status}`}>{STATUS_LABEL[r.place.development!.status]}</span>
-            <span class="stat-label">{r.upcoming ? 'Next' : 'Latest'}: {fmtDay(r.date)}, {r.event.replace(/\.$/, '')}</span>
+            <a href={r.href}>{r.name}</a>
+            <span class={`badge status-${r.status}`}>{r.statusLabel}</span>
+            <span class="stat-label">{r.when}: {r.text}</span>
           </li>
         ))}
       </ul>
@@ -185,10 +101,10 @@ const hubList = {
     </section>
     <section class="hub-block hub-wide" aria-labelledby="places-h">
       <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
-      <p class="stat-label">{register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
+      <p class="stat-label">{d.historic.register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
       <ul class="hub-places">
-        {featured.map((p) => (
-          <li><a href={placeHref(p, base)} rel="noopener">{p.name}</a> <span class="stat-label">{TYPE_LABEL[p.type]}{p.era && `, ${p.era}`}</span></li>
+        {d.historic.featured.map((p) => (
+          <li><a href={p.href} rel="noopener">{p.name}</a> <span class="stat-label">{p.kind}</span></li>
         ))}
       </ul>
     </section>

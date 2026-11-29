@@ -1,4 +1,5 @@
-import { fmtDate, normalizeParcelQuery, usd } from '../lib/filters';
+import { fmtDate, usd } from '../lib/figures/format';
+import { normalizeParcelQuery } from '../lib/figures/sales';
 import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 
 interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }

@@ -1,24 +1,13 @@
 ---
 import { render } from 'astro:content';
-import { getPage } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { source, sources } from '../../lib/sources';
 import Provenance from '../../components/Provenance.astro';
-import { load } from '../../lib/data';
-import { share, fmtN, moe, reliability } from '../../lib/census';
-import { decennialRows, change } from '../../lib/history';
+import { blackPopulationData } from '../../lib/pages/history';
+import { getPage } from '../../lib/site/collections';
+import { source, sources } from '../../lib/site/sources';
 
-const dec = load('decennial');
-const census = load('census');
-const rows = dec ? decennialRows(dec.counts) : [];
-const ch = change(rows, 'black');
-const chTotal = change(rows, 'total');
 const base = import.meta.env.BASE_URL;
-const geos = census ? [
-  { label: 'Madison County', g: census.geos.county },
-  { label: 'ZIP 22727 area (ZCTA)', g: census.geos['zcta-22727'] },
-] : [];
-const pct = (n: number) => `${n.toFixed(1)}%`;
+const { decennial: dec, acs } = blackPopulationData();
 const page = await getPage('history/black-population');
 const { Content } = await render(page.entry);
 ---
@@ -30,63 +19,59 @@ const { Content } = await render(page.entry);
 
   <section aria-labelledby="dec-h">
     <h2 id="dec-h">Census counts, 2010 and 2020</h2>
-    {rows.length ? (
+    {dec ? (
       <>
         <p>
-          The census counted {fmtN(rows.at(-1)!.black)} residents who reported their race as Black or African American alone in {rows.at(-1)!.year}, {pct(rows.at(-1)!.pct)} of the county's {fmtN(rows.at(-1)!.total)} people.
-          {ch && chTotal && <> That is {fmtN(Math.abs(ch.diff))} {ch.diff < 0 ? 'fewer' : 'more'} than in {rows[0]!.year} ({ch.pct}%), while the total population {chTotal.diff < 0 ? 'fell' : 'grew'} by {fmtN(Math.abs(chTotal.diff))}.</>}
+          {dec.lead}
+          {dec.change}
         </p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dec-cap">
           <table class="stack">
             <caption id="dec-cap">Decennial census, April 1 counts (not estimates). Race categories are the same in both years.</caption>
             <thead><tr><th scope="col">Census</th><th scope="col" class="num">Total population</th><th scope="col" class="num">Black or African American alone</th><th scope="col" class="num">Share</th><th scope="col" class="num">Black alone, not Hispanic</th><th scope="col" class="num">Share</th></tr></thead>
             <tbody>
-              {rows.map((r) => (
+              {dec.rows.map((r) => (
                 <tr>
                   <th scope="row">{r.year}</th>
-                  <td class="num" data-label="Total population">{fmtN(r.total)}</td>
-                  <td class="num" data-label="Black alone">{fmtN(r.black)}</td>
-                  <td class="num" data-label="Share">{pct(r.pct)}</td>
-                  <td class="num" data-label="Black alone, not Hispanic">{fmtN(r.blackNH)}</td>
-                  <td class="num" data-label="Share">{pct(r.pctNH)}</td>
+                  <td class="num" data-label="Total population">{r.total}</td>
+                  <td class="num" data-label="Black alone">{r.black}</td>
+                  <td class="num" data-label="Share">{r.pct}</td>
+                  <td class="num" data-label="Black alone, not Hispanic">{r.blackNH}</td>
+                  <td class="num" data-label="Share">{r.pctNH}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p class="notice">{dec!.meta.note} People who reported Black together with another race are counted in "two or more races" and are not in these columns, so the 2010 to 2020 drop partly reflects coding, not only people moving away.</p>
-        <Provenance meta={dec!.meta} sourceIds={['decennial']} />
+        <p class="notice">{dec.meta.note} People who reported Black together with another race are counted in "two or more races" and are not in these columns, so the 2010 to 2020 drop partly reflects coding, not only people moving away.</p>
+        <Provenance meta={dec.meta} sourceIds={['decennial']} />
       </>
     ) : <p class="notice">Decennial census counts have not been imported yet.</p>}
   </section>
 
   <section aria-labelledby="acs-h">
     <h2 id="acs-h">Recent estimates: county and ZIP 22727</h2>
-    {census ? (
+    {acs ? (
       <>
         <p>The American Community Survey is a sample, so these are estimates with a 90% margin of error. ZIP 22727 is approximated by its Census ZIP Code Tabulation Area, which covers only part of the county and includes the Town of Madison.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="acs-cap">
           <table class="stack">
-            <caption id="acs-cap">ACS 5-year estimates, {census.meta.period}. Black or African American alone (table B02001).</caption>
+            <caption id="acs-cap">ACS 5-year estimates, {acs.meta.period}. Black or African American alone (table B02001).</caption>
             <thead><tr><th scope="col">Area</th><th scope="col" class="num">Total population</th><th scope="col" class="num">Black alone</th><th scope="col" class="num">Share</th></tr></thead>
             <tbody>
-              {geos.map(({ label, g }) => {
-                const s = share(g.B02001_003, g.B02001_001);
-                const r = reliability(g.B02001_003);
-                return (
-                  <tr>
-                    <th scope="row">{label}</th>
-                    <td class="num" data-label="Total population">{fmtN(g.B02001_001?.e)}<div class="stat-label">{moe(g.B02001_001)}</div></td>
-                    <td class="num" data-label="Black alone">{fmtN(g.B02001_003?.e)}<div class="stat-label">{moe(g.B02001_003)}{r && r !== 'ok' && <> <span class="badge warn">{r}</span></>}</div></td>
-                    <td class="num" data-label="Share">{s.pct !== null ? `${s.pct}%` : '—'}<div class="stat-label">{s.moe !== null ? `± ${s.moe} points` : ''}</div></td>
-                  </tr>
-                );
-              })}
+              {acs.rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  <td class="num" data-label="Total population">{r.total}<div class="stat-label">{r.totalMoe}</div></td>
+                  <td class="num" data-label="Black alone">{r.black}<div class="stat-label">{r.blackMoe}{r.caution && <> <span class="badge warn">{r.caution}</span></>}</div></td>
+                  <td class="num" data-label="Share">{r.share}<div class="stat-label">{r.shareMoe}</div></td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
         <p>Survey estimates and census counts measure different things in different years. Compare the census rows with each other and the survey rows with each other, not across the two tables.</p>
-        <Provenance meta={census.meta} sourceIds={['acs5']} />
+        <Provenance meta={acs.meta} sourceIds={['acs5']} />
       </>
     ) : <p class="notice">Survey estimates have not been imported yet.</p>}
   </section>

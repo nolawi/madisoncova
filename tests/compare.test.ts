@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { compareRows, rankSummary, EXCLUDED_FROM_COMPARE } from '../src/lib/compare';
+import { compareRows, rankSummary, EXCLUDED_FROM_COMPARE } from '../src/lib/figures/compare';
 
 const s = (region: string, p10: number, p5: number, p1: number, v: number) => ({ region, trailing: { latest_value: v, latest_month: '2026-10', change_10y: { pct: p10 }, change_5y: { pct: p5 }, change_1y: { pct: p1 } } });
 const market = { series: { a: s('A County', 82.4, 26.5, 4.2, 400), b: s('B County', 80, 20, 5, 500), c: s('C County', 90, 30, 1, 300) } };

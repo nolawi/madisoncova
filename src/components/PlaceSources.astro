@@ -1,6 +1,7 @@
 ---
-import type { Source } from '../lib/places';
-import { fmtDay } from '../lib/places';
+import { fmtDay } from '../lib/figures/format';
+import type { Source } from '../lib/site/places';
+
 interface Props { sources: Source[]; status?: string }
 const { sources, status } = Astro.props;
 ---

@@ -2,7 +2,7 @@
 // import it; pages call these helpers instead.
 import { getCollection, getEntry } from 'astro:content';
 import { z } from 'astro/zod';
-import { readYaml } from './data/files';
+import { readYaml } from '../data/files';
 import type { Place } from './places';
 
 /** Every place and land-use case, validated by src/content.config.ts, sorted by id. */

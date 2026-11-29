@@ -1,5 +1,5 @@
 // Shared place records (data/published/places.json, built by `python3 -m pipeline.places`).
-import { load } from './data';
+import { load } from '../data';
 import { source } from './sources';
 
 export interface Source { title: string; url: string; accessed: string; reuse: string }
@@ -92,13 +92,6 @@ export function placesGeo(places: Place[], base: string) {
   };
 }
 
-export const fmtDay = (d?: string) => {
-  if (!d) return '';
-  const [y, m, day] = d.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-};
-
-/** schema.org node for a place page. Private places carry no coordinates. */
 /** JSON-LD for a record. `url` is its URL on this site (a case page, or the /places/ entry). */
 export function placeSchema(p: Place, url: string): object {
   const type = p.type === 'church' ? 'Church' : p.type === 'winery' ? 'Winery' : p.type === 'brewery' ? 'Brewery'

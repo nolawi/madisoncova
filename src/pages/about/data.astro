@@ -1,9 +1,9 @@
 ---
+import { fmtDate } from '../../lib/figures/format';
 import { render } from 'astro:content';
-import { getPage } from '../../lib/collections';
+import { getPage } from '../../lib/site/collections';
 import Base from '../../layouts/Base.astro';
 import { load, pipelineConfig, readStatus } from '../../lib/data';
-import { fmtDate } from '../../lib/filters';
 
 const cfg = pipelineConfig();
 const status = readStatus();

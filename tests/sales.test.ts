@@ -1,6 +1,7 @@
+import { fmtDate } from '../src/lib/figures/format';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { apply, DEFAULT_FILTERS, matches, parseFilters, serializeFilters, totals, type Transaction } from '../src/lib/filters';
+import { apply, DEFAULT_FILTERS, matches, parseFilters, serializeFilters, totals, type Transaction } from '../src/lib/figures/sales';
 
 const sales = JSON.parse(fs.readFileSync('data/published/sales.json', 'utf8')) as { meta: any; transactions: Transaction[] };
 const txs = sales.transactions;
@@ -51,7 +52,7 @@ describe('filters', () => {
   });
 });
 
-import { share, reliability } from '../src/lib/census';
+import { share, reliability } from '../src/lib/figures/census';
 describe('census helpers', () => {
   it('computes shares with an MOE', () => {
     const s = share({ e: 5742, m: 595 }, { e: 14044, m: null });
@@ -65,7 +66,6 @@ describe('census helpers', () => {
   });
 });
 
-import { fmtDate } from '../src/lib/filters';
 describe('fmtDate', () => {
   it('handles day, month and year precision', () => {
     expect(fmtDate('2024-12-27')).toBe('Dec 27, 2024');

@@ -1,7 +1,7 @@
 ---
 // Same-index comparison of Madison County with nearby Piedmont counties (Zillow ZHVI, mid-tier, all home types).
 // Page County is left out of the comparison (Shenandoah Valley side of the Blue Ridge); a note says so.
-import { compareRows, rankSummary, EXCLUDED_FROM_COMPARE } from '../lib/compare';
+import { compareRows, rankSummary, EXCLUDED_FROM_COMPARE } from '../lib/figures/compare';
 import CompareBars from './CompareBars.astro';
 interface Props { market: any; focus: string }
 const { market, focus } = Astro.props;

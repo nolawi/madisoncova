@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byDecade, change, decennialRows } from '../src/lib/history';
+import { byDecade, change, decennialRows } from '../src/lib/figures/history';
 
 describe('history helpers', () => {
   const counts = {

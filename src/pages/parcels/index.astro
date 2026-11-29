@@ -1,9 +1,10 @@
 ---
+import { fmtDate } from '../../lib/figures/format';
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import { load } from '../../lib/data';
-import { fmtDate } from '../../lib/filters';
-import { linkText, source, sourceList, sources } from '../../lib/sources';
+
+import { linkText, source, sourceList, sources } from '../../lib/site/sources';
 
 const parcels = load('parcels');
 const flood = load('flood');

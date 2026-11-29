@@ -1,6 +1,6 @@
 // Pure filter/sort logic for the sales table. Shared by the browser script and unit tests.
 
-import type { Transaction } from './data/schemas';
+import type { Transaction } from '../data/schemas';
 
 export type { Transaction };
 
@@ -113,19 +113,3 @@ export function totals(txs: Transaction[]): Totals {
   };
 }
 
-export const usd = (n: number | null): string =>
-  n === null ? '—' : n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-
-export const acres = (n: number | null, complete = true): string =>
-  n === null ? 'Unknown' : `${n.toLocaleString('en-US', { maximumFractionDigits: 3 })}${complete ? '' : ' (partial)'}`;
-
-export function fmtDate(iso: string | null): string {
-  if (!iso) return 'Unknown';
-  const [y, m, d] = iso.split('-').map(Number);
-  if (!y) return 'Unknown';
-  if (!m) return String(y);
-  const opts: Intl.DateTimeFormatOptions = d
-    ? { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }
-    : { year: 'numeric', month: 'long', timeZone: 'UTC' };
-  return new Date(Date.UTC(y, m - 1, d || 1)).toLocaleDateString('en-US', opts);
-}

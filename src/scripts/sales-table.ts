@@ -1,7 +1,5 @@
-import {
-  apply, parseFilters, serializeFilters, totals, usd,
-  type SalesFilters, type SortKey, type Transaction,
-} from '../lib/filters';
+import { usd } from '../lib/figures/format';
+import { apply, parseFilters, serializeFilters, totals, type SalesFilters, type SortKey, type Transaction } from '../lib/figures/sales';
 
 export function initSalesTable(): void {
   const form = document.getElementById('sales-filters') as HTMLFormElement | null;

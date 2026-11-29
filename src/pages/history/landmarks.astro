@@ -1,10 +1,11 @@
 ---
+import { fmtDate } from '../../lib/figures/format';
 import { render } from 'astro:content';
-import { getPage, getPlaces } from '../../lib/collections';
+import { getPage, getPlaces } from '../../lib/site/collections';
 import Base from '../../layouts/Base.astro';
-import { placePath, placeSchema, placesMeta, officialUrl } from '../../lib/places';
-import { fmtDate } from '../../lib/filters';
-import { linkText, sourceList } from '../../lib/sources';
+import { placePath, placeSchema, placesMeta, officialUrl } from '../../lib/site/places';
+
+import { linkText, sourceList } from '../../lib/site/sources';
 const base = import.meta.env.BASE_URL;
 const sites = (await getPlaces()).filter((p) => p.collections.includes('county-landmarks')).sort((a, b) => (a.era ?? '').localeCompare(b.era ?? ''));
 const meta = placesMeta()['county-landmarks'];

@@ -1,4 +1,4 @@
-import type { Transaction } from '../lib/filters';
+import type { Transaction } from '../lib/figures/sales';
 import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 
 export async function initSalesMap(): Promise<void> {

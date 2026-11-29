@@ -1,5 +1,6 @@
 ---
-import { ROWS, fmtN, fmtUSD, moe, reliability, type Geo } from '../lib/census';
+import { fmtN, usd } from '../lib/figures/format';
+import { ROWS, moe, reliability, type Geo } from '../lib/figures/census';
 interface Props { geos: { key: string; label: string; data: Geo }[]; meta: any }
 const { geos, meta } = Astro.props;
 ---
@@ -8,14 +9,14 @@ const { geos, meta } = Astro.props;
     <caption id="acs-cap">ACS 5-year estimates, {meta.period} (vintage {meta.vintage}). Estimates ± 90% margin of error. Survey estimates, not counts.</caption>
     <thead><tr><th scope="col">Measure</th>{geos.map((g) => <th scope="col" class="num">{g.label}</th>)}</tr></thead>
     <tbody>
-      {ROWS.map(([v, label, usd]) => (
+      {ROWS.map(([v, label, money]) => (
         <tr>
           <th scope="row">{label}</th>
           {geos.map((g) => {
             const c = g.data[v];
             const r = reliability(c);
-            const val = v === 'B25035_001' ? String(c?.e ?? '—') : usd ? fmtUSD(c?.e) : fmtN(c?.e);
-            return <td class="num" data-label={g.label}>{val}<div class="stat-label">{moe(c, usd)}{r && r !== 'ok' && <> <span class="badge warn">{r}</span></>}</div></td>;
+            const val = v === 'B25035_001' ? String(c?.e ?? '—') : money ? usd(c?.e) : fmtN(c?.e);
+            return <td class="num" data-label={g.label}>{val}<div class="stat-label">{moe(c, money)}{r && r !== 'ok' && <> <span class="badge warn">{r}</span></>}</div></td>;
           })}
         </tr>
       ))}

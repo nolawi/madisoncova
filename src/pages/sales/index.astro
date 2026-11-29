@@ -1,33 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { sources } from '../../lib/sources';
 import Provenance from '../../components/Provenance.astro';
 import SalesMap from '../../components/SalesMap.astro';
-import { load } from '../../lib/data';
-import { parcelLinks } from '../../lib/parcel-links';
-import { apply, DEFAULT_FILTERS, totals, usd, acres, fmtDate } from '../../lib/filters';
+import { salesData } from '../../lib/pages/sales';
+import { sources } from '../../lib/site/sources';
 
-const sales = load('sales');
-const txs = sales ? apply(sales.transactions, DEFAULT_FILTERS) : [];
-const t = totals(txs);
-const years = [...new Set(txs.map((x) => x.year).filter(Boolean))].sort() as number[];
-const byYear: Record<string, number> = sales?.meta.summary.transactions_by_year ?? {};
-const FLAG_TEXT: Record<string, string> = {
-  missing_instrument: 'No instrument number: grouping uncertain',
-  price_mismatch: 'Parcel rows list different prices',
-  date_mismatch: 'Parcel rows list different dates',
-  invalid_date: 'Date could not be read',
-  instrument_year_differs: 'Recorded in a different year than the sale date',
-  duplicate_parcel: 'Duplicate parcel row removed',
-  acreage_incomplete: 'Some parcels have no acreage',
-  missing_price: 'Price missing',
-};
-const title = 'What sold in Madison County, Virginia? Verified home and land sales';
-const desc = sales
-  ? `Search ${t.count} verified sales in Madison County, Virginia from ${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}: price, date, acreage and parcel ID, from county reassessment records.`
-  : 'Verified home and land sales in Madison County, Virginia from county reassessment records.';
+const { sales, span, totals: t, years, perYear, description, rows } = salesData(import.meta.env.BASE_URL);
 ---
-<Base title={title} description={desc}
+<Base title="What sold in Madison County, Virginia? Verified home and land sales" description={description}
   datasets={[{ name: 'Verified home and land sales, Madison County, Virginia', description: 'Arm\'s-length sales verified by the county for reassessment, grouped by deed instrument, with price, date, acreage and parcel IDs.', basedOn: sources('salesData', 'vgin'), temporalCoverage: sales ? `${sales.meta.data_from}/${sales.meta.data_through}` : undefined }]}
   related={[['parcels/', 'Look up a parcel and its flood zone'], ['market/', 'County housing market'], ['zip/22727/', 'ZIP 22727 home values']]}>
   <h1>What sold in Madison County, Virginia?</h1>
@@ -40,7 +20,7 @@ const desc = sales
     <>
       <p class="notice">
         <strong>Coverage:</strong> {sales.meta.coverage_note} Sales per year in this file:{' '}
-        {Object.entries(byYear).map(([y, n]) => `${y}: ${n}`).join(', ')}.
+        {perYear}.
         These are recorded sale prices, not assessed values or asking prices. Land-use type is not in this file, so
         vacant-land filters and land-only price per acre are not offered.
       </p>
@@ -64,13 +44,13 @@ const desc = sales
       <div class="summary-bar" id="sales-summary" aria-live="polite">
         <span><strong data-k="count">{t.count}</strong> sales</span>
         <span><strong data-k="parcels">{t.parcels}</strong> parcels</span>
-        <span>Total <strong data-k="total">{usd(t.total)}</strong></span>
-        <span>Median <strong data-k="median">{usd(t.median)}</strong></span>
+        <span>Total <strong data-k="total">{t.total}</strong></span>
+        <span>Median <strong data-k="median">{t.median}</strong></span>
       </div>
 
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sales-caption">
         <table class="stack" id="sales-table">
-          <caption id="sales-caption">Verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}. Source: Madison County reassessment. Select a column heading to sort.</caption>
+          <caption id="sales-caption">Verified sales, {span}. Source: Madison County reassessment. Select a column heading to sort.</caption>
           <thead>
             <tr>
               <th scope="col" data-sort="date" aria-sort="descending"><button type="button" class="sort">Sale date</button></th>
@@ -83,15 +63,15 @@ const desc = sales
             </tr>
           </thead>
           <tbody>
-            {txs.map((x) => (
+            {rows.map((x) => (
               <tr data-id={x.id}>
-                <td data-label="Sale date">{fmtDate(x.date)}</td>
-                <td data-label="Price" class="num">{usd(x.price)}</td>
-                <td data-label="Acres" class="num">{acres(x.total_acreage, x.acreage_complete)}</td>
-                <td data-label="Parcels" class="num">{x.parcel_count}</td>
-                <td data-label="Parcel IDs"><ul class="parcel-list">{x.parcels.map((p) => <li><a href={parcelLinks(p.map_id)}>{p.map_id}</a>{x.parcel_count > 1 && p.acreage !== null && <span class="stat-label"> · {p.acreage} ac</span>}</li>)}</ul></td>
-                <td data-label="Instrument">{x.instrument ? `${x.instrument.year} #${x.instrument.number}` : <span class="badge warn">none</span>}</td>
-                <td data-label="Notes">{x.flags.map((f) => <span class={`badge ${f === 'acreage_incomplete' ? '' : 'warn'}`}>{FLAG_TEXT[f] ?? f}</span>)}</td>
+                <td data-label="Sale date">{x.date}</td>
+                <td data-label="Price" class="num">{x.price}</td>
+                <td data-label="Acres" class="num">{x.acres}</td>
+                <td data-label="Parcels" class="num">{x.count}</td>
+                <td data-label="Parcel IDs"><ul class="parcel-list">{x.parcels.map((p) => <li><a href={p.href}>{p.id}</a>{p.acres !== null && <span class="stat-label"> · {p.acres} ac</span>}</li>)}</ul></td>
+                <td data-label="Instrument">{x.instrument ?? <span class="badge warn">none</span>}</td>
+                <td data-label="Notes">{x.flags.map((f) => <span class={`badge ${f.warn ? 'warn' : ''}`}>{f.text}</span>)}</td>
               </tr>
             ))}
           </tbody>

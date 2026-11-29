@@ -1,5 +1,5 @@
 // Helpers for the growth and developments pages.
-import type { Place } from './places';
+import type { Place } from '../site/places';
 
 export const STATUS_LABEL: Record<string, string> = {
   proposed: 'Proposed', 'under-review': 'Under review', approved: 'Approved', denied: 'Denied', withdrawn: 'Withdrawn',

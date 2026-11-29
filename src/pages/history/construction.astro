@@ -1,48 +1,34 @@
 ---
-import { getPage } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { sources } from '../../lib/sources';
 import Provenance from '../../components/Provenance.astro';
-import { load } from '../../lib/data';
-import { byDecade, type PermitYear } from '../../lib/history';
-const p = load('permits');
-const years: PermitYear[] = p?.years ?? [];
-const dec = byDecade(years);
-const imputed = years.filter((y) => y.imputed).map((y) => y.year);
-const max = Math.max(1, ...years.map((y) => y.units_total));
-const W = 900, H = 260, L = 44, B = 28, T = 10;
-const bw = years.length ? (W - L) / years.length : 0;
+import { constructionData } from '../../lib/pages/history';
+import { getPage } from '../../lib/site/collections';
+import { sources } from '../../lib/site/sources';
+
 const base = import.meta.env.BASE_URL;
-const peak = years.reduce<PermitYear | null>((a, y) => (!a || y.units_total > a.units_total ? y : a), null);
-const low = years.reduce<PermitYear | null>((a, y) => (!a || y.units_total < a.units_total ? y : a), null);
+const d = constructionData();
 const page = await getPage('history/construction');
 ---
 <Base title={page.data.title} description={page.data.description}
   datasets={[{ name: 'New housing units authorized by building permits, Madison County, Virginia, 2000 onward', description: 'Annual housing units authorized by building permits, by structure type, with imputed years flagged.', basedOn: sources('bps') }]}
   related={page.related}>
   <h1>{page.data.heading}</h1>
-  {years.length ? (
+  {d ? (
     <>
       <p class="lede">
-        Building permits authorized {years.reduce((s, y) => s + y.units_total, 0).toLocaleString('en-US')} new homes from {years[0]!.year} to {years.at(-1)!.year}.
-        The peak was {peak!.units_total} in {peak!.year}; the low was {low!.units_total} in {low!.year}, after the 2008 housing crash. Nearly all are single-family houses.
+        Building permits authorized {d.total} new homes from {d.first} to {d.last}.
+        The peak was {d.peak.units_total} in {d.peak.year}; the low was {d.low.units_total} in {d.low.year}, after the 2008 housing crash. Nearly all are single-family houses.
       </p>
       <figure>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="bps-title" class="chart">
-          <title id="bps-title">Bar chart of new housing units authorized per year, {years[0]!.year} to {years.at(-1)!.year}. The table below lists every value.</title>
-          {[0, 0.5, 1].map((f) => {
-            const y = T + (1 - f) * (H - T - B);
-            return <g><line x1={L} x2={W} y1={y} y2={y} stroke="currentColor" stroke-opacity="0.15" /><text x={L - 6} y={y + 4} text-anchor="end" font-size="12" fill="currentColor">{Math.round(max * f)}</text></g>;
-          })}
-          {years.map((y, i) => {
-            const h = (y.units_total / max) * (H - T - B);
-            return (
-              <g>
-                <rect x={L + i * bw + 2} y={H - B - h} width={bw - 4} height={h} fill={y.imputed ? 'none' : '#2f6f4e'} stroke="#2f6f4e" stroke-dasharray={y.imputed ? '3 2' : undefined}><title>{y.year}: {y.units_total} units{y.imputed ? ' (imputed)' : ''}</title></rect>
-                {y.year % 5 === 0 && <text x={L + i * bw + bw / 2} y={H - 8} text-anchor="middle" font-size="12" fill="currentColor">{y.year}</text>}
-              </g>
-            );
-          })}
+        <svg viewBox={d.chart.viewBox} role="img" aria-labelledby="bps-title" class="chart">
+          <title id="bps-title">Bar chart of new housing units authorized per year, {d.first} to {d.last}. The table below lists every value.</title>
+          {d.chart.grid.map((g) => <g><line x1={g.x1} x2={g.x2} y1={g.y} y2={g.y} stroke="currentColor" stroke-opacity="0.15" /><text x={g.labelX} y={g.y + 4} text-anchor="end" font-size="12" fill="currentColor">{g.label}</text></g>)}
+          {d.chart.bars.map((b) => (
+            <g>
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.imputed ? 'none' : '#2f6f4e'} stroke="#2f6f4e" stroke-dasharray={b.imputed ? '3 2' : undefined}><title>{b.title}</title></rect>
+              {b.tick && <text x={b.tick.x} y={b.tick.y} text-anchor="middle" font-size="12" fill="currentColor">{b.tick.label}</text>}
+            </g>
+          ))}
         </svg>
         <figcaption class="stat-label">Units authorized per year. Dashed outline = year imputed by the Census Bureau because the county did not report.</figcaption>
       </figure>
@@ -52,8 +38,8 @@ const page = await getPage('history/construction');
         <table class="stack">
           <caption id="dec-cap">New housing units authorized, totals and yearly average by decade</caption>
           <thead><tr><th scope="col">Decade</th><th scope="col" class="num">Years in data</th><th scope="col" class="num">Units</th><th scope="col" class="num">Average per year</th></tr></thead>
-          <tbody>{dec.map((d) => (
-            <tr><th scope="row">{d.decade}</th><td class="num" data-label="Years">{d.years}{d.imputed ? ` (${d.imputed} imputed)` : ''}</td><td class="num" data-label="Units">{d.units.toLocaleString('en-US')}</td><td class="num" data-label="Average">{d.avg}</td></tr>
+          <tbody>{d.decades.map((x) => (
+            <tr><th scope="row">{x.decade}</th><td class="num" data-label="Years">{x.yearsText}</td><td class="num" data-label="Units">{x.unitsText}</td><td class="num" data-label="Average">{x.avg}</td></tr>
           ))}</tbody>
         </table>
       </div>
@@ -63,17 +49,17 @@ const page = await getPage('history/construction');
         <table class="stack">
           <caption id="yr-cap">New privately owned housing units authorized by building permits</caption>
           <thead><tr><th scope="col">Year</th><th scope="col" class="num">All units</th><th scope="col" class="num">Single-family</th><th scope="col">Reporting</th></tr></thead>
-          <tbody>{[...years].reverse().map((y) => (
+          <tbody>{d.newestFirst.map((y) => (
             <tr><th scope="row">{y.year}</th><td class="num" data-label="All units">{y.units_total}</td><td class="num" data-label="Single-family">{y.units_1}</td><td data-label="Reporting">{y.imputed ? <span class="badge warn">imputed</span> : 'reported'}</td></tr>
           ))}</tbody>
         </table>
       </div>
       <ul>
         <li>Permits are authorizations, not completed homes. Some permitted homes are built later or never.</li>
-        <li>Coverage: the county reported in {years.length - imputed.length} of {years.length} years{imputed.length ? `; ${imputed.join(' and ')} were imputed by the Census Bureau` : ''}.</li>
+        <li>Coverage: {d.coverage}.</li>
         <li>Counts cover the whole county, including the Town of Madison. Manufactured (mobile) homes are not counted by this survey.</li>
       </ul>
-      <Provenance meta={p!.meta} sourceIds={['census_bps']} />
+      <Provenance meta={d.meta} sourceIds={['census_bps']} />
     </>
   ) : <p class="notice">Building permit data has not been imported yet.</p>}
   <p><a href={`${base}history/`}>More on Madison County history and growth</a></p>

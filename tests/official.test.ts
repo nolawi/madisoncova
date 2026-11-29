@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SECTIONS, sourcesFor } from '../src/lib/sections';
+import { SECTIONS, sourcesFor } from '../src/lib/site/sections';
 
 describe('official sources', () => {
   const paths = ['', ...SECTIONS.map((s) => s.path)];

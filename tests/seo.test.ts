@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crumbsFor, fullTitle, graphFor } from '../src/lib/seo';
+import { crumbsFor, fullTitle, graphFor } from '../src/lib/site/seo';
 
 describe('seo helpers', () => {
   it('builds breadcrumbs from known page paths only', () => {
@@ -22,7 +22,7 @@ describe('seo helpers', () => {
 
 describe('section images', () => {
   it('maps each section to its own image and falls back to the default', async () => {
-    const { imageFor, SECTION_IMAGES, DEFAULT_IMAGE } = await import('../src/lib/seo');
+    const { imageFor, SECTION_IMAGES, DEFAULT_IMAGE } = await import('../src/lib/site/seo');
     const fs = await import('node:fs');
     expect(imageFor('growth/fishback-road-neighborhood/')[0]).toBe('og/growth.png');
     expect(imageFor('zip/22727/')[0]).toBe('og/zip.png');

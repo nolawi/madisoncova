@@ -1,25 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { sources } from '../../lib/sources';
-import MarketPanel from '../../components/MarketPanel.astro';
 import CensusTable from '../../components/CensusTable.astro';
 import ListingLinks from '../../components/ListingLinks.astro';
+import MarketPanel from '../../components/MarketPanel.astro';
 import Provenance from '../../components/Provenance.astro';
-import { load, pipelineConfig } from '../../lib/data';
-import { share } from '../../lib/census';
+import { zipData, zipPaths } from '../../lib/pages/zip';
+import { sources } from '../../lib/site/sources';
 
-export function getStaticPaths() {
-  return pipelineConfig().county.zips.map((zip) => ({ params: { zip } }));
-}
+export const getStaticPaths = zipPaths;
 const { zip } = Astro.params as { zip: string };
-const market = load('market_zip');
-const census = load('census');
-const series = market?.series?.[zip] ?? null;
-const zcta = census?.geos?.[`zcta-${zip}`];
-const county = census?.geos?.county;
-const popShare = zcta && county ? share(zcta.B01003_001, county.B01003_001) : null;
+const { market, census, zcta, county, series, popShare } = zipData(zip);
 const base = import.meta.env.BASE_URL;
-const place = `ZIP ${zip} (Madison, Virginia)`;
 ---
 <Base title={`ZIP ${zip} Madison, Virginia: home values and Census data`} description={`Home value trend and Census estimates for ZIP ${zip} (Madison, Virginia), with how the ZIP differs from Madison County and the Town of Madison.`}
   datasets={[{ name: `ZIP ${zip} (Madison, Virginia) home values and Census estimates`, description: `Monthly home value index and American Community Survey estimates for ZIP ${zip} and its Census ZCTA.`, basedOn: sources('zillow', 'acs'), spatial: 'zip' }]}
@@ -36,7 +27,7 @@ const place = `ZIP ${zip} (Madison, Virginia)`;
       <li><strong>The Town of Madison</strong> is the small incorporated county seat inside this ZIP; town-only figures are not shown here.</li>
     </ul>
   </section>
-  <MarketPanel id="zhvi-zip" series={series} meta={market?.meta} sourceId="zillow_zhvi_zip" place={place} />
+  <MarketPanel id="zhvi-zip" series={series} meta={market?.meta} sourceId="zillow_zhvi_zip" place={`ZIP ${zip} (Madison, Virginia)`} />
   <section aria-labelledby="sales-zip-h">
     <h2 id="sales-zip-h">Recorded sales in this ZIP</h2>
     <p class="notice"><span class="badge warn">Coverage: not available</span> The county's verified sales file lists parcel IDs but no ZIP or address, so sales are not split by ZIP. See <a href={`${base}sales/`}>all county sales</a>.</p>
@@ -45,8 +36,8 @@ const place = `ZIP ${zip} (Madison, Virginia)`;
     <h2 id="census-zip-h">Population and housing (Census estimates)</h2>
     {zcta && county ? (
       <>
-        <CensusTable meta={census.meta} geos={[{ key: 'zcta', label: `ZCTA ${zip}`, data: zcta }, { key: 'county', label: 'Madison County', data: county }]} />
-        <Provenance meta={census.meta} sourceIds={['acs5']} />
+        <CensusTable meta={census!.meta} geos={[{ key: 'zcta', label: `ZCTA ${zip}`, data: zcta }, { key: 'county', label: 'Madison County', data: county }]} />
+        <Provenance meta={census!.meta} sourceIds={['acs5']} />
       </>
     ) : <p class="notice"><span class="badge warn">Coverage: not available</span> No Census estimates are imported for ZCTA {zip}.</p>}
   </section>

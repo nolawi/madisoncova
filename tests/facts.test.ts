@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { resolveFacts, type FactEntry } from '../src/lib/facts';
-import { allPlaces } from '../src/lib/places';
+import { resolveFacts, type FactEntry } from '../src/lib/site/facts';
+import { allPlaces } from '../src/lib/site/places';
 
 const entries: FactEntry[] = parse(fs.readFileSync('src/content/facts.yaml', 'utf8'));
 

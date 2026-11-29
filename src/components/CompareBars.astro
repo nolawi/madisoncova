@@ -1,7 +1,7 @@
 ---
 // Bar panels comparing the focus county with nearby counties by % change in the Zillow Home Value Index.
 // Used on the market page and on the homepage hub. Page County is excluded (see lib/compare.ts).
-import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/compare';
+import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/figures/compare';
 interface Props { market: any; focus: string; periods?: ('change_10y' | 'change_5y' | 'change_1y')[] }
 const { market, focus, periods: want = ['change_10y', 'change_5y', 'change_1y'] } = Astro.props;
 const rows = compareRows(market, EXCLUDED_FROM_COMPARE);

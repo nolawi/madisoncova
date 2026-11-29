@@ -1,23 +1,11 @@
 ---
-import { load } from '../lib/data';
-import { subset, MAP_MIN_JOIN_RATE } from '../lib/geo';
+import { salesMapData } from '../lib/pages/sales';
 
-const sales = load('sales');
-const parcels = load('parcels');
-const join = parcels?.meta.sales_join;
-const ok = !!(sales && join && join.rate >= MAP_MIN_JOIN_RATE);
-let geo = null;
-if (ok) {
-  const owner = new Map<string, string>();
-  for (const t of sales!.transactions) for (const p of t.parcels) owner.set(p.map_id, t.id);
-  geo = subset(new Set(owner.keys()));
-  for (const f of geo.features) f.properties.tx = owner.get(f.properties.id);
-}
-const unmatched = parcels?.meta.sales_unmatched ?? [];
+const { geo, join, unmatched, attribution } = salesMapData();
 ---
 <section aria-labelledby="sales-map-h">
   <h2 id="sales-map-h">Map of sold parcels</h2>
-  {ok ? (
+  {geo && join ? (
     <>
       <p>
         {join.matched} of {join.parcels} sold parcels matched a Virginia parcel boundary ({Math.round(join.rate * 100)}%).
@@ -27,7 +15,7 @@ const unmatched = parcels?.meta.sales_unmatched ?? [];
       <div id="sales-map" data-base={import.meta.env.BASE_URL} class="map" role="region" aria-label="Map of Madison County parcels in the filtered sales list" aria-describedby="sales-map-help"></div>
       <p id="sales-map-help" class="stat-label">Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Every parcel on the map is also listed in the sales table.</p>
       <script type="application/json" id="sales-geo" set:html={JSON.stringify(geo)} />
-      <p class="provenance">{parcels!.meta.attribution} Base map: OpenStreetMap contributors via OpenFreeMap, or USGS The National Map (topographic); county line, park boundary, roads, streams and place names from Census TIGER/Line and USGS GNIS.</p>
+      <p class="provenance">{attribution} Base map: OpenStreetMap contributors via OpenFreeMap, or USGS The National Map (topographic); county line, park boundary, roads, streams and place names from Census TIGER/Line and USGS GNIS.</p>
     </>
   ) : (
     <p class="notice">The map is hidden because too few sale parcels matched a parcel boundary to draw it reliably. Every sale remains in the table.</p>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts, FEATURED_PLACES } from '../src/lib/hub';
-import { allPlaces } from '../src/lib/places';
+import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts, FEATURED_PLACES } from '../src/lib/figures/hub';
+import { allPlaces } from '../src/lib/site/places';
 
 const dev = (id: string, status: string, steps: [string, string][], scope?: 'countywide') => ({
   id, name: id, type: 'development', access: 'public', location: { precision: 'withheld' }, summary: '', collections: [], sources: [], status: 'verified',

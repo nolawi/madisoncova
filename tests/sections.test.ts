@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { parseRegistry, REGISTRY, SECTIONS, sectionFor, sourcesFor, TEST_PAGES } from '../src/lib/sections';
+import { parseRegistry, REGISTRY, SECTIONS, sectionFor, sourcesFor, TEST_PAGES } from '../src/lib/site/sections';
 
 const base = fs.readFileSync('src/content/sections.yaml', 'utf8');
 

@@ -1,6 +1,6 @@
 // Loads and checks src/content/sources.yaml: every official source and outside link the site shows, by key.
 import { z } from 'astro/zod';
-import { checkYaml, readYaml } from './data/files';
+import { checkYaml, readYaml } from '../data/files';
 
 const Key = z.string().regex(/^[a-z][A-Za-z0-9]*$/, 'a camelCase key');
 const Source = z.object({

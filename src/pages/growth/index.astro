@@ -1,24 +1,16 @@
 ---
-import { source } from '../../lib/sources';
-import { getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { placePath, fmtDay } from '../../lib/places';
-import { STATUS_LABEL, sortCases } from '../../lib/growth';
+import { growthData } from '../../lib/pages/places';
+import { getPlaces } from '../../lib/site/collections';
+import { source } from '../../lib/site/sources';
+
 const base = import.meta.env.BASE_URL;
-const cases = sortCases((await getPlaces()).filter((p) => p.type === 'development'));
-const site = cases.filter((p) => p.development?.scope !== 'countywide');
-const rules = cases.filter((p) => p.development?.scope === 'countywide');
-const homes = site.filter((p) => p.development?.status === 'proposed').reduce((s, p) => s + (p.development?.units ?? 0), 0);
-const checked = cases.map((p) => p.development!.last_checked).sort().at(-1);
-const listSchema = {
-  '@type': 'ItemList', name: 'Growth and land-use cases in Madison County, Virginia',
-  itemListElement: cases.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: new URL(`${base}${placePath(p)}`, Astro.site).toString() })),
-};
+const d = growthData(await getPlaces(), base, Astro.site);
 ---
-<Base schema={[listSchema]} title="Growth and new developments in Madison County, Virginia" description="Rezonings, new neighborhoods, businesses, event venues, parks and zoning changes in Madison County, Virginia, from county Board and Planning Commission records."
+<Base schema={[d.schema]} title="Growth and new developments in Madison County, Virginia" description="Rezonings, new neighborhoods, businesses, event venues, parks and zoning changes in Madison County, Virginia, from county Board and Planning Commission records."
   related={[['map/', 'Map of developments and places'], ['history/construction/', 'New homes built since 2000'], ['market/', 'Housing market']]}>
   <h1>Growth and new developments in Madison County, Virginia</h1>
-  <p class="lede">What is being proposed, approved and built, taken from the county's own agendas and minutes since 2024. {homes > 0 && <>The largest live proposal would add {homes} homes near the Town of Madison.</>} Proposed does not mean approved, and approved does not mean built.</p>
+  <p class="lede">What is being proposed, approved and built, taken from the county's own agendas and minutes since 2024. {d.homes > 0 && <>The largest live proposal would add {d.homes} homes near the Town of Madison.</>} Proposed does not mean approved, and approved does not mean built.</p>
   <p><a href={`${base}map/`}>See these cases on the map</a> (turn on "Developments").</p>
   <section aria-labelledby="sites-h">
     <h2 id="sites-h">Projects and land-use cases</h2>
@@ -27,11 +19,11 @@ const listSchema = {
         <caption id="sites-cap">Cases by status, most active first</caption>
         <thead><tr><th scope="col">Project</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Latest county record</th></tr></thead>
         <tbody>
-          {site.map((p) => { const last = p.development!.timeline?.at(-1); return (
-            <tr><th scope="row"><a href={`${base}${placePath(p)}`}>{p.name}</a></th><td data-label="Type">{p.development!.kind}</td>
-              <td data-label="Status"><span class={`badge status-${p.development!.status}`}>{STATUS_LABEL[p.development!.status]}</span></td>
-              <td data-label="Latest record">{last ? <>{fmtDay(last.date)}: {last.event}</> : '—'}</td></tr>
-          ); })}
+          {d.site.map((p) => (
+            <tr><th scope="row"><a href={p.href}>{p.name}</a></th><td data-label="Type">{p.kind}</td>
+              <td data-label="Status"><span class={`badge status-${p.status}`}>{p.statusLabel}</span></td>
+              <td data-label="Latest record">{p.latest ?? '—'}</td></tr>
+          ))}
         </tbody>
       </table>
     </div>
@@ -39,12 +31,12 @@ const listSchema = {
   <section aria-labelledby="rules-h">
     <h2 id="rules-h">Countywide plans and rule changes</h2>
     <ul class="cards">
-      {rules.map((p) => <li class="card"><h3><a href={`${base}${placePath(p)}`}>{p.name}</a></h3><p class="stat-label">{STATUS_LABEL[p.development!.status]}{p.development!.case && ` · ${p.development!.case}`}</p><p>{p.summary}</p></li>)}
+      {d.rules.map((p) => <li class="card"><h3><a href={p.href}>{p.name}</a></h3><p class="stat-label">{p.statusLabel}{p.case && ` · ${p.case}`}</p><p>{p.summary}</p></li>)}
     </ul>
   </section>
   <section aria-labelledby="how-h">
     <h2 id="how-h">How this list is kept</h2>
     <p>Every case comes from a county document: Board of Supervisors, Planning Commission and Preliminary Development Review Committee agenda packets, which include staff reports and the minutes of earlier meetings. Dates are the date of the county document that records each step, so a vote can be a few days or weeks earlier. News stories are used only as leads. Business and public applicants are named; private individuals are not, and small cases such as home occupations are left out.</p>
-    <p>A weekly check of the county's agenda feeds flags new land-use items for review. Last full review: {fmtDay(checked)}. To follow a case yourself, see the <a href={source('agenda').url} rel="noopener">county Agenda Center</a>.</p>
+    <p>A weekly check of the county's agenda feeds flags new land-use items for review. Last full review: {d.checked}. To follow a case yourself, see the <a href={source('agenda').url} rel="noopener">county Agenda Center</a>.</p>
   </section>
 </Base>

@@ -3,7 +3,7 @@
 // Adding an article means adding a Markdown file; no new page code. See docs/CONTENT.md.
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getPagesIn } from '../../lib/collections';
+import { getPagesIn } from '../../lib/site/collections';
 
 export async function getStaticPaths() {
   return (await getPagesIn('history/')).filter((e) => e.data.article)

@@ -1,25 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { sources } from '../../lib/sources';
-import MarketPanel from '../../components/MarketPanel.astro';
-import ClosedCounts from '../../components/ClosedCounts.astro';
 import CensusTable from '../../components/CensusTable.astro';
+import ClosedCounts from '../../components/ClosedCounts.astro';
 import ListingLinks from '../../components/ListingLinks.astro';
-import RegionalCompare from '../../components/RegionalCompare.astro';
+import MarketPanel from '../../components/MarketPanel.astro';
 import Provenance from '../../components/Provenance.astro';
-import { load } from '../../lib/data';
-import { compareRows } from '../../lib/compare';
-import { COMPARE, taxRows, metroRows } from '../../lib/pitch';
-import { usd } from '../../lib/filters';
+import RegionalCompare from '../../components/RegionalCompare.astro';
+import { marketData } from '../../lib/pages/market';
+import { sources } from '../../lib/site/sources';
 
-const market = load('market_county');
-const census = load('census');
-const series = market?.series?.['51-113'] ?? null;
 const base = import.meta.env.BASE_URL;
-const taxes = taxRows(COMPARE.tax.rates, compareRows(market));
-const metroData = load('market_metro');
-const metros = series?.trailing?.latest_value ? metroRows(metroData, series.trailing.latest_value) : [];
-const ym = (m?: string) => (m ? new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
+const { market, series, census, month, metros, tax } = marketData();
 ---
 <Base title="Madison County, Virginia housing market: home values, sales and Census data" description="Madison County, Virginia housing market: home value trend with 1 to 10 year changes, verified sales by quarter, and Census housing and population estimates."
   datasets={[{ name: 'Madison County, Virginia housing market indicators', description: 'Monthly home value index, closed sales per quarter and Census population and housing estimates for Madison County, Virginia.', basedOn: sources('zillow', 'salesData', 'acs') }]}
@@ -30,30 +21,30 @@ const ym = (m?: string) => (m ? new Date(`${m}-01T00:00:00Z`).toLocaleDateString
   <RegionalCompare market={market} focus="51-113" />
   <section aria-labelledby="metro-h">
     <h2 id="metro-h">Compared with nearby metro areas</h2>
-    {metros.length ? (
+    {metros?.rows.length ? (
       <>
-        <p>Madison County's typical home value against the metro areas many buyers come from. Same Zillow index, {ym(series?.trailing?.latest_month)}.</p>
+        <p>Madison County's typical home value against the metro areas many buyers come from. Same Zillow index, {month}.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Metro comparison table"><table>
           <thead><tr><th scope="col">Area</th><th scope="col">Typical home value</th><th scope="col">Difference from Madison County</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Madison County</th><td>{usd(series!.trailing!.latest_value)}</td><td>—</td></tr>
-            {metros.map((m) => <tr><th scope="row">{m.name}</th><td>{usd(m.value)}</td><td>{m.diff >= 0 ? `${usd(m.diff)} more` : `${usd(-m.diff)} less`}</td></tr>)}
+            <tr><th scope="row">Madison County</th><td>{metros.county}</td><td>—</td></tr>
+            {metros.rows.map((m) => <tr><th scope="row">{m.name}</th><td>{m.value}</td><td>{m.diff}</td></tr>)}
           </tbody>
         </table></div>
-        <p class="provenance">{metroData!.meta.attribution} Metro areas are Census-defined metropolitan areas.</p>
+        <p class="provenance">{metros.attribution} Metro areas are Census-defined metropolitan areas.</p>
       </>
     ) : <p class="notice">Metro home values have not been imported yet.</p>}
   </section>
   <section aria-labelledby="tax-h">
-    <h2 id="tax-h">Real estate tax, {COMPARE.tax.year}</h2>
+    <h2 id="tax-h">Real estate tax, {tax.year}</h2>
     <p>County real estate tax rates per $100 of assessed value, lowest first, with the yearly county tax on each county's typical home value. Bills depend on the assessed value and any relief programs; towns add their own levy.</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Real estate tax by county table"><table>
       <thead><tr><th scope="col">County</th><th scope="col">Rate per $100</th><th scope="col">Typical home value</th><th scope="col">County tax a year on it</th></tr></thead>
       <tbody>
-        {taxes.map((t) => <tr class={t.k === '51-113' ? 'is-focus' : undefined}><th scope="row">{t.name}</th><td>{`$${t.rate.toFixed(3)}`}</td><td>{t.value ? usd(t.value) : '—'}</td><td>{t.bill ? usd(t.bill) : '—'}</td></tr>)}
+        {tax.rows.map((t) => <tr class={t.focus ? 'is-focus' : undefined}><th scope="row">{t.name}</th><td>{t.rate}</td><td>{t.value}</td><td>{t.bill}</td></tr>)}
       </tbody>
     </table></div>
-    <p class="provenance">Source: <a href={COMPARE.tax.source.url} rel="noopener">{COMPARE.tax.source.name}</a> (nominal rates). Typical home values: Zillow, {ym(series?.trailing?.latest_month)}.</p>
+    <p class="provenance">Source: <a href={tax.source.url} rel="noopener">{tax.source.name}</a> (nominal rates). Typical home values: Zillow, {month}.</p>
   </section>
   <ClosedCounts />
   <section aria-labelledby="census-h">

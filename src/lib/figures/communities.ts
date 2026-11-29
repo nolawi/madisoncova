@@ -1,6 +1,6 @@
 // Named communities from data/published/communities.json (USGS GNIS populated places, refreshed by the pipeline).
 // Shown on /map/ and the homepage; no community has its own page (docs/CONTENT.md).
-import type { Place } from './places';
+import type { Place } from '../site/places';
 
 interface Community { name: string; lat: number; lon: number; gnis_id?: number; quad?: string; class?: string }
 interface CommunityRow extends Community { slug: string; former: boolean; nearby: Place[] }

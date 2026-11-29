@@ -38,4 +38,10 @@ describe('no new pages', () => {
     const extra = walk('src/pages').filter((f) => !ALLOWED.includes(f));
     expect(extra, `New page files are not allowed; put content in src/content/ or data/manual/ instead (docs/CONTENT.md): ${extra.join(', ')}`).toEqual([]);
   });
+  it('pages only render: frontmatter is imports plus one loader call (at most 25 lines)', () => {
+    for (const f of walk('src/pages').filter((x) => x.endsWith('.astro'))) {
+      const fm = fs.readFileSync(`src/pages/${f}`, 'utf8').split(/^---$/m)[1] ?? '';
+      expect(fm.trim().split('\n').length, `${f}: move logic into a loader in src/lib/pages/`).toBeLessThanOrEqual(25);
+    }
+  });
 });

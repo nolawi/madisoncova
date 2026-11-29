@@ -1,6 +1,9 @@
+import { usdRound } from '../src/lib/figures/format';
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PITCH, parsePitch, pricePerAcre, valueGap, growthRank, usdRound, COMPARE, parseCompare, taxRows, miles, distances, metroRows, type Sale } from '../src/lib/pitch';
+import { pricePerAcre, valueGap, growthRank, taxRows, miles, distances, metroRows, type Sale } from '../src/lib/figures/invest';
+import { PITCH, parsePitch } from '../src/lib/site/pitch';
+import { COMPARE, parseCompare } from '../src/lib/data/manual';
 
 const sale = (price: number, acres: number, extra: Partial<Sale> = {}): Sale =>
   ({ date: '2024-01-01', price, total_acreage: acres, acreage_complete: true, uncertain: false, flags: [], ...extra });

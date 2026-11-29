@@ -1,10 +1,8 @@
 // Census helpers: labels, estimate/MOE formatting and derived shares (with propagated MOE).
+import { fmtN, usd as fmtUSD } from './format';
+
 export interface Cell { e: number | null; m?: number | null; m_note?: string }
 export type Geo = Record<string, Cell>;
-
-export const fmtN = (v: number | null | undefined) => (v === null || v === undefined ? '—' : Math.round(v).toLocaleString('en-US'));
-export const fmtUSD = (v: number | null | undefined) =>
-  v === null || v === undefined ? '—' : v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
 export function moe(c: Cell | undefined, usd = false): string {
   if (!c) return '';

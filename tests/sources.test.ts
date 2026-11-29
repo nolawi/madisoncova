@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { parseSources, source, sourceList, SOURCE_URLS } from '../src/lib/sources';
+import { parseSources, source, sourceList, SOURCE_URLS } from '../src/lib/site/sources';
 
 const text = fs.readFileSync('src/content/sources.yaml', 'utf8');
 const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true })

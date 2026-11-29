@@ -3,7 +3,7 @@
 // (from src/content/sources.yaml) and the test page lists
 // all come from here, so adding or renaming a section is a single YAML edit (docs/CONTENT.md).
 import { z } from 'astro/zod';
-import { checkYaml, readYaml } from './data/files';
+import { checkYaml, readYaml } from '../data/files';
 import { hasSource, sources, type SourceDef } from './sources';
 
 const Path = z.string().regex(/^([a-z0-9-]+\/)+$/, 'a path like "growth/" (no leading slash, trailing slash)');

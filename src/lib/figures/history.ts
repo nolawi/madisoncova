@@ -21,7 +21,7 @@ export function change(rows: DecRow[], key: 'black' | 'total' | 'blackNH') {
   return { diff: b - a, pct: a ? Math.round(((b - a) / a) * 1000) / 10 : null };
 }
 
-export interface PermitYear { year: number; units_total: number; units_1: number; imputed: boolean; value_total?: number }
+interface PermitYear { year: number; units_total: number; units_1: number; imputed: boolean; value_total?: number }
 
 /** Average new housing units per year by decade (only full or partial decades present in the data). */
 export function byDecade(years: PermitYear[]): { decade: string; years: number; units: number; avg: number; imputed: number }[] {

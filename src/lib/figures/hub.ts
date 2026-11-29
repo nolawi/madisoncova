@@ -1,5 +1,5 @@
 // Picks what the homepage hub shows from the published data. Pure functions so they can be tested.
-import type { Place } from './places';
+import type { Place } from '../site/places';
 
 /** Places featured on the homepage, in display order. Public or well-known records with their own pages. */
 export const FEATURED_PLACES = [
