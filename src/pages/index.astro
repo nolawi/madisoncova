@@ -1,11 +1,12 @@
 ---
-import { getPlaces } from '../lib/collections';
+import { getFacts, getPlaces } from '../lib/collections';
 import Base from '../layouts/Base.astro';
 import { readPublished } from '../lib/data';
 import { totals, usd, fmtDate } from '../lib/filters';
 import { placePath, placeHref, placesGeo, fmtDay, TYPE_LABEL, LAYERS } from '../lib/places';
 import { STATUS_LABEL } from '../lib/growth';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/compare';
+import { communityRows, mainCommunities } from '../lib/communities';
 import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts } from '../lib/hub';
 import CompareBars from '../components/CompareBars.astro';
 import { PUBLISHER_URL, HUB_SECTIONS } from '../lib/seo';
@@ -35,7 +36,13 @@ const register = places.filter((p) => p.register?.dhr_id).length;
 const agenda = lastAgenda(readPublished<any>('agenda_watch'));
 const geo = placesGeo(places, base);
 const layerCounts = LAYERS.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n);
-const facts = hubFacts({ decennial: readPublished<any>('decennial'), permits: readPublished<any>('permits'), places, communities: readPublished<any>('communities')?.communities?.length });
+const communities = communityRows(readPublished<any>('communities')?.communities ?? [], places);
+const mainComm = mainCommunities(communities);
+// Live figures first, then the first written facts from src/content/facts.yaml (all of them are on /history/).
+const facts = [
+  ...hubFacts({ decennial: readPublished<any>('decennial'), permits: readPublished<any>('permits'), communities: readPublished<any>('communities')?.communities?.length }),
+  ...(await getFacts(places)).slice(0, 3).map((f) => ({ text: f.text, href: f.href ?? 'history/#facts-h', link: f.link ?? 'More facts' })),
+];
 
 const sections = HUB_SECTIONS;
 const hubList = {
@@ -66,6 +73,7 @@ const hubList = {
       <ul>
         {facts.map((f) => <li><p>{f.text}</p><a href={`${base}${f.href}`}>{f.link}</a></li>)}
       </ul>
+      <p class="hub-more"><a href={`${base}history/#facts-h`}>More Madison County facts, with sources</a></p>
     </section>
   )}
 
@@ -77,6 +85,9 @@ const hubList = {
       </ul>
       <div id="places-map" class="map map-mini" data-base={base} role="region" aria-label="Map of Madison County places" aria-describedby="mini-map-help"></div>
       <p id="mini-map-help" class="stat-label">Select a dot for its page. Use two fingers or Ctrl and scroll to zoom. <a href={`${base}map/`}>Open the full map</a> to turn layers on and off and see every place as a list.</p>
+      {mainComm.length > 0 && (
+        <p class="hub-communities">Communities: {mainComm.map((c, i) => <>{i > 0 && ' · '}<a href={`${base}map/?community=${c.slug}`}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {communities.length}</a></p>
+      )}
       <script type="application/json" id="places-geo" set:html={JSON.stringify(geo)} />
       <script type="application/json" id="places-layers" set:html={JSON.stringify(LAYERS)} />
     </section>

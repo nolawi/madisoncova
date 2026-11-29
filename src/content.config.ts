@@ -64,4 +64,15 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { places, pages };
+/** Facts: src/content/facts.yaml. Each one cites a verified place record or its own source. */
+const facts = defineCollection({
+  loader: file('src/content/facts.yaml'),
+  schema: z.object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    text: z.string().min(40).max(200),
+    place: z.string().regex(/^mcva-[a-z0-9]+(-[a-z0-9]+)*$/).optional(),
+    source: z.object({ name: z.string().min(1), url: https }).strict().optional(),
+  }).strict().refine((f) => !!f.place !== !!f.source, { message: 'cite exactly one of place or source' }),
+});
+
+export const collections = { places, pages, facts };

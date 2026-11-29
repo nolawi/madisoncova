@@ -20,3 +20,14 @@ export async function getPagesIn(folder: string) {
   return (await getCollection('pages', (e) => e.id.startsWith(folder) && e.id !== folder.replace(/\/$/, '')))
     .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 }
+
+/** Facts from src/content/facts.yaml, in file order, resolved against the places they cite. */
+export async function getFacts(places?: Place[]) {
+  const { resolveFacts } = await import('./facts');
+  // The collection store sorts by id; keep the order the facts are written in.
+  const { parse } = await import('yaml');
+  const { readFileSync } = await import('node:fs');
+  const order: string[] = (parse(readFileSync('src/content/facts.yaml', 'utf8')) as { id: string }[]).map((f) => f.id);
+  const entries = (await getCollection('facts')).map((e) => e.data).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  return resolveFacts(entries, places ?? await getPlaces());
+}

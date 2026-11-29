@@ -3,14 +3,23 @@ import { getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
 import { placesGeo, placeHref, layerOf, LAYERS, TYPE_LABEL } from '../../lib/places';
 import { readPublished } from '../../lib/data';
+import { communityRows } from '../../lib/communities';
 const base = import.meta.env.BASE_URL;
 const places = await getPlaces();
 const geo = placesGeo(places, base);
 const comm = readPublished<any>('communities');
+const communities = communityRows(comm?.communities ?? [], places);
+const origin = new URL(base, Astro.site).toString();
+const communityList = {
+  '@type': 'ItemList', '@id': `${origin}map/#communities-h`, name: 'Named communities in Madison County, Virginia',
+  itemListElement: communities.map((c, i) => ({ '@type': 'ListItem', position: i + 1,
+    item: { '@type': 'Place', name: `${c.name.replace(' (historical)', '')}, Madison County, Virginia`, url: `${origin}map/?community=${c.slug}`,
+      geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon } } })),
+};
 const groups = LAYERS.map((l) => ({ ...l, items: places.filter((p) => layerOf(p) === l.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length);
 ---
 <Base title="Map of Madison County, Virginia: historic places, communities and developments" description="Interactive map of Madison County, Virginia: historic homes and churches, log cabins, landmarks, wineries, communities and recent land-use cases."
-  related={[['places/', 'All historic places'], ['growth/', 'Growth and developments'], ['history/', 'Madison County history']]}>
+  related={[['places/', 'All historic places'], ['growth/', 'Growth and developments'], ['history/', 'Madison County history']]} schema={[communityList]}>
   <h1>Map of Madison County, Virginia</h1>
   <p class="lede">Historic places, log buildings, landmarks, wineries and recent land-use cases on one map, with the county line, Shenandoah National Park and {comm?.communities.length ?? 'the'} named communities. Private homes appear only at their community.</p>
   <fieldset class="layer-toggles" id="layer-toggles">
@@ -23,6 +32,15 @@ const groups = LAYERS.map((l) => ({ ...l, items: places.filter((p) => layerOf(p)
   <p id="places-map-help" class="stat-label">Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Select a dot to open its page link. Use the "Base map" menu for streets, USGS topographic or a simple map. Every place on the map is also in the list below.</p>
   <script type="application/json" id="places-geo" set:html={JSON.stringify(geo)} />
   <script type="application/json" id="places-layers" set:html={JSON.stringify(LAYERS)} />
+  <section aria-labelledby="communities-h">
+    <h2 id="communities-h">Communities</h2>
+    <p>The {communities.length} named communities in the federal place-name register, with the mapped historic places around each. Select a name to show it on the map.</p>
+    <ul class="communities">
+      {communities.map((c) => (
+        <li id={`c-${c.slug}`}><a href={`?community=${c.slug}`} data-at={`${c.lon},${c.lat}`} data-name={c.name}>{c.name.replace(' (historical)', '')}</a>{c.former && <span class="stat-label"> · former</span>}{c.nearby.length > 0 && <span class="stat-label"> · {c.nearby.length} {c.nearby.length === 1 ? 'place' : 'places'}</span>}</li>
+      ))}
+    </ul>
+  </section>
   <section aria-labelledby="list-h">
     <h2 id="list-h">Everything on the map, as a list</h2>
     {groups.map((g) => (

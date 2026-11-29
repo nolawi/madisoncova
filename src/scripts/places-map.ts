@@ -53,6 +53,25 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
   map.on('click', 'mc-places', (e: any) => { const f = e.features?.[0]; if (f) popup(f, f.geometry.coordinates); });
   map.on('mouseenter', 'mc-places', () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'mc-places', () => { map.getCanvas().style.cursor = ''; });
+  // Community links on /map/ (?community=<slug>): move the map there without reloading the page.
+  let communityPopup: any = null;
+  const showCommunity = (a: HTMLAnchorElement) => {
+    const [lon, lat] = (a.dataset.at ?? '').split(',').map(Number);
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
+    map.jumpTo({ center: [lon, lat], zoom: 13 });
+    communityPopup?.remove();
+    communityPopup = new maplibregl.Popup({ maxWidth: '220px' }).setLngLat([lon, lat]).setHTML(`<strong>${esc(a.dataset.name ?? '')}</strong>`).addTo(map);
+    return true;
+  };
+  document.querySelectorAll<HTMLAnchorElement>('a[data-at]').forEach((a) => a.addEventListener('click', (e) => {
+    if (!showCommunity(a)) return;
+    e.preventDefault();
+    history.replaceState(null, '', a.href);
+    el.scrollIntoView({ block: 'center' });
+  }));
+  const wantCommunity = new URLSearchParams(location.search).get('community');
+  const link = wantCommunity && document.querySelector<HTMLAnchorElement>(`#c-${CSS.escape(wantCommunity)} a[data-at]`);
+  if (link) showCommunity(link);
   const want = new URLSearchParams(location.search).get('place');
   const f = want && geo.features.find((x: any) => x.properties.id === want);
   if (f) {

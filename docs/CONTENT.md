@@ -23,6 +23,20 @@ every field against a schema at build time. A wrong status, a non-https source o
 `npm run check` and the build, with the record id and field in the error. Pages call `getPlaces()` from
 `src/lib/collections.ts`; they never read the JSON directly.
 
+## Facts (`src/content/facts.yaml`)
+
+One sentence per fact, in our own words. Cite it with `place:` (the id of a verified place record,
+which supplies the link and the official source) or with `source: { name, url }`. The first three
+appear in the homepage facts strip after the live Census and permit figures, and all of them are
+listed on `/history/` under "Did you know?", in file order. A fact that cites an unknown or
+unverified place fails the build and `tests/facts.test.ts`.
+
+## Communities (`data/published/communities.json`)
+
+Refreshed by the pipeline from USGS GNIS. They have no pages: `/map/` lists them all (each name
+moves the map there, `?community=<slug>`), and the homepage map block links the better-known ones
+(`MAIN_COMMUNITIES` in `src/lib/communities.ts`).
+
 ## Written pages (`src/content/pages/`)
 
 Every page's words live in Markdown: frontmatter holds `title` (20 to 110 characters), `description`

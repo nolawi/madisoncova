@@ -54,11 +54,12 @@ export function lastAgenda(watch: { seen?: Record<string, { date: string }> } | 
 export interface Fact { text: string; href: string; link: string }
 
 /**
- * Facts for the homepage strip, each drawn from published data or a cited place record, linking to the page that
- * cites its source. Facts whose data is missing are left out.
+ * Live facts for the homepage strip, computed from published data (Census, permits, place names), each linking to
+ * the page that cites its source. Facts whose data is missing are left out. Written facts live in
+ * src/content/facts.yaml (src/lib/facts.ts).
  */
 export function hubFacts(d: {
-  decennial?: any; permits?: any; places: Place[]; communities?: number;
+  decennial?: any; permits?: any; places?: Place[]; communities?: number;
 }): Fact[] {
   const out: Fact[] = [];
   const pop = (y: string) => d.decennial?.counts?.[y]?.P1_001 as number | undefined;
@@ -67,15 +68,11 @@ export function hubFacts(d: {
     const ch = Math.round(((p20 - p10) / p10) * 1000) / 10;
     out.push({ text: `${p20.toLocaleString('en-US')} people lived in the county at the 2020 Census, ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch)}% from 2010.`, href: 'history/black-population/', link: 'Census history' });
   }
-  const byId = new Map(d.places.map((p) => [p.id, p]));
-  if (byId.has('mcva-hebron-lutheran-church')) out.push({ text: 'Hebron Lutheran Church, begun in 1740, is described by the state as the oldest church in America in continuous use by Lutherans.', href: 'places/#hebron-lutheran-church', link: 'Hebron Lutheran Church' });
-  if (byId.has('mcva-camp-hoover')) out.push({ text: "President Herbert Hoover's summer retreat, Camp Hoover on the Rapidan, is in the county's part of Shenandoah National Park.", href: 'places/#camp-hoover', link: 'Camp Hoover' });
-  if (byId.has('mcva-madison-county-courthouse')) out.push({ text: "The 1830 courthouse was built by master builders who learned their style building Jefferson's University of Virginia.", href: 'places/#madison-county-courthouse', link: 'The courthouse' });
   const years: any[] = d.permits?.years ?? [];
   if (years.length) {
     const units = years.reduce((s, y) => s + (y.units_total ?? 0), 0);
     out.push({ text: `${units.toLocaleString('en-US')} new homes were authorized by building permits from ${years[0].year} to ${years.at(-1).year}.`, href: 'history/construction/', link: 'Construction since 2000' });
   }
-  if (d.communities) out.push({ text: `The county has ${d.communities} named communities in the federal place-name register.`, href: 'map/', link: 'See them on the map' });
+  if (d.communities) out.push({ text: `The county has ${d.communities} named communities in the federal place-name register.`, href: 'map/#communities-h', link: 'See them on the map' });
   return out;
 }

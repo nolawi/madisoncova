@@ -1,0 +1,43 @@
+# Madison County facts, shown on the homepage ("Madison County facts") and on /history/ ("Did you know").
+# One fact = one sentence in our own words. Cite it one of two ways:
+#   place:  the id of a verified record in data/manual/places/ (the fact links to that place and its official record)
+#   source: { name, url } for a fact that is not about one place
+# Order is the display order; the homepage shows the first few after the live Census and permit figures.
+# Checked by src/content.config.ts and tests/facts.test.ts. See docs/CONTENT.md.
+
+- id: formed-1793
+  text: "Madison County was formed from Culpeper County in 1793, and the town of Madison has been the county seat ever since."
+  place: mcva-courthouse-historic-district
+- id: hebron
+  text: "Hebron Lutheran Church, begun in 1740, is described by the state as the oldest church in America in continuous use by Lutherans."
+  place: mcva-hebron-lutheran-church
+- id: camp-hoover
+  text: "President Herbert Hoover's summer retreat, Camp Hoover on the Rapidan, is in the county's part of Shenandoah National Park."
+  place: mcva-camp-hoover
+- id: courthouse
+  text: "The 1830 courthouse was built by master builders who learned their style building Jefferson's University of Virginia."
+  place: mcva-madison-county-courthouse
+- id: madison-brothers
+  text: "Two of President James Madison's brothers built homes here: Francis at Greenway around 1780 and William at The Residence around 1793."
+  place: mcva-greenway
+- id: woodberry
+  text: "Woodberry Forest School was founded in 1870 at The Residence, the house built for William Madison."
+  place: mcva-the-residence
+- id: cliff-kill
+  text: "Big Meadows has Virginia's only known prehistoric cliff kill site, where hunters drove game over a cliff thousands of years ago."
+  place: mcva-cliff-kill-site
+- id: round-barn
+  text: "A twelve-sided round barn built in 1913 still stands near Wolftown, one of three raised by the same builder in the upper Rapidan valley."
+  place: mcva-hoffman-round-barn
+- id: corbin-cabin
+  text: "George Corbin was evicted from his Nicholson Hollow log home in 1938 for the national park; the cabin is now rented to hikers."
+  place: mcva-corbin-cabin
+- id: graves-mill
+  text: "The Graves Mill gristmill of about 1798 was also the first voting place for its part of the county."
+  place: mcva-graves-mill
+- id: james-city
+  text: "The village of James City was caught between Union and Confederate artillery in a cavalry fight on October 10, 1863."
+  place: mcva-james-city-historic-district
+- id: furniture
+  text: "About a dozen chair and furniture makers worked in the county from the mid-1800s to the mid-1900s, including the Clore family."
+  place: mcva-the-homeplace
