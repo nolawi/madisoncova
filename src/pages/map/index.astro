@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import { placesGeo, placeHref, layerOf, LAYERS, TYPE_LABEL } from '../../lib/places';
 import { readPublished } from '../../lib/data';
 import { communityRows } from '../../lib/communities';
+import { SOURCES } from '../../lib/seo';
 const base = import.meta.env.BASE_URL;
 const places = await getPlaces();
 const geo = placesGeo(places, base);
@@ -19,7 +20,8 @@ const communityList = {
 const groups = LAYERS.map((l) => ({ ...l, items: places.filter((p) => layerOf(p) === l.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length);
 ---
 <Base title="Map of Madison County, Virginia: historic places, communities and developments" description="Interactive map of Madison County, Virginia: historic homes and churches, log cabins, landmarks, wineries, communities and recent land-use cases."
-  related={[['places/', 'All historic places'], ['growth/', 'Growth and developments'], ['history/', 'Madison County history']]} schema={[communityList]}>
+  related={[['places/', 'All historic places'], ['growth/', 'Growth and developments'], ['history/', 'Madison County history']]} schema={[communityList]}
+  datasets={[{ name: 'Madison County, Virginia map layers: historic places, communities and land-use cases', description: 'Mapped historic places, named communities, the county line, roads, streams and the Shenandoah National Park boundary for Madison County, Virginia.', basedOn: [SOURCES.tiger, SOURCES.gnis] }]}>
   <h1>Map of Madison County, Virginia</h1>
   <p class="lede">Historic places, log buildings, landmarks, wineries and recent land-use cases on one map, with the county line, Shenandoah National Park and {comm?.communities.length ?? 'the'} named communities. Private homes appear only at their community.</p>
   <fieldset class="layer-toggles" id="layer-toggles">

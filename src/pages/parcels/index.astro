@@ -4,6 +4,7 @@ import Provenance from '../../components/Provenance.astro';
 import { readPublished } from '../../lib/data';
 import { OFFICIAL } from '../../lib/parcel-links';
 import { fmtDate } from '../../lib/filters';
+import { SOURCES } from '../../lib/seo';
 
 const parcels = readPublished<any>('parcels');
 const flood = readPublished<any>('flood');
@@ -15,6 +16,7 @@ const base = import.meta.env.BASE_URL;
 const fm = parcels?.meta.flood;
 ---
 <Base title="Madison County, Virginia parcel lookup: outline, mapped acreage and flood zones" description="Look up a Madison County, Virginia parcel by tax map ID: mapped outline and acreage, FEMA flood zone, verified sales and official county record links."
+  datasets={[{ name: 'Madison County, Virginia parcel outlines and FEMA flood zones', description: 'Mapped parcel outlines and acreage by tax map ID, with the FEMA special flood hazard zones that touch each parcel and its verified sales.', basedOn: [SOURCES.vgin, SOURCES.fema, SOURCES.county_sales] }]}
   related={[['sales/', 'Verified sales with parcel IDs'], ['market/', 'County housing market'], ['about/data/', 'Where parcel and flood data come from']]}>
   <h1>Parcel lookup, Madison County, Virginia</h1>
   <p class="lede">Enter a tax map ID such as <code>21-75A</code> or <code>27A-1-10</code>. You'll see the parcel's mapped outline, its mapped acreage, whether FEMA's flood map shows a special flood hazard area on it, and any verified sale.</p>

@@ -108,4 +108,6 @@ export const SOURCES = {
   bps: { name: 'U.S. Census Bureau, Building Permits Survey', url: 'https://www.census.gov/construction/bps/' },
   vgin: { name: 'Virginia Geographic Information Network (VGIN) parcels', url: 'https://vgin.vdem.virginia.gov/' },
   fema: { name: 'FEMA National Flood Hazard Layer', url: 'https://www.fema.gov/flood-maps/national-flood-hazard-layer' },
+  tiger: { name: 'U.S. Census Bureau TIGER/Line Shapefiles', url: 'https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html' },
+  gnis: { name: 'USGS Geographic Names Information System', url: 'https://www.usgs.gov/tools/geographic-names-information-system-gnis' },
 };
