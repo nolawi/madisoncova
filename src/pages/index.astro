@@ -2,10 +2,11 @@
 import Base from '../layouts/Base.astro';
 import { readPublished } from '../lib/data';
 import { totals, usd, fmtDate } from '../lib/filters';
-import { allPlaces, placePath, fmtDay, TYPE_LABEL } from '../lib/places';
+import { allPlaces, placePath, placesGeo, fmtDay, TYPE_LABEL, LAYERS } from '../lib/places';
 import { STATUS_LABEL } from '../lib/growth';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/compare';
-import { featuredPlaces, growthTracker, latestSale, lastAgenda } from '../lib/hub';
+import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts } from '../lib/hub';
+import CompareBars from '../components/CompareBars.astro';
 import { PUBLISHER_URL } from '../lib/seo';
 
 const base = import.meta.env.BASE_URL;
@@ -31,6 +32,9 @@ const live = cases.filter((p) => ['proposed', 'under-review'].includes(p.develop
 const featured = featuredPlaces(places);
 const register = places.filter((p) => p.register?.dhr_id).length;
 const agenda = lastAgenda(readPublished<any>('agenda_watch'));
+const geo = placesGeo(places, base);
+const layerCounts = LAYERS.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n);
+const facts = hubFacts({ decennial: readPublished<any>('decennial'), permits: readPublished<any>('permits'), places, communities: readPublished<any>('communities')?.communities?.length });
 
 const sections: [string, string][] = [
   ['sales/', 'What sold'], ['market/', 'Housing market'], ['growth/', 'Growth and new developments'],
@@ -58,24 +62,45 @@ const hubList = {
     {agenda && <p class="stat-label">County agendas are checked weekly for new land-use items. Latest agenda read: {fmtDay(agenda)}.</p>}
   </section>
 
+  {facts.length > 0 && (
+    <section class="hub-facts" aria-labelledby="facts-h">
+      <h2 id="facts-h">Madison County facts</h2>
+      <ul>
+        {facts.map((f) => <li><p>{f.text}</p><a href={`${base}${f.href}`}>{f.link}</a></li>)}
+      </ul>
+    </section>
+  )}
+
   <div class="hub-grid">
+    <section class="hub-block hub-wide" aria-labelledby="map-h">
+      <h2 id="map-h"><a href={`${base}map/`}>County map</a></h2>
+      <ul class="hub-legend">
+        {layerCounts.map((l) => <li><span class="swatch" style={`--c:${l.color};--cd:${l.darkColor}`} aria-hidden="true"></span> {l.label} ({l.n})</li>)}
+      </ul>
+      <div id="places-map" class="map map-mini" data-base={base} role="region" aria-label="Map of Madison County places" aria-describedby="mini-map-help"></div>
+      <p id="mini-map-help" class="stat-label">Select a dot for its page. Use two fingers or Ctrl and scroll to zoom. <a href={`${base}map/`}>Open the full map</a> to turn layers on and off and see every place as a list.</p>
+      <script type="application/json" id="places-geo" set:html={JSON.stringify(geo)} />
+      <script type="application/json" id="places-layers" set:html={JSON.stringify(LAYERS)} />
+    </section>
     <section class="hub-block" aria-labelledby="sold-h">
       <h2 id="sold-h"><a href={`${base}sales/`}>What sold</a></h2>
       {t && <p><span class="stat">{t.count}</span> <span class="stat-label">verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}</span></p>}
       {t && <p>Median price {usd(t.median)}. Filter by price, acreage and year, and see each sale on the map.</p>}
     </section>
-
-    <section class="hub-block" aria-labelledby="market-h">
+    <section class="hub-block hub-wide" aria-labelledby="market-h">
       <h2 id="market-h"><a href={`${base}market/`}>Housing market</a></h2>
       {madison && <p><span class="stat">{pct(madison.change_10y?.pct)}</span> <span class="stat-label">typical home value over 10 years</span></p>}
-      {rows.length > 1 && valueRank > 0 && <p>Compared with {rows.length - 1} nearby counties: rank {valueRank} of {rows.length} by typical value{top10y ? ', with the biggest 10-year rise among them' : ''}. <a href={`${base}market/#region-h`}>See the comparison</a>.</p>}
+      {rows.length > 1 && valueRank > 0 && <p>Compared with {rows.length - 1} nearby counties: rank {valueRank} of {rows.length} by typical value{top10y ? ', with the biggest 10-year rise among them' : ''}.</p>}
+      <CompareBars market={market} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
     </section>
-
-    <section class="hub-block" aria-labelledby="map-h">
-      <h2 id="map-h"><a href={`${base}map/`}>Map</a></h2>
-      <p>Historic places, log buildings, landmarks and developments on one county map, with streets, USGS topo or a simple base map.</p>
+    <section class="hub-block" aria-labelledby="history-h">
+      <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
+      <ul>
+        <li><a href={`${base}history/landmarks/`}>Historic sites and landmarks</a></li>
+        <li><a href={`${base}history/black-population/`}>Black population of the county</a></li>
+        <li><a href={`${base}history/construction/`}>New homes built since 2000</a></li>
+      </ul>
     </section>
-
     <section class="hub-block hub-wide" aria-labelledby="growth-h">
       <h2 id="growth-h"><a href={`${base}growth/`}>Growth and new developments</a></h2>
       <p class="stat-label">{cases.length} land-use cases and plans from county records, {live} still being decided.</p>
@@ -89,16 +114,13 @@ const hubList = {
         ))}
       </ul>
     </section>
-
-    <section class="hub-block" aria-labelledby="history-h">
-      <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
-      <ul>
-        <li><a href={`${base}history/landmarks/`}>Historic sites and landmarks</a></li>
-        <li><a href={`${base}history/black-population/`}>Black population of the county</a></li>
-        <li><a href={`${base}history/construction/`}>New homes built since 2000</a></li>
-      </ul>
+    <section class="hub-block" aria-labelledby="parcels-h">
+      <h2 id="parcels-h"><a href={`${base}parcels/`}>Parcels and flood zones</a></h2>
+      <form action={`${base}parcels/`} method="get" class="hub-search">
+        <label for="hub-q">Tax map ID</label>
+        <span><input id="hub-q" name="q" autocomplete="off" placeholder="e.g. 21-75A" required /> <button type="submit">Look up</button></span>
+      </form>
     </section>
-
     <section class="hub-block hub-wide" aria-labelledby="places-h">
       <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
       <p class="stat-label">{register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
@@ -108,21 +130,11 @@ const hubList = {
         ))}
       </ul>
     </section>
-
-    <section class="hub-block" aria-labelledby="parcels-h">
-      <h2 id="parcels-h"><a href={`${base}parcels/`}>Parcels and flood zones</a></h2>
-      <form action={`${base}parcels/`} method="get" class="hub-search">
-        <label for="hub-q">Tax map ID</label>
-        <span><input id="hub-q" name="q" autocomplete="off" placeholder="e.g. 21-75A" required /> <button type="submit">Look up</button></span>
-      </form>
-    </section>
-
     <section class="hub-block" aria-labelledby="zip-h">
       <h2 id="zip-h"><a href={`${base}zip/22727/`}>ZIP 22727</a></h2>
       <p>The Madison postal ZIP, which is not the same as the county or the Town of Madison.</p>
     </section>
-
-    <section class="hub-block hub-wide" aria-labelledby="lcs-h">
+    <section class="hub-block hub-full" aria-labelledby="lcs-h">
       <h2 id="lcs-h"><a href={PUBLISHER_URL}>Log cabins for sale</a></h2>
       <p>Log Cabin Scout, the site behind this guide, tracks log cabins for sale and past listings.</p>
     </section>
@@ -136,3 +148,15 @@ const hubList = {
     <li><strong>Town of Madison</strong>: the small incorporated town and county seat, a separate and much smaller area.</li>
   </ul>
 </Base>
+<script>
+  import { initPlacesMap } from '../scripts/places-map';
+  // Load the map library only when the map scrolls into view, so the homepage stays light.
+  const el = document.getElementById('places-map');
+  if (el) {
+    const start = () => initPlacesMap({ mapOptions: { cooperativeGestures: true } });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '200px' });
+      io.observe(el);
+    } else start();
+  }
+</script>

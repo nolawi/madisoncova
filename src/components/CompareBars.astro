@@ -1,0 +1,54 @@
+---
+// Bar panels comparing the focus county with nearby counties by % change in the Zillow Home Value Index.
+// Used on the market page and on the homepage hub. Page County is excluded (see lib/compare.ts).
+import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/compare';
+interface Props { market: any; focus: string; periods?: ('change_10y' | 'change_5y' | 'change_1y')[] }
+const { market, focus, periods: want = ['change_10y', 'change_5y', 'change_1y'] } = Astro.props;
+const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
+const pc = (c: any) => (c?.pct === null || c?.pct === undefined ? '—' : `${c.pct > 0 ? '+' : ''}${c.pct}%`);
+const latest = rows[0]?.t.latest_month;
+const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
+const LABELS = { change_10y: '10 years', change_5y: '5 years', change_1y: '1 year' } as const;
+const periods = want.map((k) => [k, LABELS[k]] as const);
+const W = 300, rowH = 26, L = 112, R = 52, T = 28;
+const panel = (key: string) => {
+  const rs = rows.filter((r) => typeof r.t[key]?.pct === 'number').sort((a, b) => b.t[key].pct - a.t[key].pct || (a.k === focus ? -1 : b.k === focus ? 1 : 0));
+  const max = Math.max(...rs.map((r) => r.t[key].pct), 1);
+  return { rs, max, H: T + rs.length * rowH + 6, x: (v: number) => (Math.max(0, v) / max) * (W - L - R) };
+};
+---
+{rows.length > 1 && (
+<figure class="compare-bars">
+  <div class="compare-panels">
+    {periods.map(([key, label]) => {
+      const p = panel(key);
+      return (
+        <svg class="chart" viewBox={`0 0 ${W} ${p.H}`} role="img" aria-label={`Change in typical home value over ${label}, by county. ${p.rs.map((r) => `${r.name} ${pc(r.t[key])}`).join(', ')}.`}>
+          <text x="0" y="16" class="panel-title">Over {label}</text>
+          {p.rs.map((r, i) => {
+            const y = T + i * rowH;
+            const hi = r.k === focus;
+            return (
+              <g class={hi ? 'hi' : 'lo'}>
+                <title>{`${r.name}: ${pc(r.t[key])} since ${r.t[key].from}`}</title>
+                <text x={L - 8} y={y + 15} text-anchor="end" class={hi ? 'lab-hi' : ''}>{r.name.replace(' County', '')}</text>
+                <rect x={L} y={y + 4} width={Math.max(2, p.x(r.t[key].pct))} height={rowH - 10} rx="3" class={hi ? 'bar' : 'bar-lo'} />
+                <text x={L + p.x(r.t[key].pct) + 6} y={y + 15} class={hi ? 'lab-hi' : ''}>{pc(r.t[key])}</text>
+              </g>
+            );
+          })}
+        </svg>
+      );
+    })}
+  </div>
+  <figcaption>Change in the Zillow Home Value Index to {latest}, by county. {focusName} is the highlighted bar. <slot /></figcaption>
+</figure>
+)}
+<style>
+  .compare-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .compare-bars { margin: .5rem 0; }
+  .compare-bars :global(.panel-title) { fill: var(--fg); font-size: 13px; font-weight: 700; }
+  .compare-bars :global(.bar-lo) { fill: var(--muted); opacity: .45; }
+  .compare-bars :global(.lab-hi) { fill: var(--fg); font-weight: 700; }
+  .compare-bars text { font-size: 12px; }
+</style>

@@ -2,7 +2,9 @@ import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
-export async function initPlacesMap(): Promise<void> {
+export interface PlacesMapOptions { mapOptions?: Record<string, unknown> }
+
+export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> {
   const el = document.getElementById('places-map');
   const geoEl = document.getElementById('places-geo');
   if (!el || !geoEl) return;
@@ -10,7 +12,8 @@ export async function initPlacesMap(): Promise<void> {
   const layers: { id: string; color: string; darkColor: string }[] = JSON.parse(document.getElementById('places-layers')?.textContent || '[]');
   const dark = isDark();
   const toggles = [...document.querySelectorAll<HTMLInputElement>('#layer-toggles input[type=checkbox]')];
-  const visible = () => toggles.filter((t) => t.checked).map((t) => t.value);
+  // Without toggles (the homepage) every layer shows.
+  const visible = () => (toggles.length ? toggles.filter((t) => t.checked).map((t) => t.value) : layers.map((l) => l.id));
   const applyFilter = (m: any) => {
     if (m.getLayer('mc-places')) m.setFilter('mc-places', ['in', ['get', 'layer'], ['literal', visible()]]);
     if (m.getLayer('mc-places-label')) m.setFilter('mc-places-label', ['in', ['get', 'layer'], ['literal', visible()]]);
@@ -22,6 +25,7 @@ export async function initPlacesMap(): Promise<void> {
   const map = await createMap({
     container: el,
     base: el.dataset.base || '/',
+    mapOptions: opts.mapOptions,
     overlays: (m) => {
       ensureSource(m, 'mc-places', { type: 'geojson', data: geo });
       ensureLayer(m, { id: 'mc-places', type: 'circle', source: 'mc-places', paint: {

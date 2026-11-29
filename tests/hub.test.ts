@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { featuredPlaces, growthTracker, latestSale, lastAgenda, FEATURED_PLACES } from '../src/lib/hub';
+import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts, FEATURED_PLACES } from '../src/lib/hub';
 import { allPlaces } from '../src/lib/places';
 
 const dev = (id: string, status: string, steps: [string, string][], scope?: 'countywide') => ({
@@ -26,5 +26,22 @@ describe('homepage hub', () => {
   });
   it('every featured place exists in places.json', () => {
     expect(featuredPlaces(allPlaces()).map((p) => p.id)).toEqual(FEATURED_PLACES);
+  });
+});
+
+describe('homepage facts', () => {
+  it('builds facts from data and skips missing data', () => {
+    const f = hubFacts({ decennial: { counts: { '2010': { P1_001: 100 }, '2020': { P1_001: 110 } } }, permits: { years: [{ year: 2000, units_total: 5 }, { year: 2001, units_total: 7 }] }, places: [], communities: 3 });
+    expect(f.map((x) => x.text)).toEqual([
+      '110 people lived in the county at the 2020 Census, up 10% from 2010.',
+      '12 new homes were authorized by building permits from 2000 to 2001.',
+      'The county has 3 named communities in the federal place-name register.',
+    ]);
+    expect(hubFacts({ places: [] })).toEqual([]);
+  });
+  it('links every fact to a shipped page', () => {
+    for (const f of hubFacts({ places: allPlaces(), communities: 1, decennial: { counts: { '2010': { P1_001: 1 }, '2020': { P1_001: 2 } } }, permits: { years: [{ year: 2000, units_total: 1 }] } })) {
+      expect(f.href).toMatch(/^(history|places|map)\//);
+    }
   });
 });

@@ -13,6 +13,8 @@ export interface MapOptions {
   overlays?: (map: any) => void;
   /** Hide community labels (pages that only need the outline). */
   quiet?: boolean;
+  /** Extra MapLibre Map options (for example cooperativeGestures on the homepage). */
+  mapOptions?: Record<string, unknown>;
 }
 
 const OFM = 'https://tiles.openfreemap.org/styles/';
@@ -104,6 +106,7 @@ export async function createMap(opts: MapOptions): Promise<any> {
     bounds: opts.bounds ?? COUNTY_BOUNDS,
     fitBoundsOptions: { padding: 12 },
     attributionControl: { compact: true, customAttribution: opts.attribution },
+    ...opts.mapOptions,
   });
   (map as any).__maplibregl = maplibregl;
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
