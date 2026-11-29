@@ -1,13 +1,14 @@
 // Loads and checks src/content/sections.yaml: the one place that lists the site's sections.
-// Navigation, breadcrumbs, the homepage hub, the footer, sharing images, official sources and the test page lists
+// Navigation, breadcrumbs, the homepage hub, the footer, sharing images, which official sources each section shows
+// (from src/content/sources.yaml) and the test page lists
 // all come from here, so adding or renaming a section is a single YAML edit (docs/CONTENT.md).
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
+import { hasSource, sources, type SourceDef } from './sources';
 
 const Path = z.string().regex(/^([a-z0-9-]+\/)+$/, 'a path like "growth/" (no leading slash, trailing slash)');
-const Source = z.object({ name: z.string().min(1), url: z.string().regex(/^https:\/\/\S+$/, 'an https URL'), note: z.string().min(1) }).strict();
 const Image = z.object({ kicker: z.string(), title: z.string(), sub: z.string(), alt: z.string() }).strict();
 const Section = z.object({
   path: Path,
@@ -25,21 +26,19 @@ const Registry = z.object({
   home: z.object({ official: z.array(z.string()).default([]), test: z.array(z.string()).default(['/']) }).strict(),
   menu: z.array(Path),
   pages: z.record(z.string(), z.string()).default({}),
-  sources: z.record(z.string(), Source),
 }).strict().superRefine((r, ctx) => {
   const paths = new Set(r.sections.map((s) => s.path));
   const keys = new Set<string>();
   for (const s of r.sections) {
     if (keys.has(s.key)) ctx.addIssue({ code: 'custom', message: `duplicate section key ${s.key}` });
     keys.add(s.key);
-    for (const o of s.official) if (!r.sources[o]) ctx.addIssue({ code: 'custom', message: `${s.path}: unknown source ${o}` });
+    for (const o of s.official) if (!hasSource(o)) ctx.addIssue({ code: 'custom', message: `${s.path}: unknown source ${o}` });
   }
-  for (const o of r.home.official) if (!r.sources[o]) ctx.addIssue({ code: 'custom', message: `home: unknown source ${o}` });
+  for (const o of r.home.official) if (!hasSource(o)) ctx.addIssue({ code: 'custom', message: `home: unknown source ${o}` });
   for (const m of r.menu) if (!paths.has(m)) ctx.addIssue({ code: 'custom', message: `menu: ${m} is not a section` });
 });
 
 type SectionDef = z.infer<typeof Section>;
-type SourceDef = z.infer<typeof Source>;
 type RegistryDef = z.infer<typeof Registry>;
 
 const REGISTRY_FILE = path.resolve(process.cwd(), 'src/content/sections.yaml');
@@ -63,7 +62,7 @@ export function sectionFor(rel: string): SectionDef | undefined {
 /** Official sources for a path ('' = homepage). */
 export function sourcesFor(rel: string): SourceDef[] {
   const keys = rel === '' ? REGISTRY.home.official : sectionFor(rel)?.official ?? [];
-  return keys.map((k) => REGISTRY.sources[k]);
+  return sources(...keys);
 }
 
 /** True when a path relative to the base is one of the site's sections. */

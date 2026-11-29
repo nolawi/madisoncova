@@ -2,9 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import { readPublished } from '../../lib/data';
-import { OFFICIAL } from '../../lib/parcel-links';
 import { fmtDate } from '../../lib/filters';
-import { SOURCES } from '../../lib/seo';
+import { linkText, source, sourceList, sources } from '../../lib/sources';
 
 const parcels = readPublished<any>('parcels');
 const flood = readPublished<any>('flood');
@@ -16,7 +15,7 @@ const base = import.meta.env.BASE_URL;
 const fm = parcels?.meta.flood;
 ---
 <Base title="Madison County, Virginia parcel lookup: outline, mapped acreage and flood zones" description="Look up a Madison County, Virginia parcel by tax map ID: mapped outline and acreage, FEMA flood zone, verified sales and official county record links."
-  datasets={[{ name: 'Madison County, Virginia parcel outlines and FEMA flood zones', description: 'Mapped parcel outlines and acreage by tax map ID, with the FEMA special flood hazard zones that touch each parcel and its verified sales.', basedOn: [SOURCES.vgin, SOURCES.fema, SOURCES.county_sales] }]}
+  datasets={[{ name: 'Madison County, Virginia parcel outlines and FEMA flood zones', description: 'Mapped parcel outlines and acreage by tax map ID, with the FEMA special flood hazard zones that touch each parcel and its verified sales.', basedOn: sources('vgin', 'nfhl', 'salesData') }]}
   related={[['sales/', 'Verified sales with parcel IDs'], ['market/', 'County housing market'], ['about/data/', 'Where parcel and flood data come from']]}>
   <h1>Parcel lookup, Madison County, Virginia</h1>
   <p class="lede">Enter a tax map ID such as <code>21-75A</code> or <code>27A-1-10</code>. You'll see the parcel's mapped outline, its mapped acreage, whether FEMA's flood map shows a special flood hazard area on it, and any verified sale.</p>
@@ -25,7 +24,7 @@ const fm = parcels?.meta.flood;
     <label>Tax map ID<input name="q" id="parcel-q" autocomplete="off" required placeholder="e.g. 21-75A" aria-describedby="parcel-help" /></label>
     <div class="actions"><button type="submit">Find parcel</button></div>
     <p id="parcel-help" class="stat-label" style="grid-column: 1 / -1; margin: 0">
-      Address search is not available here: the open parcel layer has no addresses. Search by address or owner in the <a href={OFFICIAL.gis.href} rel="noopener">county GIS</a>, then enter the map ID.
+      Address search is not available here: the open parcel layer has no addresses. Search by address or owner in the <a href={source('gis').url} rel="noopener">county GIS</a>, then enter the map ID.
     </p>
   </form>
 
@@ -41,7 +40,7 @@ const fm = parcels?.meta.flood;
       <li><strong>Zoning</strong> is not shown on this site. The county publishes a zoning layer only in its GIS viewer, and a reusable zoning feed and its terms have not been verified. Zoning districts, split zoning, buildability and permits are determined by the county; see the official links below.</li>
     </ul>
     <h3>Official county and federal sources</h3>
-    <ul>{Object.values(OFFICIAL).map((l) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}</ul>
+    <ul>{sourceList('parcels').map((l) => <li><a href={l.url} rel="noopener">{linkText(l)}</a></li>)}</ul>
   </section>
 
   <Provenance meta={parcels?.meta} sourceIds={['vgin_parcels']} extra={[['Parcels', `${parcels?.meta.rows ?? 0}`]]} />

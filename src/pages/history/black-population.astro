@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import { getPage } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { SOURCES } from '../../lib/seo';
+import { source, sources } from '../../lib/sources';
 import Provenance from '../../components/Provenance.astro';
 import { readPublished } from '../../lib/data';
 import { share, fmtN, moe, reliability } from '../../lib/census';
@@ -23,7 +23,7 @@ const page = await getPage('history/black-population');
 const { Content } = await render(page.entry);
 ---
 <Base title={page.data.title} description={page.data.description}
-  datasets={[{ name: 'Black or African American population, Madison County, Virginia', description: 'Decennial census counts and shares for 2010 and 2020 and American Community Survey estimates with margins of error for the county and ZIP 22727.', basedOn: [SOURCES.decennial, SOURCES.acs] }]}
+  datasets={[{ name: 'Black or African American population, Madison County, Virginia', description: 'Decennial census counts and shares for 2010 and 2020 and American Community Survey estimates with margins of error for the county and ZIP 22727.', basedOn: sources('decennial', 'acs') }]}
   related={page.related}>
   <h1>{page.data.heading}</h1>
   <div class="lede"><Content /></div>
@@ -97,7 +97,7 @@ const { Content } = await render(page.entry);
       <li><strong>Earlier censuses.</strong> County counts before 2010 are not loaded here yet. Machine-readable historical county tables require an account with the NHGIS archive, and race categories changed many times between 1870 and 2000, so long comparisons need care.</li>
       <li><strong>Before emancipation.</strong> Enslaved people in Madison County were recorded in the 1850 and 1860 slave schedules by owner, age and sex, without names. Family history before 1870 usually depends on deeds, wills, church and plantation records.</li>
       <li><strong>Small numbers.</strong> Survey estimates for ZIP 22727 have wide margins. A change of a few hundred people can be sampling noise.</li>
-      <li><strong>People's stories.</strong> Counts cannot show the community's churches, schools, land ownership or families. The <a href="https://mcaaha.org/" rel="noopener">Madison County African American Historical Association</a> documents that history. This site will publish stories only with that group's sourcing and permission, and has not yet contacted them.</li>
+      <li><strong>People's stories.</strong> Counts cannot show the community's churches, schools, land ownership or families. The <a href={source('mcaaha').url} rel="noopener">Madison County African American Historical Association</a> documents that history. This site will publish stories only with that group's sourcing and permission, and has not yet contacted them.</li>
     </ul>
   </section>
   <p><a href={`${base}history/`}>More on Madison County history and growth</a></p>

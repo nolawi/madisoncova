@@ -1,5 +1,6 @@
 // Site identity, page labels for breadcrumbs, and JSON-LD builders. Section facts come from src/content/sections.yaml.
 import { REGISTRY, SECTIONS } from './sections';
+import { source } from './sources';
 
 export const SITE_NAME = 'Madison County, VA guide';
 export const PUBLISHER = 'Log Cabin Scout';
@@ -58,7 +59,7 @@ const COUNTY_PLACE = {
   name: 'Madison County, Virginia',
   identifier: { '@type': 'PropertyValue', propertyID: 'FIPS', value: '51113' },
   containedInPlace: { '@type': 'State', name: 'Virginia', containedInPlace: { '@type': 'Country', name: 'United States' } },
-  sameAs: ['https://www.madisonco.virginia.gov/', 'https://en.wikipedia.org/wiki/Madison_County,_Virginia'],
+  sameAs: [source('county').url, 'https://en.wikipedia.org/wiki/Madison_County,_Virginia'],
 };
 
 export interface DatasetSpec {
@@ -99,15 +100,3 @@ export function graphFor(opts: { origin: string; url: string; title: string; des
 
 /** Safe for an inline <script type="application/ld+json">. */
 export const serializeJson = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
-
-export const SOURCES = {
-  county_sales: { name: 'Madison County verified sale data', url: 'https://www.madisonco.virginia.gov/DocumentCenter/View/51835' },
-  zillow: { name: 'Zillow Research: Home Value Index (ZHVI)', url: 'https://www.zillow.com/research/data/' },
-  acs: { name: 'U.S. Census Bureau, American Community Survey 5-year estimates', url: 'https://www.census.gov/programs-surveys/acs' },
-  decennial: { name: 'U.S. Census Bureau, decennial census redistricting data (P.L. 94-171)', url: 'https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html' },
-  bps: { name: 'U.S. Census Bureau, Building Permits Survey', url: 'https://www.census.gov/construction/bps/' },
-  vgin: { name: 'Virginia Geographic Information Network (VGIN) parcels', url: 'https://vgin.vdem.virginia.gov/' },
-  fema: { name: 'FEMA National Flood Hazard Layer', url: 'https://www.fema.gov/flood-maps/national-flood-hazard-layer' },
-  tiger: { name: 'U.S. Census Bureau TIGER/Line Shapefiles', url: 'https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html' },
-  gnis: { name: 'USGS Geographic Names Information System', url: 'https://www.usgs.gov/tools/geographic-names-information-system-gnis' },
-};

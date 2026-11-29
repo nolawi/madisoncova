@@ -1,7 +1,7 @@
 ---
 import { getPage } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { SOURCES } from '../../lib/seo';
+import { sources } from '../../lib/sources';
 import Provenance from '../../components/Provenance.astro';
 import { readPublished } from '../../lib/data';
 import { byDecade, type PermitYear } from '../../lib/history';
@@ -18,7 +18,7 @@ const low = years.reduce<PermitYear | null>((a, y) => (!a || y.units_total < a.u
 const page = await getPage('history/construction');
 ---
 <Base title={page.data.title} description={page.data.description}
-  datasets={[{ name: 'New housing units authorized by building permits, Madison County, Virginia, 2000 onward', description: 'Annual housing units authorized by building permits, by structure type, with imputed years flagged.', basedOn: [SOURCES.bps] }]}
+  datasets={[{ name: 'New housing units authorized by building permits, Madison County, Virginia, 2000 onward', description: 'Annual housing units authorized by building permits, by structure type, with imputed years flagged.', basedOn: sources('bps') }]}
   related={page.related}>
   <h1>{page.data.heading}</h1>
   {years.length ? (

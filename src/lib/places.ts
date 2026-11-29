@@ -1,5 +1,6 @@
 // Shared place records (data/published/places.json, built by `python3 -m pipeline.places`).
 import { readPublished } from './data';
+import { source } from './sources';
 
 export interface Source { title: string; url: string; accessed: string; reuse: string }
 export interface Location { precision: 'exact' | 'approximate' | 'community' | 'withheld'; lat?: number; lon?: number; community?: string; note?: string; source?: string }
@@ -36,7 +37,7 @@ export function placePath(p: Place): string {
 /** The official record for a place: its own website (e.g. NPS), its Virginia DHR register page, or its first source. */
 export function officialUrl(p: Place): string {
   if (p.website) return p.website;
-  if (p.register?.dhr_id) return `https://www.dhr.virginia.gov/historic-registers/${p.register.dhr_id}/`;
+  if (p.register?.dhr_id) return `${source('dhr').url}${p.register.dhr_id}/`;
   return p.sources[0].url;
 }
 

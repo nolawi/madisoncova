@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SOURCES } from '../../lib/seo';
+import { sources } from '../../lib/sources';
 import Provenance from '../../components/Provenance.astro';
 import SalesMap from '../../components/SalesMap.astro';
 import { readPublished } from '../../lib/data';
@@ -28,7 +28,7 @@ const desc = sales
   : 'Verified home and land sales in Madison County, Virginia from county reassessment records.';
 ---
 <Base title={title} description={desc}
-  datasets={[{ name: 'Verified home and land sales, Madison County, Virginia', description: 'Arm\'s-length sales verified by the county for reassessment, grouped by deed instrument, with price, date, acreage and parcel IDs.', basedOn: [SOURCES.county_sales, SOURCES.vgin], temporalCoverage: sales ? `${sales.meta.data_from}/${sales.meta.data_through}` : undefined }]}
+  datasets={[{ name: 'Verified home and land sales, Madison County, Virginia', description: 'Arm\'s-length sales verified by the county for reassessment, grouped by deed instrument, with price, date, acreage and parcel IDs.', basedOn: sources('salesData', 'vgin'), temporalCoverage: sales ? `${sales.meta.data_from}/${sales.meta.data_through}` : undefined }]}
   related={[['parcels/', 'Look up a parcel and its flood zone'], ['market/', 'County housing market'], ['zip/22727/', 'ZIP 22727 home values']]}>
   <h1>What sold in Madison County, Virginia?</h1>
   <p class="lede">

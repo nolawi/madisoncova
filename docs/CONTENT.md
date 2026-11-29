@@ -11,8 +11,15 @@ visit. The file is validated at build time (`src/lib/sections.ts`): an unknown s
 path or a menu entry that is not a section fails the build.
 
 - Rename a section: change `name`, `nav` or `crumb`.
-- Add an official source: add it under `sources` (https only), then list its key in the section's `official`.
+- Show an official source on a section: add it to `src/content/sources.yaml`, then list its key in the section's `official`.
 - Change a sharing image: edit `image`, then run `npm run og` and commit `public/og/`.
+
+## Sources and outside links (`src/content/sources.yaml`)
+
+Every official source and outside link the site shows lives here once, by key: `name`, `url` (https),
+`note`, and an optional longer `label`. Pages, the "Official sources" asides, Dataset structured data
+and link lists (`lists`) refer to keys through `src/lib/sources.ts`, so a URL never appears twice.
+An unknown key, a repeated URL or a URL typed into a page fails the tests.
 
 ## Places and growth cases (`data/manual/places/*.yaml`)
 

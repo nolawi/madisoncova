@@ -1,0 +1,54 @@
+# Every official source and outside link the site shows, in one place (src/lib/sources.ts).
+# Pages, the "Official sources" asides, Dataset structured data and link lists refer to these by key,
+# so a URL lives here once and never drifts. See docs/CONTENT.md.
+#
+# sources: key -> name, url (https), note (one line shown beside the link), and optional label
+#          (longer link text where the link stands alone in a list; defaults to name).
+# lists:   named link lists that pages show as a block, by key.
+#
+# Every URL was checked to load on 2026-11-29.
+
+sources:
+  # County government
+  county: { name: "Madison County government", url: "https://www.madisonco.virginia.gov/", note: "Official county website" }
+  agenda: { name: "County Agenda Center", url: "https://www.madisonco.virginia.gov/AgendaCenter", note: "Board, Planning Commission and BZA agendas and minutes" }
+  planning: { name: "County Planning and Zoning", label: "Zoning & Planning office", url: "https://www.madisonco.virginia.gov/198/Zoning-Planning", note: "Applications, the comprehensive plan and staff contacts" }
+  zoning: { name: "County zoning map and ordinances", label: "County Zoning Map & Ordinances page", url: "https://www.madisonco.virginia.gov/402/Zoning-Map-Ordinances", note: "Zoning districts and the ordinance text" }
+  code: { name: "Madison County Code", label: "Madison County Code (zoning ordinance) on Municode", url: "https://library.municode.com/va/madison_county/codes/code_of_ordinances", note: "The county code, including the zoning ordinance" }
+  building: { name: "County Building Department", label: "Building Department (permits)", url: "https://www.madisonco.virginia.gov/160/Building-Department", note: "Building permits and inspections" }
+  revenue: { name: "Commissioner of the Revenue", label: "Commissioner of the Revenue (assessments)", url: "https://www.madisonco.virginia.gov/244/Commissioner-of-Revenue", note: "Assessments and real estate records" }
+  reassessment: { name: "County general reassessment", label: "2025 General Reassessment", url: "https://www.madisonco.virginia.gov/575/General-Reassessment", note: "Assessed values and the reassessment schedule" }
+  salesData: { name: "County verified sale data", url: "https://www.madisonco.virginia.gov/DocumentCenter/View/51835", note: "The county list behind every sale on this site" }
+  clerk: { name: "Clerk of the Circuit Court", label: "Clerk of the Circuit Court (deeds and land records)", url: "https://www.madisonco.virginia.gov/219/Clerk-of-the-Circuit-Court", note: "Deeds and land records" }
+  gis: { name: "County GIS parcel viewer", label: "Madison County GIS (parcels, zoning layer, owner and address search)", url: "https://www.webgis.net/va/Madison/", note: "The county's own parcel map" }
+  countyHistoric: { name: "County historic sites and landmarks", url: "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks", note: "The county's own landmarks page" }
+
+  # Census Bureau
+  quickfacts: { name: "Census QuickFacts: Madison County", url: "https://www.census.gov/quickfacts/madisoncountyvirginia", note: "Population, housing and income at a glance" }
+  censusProfile: { name: "data.census.gov: Madison County profile", url: "https://data.census.gov/profile/Madison_County,_Virginia?g=050XX00US51113", note: "Full Census tables for the county" }
+  zipProfile: { name: "data.census.gov: ZCTA 22727 profile", url: "https://data.census.gov/profile/22727?g=860XX00US22727", note: "Census tables for the 22727 area" }
+  acs: { name: "U.S. Census Bureau, American Community Survey 5-year estimates", url: "https://www.census.gov/programs-surveys/acs", note: "Survey estimates with margins of error" }
+  decennial: { name: "U.S. Census Bureau, decennial census redistricting data (P.L. 94-171)", url: "https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html", note: "Census counts by race, 2010 and 2020" }
+  bps: { name: "Census Building Permits Survey", url: "https://www.census.gov/construction/bps/", note: "New homes authorized each year" }
+  tiger: { name: "Census TIGER/Line shapefiles", url: "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html", note: "County line, roads, streams and park boundary" }
+
+  # Maps, flood and parcels
+  gnis: { name: "USGS Geographic Names Information System", url: "https://www.usgs.gov/tools/geographic-names-information-system-gnis", note: "Official community and feature names" }
+  fema: { name: "FEMA Flood Map Service Center", label: "FEMA Flood Map Service Center (official FIRM panels)", url: "https://msc.fema.gov/portal/search", note: "Official flood maps by address" }
+  nfhl: { name: "FEMA National Flood Hazard Layer", url: "https://www.fema.gov/flood-maps/national-flood-hazard-layer", note: "The flood zones behind the parcel lookup" }
+  vgin: { name: "Virginia Geographic Information Network", url: "https://vgin.vdem.virginia.gov/", note: "Statewide parcel outlines" }
+  shen: { name: "Shenandoah National Park", url: "https://www.nps.gov/shen/index.htm", note: "National Park Service" }
+
+  # Housing market
+  zillow: { name: "Zillow Research housing data", url: "https://www.zillow.com/research/data/", note: "Home Value Index used for the market figures" }
+
+  # History
+  dhr: { name: "Virginia DHR historic registers", url: "https://www.dhr.virginia.gov/historic-registers/", note: "Virginia Landmarks Register listings and nominations" }
+  dhrMadison: { name: "Virginia DHR: Madison County listings", label: "Virginia Department of Historic Resources: Madison County register listings", url: "https://www.dhr.virginia.gov/location/madison-county/", note: "Every register listing in the county" }
+  nrhp: { name: "National Register of Historic Places", url: "https://www.nps.gov/subjects/nationalregister/database-research.htm", note: "National Park Service register database" }
+  mcaaha: { name: "Madison County African American Historical Association", url: "https://mcaaha.org/", note: "Documents the county's African American history" }
+  historicalSociety: { name: "Madison County Historical Society", url: "https://madisonvahistoricalsociety.org/", note: "Local history society" }
+
+lists:
+  parcels: [gis, zoning, code, planning, building, revenue, reassessment, clerk, fema]
+  historyMore: [dhrMadison, mcaaha, historicalSociety]
