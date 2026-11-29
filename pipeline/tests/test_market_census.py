@@ -1,4 +1,4 @@
-from pipeline.adapters import market_census as mc
+from pipeline.parsers import market_census as mc
 
 ZHVI = (b"RegionID,SizeRank,RegionName,RegionType,StateName,State,Metro,StateCodeFIPS,MunicipalCodeFIPS,"
         b"2020-01-31,2021-01-31,2022-01-31,2025-01-31\n"

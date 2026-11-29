@@ -15,11 +15,10 @@ import argparse
 import json
 import sys
 import traceback
-from pathlib import Path
 from typing import Any, Callable
 
 from . import common as c
-from .adapters import registry
+from .datasets import REGISTRY, Context
 
 
 def run(argv: list[str] | None = None) -> int:
@@ -39,12 +38,12 @@ def run(argv: list[str] | None = None) -> int:
         for sid, scfg in cfg["sources"].items():
             if args.only and sid not in args.only:
                 continue
-            adapter: Callable | None = registry.ADAPTERS.get(sid)
+            adapter: Callable | None = REGISTRY.get(sid)
             entry = state.get(sid, {})
             if adapter is None or scfg.get("enabled", True) is False:
                 res = {"status": "disabled", "note": scfg.get("notes", "no adapter")}
             else:
-                ctx = registry.Context(source_id=sid, cfg=scfg, county=cfg["county"],
+                ctx = Context(source_id=sid, cfg=scfg, county=cfg["county"],
                                        offline=args.offline, manual_path=manual.get(sid))
                 try:
                     res = adapter(ctx)

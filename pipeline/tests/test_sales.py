@@ -1,10 +1,7 @@
-import json
-from pathlib import Path
-
 import pytest
 
 from pipeline import common as c
-from pipeline.adapters import county_sales as cs
+from pipeline.parsers import county_sales as cs
 
 HEADER = cs.EXPECTED_HEADER
 

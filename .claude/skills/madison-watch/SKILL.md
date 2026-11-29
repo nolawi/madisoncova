@@ -20,7 +20,7 @@ Arguments: `build` (continue the release plan) or `update` (refresh data). A pla
 3. `changed=0 failed=0`: stop. Leave the repo untouched; report "no change".
 4. `failed>0`: the last good snapshot is still published and marked stale. Investigate only the
    failed source: fetch a small sample, compare with `expected_schema` in `pipeline/sources.yaml`,
-   fix the adapter in `pipeline/adapters/`, add a test in `pipeline/tests/`, run `python3 -m pytest -q`.
+   fix the runner in `pipeline/datasets/` or its parser in `pipeline/parsers/`, add a test in `pipeline/tests/`, run `python3 -m pytest -q`.
 5. Changes: on a branch `refresh/<date>` commit `data/published/`, push, open a PR with `gh pr create`;
    `gh pr merge --auto --squash` once CI (python-tests, web-checks, build) is green.
 6. A county file with no feed: `python3 -m pipeline.refresh --manual county_verified_sales=path.xlsx`.

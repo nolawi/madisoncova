@@ -1,5 +1,4 @@
 """Refresh behavior: idempotence, last-good retention on failure, stale status."""
-import importlib
 import json
 import shutil
 from pathlib import Path
@@ -23,8 +22,8 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(c, "RAW", cache / "raw")
     monkeypatch.setattr(c, "STATE", cache / "state")
     monkeypatch.setattr(c, "REPORTS", cache / "reports")
-    from pipeline.adapters import registry
-    monkeypatch.setattr(registry, "PROVENANCE", pub / "provenance.json")
+    from pipeline.datasets import base
+    monkeypatch.setattr(base, "PROVENANCE", pub / "provenance.json")
     monkeypatch.setenv("MVW_NOW", "2026-01-01T00:00:00Z")
     return tmp_path
 
@@ -81,3 +80,11 @@ def test_overlapping_runs_blocked(sandbox):
         with pytest.raises(RuntimeError):
             with c.run_lock():
                 pass
+
+
+def test_every_enabled_source_has_one_runner():
+    from pipeline.datasets import REGISTRY
+    sources = c.load_config()["sources"]
+    enabled = {k for k, v in sources.items() if v.get("enabled", True) is not False and v.get("poll_every") != "manual"}
+    assert set(REGISTRY) <= set(sources), "registry names a source missing from pipeline/sources.yaml"
+    assert enabled == set(REGISTRY), "an enabled source in pipeline/sources.yaml has no runner"

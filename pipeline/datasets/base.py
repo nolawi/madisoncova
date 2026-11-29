@@ -1,13 +1,13 @@
-"""Adapter registry and shared publish logic.
+"""Shared pieces for dataset runners: the run context, publishing with provenance, and fetch helpers.
 
-Every adapter: (Context) -> {"status": "updated"|"unchanged"|"failed", rows, data_through, changes}
-Adapters never touch the renderer; they only write data/published/<dataset>.json.
+A runner never touches the site; it only writes data/published/<dataset>.json (and .geojson).
 """
 from __future__ import annotations
 
+import json
+import urllib.parse
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .. import common as c
 
@@ -72,15 +72,51 @@ def unchanged_digest(dataset: str, digest: str, parser_version: str) -> dict[str
     return None
 
 
-ADAPTERS: dict[str, Callable[[Context], dict[str, Any]]] = {}
+def version_key(parts: list[Any]) -> str:
+    """Digest of provider metadata (URLs, ETags, sizes) used to skip unchanged downloads."""
+    return c.sha256_bytes(json.dumps(parts, sort_keys=True).encode())
 
 
-def adapter(source_id: str):
-    def deco(fn):
-        ADAPTERS[source_id] = fn
-        return fn
-    return deco
+def unchanged(prev_meta: dict[str, Any]) -> dict[str, Any]:
+    """Result for a source whose published snapshot already matches."""
+    return {"status": "unchanged", "rows": prev_meta["rows"], "data_through": prev_meta["data_through"]}
 
 
-# Import adapter runners so they register themselves.
-from . import runners  # noqa: E402,F401
+def write_geojson(name: str, geo: dict[str, Any]) -> bool:
+    """Write data/published/<name>.geojson when it changed; True if written."""
+    path = c.PUBLISHED / f"{name}.geojson"
+    text = json.dumps(geo, separators=(",", ":"), sort_keys=True) + "\n"
+    if path.exists() and path.read_text() == text:
+        return False
+    path.write_text(text)
+    return True
+
+
+def arcgis_pages(base: str, params: dict[str, str], page: int = 2000) -> bytes:
+    """Fetch every page of an ArcGIS query as one GeoJSON payload (bytes, deterministic)."""
+    feats: list[Any] = []
+    offset = 0
+    while True:
+        q = {**params, "resultOffset": str(offset), "resultRecordCount": str(page), "f": "geojson"}
+        raw = c.fetch(f"{base}/query?{urllib.parse.urlencode(q)}", timeout=120)
+        d = json.loads(raw)
+        if "error" in d:
+            raise c.FetchError(f"ArcGIS error: {d['error']}")
+        got = d.get("features", [])
+        feats.extend(got)
+        if not got or not (d.get("exceededTransferLimit") or d.get("properties", {}).get("exceededTransferLimit")):
+            break
+        offset += len(got)
+        if offset > 100_000:
+            raise c.FetchError("runaway paging")
+    feats.sort(key=lambda f: json.dumps(f.get("properties"), sort_keys=True))
+    return json.dumps({"type": "FeatureCollection", "features": feats}, sort_keys=True).encode()
+
+
+def cached_or_fetch(ctx: Context, suffix: str, fetcher) -> bytes:
+    """Fetch and cache the raw payload, or reuse the newest cached copy when offline."""
+    if ctx.offline:
+        return ctx.get("", suffix)
+    data = fetcher()
+    c.cache_raw(ctx.source_id, data, suffix)
+    return data

@@ -11,7 +11,6 @@ import argparse
 import json
 import re
 import sys
-from pathlib import Path
 from typing import Any
 
 import yaml
@@ -53,7 +52,7 @@ def parcel_centroids() -> dict[str, tuple[float, float]]:
     """Tax map ID -> centroid (lon, lat) from the published VGIN parcel layer."""
     global _PARCELS
     if _PARCELS is None:
-        from .adapters.parcels import feature_centroid
+        from .parsers.parcels import feature_centroid
 
         _PARCELS = {}
         p = PUBLISHED / "parcels.geojson"

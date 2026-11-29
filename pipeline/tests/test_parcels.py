@@ -1,6 +1,6 @@
 import pytest
 
-from pipeline.adapters import parcels as P
+from pipeline.parsers import parcels as P
 
 
 @pytest.mark.parametrize("raw,expected", [

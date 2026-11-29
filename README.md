@@ -36,7 +36,7 @@ last good snapshot is still published (marked stale on the site).
 
 ## Layout
 - `pipeline/sources.yaml`: source config (owner, URL, schema, cadence, reuse status, geography)
-- `pipeline/adapters/`: one adapter per source, independent of the site
+- `pipeline/datasets/`: one runner per dataset (registry in `__init__.py`); `pipeline/parsers/`: the file parsers they use. Independent of the site.
 - `data/published/`: validated snapshots the site renders (committed; changes go through MRs)
 - `data/manual/`: hand-curated, sourced facts (landmarks, history notes)
 - `.cache/`: raw source copies, run state and reports (never committed)
