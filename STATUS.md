@@ -3,8 +3,10 @@
 Last updated: 2026-11-29
 
 ## Hosting
-Private GitHub repository https://github.com/nolawi/madison-va-watch (owner switched from GitLab on 2026-11-29). CI: `.github/workflows/ci.yml`; refresh:
-`.github/workflows/refresh.yml`. One-time settings: `docs/OPERATIONS.md`.
+Public GitHub repository https://github.com/nolawi/madisoncova (source, CI, refresh and Pages in one repo since
+2026-11-29; earlier history came from the retired private repo `nolawi/madison-va-watch`, with commit emails
+normalized to the owner's GitHub noreply address). CI: `.github/workflows/ci.yml`; refresh:
+`.github/workflows/refresh.yml`; deploy: `.github/workflows/deploy.yml`. One-time settings: `docs/OPERATIONS.md`.
 
 ## Last verified phase
 Release 1 (recorded sales) verified locally: 204 county rows → 170 transactions, 22-909 ($2,396,000)
@@ -12,11 +14,11 @@ one sale with 7 parcels, parcel join 197/204 (96.6%), map shown. pytest, astro c
 build and Playwright smoke (desktop + mobile) pass.
 
 ## Public site
-https://nolawi.github.io/madisoncova/ (public repo nolawi/madisoncova, branch gh-pages; see docs/OPERATIONS.md)
+https://nolawi.github.io/madisoncova/ (branch gh-pages of this repo, written by deploy.yml; see docs/OPERATIONS.md)
 
 ## PRs, runs, merged SHAs
-- R1: https://github.com/nolawi/madison-va-watch/pull/1 (CI green: python-tests, web-checks, build), squash-merged as 56d856f
-- R2: https://github.com/nolawi/madison-va-watch/pull/2 (CI green), squash-merged as c8892ee
+R1–R3 were reviewed and merged in the retired private repo (PRs #1–#3, CI green); in this repo they are
+commits 0480f16 (R1), dbd31c4 (R2) and 96df286 (R3).
 
 ## Release checklist
 - [x] R1 sales route, filters in URL, parcel search, map (validated join), provenance, coverage label

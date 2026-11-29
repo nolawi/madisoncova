@@ -1,6 +1,5 @@
 # Public site: https://nolawi.github.io/madisoncova/ (owner approved 2026-11-29).
-# Builds from main and pushes the static output to the public repo nolawi/madisoncova (branch gh-pages).
-# Needs secret PAGES_DEPLOY_TOKEN: fine-grained token, Contents read/write on nolawi/madisoncova only.
+# Builds main and force-pushes the static output to this repo's gh-pages branch with GITHUB_TOKEN.
 name: Deploy public site
 on:
   push:
@@ -8,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: deploy-public
@@ -22,7 +21,6 @@ jobs:
       PUBLIC_SITE_URL: https://nolawi.github.io
       PUBLIC_BASE_PATH: /madisoncova/
       PUBLIC_INDEXABLE: "1"
-      HAS_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,18 +34,14 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: touch dist/.nojekyll
-      - name: Push to nolawi/madisoncova gh-pages
-        if: env.HAS_TOKEN == 'true'
+      - name: Push to gh-pages
         env:
-          TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          TOKEN: ${{ github.token }}
         run: |
           cd dist
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Deploy ${GITHUB_SHA::7} from private source"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/nolawi/madisoncova.git" gh-pages
-      - name: Token missing
-        if: env.HAS_TOKEN != 'true'
-        run: echo "::warning::PAGES_DEPLOY_TOKEN is not set; public site not updated. See docs/OPERATIONS.md."
+          git commit -q -m "Deploy ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
