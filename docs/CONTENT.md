@@ -23,6 +23,13 @@ every field against a schema at build time. A wrong status, a non-https source o
 `npm run check` and the build, with the record id and field in the error. Pages call `getPlaces()` from
 `src/lib/collections.ts`; they never read the JSON directly.
 
+## Homepage pitch (`src/content/pitch.yaml`)
+
+The "Why Madison County" block at the top of the homepage. Edit its heading, intro, button (label and https
+link) and the not-financial-advice note here. The figures (price per acre, value against nearby counties,
+10-year change) are computed from the published data in `src/lib/pitch.ts`, so they update with every refresh.
+Keep the words factual: no forecasts, guarantees or claims the figures don't show.
+
 ## Facts (`src/content/facts.yaml`)
 
 One sentence per fact, in our own words. Cite it with `place:` (the id of a verified place record,

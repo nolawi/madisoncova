@@ -1,0 +1,9 @@
+# The homepage pitch ("Why Madison County"): words only. The figures are computed from the published data
+# (src/lib/pitch.ts) so they stay current with every refresh. Keep claims factual: no forecasts or guarantees.
+# Checked by src/lib/pitch.ts and tests/pitch.test.ts. See docs/CONTENT.md.
+heading: Why Madison County
+intro: "Blue Ridge views and Shenandoah National Park on one side, Charlottesville and Northern Virginia within reach on the other, and homes that still cost less than in most neighboring counties. These are the numbers, each from a public record."
+cta:
+  label: See land and cabins for sale
+  url: https://logcabinscout.com/
+note: "Past sales and value estimates, not a forecast or financial advice. Check any property with a local agent, the county and an attorney before you buy."

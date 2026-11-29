@@ -145,3 +145,15 @@ ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
 .communities { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem 1rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 .communities li { padding: .15rem 0; }
 .hub-communities { margin: .5rem 0 0; }
+.pitch { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.5rem 0; }
+.pitch h2 { margin: 0 0 .4rem; font-size: 1.35rem; }
+.pitch > p { margin: 0 0 .8rem; max-width: 70ch; }
+.pitch-tiles { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.pitch-tiles li { display: flex; flex-direction: column; gap: .2rem; }
+.pitch-figure { font-size: 1.7rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pitch-figure-text { font-size: 1.15rem; }
+.pitch-label { font-weight: 600; }
+.pitch-cta { margin: 0 0 .5rem; }
+.button { display: inline-block; background: var(--accent); color: var(--accent-fg); padding: .55rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.button:hover { filter: brightness(1.1); }
+.pitch .pitch-note { font-size: .875rem; color: var(--muted); margin: 0; }
