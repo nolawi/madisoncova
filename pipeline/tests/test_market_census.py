@@ -42,3 +42,38 @@ def test_bps_county_line():
     r = mc.bps_county(text, "51", "113")
     assert r["units_total"] == 67 and r["units_reported"] == 60 and r["imputed"] is True
     assert mc.bps_county(text, "51", "001") is None
+
+
+def _pl_zip(year: int) -> bytes:
+    import io, zipfile
+    seg = ["0"] * 149
+    if year >= 2020:
+        geo = ["x"] * 20
+        geo[2], geo[7], geo[12], geo[14] = "050", "0000042", "51", "113"
+        geo_line, sep, seg[4] = "|".join(geo) + "\n", "|", "0000042"
+        names = ("va2020.pl/vageo2020.pl", "va2020.pl/va000012020.pl")
+    else:
+        g = list(" " * 40)
+        g[8:11], g[18:25], g[27:29], g[29:32] = "050", "0000042", "51", "113"
+        geo_line, sep, seg[4] = "".join(g) + "\n", ",", "0000042"
+        names = ("vageo2010.pl", "va000012010.pl")
+    seg[5], seg[8], seg[76], seg[81] = "13308", "1302", "13308", "1292"
+    other = list(seg)
+    other[4] = "0000001"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr(names[0], geo_line)
+        z.writestr(names[1], sep.join(other) + "\n" + sep.join(seg) + "\n")
+    return buf.getvalue()
+
+
+def test_pl_county_reads_the_county_record_in_both_layouts():
+    for year in (2010, 2020):
+        got = mc.pl_county(_pl_zip(year), year, "51", "113")
+        assert got["P1_001"] == 13308 and got["P1_004"] == 1302 and got["P2_006"] == 1292
+
+
+def test_pl_county_missing_county_raises():
+    import pytest
+    with pytest.raises(ValueError):
+        mc.pl_county(_pl_zip(2020), 2020, "51", "999")

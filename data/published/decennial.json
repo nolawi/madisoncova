@@ -1,0 +1,62 @@
+{
+ "counts": {
+  "2010": {
+   "P1_001": 13308,
+   "P1_002": 13010,
+   "P1_003": 11543,
+   "P1_004": 1302,
+   "P1_005": 23,
+   "P1_006": 74,
+   "P1_007": 4,
+   "P1_008": 64,
+   "P1_009": 298,
+   "P2_001": 13308,
+   "P2_002": 236,
+   "P2_003": 13072,
+   "P2_005": 11394,
+   "P2_006": 1292
+  },
+  "2020": {
+   "P1_001": 13837,
+   "P1_002": 13066,
+   "P1_003": 11684,
+   "P1_004": 1065,
+   "P1_005": 16,
+   "P1_006": 90,
+   "P1_007": 1,
+   "P1_008": 210,
+   "P1_009": 771,
+   "P2_001": 13837,
+   "P2_002": 441,
+   "P2_003": 13396,
+   "P2_005": 11563,
+   "P2_006": 1056
+  }
+ },
+ "meta": {
+  "data_through": "2020-04-01",
+  "dataset": "decennial",
+  "geography": "Madison County, Virginia (FIPS 51113)",
+  "imported_at": "2026-11-29T16:51:56Z",
+  "labels": {
+   "P1_001": "Total population",
+   "P1_003": "White alone",
+   "P1_004": "Black or African American alone",
+   "P1_005": "American Indian and Alaska Native alone",
+   "P1_006": "Asian alone",
+   "P1_007": "Native Hawaiian and Other Pacific Islander alone",
+   "P1_008": "Some other race alone",
+   "P1_009": "Two or more races",
+   "P2_002": "Hispanic or Latino (any race)",
+   "P2_005": "White alone, not Hispanic",
+   "P2_006": "Black or African American alone, not Hispanic"
+  },
+  "note": "Decennial census counts are enumerations as of April 1. Race is self-reported. In 2020 the Census Bureau changed how write-in race responses were coded, which moved some people into 'two or more races'; 2010 and 2020 'alone' counts are not strictly comparable.",
+  "parser_version": "decennial-v1",
+  "rows": 2,
+  "source_id": "decennial",
+  "source_sha256": "8b7e2093766aaab02d3d0760f02ba58a95e2a7a95094217498b292138718e76b",
+  "source_title": "Decennial Census redistricting data (PL 94-171), race and Hispanic origin",
+  "source_url": "https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html"
+ }
+}

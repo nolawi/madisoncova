@@ -18,15 +18,19 @@ https://nolawi.github.io/madisoncova/ (branch gh-pages of this repo, written by 
 
 ## PRs, runs, merged SHAs
 R1–R3 were reviewed and merged in the retired private repo (PRs #1–#3, CI green); in this repo they are
-commits 0480f16 (R1), dbd31c4 (R2) and 96df286 (R3).
+commits 0480f16 (R1), dbd31c4 (R2) and 96df286 (R3). The move to this repo is PR #1 (c66343a).
+R4 is PR #2 in this repo.
 
 ## Release checklist
 - [x] R1 sales route, filters in URL, parcel search, map (validated join), provenance, coverage label
 - [x] R2 county market (ZHVI + trailing periods, closed counts), ZIP 22727 page, ACS with MOE, listing links
 - [x] R3 parcel lookup (tax map ID; no addresses in open layer), mapped acreage, FEMA SFHA overlay + per-parcel indication, official links, county request draft (docs/COUNTY_DATA_REQUEST.md, not sent)
-- [ ] R4 Black population history, landmarks, construction
+- [x] R4 Black population history (decennial 2010/2020 counts + ACS county vs ZCTA with MOE, record gaps), landmarks (curated, text only), construction (BPS 2000–2025, imputed years flagged), regional ZHVI comparison on /market/
+- [ ] Tourism/cabin page: not built; needs verified, reusable short-term rental and visitor data
 
 ## Source gaps
 - County sales: PDF only, screened subset, uneven coverage (2022: 30, 2023: 33, 2024: 107). XLSX not posted.
-- Redfin downloads 403. Census API needs a key (ACS falls back to summary files).
+- Redfin downloads 403. Census API needs a key; ACS and decennial load from summary/PL files without one.
+- Decennial before 2010 and historical race counts: not loaded (NHGIS needs an account).
+- Black history stories: MCAAHA not contacted (outreach needs owner approval).
 - Zoning: county viewer only; no verified reusable feed.

@@ -1,0 +1,36 @@
+---
+// Same-index comparison of Madison County with nearby counties (Zillow ZHVI, mid-tier, all home types).
+interface Props { market: any; focus: string }
+const { market, focus } = Astro.props;
+const rows = Object.entries(market?.series ?? {})
+  .map(([k, s]: [string, any]) => ({ k, name: s.region, t: s.trailing }))
+  .filter((r) => r.t?.latest_value)
+  .sort((a, b) => b.t.latest_value - a.t.latest_value);
+const usd = (v: number) => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const pc = (c: any) => (c?.pct === null || c?.pct === undefined ? '—' : `${c.pct > 0 ? '+' : ''}${c.pct}%`);
+const latest = rows[0]?.t.latest_month;
+---
+{rows.length > 1 && (
+  <section aria-labelledby="region-h">
+    <h2 id="region-h">Madison compared with nearby counties</h2>
+    <p>Typical home value from the same Zillow index for each county, so the figures are comparable. They are modeled values, not sale prices, and county averages hide large differences between towns and rural land.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="region-cap">
+      <table class="stack">
+        <caption id="region-cap">Zillow Home Value Index, {latest}, and change over 1, 5 and 10 years</caption>
+        <thead><tr><th scope="col">County</th><th scope="col" class="num">Typical value</th><th scope="col" class="num">1 year</th><th scope="col" class="num">5 years</th><th scope="col" class="num">10 years</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr aria-current={r.k === focus ? 'true' : undefined}>
+              <th scope="row">{r.k === focus ? <strong>{r.name}</strong> : r.name}</th>
+              <td class="num" data-label="Typical value">{usd(r.t.latest_value)}</td>
+              <td class="num" data-label="1 year">{pc(r.t.change_1y)}</td>
+              <td class="num" data-label="5 years">{pc(r.t.change_5y)}</td>
+              <td class="num" data-label="10 years">{pc(r.t.change_10y)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="provenance">{market.meta.attribution} All counties are in Virginia.</p>
+  </section>
+)}

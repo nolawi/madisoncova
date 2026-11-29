@@ -98,13 +98,13 @@ try {
       if (over) fail('mobile horizontal page scroll');
       ok('mobile: no horizontal page scroll');
     }
-    for (const path of (process.env.SMOKE_PAGES || '/,/about/data/,/market/,/zip/22727/').split(',')) {
+    for (const path of (process.env.SMOKE_PAGES || '/,/about/data/,/market/,/zip/22727/,/history/,/history/black-population/,/history/landmarks/,/history/construction/').split(',')) {
       const r = await page.goto(BASE + path);
       if (!r || r.status() !== 200) fail(`${path} status ${r?.status()}`);
       if (label === 'mobile' && await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`${path} mobile overflow`);
       if (shots) await page.screenshot({ path: `${shots}/${label}${path.replaceAll('/', '_') || '_home'}.png`, fullPage: !!process.env.SMOKE_FULL });
     }
-    ok(`${label}: ${(process.env.SMOKE_PAGES || '/,/about/data/,/market/,/zip/22727/').split(',').length} other pages load`);
+    ok(`${label}: ${(process.env.SMOKE_PAGES || '/,/about/data/,/market/,/zip/22727/,/history/,/history/black-population/,/history/landmarks/,/history/construction/').split(',').length} other pages load`);
     await ctx.close();
   }
   if (errors.length) fail(`page errors: ${errors.join(' | ')}`);

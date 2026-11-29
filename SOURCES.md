@@ -11,9 +11,9 @@ Machine-readable configuration lives in `pipeline/sources.yaml`. This file recor
 | Market | [Zillow Research](https://www.zillow.com/research/data/) ZHVI CSVs | County and ZIP files download (13.6 MB / 125 MB), updated 2026-11-16. | Zillow terms require attribution; ZHVI is a modeled value index, not sales. |
 | Market | [Redfin Data Center](https://www.redfin.com/news/data-center/) | S3 tracker URLs return HTTP 403. | Disabled until a working download URL and terms are confirmed. |
 | Census | ACS 5-year table-based summary files on www2.census.gov | Per-table files download without a key (~18 MB each). | api.census.gov now requires a key (keyless requests redirect to missing_key). |
-| Census | Decennial API | Requires `CENSUS_API_KEY` (free). | Needed for 2000/2010/2020 race enumerations. |
+| Census | [Decennial PL 94-171 state files](https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html) on www2.census.gov | 2010 and 2020 Virginia zips download without a key; county record found via the geo file, P1/P2 read from segment 1. Black alone 1,302 (2010) and 1,065 (2020). | No ZCTA level in PL files. 2000 and earlier not loaded (NHGIS needs an account). 2020 coding change for write-ins. |
 | Permits | [Census Building Permits Survey](https://www2.census.gov/econ/bps/County/) | Annual county files reachable. | County coverage is imputed for some years; label it. |
-| Historic sites | [Virginia DHR registers](https://www.dhr.virginia.gov/historic-registers/) | Site reachable. | Curated manually; text facts only, no images reused. |
+| Historic sites | [County Historic Sites & Landmarks](https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks), [Virginia DHR registers](https://www.dhr.virginia.gov/historic-registers/) | County page curated into `data/manual/landmarks.json` (7 sites). DHR list loads dynamically and could not be parsed. | Text facts only, no images, no coordinates. Register status not stated until checked in DHR. |
 | Black history | Madison County African American Historical Association | Not yet contacted; outreach needs owner approval. | Stories must be sourced and permissioned. |
 | Listings | LandWatch Madison County, Bright MLS display policy, ATTOM | Links only. | Embedding listings or photos needs a feed with display rights and pricing review. |
 

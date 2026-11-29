@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { readManual } from '../../lib/data';
+import { fmtDate } from '../../lib/filters';
+const lm = readManual<any>('landmarks');
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Historic sites and landmarks in Madison County, Virginia" description="Historic churches, the 1830 courthouse, the 1720s German settlement at Hebron, Shenandoah National Park lands and Rapidan Camp in Madison County, Virginia, with sources and links to the state historic register.">
+  <h1>Historic sites and landmarks in Madison County, Virginia</h1>
+  <p class="lede">A short, sourced list of places the county itself highlights. It is not the official historic register: check the state register before saying a building is listed.</p>
+  {lm ? (
+    <>
+      <ul class="cards">
+        {lm.sites.map((s: any) => (
+          <li class="card"><h2>{s.name}</h2><p class="stat-label">{s.era}</p><p>{s.summary}</p></li>
+        ))}
+      </ul>
+      <h2>Find out more</h2>
+      <ul>{lm.more.map((l: any) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}</ul>
+      <dl class="provenance" aria-label="Data provenance">
+        <dt>Source:</dt><dd><a href={lm.meta.source_url} rel="noopener">{lm.meta.source_title}</a></dd>
+        <dt>Curated:</dt><dd>{fmtDate(lm.meta.curated)}</dd>
+      </dl>
+      <p class="provenance">{lm.meta.policy}</p>
+    </>
+  ) : <p class="notice">The landmarks list has not been curated yet.</p>}
+  <p><a href={`${base}history/`}>More on Madison County history and growth</a></p>
+</Base>

@@ -121,6 +121,36 @@
     "vgin_parcels",
     "fema_nfhl"
    ]
+  },
+  {
+   "data_through": "2020-04-01",
+   "dataset": "decennial",
+   "imported_at": "2026-11-29T16:51:56Z",
+   "rows": 2,
+   "source_sha256": "8b7e2093766aaab02d3d0760f02ba58a95e2a7a95094217498b292138718e76b",
+   "sources": [
+    "decennial"
+   ]
+  },
+  {
+   "data_through": "2026-10",
+   "dataset": "market_county",
+   "imported_at": "2026-11-29T16:52:24Z",
+   "rows": 1930,
+   "source_sha256": "b78d81f2b4ebb05a9cad2743cc5fa69c45e5001292ca6b701d4d43c7f5d21395",
+   "sources": [
+    "zillow_zhvi_county"
+   ]
+  },
+  {
+   "data_through": "2026-10",
+   "dataset": "market_zip",
+   "imported_at": "2026-11-29T16:52:34Z",
+   "rows": 318,
+   "source_sha256": "aa4856dc0f0b5f6d3f11554f6c0106f11d4d38ca89d071c1062cf06f7fbad0b8",
+   "sources": [
+    "zillow_zhvi_zip"
+   ]
   }
  ]
 }

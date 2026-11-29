@@ -67,6 +67,13 @@ sources:
     geography: county
     dataset: market
     match: {StateCodeFIPS: "51", MunicipalCodeFIPS: "113"}
+    neighbors:   # same index, same method: used for the regional comparison only
+      - {StateCodeFIPS: "51", MunicipalCodeFIPS: "047"}   # Culpeper
+      - {StateCodeFIPS: "51", MunicipalCodeFIPS: "079"}   # Greene
+      - {StateCodeFIPS: "51", MunicipalCodeFIPS: "137"}   # Orange
+      - {StateCodeFIPS: "51", MunicipalCodeFIPS: "157"}   # Rappahannock
+      - {StateCodeFIPS: "51", MunicipalCodeFIPS: "139"}   # Page
+      - {StateCodeFIPS: "51", MunicipalCodeFIPS: "003"}   # Albemarle
 
   zillow_zhvi_zip:
     title: Zillow Home Value Index (ZHVI), all homes, smoothed, seasonally adjusted, ZIP code
@@ -106,15 +113,17 @@ sources:
     dataset: census
 
   decennial:
-    title: Decennial Census (2000, 2010, 2020) race counts
+    title: Decennial Census redistricting data (PL 94-171), race and Hispanic origin
     owner: U.S. Census Bureau
-    api: https://api.census.gov/data/{year}/dec/{dataset}
+    url_2020: https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/Virginia/va2020.pl.zip
+    url_2010: https://www2.census.gov/census_2010/01-Redistricting_File--PL_94-171/Virginia/va2010.pl.zip
+    landing_page: https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html
     cadence: every 10 years
-    poll_every: quarterly
+    poll_every: quarterly (cheap HEAD check)
     reuse_status: public-domain
-    geography: county+zcta
+    geography: county (PL files have no ZCTA level)
     dataset: history
-    requires: CENSUS_API_KEY   # api.census.gov now redirects keyless requests to missing_key.html
+    notes: 2000 PL files and pre-2000 county race counts are not machine-readable here (NHGIS needs an account).
 
   census_bps:
     title: Census Building Permits Survey, county annual
@@ -130,7 +139,7 @@ sources:
     title: Virginia Landmarks Register / National Register listings, Madison County
     owner: Virginia Department of Historic Resources
     url: https://www.dhr.virginia.gov/historic-registers/
-    format: html (curated manually into data/manual/landmarks.yaml)
+    format: html (curated manually into data/manual/landmarks.json from the county historic sites page)
     cadence: quarterly board meetings
     poll_every: manual
     reuse_status: public-record (text facts; images not reused)

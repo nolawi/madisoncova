@@ -121,3 +121,44 @@ def bps_county(text: str, state: str, county: str) -> dict[str, Any] | None:
                     "units_reported": reported,
                     "imputed": reported is not None and reported < total}
     return None
+
+
+# ---------------------------------------------------------------- Decennial PL 94-171 (no API key)
+PL_FIELDS = {  # positions in segment 1 after FILEID,STUSAB,CHARITER,CIFSN,LOGRECNO (index 5 = P0010001)
+    "P1_001": 5, "P1_002": 6, "P1_003": 7, "P1_004": 8, "P1_005": 9, "P1_006": 10, "P1_007": 11, "P1_008": 12,
+    "P1_009": 13,
+    "P2_001": 76, "P2_002": 77, "P2_003": 78, "P2_005": 80, "P2_006": 81,
+}
+
+
+def pl_county(zip_bytes: bytes, year: int, state: str, county: str) -> dict[str, int]:
+    """Extract county P1/P2 counts from a state PL 94-171 zip (2010 fixed-width geo, 2020 pipe geo)."""
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(zip_bytes))
+    names = z.namelist()
+    geo = next(n for n in names if "geo" in n and n.endswith(".pl"))
+    seg1 = next(n for n in names if re.search(r"0{4}1\d{4}\.pl$", n))
+    logrec = None
+    with z.open(geo) as fh:
+        for raw in fh:
+            line = raw.decode("latin-1")
+            if year >= 2020:
+                p = line.split("|")
+                if p[2] == "050" and p[12] == state and p[14] == county:
+                    logrec = p[7]
+                    break
+            else:
+                if line[8:11] == "050" and line[27:29] == state and line[29:32] == county:
+                    logrec = line[18:25]
+                    break
+    if logrec is None:
+        raise ValueError(f"county {state}{county} not found in {geo}")
+    sep = "|" if year >= 2020 else ","
+    with z.open(seg1) as fh:
+        for raw in fh:
+            p = raw.decode("latin-1").rstrip("\r\n").split(sep)
+            if p[4] == logrec:
+                if len(p) != 149:
+                    raise ValueError(f"unexpected segment width {len(p)}")
+                return {k: int(p[i]) for k, i in PL_FIELDS.items()}
+    raise ValueError("logical record not found in segment 1")

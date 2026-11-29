@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "dataset": "landmarks",
+    "source_id": "dhr_registers",
+    "source_title": "Madison County, Virginia: Historic Sites & Landmarks",
+    "source_url": "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks",
+    "curated": "2026-11-29",
+    "policy": "Text facts restated from the cited public page. No images reused. No coordinates or street addresses, so sensitive or private sites are not located by this site. Register status must be checked in the DHR database before it is stated."
+  },
+  "sites": [
+    { "name": "Hebron Lutheran Church", "era": "Early 18th century", "summary": "Church built by German Lutheran settlers who came to the area in the early 1700s. The county lists it among its principal historic sites.", "kind": "church" },
+    { "name": "German settlement (the Hebron community)", "era": "1720s", "summary": "German families who had worked at Germanna moved west into what is now Madison County in the 1720s; the Hebron congregation grew out of that settlement.", "kind": "settlement" },
+    { "name": "Rapidan Baptist Church", "era": "1773", "summary": "Baptist congregation near Wolftown dating to 1773, according to the county's historic sites page.", "kind": "church" },
+    { "name": "Madison County Courthouse", "era": "1830", "summary": "Courthouse in the Town of Madison, completed in 1830, still at the center of the county seat.", "kind": "civic" },
+    { "name": "Piedmont Episcopal Church", "era": "1830s", "summary": "Episcopal church in the Town of Madison, consecrated in the early 1830s.", "kind": "church" },
+    { "name": "Shenandoah National Park", "era": "1926 onward", "summary": "The park's eastern slopes lie in western Madison County. Its creation displaced mountain families whose land was taken for the park.", "kind": "landscape" },
+    { "name": "Rapidan Camp", "era": "1929", "summary": "President Herbert Hoover's summer retreat on the Rapidan River, now part of Shenandoah National Park.", "kind": "landscape" }
+  ],
+  "more": [
+    { "label": "Virginia Department of Historic Resources: historic registers (search Madison County)", "href": "https://www.dhr.virginia.gov/historic-registers/" },
+    { "label": "Madison County African American Historical Association", "href": "https://mcaaha.org/" },
+    { "label": "Madison County Historical Society", "href": "https://madisonvahistoricalsociety.org/" }
+  ]
+}
