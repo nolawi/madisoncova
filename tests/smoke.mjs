@@ -7,7 +7,7 @@ import fs from 'node:fs';
 const PORT = 4329;
 const BASE = `http://127.0.0.1:${PORT}`;
 const shots = process.env.SMOKE_SHOTS || '';
-const server = spawn('npx', ['astro', 'preview', '--host', '127.0.0.1', '--port', String(PORT)], { stdio: 'ignore' });
+const server = spawn('node_modules/.bin/astro', ['preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(PORT)], { stdio: 'ignore' });
 const fail = (m) => { console.error('FAIL', m); server.kill(); process.exit(1); };
 const ok = (m) => console.log('ok  ', m);
 
@@ -63,6 +63,12 @@ try {
     await page.keyboard.press('Enter');
     if ((await page.getAttribute('th[data-sort=price]', 'aria-sort')) !== 'descending') fail('sort aria');
     ok(`${label}: header sort is keyboard operable with aria-sort`);
+
+    // Breadcrumbs (issue #9): Home > What sold, current page marked.
+    const crumbs = await page.locator('nav[aria-label=Breadcrumb] li').allTextContents();
+    if (crumbs.join('|') !== 'Home|What sold') fail(`${label}: breadcrumbs ${crumbs.join('|')}`);
+    if ((await page.getAttribute('nav[aria-label=Breadcrumb] li:last-child a', 'aria-current')) !== 'page') fail('breadcrumb aria-current');
+    ok(`${label}: breadcrumbs match the page`);
 
     // Source link + provenance present.
     const src = await page.getAttribute('.provenance a', 'href');

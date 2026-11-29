@@ -14,7 +14,8 @@ for (const t of sales?.transactions ?? []) for (const p of t.parcels) (history[p
 const base = import.meta.env.BASE_URL;
 const fm = parcels?.meta.flood;
 ---
-<Base title="Madison County, Virginia parcel lookup: outline, mapped acreage and flood zones" description="Look up a Madison County, Virginia parcel by tax map ID to see its mapped outline and acreage, FEMA flood hazard indication, verified sales and links to official county zoning and land records.">
+<Base title="Madison County, Virginia parcel lookup: outline, mapped acreage and flood zones" description="Look up a Madison County, Virginia parcel by tax map ID: mapped outline and acreage, FEMA flood zone, verified sales and official county record links."
+  related={[['sales/', 'Verified sales with parcel IDs'], ['market/', 'County housing market'], ['about/data/', 'Where parcel and flood data come from']]}>
   <h1>Parcel lookup, Madison County, Virginia</h1>
   <p class="lede">Enter a tax map ID such as <code>21-75A</code> or <code>27A-1-10</code>. You'll see the parcel's mapped outline, its mapped acreage, whether FEMA's flood map shows a special flood hazard area on it, and any verified sale.</p>
 
@@ -27,8 +28,8 @@ const fm = parcels?.meta.flood;
   </form>
 
   <div id="parcel-result" aria-live="polite"></div>
-  <div id="parcel-map" class="map" role="img" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" hidden></div>
-  <p class="stat-label">Map key: orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels. The details above are the text version of this map.</p>
+  <div id="parcel-map" class="map" role="region" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" aria-describedby="parcel-map-help" hidden></div>
+  <p class="stat-label" id="parcel-map-help">Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Map key: orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels. The details above are the text version of this map.</p>
 
   <section aria-labelledby="about-h">
     <h2 id="about-h">What these map details mean</h2>

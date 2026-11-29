@@ -25,7 +25,8 @@ const unmatched: string[] = parcels?.meta.sales_unmatched ?? [];
         The map follows the table filters. The table above is the full text alternative to this map.
         {unmatched.length > 0 && <> Parcels without a boundary match stay in the table: {unmatched.join(', ')}.</>}
       </p>
-      <div id="sales-map" class="map" role="img" aria-label="Map of Madison County parcels in the filtered sales list"></div>
+      <div id="sales-map" class="map" role="region" aria-label="Map of Madison County parcels in the filtered sales list" aria-describedby="sales-map-help"></div>
+      <p id="sales-map-help" class="stat-label">Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Every parcel on the map is also listed in the sales table.</p>
       <script type="application/json" id="sales-geo" set:html={JSON.stringify(geo)} />
       <p class="provenance">{parcels!.meta.attribution} No basemap tiles are used.</p>
     </>

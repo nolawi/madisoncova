@@ -7,15 +7,16 @@ const sales = readPublished<any>('sales');
 const t = sales ? totals(sales.transactions) : null;
 const base = import.meta.env.BASE_URL;
 ---
-<Base title="Madison VA Watch: Madison County, Virginia real estate, market and history" description="Independent guide to Madison County, Virginia: verified home and land sales, market trends for the county and ZIP 22727, parcels, flood zones, Census data and local history.">
+<Base title="Madison County, Virginia guide: home sales, market, parcels and history" description="Independent guide to Madison County, Virginia: verified home and land sales, market trends, parcels and flood zones, Census data and local history.">
   <h1>Madison County, Virginia: what sold, what's changing, and what makes it distinct</h1>
-  <p class="lede">For buyers, residents and anyone considering a move to Madison County in Virginia's Piedmont, at the edge of Shenandoah National Park. Every figure links to its public source and shows how current it is.</p>
+  <p class="lede">A Log Cabin Scout guide for buyers, residents and anyone considering a move to Madison County in Virginia's Piedmont, at the edge of Shenandoah National Park. Every figure links to its public source and shows how current it is.</p>
   <div class="cards">
     <a class="card" href={`${base}sales/`}><h2>What sold</h2>{t && <p><span class="stat">{t.count}</span> <span class="stat-label">verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}. Median {usd(t.median)}.</span></p>}</a>
     <a class="card" href={`${base}market/`}><h2>County market</h2><p class="stat-label">Home value trends with explicit periods and definitions.</p></a>
     <a class="card" href={`${base}zip/22727/`}><h2>ZIP 22727</h2><p class="stat-label">The Madison postal ZIP, which is not the same as the county or the Town of Madison.</p></a>
     {READY.has('parcels/') && <a class="card" href={`${base}parcels/`}><h2>Parcels and flood zones</h2><p class="stat-label">Look up a parcel ID, its mapped outline and FEMA flood areas.</p></a>}
     {READY.has('history/') && <a class="card" href={`${base}history/`}><h2>History and growth</h2><p class="stat-label">Black population history, historic landmarks and housing construction.</p></a>}
+    <a class="card" href="https://logcabinscout.com/"><h2>Log cabins for sale</h2><p class="stat-label">Log Cabin Scout, the site behind this guide, tracks log cabins for sale and past listings.</p></a>
   </div>
   <h2>Geography used on this site</h2>
   <ul>

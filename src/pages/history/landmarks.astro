@@ -5,7 +5,9 @@ import { fmtDate } from '../../lib/filters';
 const lm = readManual<any>('landmarks');
 const base = import.meta.env.BASE_URL;
 ---
-<Base title="Historic sites and landmarks in Madison County, Virginia" description="Historic churches, the 1830 courthouse, the 1720s German settlement at Hebron, Shenandoah National Park lands and Rapidan Camp in Madison County, Virginia, with sources and links to the state historic register.">
+<Base title="Historic sites and landmarks in Madison County, Virginia" description="Historic churches, the 1830 courthouse, the 1720s Hebron settlement, Shenandoah National Park and Rapidan Camp in Madison County, Virginia, with sources."
+  schema={lm ? lm.sites.map((s: any) => ({ '@type': s.kind === 'church' ? 'Church' : s.kind === 'landscape' ? 'Place' : 'LandmarksOrHistoricalBuildings', name: s.name, description: s.summary, containedInPlace: { '@type': 'AdministrativeArea', name: 'Madison County, Virginia' }, subjectOf: { '@type': 'WebPage', url: lm.meta.source_url } })) : []}
+  related={[['history/black-population/', 'Black population history'], ['history/construction/', 'New housing construction'], ['history/', 'All history pages']]}>
   <h1>Historic sites and landmarks in Madison County, Virginia</h1>
   <p class="lede">A short, sourced list of places the county itself highlights. It is not the official historic register: check the state register before saying a building is listed.</p>
   {lm ? (

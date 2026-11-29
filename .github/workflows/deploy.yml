@@ -1,4 +1,5 @@
-# Public site: https://nolawi.github.io/madisoncova/ (owner approved 2026-11-29).
+# Public site: https://madisoncova.logcabinscout.com/ (moved from nolawi.github.io/madisoncova/ on 2026-11-29;
+# GitHub redirects the old address). public/CNAME must ship in every build or Pages drops the custom domain.
 # Builds main and force-pushes the static output to this repo's gh-pages branch with GITHUB_TOKEN.
 name: Deploy public site
 on:
@@ -18,8 +19,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      PUBLIC_SITE_URL: https://nolawi.github.io
-      PUBLIC_BASE_PATH: /madisoncova/
+      PUBLIC_SITE_URL: https://madisoncova.logcabinscout.com
+      PUBLIC_BASE_PATH: /
       PUBLIC_INDEXABLE: "1"
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +35,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: touch dist/.nojekyll
+      - run: test "$(cat dist/CNAME)" = madisoncova.logcabinscout.com
+      - run: npm run check:seo
       - name: Push to gh-pages
         env:
           TOKEN: ${{ github.token }}

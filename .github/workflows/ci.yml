@@ -49,6 +49,11 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      # Same origin as the public deploy, so the SEO check sees real canonicals, sitemap and robots.
+      PUBLIC_SITE_URL: https://madisoncova.logcabinscout.com
+      PUBLIC_BASE_PATH: /
+      PUBLIC_INDEXABLE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,8 +61,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: grep -q "What sold in Madison County, Virginia" dist/sales/index.html
+      - name: SEO check (titles, descriptions, canonicals, social tags, JSON-LD, sitemap, robots)
+        run: npm run check:seo
       - run: npx playwright install --with-deps chromium
       - run: npm run smoke
+      - name: Accessibility check (axe-core WCAG 2.2 AA on every page, light and dark, desktop and phone; keyboard)
+        run: npm run a11y
       # Private preview: download this artifact from the run page and open it with `npx serve dist`.
       - uses: actions/upload-artifact@v4
         with: { name: site-preview, path: dist, retention-days: 14 }

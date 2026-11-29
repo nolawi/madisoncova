@@ -1,9 +1,14 @@
-# Madison VA Watch
+# Madison County, VA guide (a Log Cabin Scout guide)
 
-Search-friendly information site about **Madison County, Virginia** (FIPS 51113): verified sales,
+Formerly "Madison VA Watch". Search-friendly information site about **Madison County, Virginia** (FIPS 51113): verified sales,
 market trends for the county and ZIP 22727, parcels and flood zones, Census data and local history.
-Static Astro site + Python data adapters + GitHub Actions. Live at https://nolawi.github.io/madisoncova/
-(deployed from `main` to the `gh-pages` branch of this repo).
+Static Astro site + Python data adapters + GitHub Actions. Live at https://madisoncova.logcabinscout.com/
+(deployed from `main` to the `gh-pages` branch of this repo; the old https://nolawi.github.io/madisoncova/ address
+redirects there). Part of [Log Cabin Scout](https://logcabinscout.com/).
+
+Checks: `npm run check:seo` (titles, descriptions, canonicals, social tags, JSON-LD, sitemap) and `npm run a11y`
+(axe-core WCAG 2.2 AA on every page in light/dark and desktop/phone, plus keyboard and landmark checks) run in CI
+after `npm run build`. `npm run og` re-renders the social preview image.
 
 ## Setup (new clone)
 ```sh

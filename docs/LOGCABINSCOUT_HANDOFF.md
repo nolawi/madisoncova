@@ -12,15 +12,14 @@ log cabins and log cabin maps for the county.
 
 - Repository: https://github.com/nolawi/madisoncova (public; Astro static site, Python data pipeline, CI, weekly
   data refresh, GitHub Pages from `gh-pages`).
-- Live now: https://nolawi.github.io/madisoncova/
-- Future host: **https://madisoncova.logcabinscout.com/** (subdomain of this site's domain; not live yet).
+- Live at **https://madisoncova.logcabinscout.com/** (the old github.io address redirects there).
 - Plan: `docs/SEO_AND_LOGCABINSCOUT_PLAN.md` in that repository.
 - Backlog: GitHub issues in that repository, labels `seo`, `migration`, `data`, `logcabinscout`:
   https://github.com/nolawi/madisoncova/issues
 
 ## What Log Cabin Scout needs to do (owner-approved work only)
 
-1. **DNS (owner, GoDaddy):** add `CNAME madisoncova → nolawi.github.io`. Nothing else in DNS changes; no purchase.
+1. **DNS (GoDaddy):** `CNAME madisoncova → nolawi.github.io`, added 2026-11-29. Nothing else in DNS changed.
 2. **Search Console:** the existing `logcabinscout.com` domain property already covers the subdomain. After the move,
    submit `https://madisoncova.logcabinscout.com/sitemap-index.xml` there.
 3. **Links from Log Cabin Scout to the guide:** a footer or "Guides" link; on listings in Madison County and its

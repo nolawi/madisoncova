@@ -14,11 +14,15 @@ one sale with 7 parcels, parcel join 197/204 (96.6%), map shown. pytest, astro c
 build and Playwright smoke (desktop + mobile) pass.
 
 ## Public site
-https://nolawi.github.io/madisoncova/ (branch gh-pages of this repo, written by deploy.yml; see docs/OPERATIONS.md)
+https://madisoncova.logcabinscout.com/ (branch gh-pages of this repo, written by deploy.yml; see docs/OPERATIONS.md).
+DNS: `CNAME madisoncova → nolawi.github.io` at GoDaddy (added 2026-11-29). The old github.io address redirects.
 
-## Next: SEO and move under Log Cabin Scout
-The site is now a side project of Log Cabin Scout (https://logcabinscout.com/). Planned host:
-https://madisoncova.logcabinscout.com/ (not live; DNS is an owner step). Plan: docs/SEO_AND_LOGCABINSCOUT_PLAN.md.
+## SEO, accessibility and the move under Log Cabin Scout (2026-11-29)
+The site is a side project of Log Cabin Scout (https://logcabinscout.com/), served at
+https://madisoncova.logcabinscout.com/. Shipped: title suffix and Log Cabin Scout branding, social card
+(`public/og/default.png`), JSON-LD (WebSite, Organization, WebPage, BreadcrumbList, Dataset, landmarks), visible
+breadcrumbs and related links, `scripts/check-seo.mjs` and `tests/a11y.mjs` in CI. Search Console: submit the
+subdomain sitemap under the existing logcabinscout.com domain property (issue #13). Plan: docs/SEO_AND_LOGCABINSCOUT_PLAN.md.
 Note for the Log Cabin Scout project: docs/LOGCABINSCOUT_HANDOFF.md. Backlog: GitHub issues (labels seo, migration, data).
 
 ## PRs, runs, merged SHAs

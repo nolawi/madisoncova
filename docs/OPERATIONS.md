@@ -33,11 +33,14 @@ Each CI run uploads a `site-preview` artifact (download, unzip, then `npx serve 
    Actions minutes are free on public repositories.
 
 ## Public site (approved by the owner 2026-11-29)
-https://nolawi.github.io/madisoncova/ is served by GitHub Pages from this repo's `gh-pages` branch, which holds only
+https://madisoncova.logcabinscout.com/ (custom domain; DNS `CNAME madisoncova → nolawi.github.io` at GoDaddy,
+Pages custom domain set with "Enforce HTTPS") is served by GitHub Pages from this repo's `gh-pages` branch, which holds only
 built HTML/JSON.
-- `.github/workflows/deploy.yml` runs on every push to `main`: builds with `PUBLIC_SITE_URL=https://nolawi.github.io`,
-  `PUBLIC_BASE_PATH=/madisoncova/`, `PUBLIC_INDEXABLE=1` and force-pushes `dist/` to `gh-pages` using the built-in
+- `.github/workflows/deploy.yml` runs on every push to `main`: builds with `PUBLIC_SITE_URL=https://madisoncova.logcabinscout.com`,
+  `PUBLIC_BASE_PATH=/`, `PUBLIC_INDEXABLE=1`, checks `dist/CNAME` and runs the SEO check, and force-pushes `dist/` to `gh-pages` using the built-in
   `GITHUB_TOKEN` (no personal token needed).
+- `public/CNAME` must stay in the repo: the deploy force-pushes `gh-pages`, and Pages drops the custom domain
+  if a deploy lacks the file. Rollback: remove the custom domain in Settings → Pages and revert the move PR.
 - Manual deploy: same build, then push `dist/` (with `.nojekyll`) to `gh-pages`.
 - Published fields: sale date, price, parcel map IDs, acreage, instrument year/number (county public record);
   aggregated ZHVI, ACS, BPS, decennial, FEMA and VGIN geometry with attribution on each page. No raw files, no owner names.
