@@ -120,7 +120,7 @@ export function totals(txs: Transaction[]): Totals {
   const prices = txs.map((t) => t.price).filter((p): p is number => p !== null).sort((a, b) => a - b);
   const mid = prices.length >> 1;
   const median = prices.length === 0 ? null
-    : prices.length % 2 ? prices[mid]! : Math.round((prices[mid - 1]! + prices[mid]!) / 2);
+    : prices.length % 2 ? prices[mid] : Math.round((prices[mid - 1] + prices[mid]) / 2);
   return {
     count: txs.length,
     parcels: txs.reduce((s, t) => s + t.parcel_count, 0),

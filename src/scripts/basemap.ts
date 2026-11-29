@@ -120,12 +120,15 @@ export async function createMap(opts: MapOptions): Promise<any> {
     const src = e?.sourceId ?? e?.source?.id;
     if (!fellBack && kind !== 'simple' && src && src !== 'ctx' && !String(src).startsWith('mc-')) {
       fellBack = true;
-      buildStyle('simple', opts.base, dark, opts.quiet).then((s) => map.setStyle(s));
+      buildStyle('simple', opts.base, dark, opts.quiet).then((s) => map.setStyle(s)).catch(() => undefined);
     }
   });
   // Overlays must be added again after every style change; they check for their own sources first.
   map.on('style.load', () => opts.overlays?.(map));
-  await new Promise<void>((resolve) => (map.loaded() ? resolve() : map.once('load', () => resolve())));
+  await new Promise<void>((resolve) => {
+    if (map.loaded()) resolve();
+    else void map.once('load', () => resolve());
+  });
   opts.overlays?.(map);
   return map;
 }
@@ -141,9 +144,11 @@ class BaseSwitcher {
       <option value="streets">Streets (OpenStreetMap)</option><option value="topo">Topographic (USGS)</option><option value="simple">Simple</option></select>`;
     const sel = el.querySelector('select')!;
     sel.value = this.current;
-    sel.addEventListener('change', async () => {
-      const next = sel.value as BaseKind;
-      if (!(await this.onChange(next))) { sel.value = 'simple'; await this.onChange('simple'); }
+    sel.addEventListener('change', () => {
+      void (async () => {
+        const next = sel.value as BaseKind;
+        if (!(await this.onChange(next))) { sel.value = 'simple'; await this.onChange('simple'); }
+      })();
     });
     this.el = el;
     return el;

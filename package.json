@@ -16,7 +16,8 @@
     "smoke": "node tests/smoke.mjs",
     "a11y": "node tests/a11y.mjs",
     "check:seo": "node scripts/check-seo.mjs",
-    "og": "node scripts/render-og.mjs"
+    "og": "node scripts/render-og.mjs",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
@@ -26,9 +27,14 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
     "axe-core": "^4.10.3",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "globals": "17.14.0",
     "playwright": "1.63.0",
     "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
     "vitest": "5.1.2"
   }
 }

@@ -2,7 +2,6 @@
 // Desktop + mobile, keyboard filters, URL persistence, empty state, map, source links.
 import { chromium, devices } from 'playwright';
 import { spawn } from 'node:child_process';
-import fs from 'node:fs';
 
 const PORT = 4329;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -13,7 +12,7 @@ const ok = (m) => console.log('ok  ', m);
 
 async function waitUp() {
   for (let i = 0; i < 60; i++) {
-    try { if ((await fetch(BASE + '/')).ok) return; } catch {}
+    try { if ((await fetch(BASE + '/')).ok) return; } catch { /* server not up yet */ }
     await new Promise((r) => setTimeout(r, 500));
   }
   fail('preview server did not start');

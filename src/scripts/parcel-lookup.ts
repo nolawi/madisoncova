@@ -37,7 +37,7 @@ export async function initParcelLookup(): Promise<void> {
       map.setFilter('mc-sel-line', ['==', ['get', 'id'], current]);
     };
     const fly = () => {
-      const r = index![current]!;
+      const r = index![current];
       map.flyTo({ center: r.c, zoom: r.a && r.a > 200 ? 13 : r.a && r.a > 20 ? 14.5 : 16 });
     };
     if (map) { select(); fly(); return; }
@@ -94,11 +94,11 @@ export async function initParcelLookup(): Promise<void> {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    lookup(String(new FormData(form).get('q') || ''), true);
+    void lookup(String(new FormData(form).get('q') || ''), true);
   });
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) {
     (document.getElementById('parcel-q') as HTMLInputElement).value = q0;
-    lookup(q0, false);
+    void lookup(q0, false);
   }
 }

@@ -36,7 +36,7 @@ export async function initSalesMap(): Promise<void> {
   map.on('click', 'mc-sold-fill', (e: any) => {
     const f = e.features?.[0];
     if (!f) return;
-    const row = document.querySelector(`tr[data-id="${f.properties.tx}"]`) as HTMLElement | null;
+    const row = document.querySelector<HTMLElement>(`tr[data-id="${f.properties.tx}"]`);
     new maplibregl.Popup().setLngLat(e.lngLat).setText(`Parcel ${f.properties.id}`).addTo(map);
     row?.scrollIntoView({ block: 'center' });
   });

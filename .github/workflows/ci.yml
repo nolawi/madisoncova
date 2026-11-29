@@ -43,7 +43,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
-      - run: npm run check
+      - name: Lint (ESLint, TypeScript and Astro)
+        run: npm run lint
+      - name: Type check (astro check and tsc)
+        run: npm run check
       - run: npm test
 
   build:

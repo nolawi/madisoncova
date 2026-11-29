@@ -78,7 +78,7 @@ export function placesGeo(places: Place[], base: string) {
 export const fmtDay = (d?: string) => {
   if (!d) return '';
   const [y, m, day] = d.split('-').map(Number);
-  return new Date(Date.UTC(y!, m! - 1, day!)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 };
 
 /** schema.org node for a place page. Private places carry no coordinates. */

@@ -19,7 +19,7 @@ const ok = (m) => console.log('ok  ', m);
 
 async function waitUp() {
   for (let i = 0; i < 60; i++) {
-    try { if ((await fetch(BASE + '/')).ok) return; } catch {}
+    try { if ((await fetch(BASE + '/')).ok) return; } catch { /* server not up yet */ }
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error('preview server did not start');

@@ -25,7 +25,7 @@ pip install -r requirements.lock        # Python 3.12+
 | Import a county file by hand | `python3 -m pipeline.refresh --manual county_verified_sales=path/to/file.xlsx` |
 | Re-parse cached raw copies offline | `python3 -m pipeline.refresh --offline` |
 | Python tests | `python3 -m pytest -q pipeline/tests` |
-| Type checks + unit tests | `npm run check && npm test` |
+| Lint + type checks + unit tests | `npm run lint && npm run check && npm test` |
 | Build | `npm run build` |
 | Local preview | `npm run preview` → http://127.0.0.1:4321/ |
 | Browser smoke test (after build) | `npm run smoke` |

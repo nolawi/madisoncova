@@ -9,7 +9,7 @@ export function initSalesTable(): void {
   const dataEl = document.getElementById('sales-data');
   if (!form || !table || !dataEl) return;
   const all: Transaction[] = JSON.parse(dataEl.textContent || '[]');
-  const tbody = table.tBodies[0]!;
+  const tbody = table.tBodies[0];
   const rows = new Map<string, HTMLTableRowElement>();
   for (const tr of Array.from(tbody.rows)) rows.set(tr.dataset.id!, tr);
   const empty = document.getElementById('sales-empty')!;
@@ -44,7 +44,7 @@ export function initSalesTable(): void {
     const put = (k: string, v: string) => { const el = summary.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
     put('count', String(tt.count)); put('parcels', String(tt.parcels));
     put('total', usd(tt.total)); put('median', usd(tt.median));
-    for (const th of Array.from(table.tHead!.rows[0]!.cells)) {
+    for (const th of Array.from(table.tHead!.rows[0].cells)) {
       const k = th.dataset.sort;
       if (!k) continue;
       th.setAttribute('aria-sort', k === state.sort ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
@@ -61,7 +61,7 @@ export function initSalesTable(): void {
     const p = new URLSearchParams();
     for (const [k, v] of fd.entries()) if (k !== 'order' && String(v).trim()) p.set(k, String(v));
     const [sort, dir] = String(fd.get('order') || `${state.sort}-${state.dir}`).split('-');
-    p.set('sort', sort!); p.set('dir', dir!);
+    p.set('sort', sort); p.set('dir', dir);
     state = parseFilters(p);
     render(true);
   });
@@ -70,7 +70,7 @@ export function initSalesTable(): void {
     setTimeout(() => { state = { ...parseFilters(new URLSearchParams()) }; render(true); }, 0);
   });
   table.tHead!.addEventListener('click', (e) => {
-    const th = (e.target as HTMLElement).closest('th[data-sort]') as HTMLElement | null;
+    const th = (e.target as HTMLElement).closest<HTMLElement>('th[data-sort]');
     if (!th) return;
     const k = th.dataset.sort as SortKey;
     state = { ...state, dir: state.sort === k && state.dir === 'desc' ? 'asc' : 'desc', sort: k };
