@@ -114,7 +114,7 @@ export function apply(txs: Transaction[], f: SalesFilters): Transaction[] {
   return out;
 }
 
-export interface Totals { count: number; parcels: number; total: number; median: number | null }
+interface Totals { count: number; parcels: number; total: number; median: number | null }
 
 export function totals(txs: Transaction[]): Totals {
   const prices = txs.map((t) => t.price).filter((p): p is number => p !== null).sort((a, b) => a - b);

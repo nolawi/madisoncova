@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import { readPublished, readStatus } from '../../lib/data';
 import { fmtDate } from '../../lib/filters';
 import fs from 'node:fs';
-import yaml from '../../lib/yaml';
+import { parse as yaml } from 'yaml';
 
 const cfg = yaml(fs.readFileSync('pipeline/sources.yaml', 'utf8'));
 const status = readStatus();

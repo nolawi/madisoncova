@@ -38,11 +38,11 @@ const Registry = z.object({
   for (const m of r.menu) if (!paths.has(m)) ctx.addIssue({ code: 'custom', message: `menu: ${m} is not a section` });
 });
 
-export type SectionDef = z.infer<typeof Section>;
-export type SourceDef = z.infer<typeof Source>;
-export type RegistryDef = z.infer<typeof Registry>;
+type SectionDef = z.infer<typeof Section>;
+type SourceDef = z.infer<typeof Source>;
+type RegistryDef = z.infer<typeof Registry>;
 
-export const REGISTRY_FILE = path.resolve(process.cwd(), 'src/content/sections.yaml');
+const REGISTRY_FILE = path.resolve(process.cwd(), 'src/content/sections.yaml');
 
 /** Parse and validate a registry document; throws with every problem listed. */
 export function parseRegistry(text: string): RegistryDef {
@@ -65,6 +65,9 @@ export function sourcesFor(rel: string): SourceDef[] {
   const keys = rel === '' ? REGISTRY.home.official : sectionFor(rel)?.official ?? [];
   return keys.map((k) => REGISTRY.sources[k]);
 }
+
+/** True when a path relative to the base is one of the site's sections. */
+export const isSection = (rel: string) => SECTIONS.some((s) => s.path === rel);
 
 /** Every page the smoke and accessibility checks visit. */
 export const TEST_PAGES = [...REGISTRY.home.test, ...SECTIONS.flatMap((s) => s.test)];

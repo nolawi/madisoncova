@@ -3,7 +3,7 @@ import { readPublished } from './data';
 
 export interface Source { title: string; url: string; accessed: string; reuse: string }
 export interface Location { precision: 'exact' | 'approximate' | 'community' | 'withheld'; lat?: number; lon?: number; community?: string; note?: string; source?: string }
-export interface Step { date: string; event: string; body?: string; url?: string }
+interface Step { date: string; event: string; body?: string; url?: string }
 export interface Development {
   status: string; kind: string; case?: string; acres?: number; units?: number; megawatts?: number; applicant?: string;
   tax_map?: string[]; last_checked: string; timeline?: Step[]; scope?: 'site' | 'countywide';
@@ -55,20 +55,11 @@ export function placeHref(p: Place, base: string): string {
   return p.type === 'development' ? `${base}${placePath(p)}` : officialUrl(p);
 }
 
-export const inCollection = (c: string) => allPlaces().filter((p) => p.collections.includes(c));
-
 export const TYPE_LABEL: Record<string, string> = {
   'historic-home': 'Historic home', farm: 'Historic farm', barn: 'Barn', mill: 'Mill', church: 'Church', school: 'School',
   civic: 'Civic building', district: 'Historic district', archaeological: 'Archaeological site', landmark: 'Landmark',
   'log-structure': 'Log building', community: 'Community', park: 'Park', winery: 'Winery', vineyard: 'Vineyard',
   brewery: 'Brewery', development: 'Development',
-};
-
-export const PRECISION_TEXT: Record<string, string> = {
-  exact: 'Shown at its location.',
-  approximate: 'Shown at an approximate location.',
-  community: 'Private property: shown only at its community, not at the building.',
-  withheld: 'Not shown on the map.',
 };
 
 /** Map layer a place belongs to. */

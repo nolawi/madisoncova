@@ -1,7 +1,7 @@
 // Helpers for the local history pages: decennial shares and permit summaries.
-export type Counts = Record<string, number>;
+type Counts = Record<string, number>;
 
-export interface DecRow { year: string; total: number; black: number; blackNH: number; pct: number; pctNH: number }
+interface DecRow { year: string; total: number; black: number; blackNH: number; pct: number; pctNH: number }
 
 const pct1 = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 

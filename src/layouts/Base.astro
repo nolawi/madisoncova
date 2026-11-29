@@ -1,11 +1,10 @@
 ---
 import { isIndexable } from '../lib/data';
-import { READY } from '../lib/routes';
 import {
   crumbsFor, fullTitle, graphFor, serializeJson, imageFor, HUB_SECTIONS, MENU, PUBLISHER, PUBLISHER_URL, SITE_NAME,
   type DatasetSpec,
 } from '../lib/seo';
-import { officialFor } from '../lib/official';
+import { sourcesFor, isSection } from '../lib/sections';
 import '../styles/site.css';
 
 interface Props {
@@ -30,16 +29,12 @@ if (crumb && crumbs.at(-1)?.path !== rel) crumbs.push({ name: crumb, path: rel }
 const pageTitle = fullTitle(title);
 const [imagePath, imageAlt] = imageFor(rel);
 const image = new URL(imagePath, origin).toString();
-const official = officialFor(rel);
+const official = sourcesFor(rel);
 const jsonld = graphFor({ origin, url: canonical, title: pageTitle, description, crumbs, image, datasets, extra: schema, citations: official });
-const nav = MENU;
 const here = Astro.url.pathname;
-// Routes appear in navigation only once their release ships.
-const shown = nav.filter(([href]) => READY.has(href!));
-const relatedShown = related.filter(([p]) => READY.has(p) || READY.has(p.split('/')[0] + '/'));
+const relatedShown = related.filter(([p]) => isSection(p) || isSection(p.split('/')[0] + '/'));
 // Every page links back to the hub, so each section is one click from all the others.
 if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every section in one place']);
-const footerSections = HUB_SECTIONS.filter(([p]) => READY.has(p));
 ---
 <!doctype html>
 <html lang="en">
@@ -80,7 +75,7 @@ const footerSections = HUB_SECTIONS.filter(([p]) => READY.has(p));
       </a>
       <nav aria-label="Main">
         <ul>
-          {shown.map(([href, label]) => {
+          {MENU.map(([href, label]) => {
             const full = `${base}${href}`;
             return <li><a href={full} aria-current={here.startsWith(full) ? 'page' : undefined}>{label}</a></li>;
           })}
@@ -113,7 +108,7 @@ const footerSections = HUB_SECTIONS.filter(([p]) => READY.has(p));
       )}
     </main>
     <footer class="site-footer">
-      <nav aria-label="Sections"><ul class="footer-sections"><li><a href={base}>Guide home</a></li>{footerSections.map(([p, label]) => <li><a href={`${base}${p}`}>{label}</a></li>)}</ul></nav>
+      <nav aria-label="Sections"><ul class="footer-sections"><li><a href={base}>Guide home</a></li>{HUB_SECTIONS.map(([p, label]) => <li><a href={`${base}${p}`}>{label}</a></li>)}</ul></nav>
       <p><strong>Part of <a href={PUBLISHER_URL}>{PUBLISHER}</a></strong>, which tracks log cabins for sale and past listings. This Madison County guide covers real estate data, the market and local history.</p>
       <p>This is an independent information site about Madison County, Virginia (FIPS 51113). It is not affiliated with Madison County government. Figures come from the public sources named on each page. Nothing here is an appraisal, survey, legal or permit determination.</p>
       <p><a href={`${base}about/data/`}>Data sources, refresh status and methodology</a> · <a href={PUBLISHER_URL}>Log cabins for sale on Log Cabin Scout</a></p>

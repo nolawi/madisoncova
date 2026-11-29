@@ -12,7 +12,7 @@ export function featuredPlaces(places: Place[], ids = FEATURED_PLACES): Place[] 
   return ids.map((id) => byId.get(id)).filter((p): p is Place => !!p);
 }
 
-export interface Tracked { place: Place; date: string; event: string; upcoming: boolean }
+interface Tracked { place: Place; date: string; event: string; upcoming: boolean }
 
 /**
  * Site-level land-use cases for the growth tracker: cases with a step on or after `today` first (soonest first),
@@ -51,7 +51,7 @@ export function lastAgenda(watch: { seen?: Record<string, { date: string }> } | 
   return dates.at(-1) ?? null;
 }
 
-export interface Fact { text: string; href: string; link: string }
+interface Fact { text: string; href: string; link: string }
 
 /**
  * Live facts for the homepage strip, computed from published data (Census, permits, place names), each linking to

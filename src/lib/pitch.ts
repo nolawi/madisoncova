@@ -12,7 +12,7 @@ const Pitch = z.object({
   cta: z.object({ label: z.string().min(1).max(40), url: z.string().regex(/^https:\/\/\S+$/) }).strict(),
   note: z.string().min(20).max(240),
 }).strict();
-export type PitchCopy = z.infer<typeof Pitch>;
+type PitchCopy = z.infer<typeof Pitch>;
 
 export function parsePitch(text: string): PitchCopy {
   const r = Pitch.safeParse(parse(text));
@@ -22,7 +22,7 @@ export function parsePitch(text: string): PitchCopy {
 export const PITCH: PitchCopy = parsePitch(fs.readFileSync(path.resolve(process.cwd(), 'src/content/pitch.yaml'), 'utf8'));
 
 export interface Sale { date: string | null; price: number | null; total_acreage: number | null; acreage_complete: boolean; uncertain: boolean; flags: string[] }
-export interface AcreBand { label: string; min: number; max: number; n: number; median: number | null }
+interface AcreBand { label: string; min: number; max: number; n: number; median: number | null }
 
 const median = (v: number[]): number | null => {
   if (!v.length) return null;
@@ -31,7 +31,7 @@ const median = (v: number[]): number | null => {
 };
 
 /** Sales usable for a price per acre: dated, priced, complete acreage, not flagged or uncertain. */
-export const perAcreSales = (txs: Sale[]) =>
+const perAcreSales = (txs: Sale[]) =>
   txs.filter((t) => t.date && t.price && t.total_acreage && t.acreage_complete && !t.uncertain && !t.flags.length);
 
 /** Median sale price per acre by parcel size. Prices include any buildings on the land. */
@@ -47,7 +47,7 @@ export function pricePerAcre(txs: Sale[]): AcreBand[] {
   });
 }
 
-export interface ValueGap { focus: CompareRow; higher: CompareRow[]; lower: CompareRow[] }
+interface ValueGap { focus: CompareRow; higher: CompareRow[]; lower: CompareRow[] }
 
 /** Where the focus county's typical home value sits among its neighbors. */
 export function valueGap(rows: CompareRow[], focus: string): ValueGap | null {
@@ -80,7 +80,7 @@ const Compare = z.object({
   tax: z.object({ year: z.number().int().min(2000), source: Src, rates: z.record(z.string().regex(/^\d{2}-\d{3}$/), z.number().positive().max(5)) }).strict(),
   distances: z.object({ source: Src, from: Pt, to: z.array(Pt).min(1) }).strict(),
 }).strict();
-export type CompareData = z.infer<typeof Compare>;
+type CompareData = z.infer<typeof Compare>;
 
 export function parseCompare(text: string): CompareData {
   const r = Compare.safeParse(parse(text));
@@ -89,7 +89,7 @@ export function parseCompare(text: string): CompareData {
 }
 export const COMPARE: CompareData = parseCompare(fs.readFileSync(path.resolve(process.cwd(), 'data/manual/compare.yaml'), 'utf8'));
 
-export interface TaxRow { k: string; name: string; rate: number; value?: number; bill?: number }
+interface TaxRow { k: string; name: string; rate: number; value?: number; bill?: number }
 
 /**
  * Tax rate per county, lowest first, with the yearly bill on that county's typical home value
@@ -113,7 +113,7 @@ export function miles(a: { lat: number; lon: number }, b: { lat: number; lon: nu
 export const distances = (d: CompareData['distances']) =>
   d.to.map((p) => ({ name: p.name, miles: miles(d.from, p) })).sort((a, b) => a.miles - b.miles);
 
-export interface MetroRow { name: string; value: number; month: string; diff: number }
+interface MetroRow { name: string; value: number; month: string; diff: number }
 
 /** Metro typical home values against the county's, largest gap first (diff = metro − county). */
 export function metroRows(metro: any, county: number): MetroRow[] {

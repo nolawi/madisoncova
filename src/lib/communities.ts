@@ -2,17 +2,17 @@
 // Shown on /map/ and the homepage; no community has its own page (docs/CONTENT.md).
 import type { Place } from './places';
 
-export interface Community { name: string; lat: number; lon: number; gnis_id?: number; quad?: string; class?: string }
-export interface CommunityRow extends Community { slug: string; former: boolean; nearby: Place[] }
+interface Community { name: string; lat: number; lon: number; gnis_id?: number; quad?: string; class?: string }
+interface CommunityRow extends Community { slug: string; former: boolean; nearby: Place[] }
 
 /** Better-known communities, listed first on the homepage map block when they are in the data. */
-export const MAIN_COMMUNITIES = ['Madison', 'Wolftown', 'Etlan', 'Criglersville', 'Graves Mill', 'Syria', 'Leon', 'Rochelle', 'Brightwood', 'Banco', 'Locust Dale', 'Madison Mills'];
+const MAIN_COMMUNITIES = ['Madison', 'Wolftown', 'Etlan', 'Criglersville', 'Graves Mill', 'Syria', 'Leon', 'Rochelle', 'Brightwood', 'Banco', 'Locust Dale', 'Madison Mills'];
 
-export const communitySlug = (name: string) =>
+const communitySlug = (name: string) =>
   name.toLowerCase().replace(/\(historical\)/, 'former').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** Great-circle distance in km. */
-export function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));

@@ -6,7 +6,7 @@ type Hist = Record<string, { date: string | null; price: number | null; n: numbe
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
-export function suggest(index: Record<string, Rec>, q: string, n = 8): string[] {
+function suggest(index: Record<string, Rec>, q: string, n = 8): string[] {
   const keys = Object.keys(index);
   const starts = keys.filter((k) => k.startsWith(q));
   const loose = q.replace(/-/g, '');

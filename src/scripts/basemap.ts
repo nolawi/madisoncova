@@ -3,9 +3,9 @@
 // community names. Page scripts add their own data layers through `overlays`, which runs again after
 // every base-map switch because MapLibre drops custom layers when the style changes.
 
-export type BaseKind = 'streets' | 'topo' | 'simple';
+type BaseKind = 'streets' | 'topo' | 'simple';
 
-export interface MapOptions {
+interface MapOptions {
   container: HTMLElement;
   base: string; // site BASE_URL
   bounds?: [number, number, number, number];
@@ -21,7 +21,7 @@ const OFM = 'https://tiles.openfreemap.org/styles/';
 const USGS_TOPO = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
 const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 const PREF_KEY = 'mc-basemap';
-export const COUNTY_BOUNDS: [number, number, number, number] = [-78.441, 38.231, -78.096, 38.582];
+const COUNTY_BOUNDS: [number, number, number, number] = [-78.441, 38.231, -78.096, 38.582];
 
 export const isDark = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
 
@@ -32,7 +32,7 @@ function palette(dark: boolean) {
 }
 
 /** Context layers drawn on top of any base map. `full` adds roads, streams and water for the simple map. */
-export function contextLayers(dark: boolean, full: boolean, quiet = false): any[] {
+function contextLayers(dark: boolean, full: boolean, quiet = false): any[] {
   const c = palette(dark);
   const L: any[] = [];
   if (full) {
@@ -68,7 +68,7 @@ async function fetchJson(url: string, ms = 6000): Promise<any> {
   } finally { clearTimeout(t); }
 }
 
-export async function buildStyle(kind: BaseKind, base: string, dark: boolean, quiet = false): Promise<any> {
+async function buildStyle(kind: BaseKind, base: string, dark: boolean, quiet = false): Promise<any> {
   const ctx = { type: 'geojson', data: `${base}data/context.geojson`, attribution: 'Census TIGER/Line, USGS GNIS' };
   const c = palette(dark);
   if (kind === 'streets') {

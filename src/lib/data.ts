@@ -11,13 +11,7 @@ export function readPublished<T = any>(name: string): T | null {
   return JSON.parse(fs.readFileSync(p, 'utf8')) as T;
 }
 
-export function readManual<T = any>(name: string): T | null {
-  const p = path.join(ROOT, 'data', 'manual', `${name}.json`);
-  if (!fs.existsSync(p)) return null;
-  return JSON.parse(fs.readFileSync(p, 'utf8')) as T;
-}
-
-export interface SourceStatus {
+interface SourceStatus {
   last_checked?: string;
   last_success?: string;
   stale?: boolean;
@@ -30,12 +24,5 @@ export function readStatus(): Record<string, SourceStatus> {
   if (!fs.existsSync(p)) return {};
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return {}; }
 }
-
-export const COUNTY = {
-  name: 'Madison County, Virginia',
-  short: 'Madison County',
-  fips: '51113',
-  zips: ['22727'],
-};
 
 export const isIndexable = process.env.PUBLIC_INDEXABLE === '1';

@@ -2,7 +2,7 @@
 import { officialLabel, officialUrl, placePath, type Place } from './places';
 
 export type FactEntry = { id: string; text: string; place?: string; source?: { name: string; url: string } };
-export type Fact = {
+type Fact = {
   id: string; text: string;
   /** Link inside the site (relative to the base), when the fact is about a place. */
   href?: string; link?: string;

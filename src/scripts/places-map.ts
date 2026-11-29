@@ -2,7 +2,7 @@ import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
-export interface PlacesMapOptions { mapOptions?: Record<string, unknown> }
+interface PlacesMapOptions { mapOptions?: Record<string, unknown> }
 
 export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> {
   const el = document.getElementById('places-map');

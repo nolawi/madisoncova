@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export interface FC { type: 'FeatureCollection'; features: { type: 'Feature'; properties: Record<string, any>; geometry: any }[] }
+interface FC { type: 'FeatureCollection'; features: { type: 'Feature'; properties: Record<string, any>; geometry: any }[] }
 
 let cache: FC | null = null;
-export function parcelGeo(): FC | null {
+function parcelGeo(): FC | null {
   if (cache) return cache;
   const p = path.join(process.cwd(), 'data', 'published', 'parcels.geojson');
   if (!fs.existsSync(p)) return null;

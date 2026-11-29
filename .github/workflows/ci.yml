@@ -48,6 +48,8 @@ jobs:
       - name: Type check (astro check and tsc)
         run: npm run check
       - run: npm test
+      - name: Unused files, exports and dependencies (knip)
+        run: npm run knip
 
   build:
     runs-on: ubuntu-24.04

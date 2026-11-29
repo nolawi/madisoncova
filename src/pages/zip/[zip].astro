@@ -8,7 +8,7 @@ import ListingLinks from '../../components/ListingLinks.astro';
 import Provenance from '../../components/Provenance.astro';
 import { readPublished } from '../../lib/data';
 import { share } from '../../lib/census';
-import yaml from '../../lib/yaml';
+import { parse as yaml } from 'yaml';
 
 export function getStaticPaths() {
   const cfg = yaml(fs.readFileSync('pipeline/sources.yaml', 'utf8'));

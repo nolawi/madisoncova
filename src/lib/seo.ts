@@ -4,10 +4,10 @@ import { REGISTRY, SECTIONS } from './sections';
 export const SITE_NAME = 'Madison County, VA guide';
 export const PUBLISHER = 'Log Cabin Scout';
 export const PUBLISHER_URL = 'https://logcabinscout.com/';
-export const PUBLISHER_SAME_AS = ['https://www.instagram.com/logcabinscout/'];
-export const TITLE_SUFFIX = ' | Log Cabin Scout';
+const PUBLISHER_SAME_AS = ['https://www.instagram.com/logcabinscout/'];
+const TITLE_SUFFIX = ' | Log Cabin Scout';
 export const DEFAULT_IMAGE = 'og/default.png';
-export const DEFAULT_IMAGE_ALT = 'Log Cabin Scout cabin mark with the words Madison County, Virginia: a Log Cabin Scout guide';
+const DEFAULT_IMAGE_ALT = 'Log Cabin Scout cabin mark with the words Madison County, Virginia: a Log Cabin Scout guide';
 
 /** Social preview per section (rendered by `npm run og` from sections.yaml), with its alt text. */
 export const SECTION_IMAGES: Record<string, [string, string]> = Object.fromEntries(
@@ -30,12 +30,12 @@ export const MENU: [string, string][] = REGISTRY.menu.map((p) => {
 });
 
 /** Breadcrumb labels for each page path (relative to the base). A segment without a label is skipped. */
-export const PAGE_LABELS: Record<string, string> = {
+const PAGE_LABELS: Record<string, string> = {
   ...Object.fromEntries(SECTIONS.map((x) => [x.path, x.crumb ?? x.nav ?? x.name])),
   ...REGISTRY.pages,
 };
 
-export interface Crumb { name: string; path: string }
+interface Crumb { name: string; path: string }
 
 /** Breadcrumb trail for a path relative to the base ('' = home). Home is always first. */
 export function crumbsFor(rel: string): Crumb[] {
@@ -53,7 +53,7 @@ export function fullTitle(title: string): string {
   return title.includes(PUBLISHER) ? title : title + TITLE_SUFFIX;
 }
 
-export const COUNTY_PLACE = {
+const COUNTY_PLACE = {
   '@type': 'AdministrativeArea',
   name: 'Madison County, Virginia',
   identifier: { '@type': 'PropertyValue', propertyID: 'FIPS', value: '51113' },
