@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allPlaces, placesGeo, placePath, layerOf, LAYERS, TYPE_LABEL } from '../../lib/places';
+import { readPublished } from '../../lib/data';
+const base = import.meta.env.BASE_URL;
+const places = allPlaces();
+const geo = placesGeo(places, base);
+const comm = readPublished<any>('communities');
+const groups = LAYERS.map((l) => ({ ...l, items: places.filter((p) => layerOf(p) === l.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length);
+---
+<Base title="Map of Madison County, Virginia: historic places, communities and developments" description="Interactive map of Madison County, Virginia: historic homes and churches, log cabins, landmarks, wineries, communities and recent land-use cases."
+  related={[['places/', 'All historic places'], ['growth/', 'Growth and developments'], ['communities/', 'Towns and communities']]}>
+  <h1>Map of Madison County, Virginia</h1>
+  <p class="lede">Historic places, log buildings, landmarks, wineries and recent land-use cases on one map, with the county line, Shenandoah National Park and {comm?.communities.length ?? 'the'} named communities. Private homes appear only at their community.</p>
+  <fieldset class="layer-toggles" id="layer-toggles">
+    <legend>Show on the map</legend>
+    {groups.map((g) => (
+      <label><input type="checkbox" value={g.id} checked /> <span class="swatch" style={`--c:${g.color};--cd:${g.darkColor}`} aria-hidden="true"></span> {g.label} ({g.items.filter((p) => typeof p.location.lat === 'number').length})</label>
+    ))}
+  </fieldset>
+  <div id="places-map" class="map map-tall" data-base={base} role="region" aria-label="Map of Madison County places" aria-describedby="places-map-help"></div>
+  <p id="places-map-help" class="stat-label">Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Select a dot to open its page link. Use the "Base map" menu for streets, USGS topographic or a simple map. Every place on the map is also in the list below.</p>
+  <script type="application/json" id="places-geo" set:html={JSON.stringify(geo)} />
+  <script type="application/json" id="places-layers" set:html={JSON.stringify(LAYERS)} />
+  <section aria-labelledby="list-h">
+    <h2 id="list-h">Everything on the map, as a list</h2>
+    {groups.map((g) => (
+      <>
+        <h3>{g.label}</h3>
+        <ul>{g.items.map((p) => <li><a href={`${base}${placePath(p)}`}>{p.name}</a> <span class="stat-label">{TYPE_LABEL[p.type]}{p.location.community && ` · ${p.location.community}`}{p.location.precision === 'withheld' && ' · not mapped'}</span></li>)}</ul>
+      </>
+    ))}
+  </section>
+  <p class="provenance">Base maps: © OpenStreetMap contributors (via OpenFreeMap), or USGS The National Map. County line, park boundary, roads and streams: U.S. Census Bureau TIGER/Line 2024. Community names and many building points: USGS Geographic Names Information System. All public domain except OpenStreetMap (ODbL).</p>
+</Base>
+<script>
+  import { initPlacesMap } from '../../scripts/places-map';
+  initPlacesMap();
+</script>

@@ -1,26 +1,62 @@
 ---
-// Same-index comparison of Madison County with nearby counties (Zillow ZHVI, mid-tier, all home types).
+// Same-index comparison of Madison County with nearby Piedmont counties (Zillow ZHVI, mid-tier, all home types).
+// Page County is left out of the comparison (Shenandoah Valley side of the Blue Ridge); a note says so.
+import { compareRows, rankSummary, EXCLUDED_FROM_COMPARE } from '../lib/compare';
 interface Props { market: any; focus: string }
 const { market, focus } = Astro.props;
-const rows = Object.entries(market?.series ?? {})
-  .map(([k, s]: [string, any]) => ({ k, name: s.region, t: s.trailing }))
-  .filter((r) => r.t?.latest_value)
-  .sort((a, b) => b.t.latest_value - a.t.latest_value);
+const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
+const excluded = EXCLUDED_FROM_COMPARE.map((k) => market?.series?.[k]).filter((s: any) => s?.trailing?.latest_value);
 const usd = (v: number) => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const pc = (c: any) => (c?.pct === null || c?.pct === undefined ? '—' : `${c.pct > 0 ? '+' : ''}${c.pct}%`);
 const latest = rows[0]?.t.latest_month;
+const summary = rankSummary(rows, focus);
+const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
+const periods = [['change_10y', '10 years'], ['change_5y', '5 years'], ['change_1y', '1 year']] as const;
+// Bar chart geometry (one panel per period, counties sorted by change, focus county highlighted).
+const W = 300, rowH = 26, L = 112, R = 52, T = 28;
+const panel = (key: string) => {
+  const rs = rows.filter((r) => typeof r.t[key]?.pct === 'number').sort((a, b) => b.t[key].pct - a.t[key].pct || (a.k === focus ? -1 : b.k === focus ? 1 : 0));
+  const max = Math.max(...rs.map((r) => r.t[key].pct), 1);
+  return { rs, max, H: T + rs.length * rowH + 6, x: (v: number) => (Math.max(0, v) / max) * (W - L - R) };
+};
 ---
 {rows.length > 1 && (
   <section aria-labelledby="region-h">
-    <h2 id="region-h">Madison compared with nearby counties</h2>
+    <h2 id="region-h">{focusName} compared with nearby counties</h2>
     <p>Typical home value from the same Zillow index for each county, so the figures are comparable. They are modeled values, not sale prices, and county averages hide large differences between towns and rural land.</p>
+    {summary && <p class="callout"><strong>{summary}</strong></p>}
+    <figure class="compare-bars">
+      <div class="compare-panels">
+        {periods.map(([key, label]) => {
+          const p = panel(key);
+          return (
+            <svg class="chart" viewBox={`0 0 ${W} ${p.H}`} role="img" aria-label={`Change in typical home value over ${label}, by county. ${p.rs.map((r) => `${r.name} ${pc(r.t[key])}`).join(', ')}.`}>
+              <text x="0" y="16" class="panel-title">Over {label}</text>
+              {p.rs.map((r, i) => {
+                const y = T + i * rowH;
+                const hi = r.k === focus;
+                return (
+                  <g class={hi ? 'hi' : 'lo'}>
+                    <title>{`${r.name}: ${pc(r.t[key])} since ${r.t[key].from}`}</title>
+                    <text x={L - 8} y={y + 15} text-anchor="end" class={hi ? 'lab-hi' : ''}>{r.name.replace(' County', '')}</text>
+                    <rect x={L} y={y + 4} width={Math.max(2, p.x(r.t[key].pct))} height={rowH - 10} rx="3" class={hi ? 'bar' : 'bar-lo'} />
+                    <text x={L + p.x(r.t[key].pct) + 6} y={y + 15} class={hi ? 'lab-hi' : ''}>{pc(r.t[key])}</text>
+                  </g>
+                );
+              })}
+            </svg>
+          );
+        })}
+      </div>
+      <figcaption>Change in the Zillow Home Value Index to {latest}, by county. {focusName} is the dark bar. The table below has the same figures.</figcaption>
+    </figure>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="region-cap">
-      <table class="stack">
+      <table class="stack compare">
         <caption id="region-cap">Zillow Home Value Index, {latest}, and change over 1, 5 and 10 years</caption>
         <thead><tr><th scope="col">County</th><th scope="col" class="num">Typical value</th><th scope="col" class="num">1 year</th><th scope="col" class="num">5 years</th><th scope="col" class="num">10 years</th></tr></thead>
         <tbody>
           {rows.map((r) => (
-            <tr aria-current={r.k === focus ? 'true' : undefined}>
+            <tr aria-current={r.k === focus ? 'true' : undefined} class={r.k === focus ? 'focus-row' : undefined}>
               <th scope="row">{r.k === focus ? <strong>{r.name}</strong> : r.name}</th>
               <td class="num" data-label="Typical value">{usd(r.t.latest_value)}</td>
               <td class="num" data-label="1 year">{pc(r.t.change_1y)}</td>
@@ -31,6 +67,17 @@ const latest = rows[0]?.t.latest_month;
         </tbody>
       </table>
     </div>
-    <p class="provenance">{market.meta.attribution} All counties are in Virginia.</p>
+    <p class="provenance">{market.meta.attribution} All counties are in Virginia.
+      {excluded.length > 0 && <> {excluded.map((s: any) => s.region).join(', ')} {excluded.length > 1 ? 'are' : 'is'} not in this comparison: it lies across the Blue Ridge in the Shenandoah Valley, a lower-priced market ({excluded.map((s: any) => `typical value ${usd(s.trailing.latest_value)}, ${pc(s.trailing.change_10y)} over 10 years`).join('; ')}), so percentage changes there start from a lower base.</>}
+    </p>
   </section>
 )}
+<style>
+  .callout { border-left: 4px solid var(--accent); padding: .4rem .8rem; background: var(--panel); }
+  .compare-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .compare-bars :global(.panel-title) { fill: var(--fg); font-size: 13px; font-weight: 700; }
+  .compare-bars :global(.bar-lo) { fill: var(--muted); opacity: .45; }
+  .compare-bars :global(.lab-hi) { fill: var(--fg); font-weight: 700; }
+  .compare-bars text { font-size: 12px; }
+  tr.focus-row th, tr.focus-row td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
+</style>

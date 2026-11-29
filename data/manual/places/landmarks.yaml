@@ -1,0 +1,64 @@
+# Places the county's Historic Sites & Landmarks page highlights that are not separate register listings.
+# Register-listed landmarks (Hebron Lutheran Church, the courthouse, Camp Hoover) live in historic-register.yaml
+# with collections: [county-landmarks]. Migrated from data/manual/landmarks.json (curated 2026-11-29).
+meta:
+  collection: county-landmarks
+  title: Madison County historic sites and landmarks
+  source_url: https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks
+  checked: "2026-11-29"
+places:
+  - id: mcva-hebron-german-settlement
+    name: German settlement (the Hebron community)
+    type: community
+    era: 1720s
+    access: public
+    location: { precision: withheld, note: An area settled by several families rather than one site. }
+    summary: >-
+      German families who had worked at Germanna moved west into what is now Madison County in the 1720s; the Hebron
+      congregation grew out of that settlement.
+    tags: [german-settlement, colonial]
+    collections: [county-landmarks]
+    sources:
+      - { title: "Madison County: Historic Sites & Landmarks", url: "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks", accessed: "2026-11-29", reuse: facts restated }
+      - { title: "Virginia DHR: Hebron Lutheran Church (056-0006)", url: "https://www.dhr.virginia.gov/historic-registers/056-0006/", accessed: "2026-11-29", reuse: facts restated }
+    status: verified
+  - id: mcva-rapidan-baptist-church
+    name: Rapidan Baptist Church
+    type: church
+    era: "1773"
+    access: public
+    location: { community: Wolftown, precision: community }
+    summary: >-
+      Baptist congregation near Wolftown dating to 1773, according to the county's historic sites page.
+    tags: [church, colonial]
+    collections: [county-landmarks]
+    sources:
+      - { title: "Madison County: Historic Sites & Landmarks", url: "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks", accessed: "2026-11-29", reuse: facts restated }
+    status: verified
+  - id: mcva-piedmont-episcopal-church
+    name: Piedmont Episcopal Church
+    type: church
+    era: 1830s
+    access: public
+    location: { community: Madison, precision: community }
+    summary: >-
+      Episcopal church in the Town of Madison, consecrated in the early 1830s.
+    tags: [church]
+    collections: [county-landmarks]
+    sources:
+      - { title: "Madison County: Historic Sites & Landmarks", url: "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks", accessed: "2026-11-29", reuse: facts restated }
+    status: verified
+  - id: mcva-shenandoah-national-park
+    name: Shenandoah National Park
+    type: park
+    era: 1926 onward
+    access: public
+    location: { lat: 38.52651, lon: -78.43973, precision: approximate, source: "USGS GNIS Big Meadows; the park boundary is drawn on the map" }
+    summary: >-
+      The park's eastern slopes lie in western Madison County. Its creation displaced mountain families whose land was
+      taken for the park.
+    tags: [shenandoah-national-park, displacement]
+    collections: [county-landmarks]
+    sources:
+      - { title: "Madison County: Historic Sites & Landmarks", url: "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks", accessed: "2026-11-29", reuse: facts restated }
+    status: verified

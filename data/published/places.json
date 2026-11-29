@@ -1,0 +1,1054 @@
+{
+ "meta": {
+  "collections": {
+   "county-landmarks": {
+    "checked": "2026-11-29",
+    "source_url": "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks",
+    "title": "Madison County historic sites and landmarks"
+   },
+   "historic-register": {
+    "checked": "2026-11-29",
+    "source_url": "https://www.dhr.virginia.gov/location/madison-county/",
+    "title": "Madison County places on the Virginia and National historic registers"
+   }
+  },
+  "dataset": "places",
+  "schema": "docs/PLACES.md"
+ },
+ "places": [
+  {
+   "access": "private",
+   "collections": [
+    "historic-register",
+    "log-structures"
+   ],
+   "era": "1760s onward",
+   "id": "mcva-belle-plaine",
+   "location": {
+    "community": "Locust Dale",
+    "lat": 38.33624,
+    "lon": -78.12695,
+    "note": "About a mile south of Locust Dale on U.S. 15, per the nomination. The nomination's own coordinates fall outside the county, so they are not used.",
+    "precision": "community"
+   },
+   "name": "Belle Plaine",
+   "register": {
+    "dhr_id": "056-5043",
+    "nrhp": "2016-08-15",
+    "nrhp_ref": "16000532",
+    "vlr": "2016-06-16"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Belle Plaine (056-5043)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-5043/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 2016 (PDF)",
+     "url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/056-5043_BellePlaine_2016_NRHP_FINAL.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Farm that began in the 1760s around a one-room log cabin, grew after 1811 under Nathaniel J. Welch into a large operation worked by enslaved people, and became a modern farm by the 1920s. The main house includes rare log-frame construction.",
+   "tags": [
+    "farm",
+    "log",
+    "slavery"
+   ],
+   "type": "farm"
+  },
+  {
+   "access": "restricted",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "ca. 2500 BC – AD 800",
+   "id": "mcva-big-meadows-site",
+   "location": {
+    "note": "Archaeological site in Shenandoah National Park; locations are not published.",
+    "precision": "withheld"
+   },
+   "name": "Big Meadows Site",
+   "register": {
+    "dhr_id": "056-0056",
+    "nrhp": "1985-12-13",
+    "nrhp_ref": "85003172",
+    "vlr": "1982-09-16"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: The Big Meadows Site (056-0056)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0056/"
+    }
+   ],
+   "status": "verified",
+   "summary": "One of the most studied Native American sites in the Blue Ridge, with evidence of seasonal camps from about 2500 BC to AD 800, the park's oldest known prehistoric art and stone brought in from a wide region.",
+   "tags": [
+    "native-american",
+    "shenandoah-national-park"
+   ],
+   "type": "archaeological"
+  },
+  {
+   "access": "private",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "1840s",
+   "id": "mcva-brampton",
+   "location": {
+    "note": "Private farm off Route 671 near where the Robinson River meets the Rapidan; not mapped.",
+    "precision": "withheld"
+   },
+   "name": "Brampton",
+   "register": {
+    "dhr_id": "056-0001",
+    "nrhp": "1985-12-12",
+    "nrhp_ref": "85003350",
+    "vlr": "1985-10-15"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Brampton (056-0001)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0001/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 1985 (PDF)",
+     "url": "https://www.dhr.virginia.gov/VLR_to_transfer/PDFNoms/056-0001_Brampton_1985_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Greek Revival farmhouse of the 1840s, built for John Hancock Lee and Frances Madison Willis Lee and first called Buena Vista. Its Ionic portico gained a pediment in a remodeling around 1900. Confederate cavalry commander J. E. B. Stuart used the house as a lookout and headquarters during the Civil War.",
+   "tags": [
+    "greek-revival",
+    "civil-war",
+    "farm"
+   ],
+   "type": "historic-home"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "county-landmarks",
+    "historic-register"
+   ],
+   "era": "1929–1932",
+   "id": "mcva-camp-hoover",
+   "location": {
+    "lat": 38.49151,
+    "lon": -78.42056,
+    "precision": "exact",
+    "source": "USGS GNIS feature 1464332 (Rapidan Camp)"
+   },
+   "name": "Camp Hoover (Rapidan Camp)",
+   "register": {
+    "dhr_id": "056-0062",
+    "nhl": true,
+    "nrhp": "1988-06-07",
+    "nrhp_ref": "88001825",
+    "vlr": "1988-02-16"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Camp Hoover (056-0062)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0062/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 1988 (PDF)",
+     "url": "https://www.dhr.virginia.gov/VLR_to_transfer/PDFNoms/056-0062_Camp_Hoover_1988_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "President Herbert Hoover and Lou Henry Hoover's rustic summer retreat at the head of the Rapidan River, built 1929–1932 and used for working vacations. The Hoovers gave it to Virginia in 1932; it is now in Shenandoah National Park and is a National Historic Landmark.",
+   "tags": [
+    "presidential",
+    "shenandoah-national-park"
+   ],
+   "type": "landmark"
+  },
+  {
+   "access": "restricted",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "ca. 4000–1500 BC",
+   "id": "mcva-cliff-kill-site",
+   "location": {
+    "note": "Archaeological site in Shenandoah National Park; locations are not published.",
+    "precision": "withheld"
+   },
+   "name": "Cliff Kill Site",
+   "register": {
+    "dhr_id": "056-0059",
+    "nrhp": "1985-12-15",
+    "nrhp_ref": "85003153",
+    "vlr": "1982-09-16"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Cliff Kill Site (056-0059)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0059/"
+    }
+   ],
+   "status": "verified",
+   "summary": "Virginia's only known prehistoric cliff kill site, where hunters drove game over a cliff on the eastern edge of Big Meadows, mainly in the Middle to Late Archaic.",
+   "tags": [
+    "native-american",
+    "shenandoah-national-park"
+   ],
+   "type": "archaeological"
+  },
+  {
+   "access": "private",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "1949",
+   "id": "mcva-coates-barn",
+   "location": {
+    "community": "Oldrag",
+    "lat": 38.55707,
+    "lon": -78.33306,
+    "precision": "community"
+   },
+   "name": "Coates Barn",
+   "register": {
+    "dhr_id": "056-5050",
+    "nrhp": "2020-08-12",
+    "nrhp_ref": "SG100005442",
+    "vlr": "2020-06-18"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Coates Barn (056-5050)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-5050/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 2020 (PDF)",
+     "url": "https://www.dhr.virginia.gov/wp-content/uploads/2020/06/056-5050_Coates_Barn_2020_NRHP_FINAL.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Cinder-block cattle barn with a tall pointed Gothic roof, built in 1949 by W. E. Coates and his son John at the foot of Old Rag Mountain and braced against the mountain's winds. DHR calls it the county's best-preserved Gothic barn.",
+   "tags": [
+    "barn",
+    "agriculture"
+   ],
+   "type": "barn"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "historic-register",
+    "log-structures"
+   ],
+   "era": "ca. 1921",
+   "id": "mcva-corbin-cabin",
+   "location": {
+    "lat": 38.60234,
+    "lon": -78.34473,
+    "precision": "exact",
+    "source": "USGS GNIS feature 1465240"
+   },
+   "name": "George T. Corbin Cabin",
+   "register": {
+    "dhr_id": "056-0061",
+    "nrhp": "1989-01-13",
+    "nrhp_ref": "88003067",
+    "vlr": "1988-09-20"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: George T. Corbin Cabin (056-0061)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0061/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination (PDF)",
+     "url": "https://www.dhr.virginia.gov/wp-content/uploads/2023/03/056-0061_Corbin_Cabin_1983_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Log house built about 1921 by George T. Corbin in Nicholson Hollow, one of the few intact mountain homes left in Shenandoah National Park. Corbin was evicted in 1938 when the park was created. Since 1954 it has been a hikers' cabin rented through the Potomac Appalachian Trail Club.",
+   "tags": [
+    "log",
+    "shenandoah-national-park",
+    "displacement"
+   ],
+   "type": "log-structure"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "1790s onward",
+   "id": "mcva-courthouse-historic-district",
+   "location": {
+    "community": "Madison",
+    "lat": 38.38041,
+    "lon": -78.2575,
+    "precision": "community"
+   },
+   "name": "Madison County Courthouse Historic District",
+   "register": {
+    "dhr_id": "256-0004",
+    "nrhp": "1984-08-16",
+    "nrhp_ref": "84003549",
+    "vlr": "1984-05-15"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Madison County Courthouse Historic District (256-0004)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/256-0004/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination (PDF)",
+     "url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/256-0004_-Madison_County_Courthouse_HD_1984-2022_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "The historic core of the town of Madison, county seat since the county was formed from Culpeper in 1793. Besides the courthouse it includes a brick tavern of about 1832, the Greek Revival home of Gen. James L. Kemper (later governor), a late-1800s commercial block and Victorian houses.",
+   "tags": [
+    "town",
+    "civic"
+   ],
+   "type": "district"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "1913–1949",
+   "id": "mcva-criglersville-school",
+   "location": {
+    "lat": 38.461017,
+    "lon": -78.303003,
+    "precision": "exact",
+    "source": "NRHP nomination, 2024"
+   },
+   "name": "Criglersville Elementary School",
+   "register": {
+    "dhr_id": "056-5067",
+    "nrhp": "2025-04-03",
+    "nrhp_ref": "SG100011627",
+    "vlr": "2024-12-12"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Criglersville Elementary School (056-5067)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-5067/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 2024 (PDF)",
+     "url": "https://www.dhr.virginia.gov/wp-content/uploads/2024/12/056-5067_Criglersville_Elem_School_2024_NRHP_nomination_FINAL.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Village school at the foot of the Blue Ridge with a 1949 modernist brick building and two 1930s program buildings. It closed in 2003 and is now a community center; the Madison County Historical Society's Mountain Museum has used one building. A roadside monument honors families displaced by Shenandoah National Park.",
+   "tags": [
+    "school",
+    "displacement",
+    "museum"
+   ],
+   "type": "school"
+  },
+  {
+   "access": "restricted",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "Woodland period",
+   "id": "mcva-gentle-site",
+   "location": {
+    "note": "Archaeological site in Shenandoah National Park; locations are not published.",
+    "precision": "withheld"
+   },
+   "name": "Gentle Site",
+   "register": {
+    "dhr_id": "056-0058",
+    "nrhp": "1985-12-13",
+    "nrhp_ref": "85003174",
+    "vlr": "1982-09-16"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: The Gentle Site (056-0058)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0058/"
+    }
+   ],
+   "status": "verified",
+   "summary": "One of the largest Woodland-period sites in the park, near the Blue Ridge crest, important for understanding contact between mountain and Piedmont peoples.",
+   "tags": [
+    "native-american",
+    "shenandoah-national-park"
+   ],
+   "type": "archaeological"
+  },
+  {
+   "access": "private",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "ca. 1798",
+   "id": "mcva-graves-mill",
+   "location": {
+    "community": "Graves Mill",
+    "lat": 38.42263,
+    "lon": -78.36751,
+    "precision": "community"
+   },
+   "name": "Graves Mill",
+   "register": {
+    "dhr_id": "056-0015",
+    "nrhp": "2006-08-30",
+    "nrhp_ref": "06000754",
+    "vlr": "2006-06-08"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Graves Mill (056-0015)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0015/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 2006 (PDF)",
+     "url": "https://www.dhr.virginia.gov/VLR_to_transfer/PDFNoms/056-0015_GravesMill_2006_NR_final.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Three-story frame gristmill of about 1798 at the foot of Jones Mountain, probably on the site of a 1745 mill, run by the Thomas Graves family for more than a century. The miller's house takes in the ca. 1792 Thomas Graves School, and the mill served as the first voting place for this part of the county.",
+   "tags": [
+    "mill",
+    "school",
+    "agriculture"
+   ],
+   "type": "mill"
+  },
+  {
+   "access": "private",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "ca. 1780",
+   "id": "mcva-greenway",
+   "location": {
+    "community": "Madison Mills",
+    "lat": 38.28096,
+    "lon": -78.14083,
+    "precision": "community"
+   },
+   "name": "Greenway",
+   "register": {
+    "dhr_id": "056-0020",
+    "nrhp": "1988-11-16",
+    "nrhp_ref": "88002385",
+    "vlr": "1988-09-20"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Greenway (056-0020)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0020/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 1988 (PDF)",
+     "url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/056-0020_Greenway_1988_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Hall-and-parlor farmhouse built about 1780 for Francis Madison, a younger brother of President James Madison, near the Rapidan River at Madison Mills. It shows that even prominent families built in the plain local Piedmont manner, and it has been a working farm since the 18th century.",
+   "tags": [
+    "madison-family",
+    "colonial",
+    "farm"
+   ],
+   "type": "historic-home"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "county-landmarks"
+   ],
+   "era": "1720s",
+   "id": "mcva-hebron-german-settlement",
+   "location": {
+    "note": "An area settled by several families rather than one site.",
+    "precision": "withheld"
+   },
+   "name": "German settlement (the Hebron community)",
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County: Historic Sites & Landmarks",
+     "url": "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Hebron Lutheran Church (056-0006)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0006/"
+    }
+   ],
+   "status": "verified",
+   "summary": "German families who had worked at Germanna moved west into what is now Madison County in the 1720s; the Hebron congregation grew out of that settlement.",
+   "tags": [
+    "german-settlement",
+    "colonial"
+   ],
+   "type": "community"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "county-landmarks",
+    "historic-register"
+   ],
+   "era": "1740",
+   "id": "mcva-hebron-lutheran-church",
+   "location": {
+    "lat": 38.40735,
+    "lon": -78.24723,
+    "precision": "exact",
+    "source": "USGS GNIS feature 1467905"
+   },
+   "name": "Hebron Lutheran Church",
+   "register": {
+    "dhr_id": "056-0006",
+    "nrhp": "1971-07-02",
+    "nrhp_ref": "71000986",
+    "vlr": "1971-03-02"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Hebron Lutheran Church (056-0006)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0006/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 1971 (PDF)",
+     "url": "https://www.dhr.virginia.gov/VLR_to_transfer/PDFNoms/056-0006_Hebron_Lutheran_Church_1971_nomination.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County: Historic Sites & Landmarks",
+     "url": "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks"
+    }
+   ],
+   "status": "verified",
+   "summary": "Cruciform church begun in 1740 by German families, some of whom had come to Virginia in 1717 to work at Governor Spotswood's Germanna mines. DHR describes it as the oldest church in America in continuous use by Lutherans. A pipe organ by David Tannenberg was installed when the church was enlarged around 1800.",
+   "tags": [
+    "german-settlement",
+    "colonial",
+    "church"
+   ],
+   "type": "church"
+  },
+  {
+   "access": "private",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "1913",
+   "id": "mcva-hoffman-round-barn",
+   "location": {
+    "community": "Wolftown",
+    "lat": 38.35568,
+    "lon": -78.34751,
+    "precision": "community"
+   },
+   "name": "Hoffman Round Barn",
+   "register": {
+    "dhr_id": "056-5034",
+    "nrhp": "2009-04-20",
+    "nrhp_ref": "09000242",
+    "vlr": "2008-12-18"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Hoffman Round Barn (056-5034)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-5034/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 2009 (PDF)",
+     "url": "https://www.dhr.virginia.gov/VLR_to_transfer/PDFNoms/056-5034_Hoffman_Barn_2009_NR_Final.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Rare twelve-sided barn built in 1913 near Wolftown, one of three such barns raised by Haywood Montebello Dawson in the upper Rapidan watershed when agricultural colleges promoted round barns as efficient.",
+   "tags": [
+    "barn",
+    "agriculture",
+    "easement"
+   ],
+   "type": "barn"
+  },
+  {
+   "access": "mixed",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "1796 onward",
+   "id": "mcva-james-city-historic-district",
+   "location": {
+    "lat": 38.43516,
+    "lon": -78.13763,
+    "precision": "approximate",
+    "source": "NRHP nomination UTM reference 17 749840 4257980 (district boundary corner)"
+   },
+   "name": "James City Historic District",
+   "register": {
+    "dhr_id": "056-5011",
+    "nrhp": "2001-07-13",
+    "nrhp_ref": "01000691",
+    "vlr": "2001-03-14"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: James City Historic District (056-5011)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-5011/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 2001 (PDF)",
+     "url": "https://www.dhr.virginia.gov/VLR_to_transfer/PDFNoms/056-5011_James_City_Historic_District_2001_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Fourteen buildings of the former village of James City on the Culpeper line, founded in 1796 by Daniel James, with an early tavern and stores. The village was caught between Union and Confederate artillery in a cavalry fight on October 10, 1863. Its last store closed in the 1980s.",
+   "tags": [
+    "village",
+    "civil-war"
+   ],
+   "type": "district"
+  },
+  {
+   "access": "private",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "1834, enlarged ca. 1849",
+   "id": "mcva-locust-hill",
+   "location": {
+    "community": "Locust Dale",
+    "lat": 38.33624,
+    "lon": -78.12695,
+    "precision": "community"
+   },
+   "name": "Locust Hill",
+   "register": {
+    "dhr_id": "056-5012",
+    "nrhp": "2002-05-30",
+    "nrhp_ref": "02000590",
+    "vlr": "2002-03-13"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Locust Hill (056-5012)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-5012/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 2002 (PDF)",
+     "url": "https://www.dhr.virginia.gov/VLR_to_transfer/PDFNoms/056-5012_Locust_Hill_2002_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Federal and Greek Revival frame house at Locust Dale, built in 1834 by Travis J. Twyman and enlarged about 1849. The property keeps an 1897 one-room schoolhouse and the 1880s Locust Dale store and post office.",
+   "tags": [
+    "greek-revival",
+    "school",
+    "store",
+    "easement"
+   ],
+   "type": "historic-home"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "county-landmarks",
+    "historic-register"
+   ],
+   "era": "1830",
+   "id": "mcva-madison-county-courthouse",
+   "location": {
+    "community": "Madison",
+    "lat": 38.38041,
+    "lon": -78.2575,
+    "precision": "community"
+   },
+   "name": "Madison County Courthouse",
+   "register": {
+    "dhr_id": "256-0002",
+    "nrhp": "1969-11-12",
+    "nrhp_ref": "69000258",
+    "vlr": "1969-05-13"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Madison County Courthouse (256-0002)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/256-0002/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County: Historic Sites & Landmarks",
+     "url": "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks"
+    }
+   ],
+   "status": "verified",
+   "summary": "Courthouse completed in 1830 by master builders William B. Phillips and Malcolm F. Crawford, who had learned Jefferson's Roman Revival style at the University of Virginia. It has an arcaded ground floor, a Tuscan pediment with a lunette window and fine Flemish-bond brickwork.",
+   "tags": [
+    "civic",
+    "jeffersonian"
+   ],
+   "type": "civic"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "county-landmarks"
+   ],
+   "era": "1830s",
+   "id": "mcva-piedmont-episcopal-church",
+   "location": {
+    "community": "Madison",
+    "lat": 38.38041,
+    "lon": -78.2575,
+    "precision": "community"
+   },
+   "name": "Piedmont Episcopal Church",
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County: Historic Sites & Landmarks",
+     "url": "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks"
+    }
+   ],
+   "status": "verified",
+   "summary": "Episcopal church in the Town of Madison, consecrated in the early 1830s.",
+   "tags": [
+    "church"
+   ],
+   "type": "church"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "county-landmarks"
+   ],
+   "era": "1773",
+   "id": "mcva-rapidan-baptist-church",
+   "location": {
+    "community": "Wolftown",
+    "lat": 38.35568,
+    "lon": -78.34751,
+    "precision": "community"
+   },
+   "name": "Rapidan Baptist Church",
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County: Historic Sites & Landmarks",
+     "url": "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks"
+    }
+   ],
+   "status": "verified",
+   "summary": "Baptist congregation near Wolftown dating to 1773, according to the county's historic sites page.",
+   "tags": [
+    "church",
+    "colonial"
+   ],
+   "type": "church"
+  },
+  {
+   "access": "restricted",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "8000–1000 BC",
+   "id": "mcva-robertson-mountain-site",
+   "location": {
+    "note": "Archaeological site in Shenandoah National Park; locations are not published.",
+    "precision": "withheld"
+   },
+   "name": "Robertson Mountain Site",
+   "register": {
+    "dhr_id": "056-0057",
+    "nrhp": "1985-12-13",
+    "nrhp_ref": "85003173",
+    "vlr": "1982-09-16"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Robertson Mountain Site (056-0057)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0057/"
+    }
+   ],
+   "status": "verified",
+   "summary": "Layered Native American site occupied through the whole Archaic period, valuable for tracing how people and the mountain environment changed over some 7,000 years.",
+   "tags": [
+    "native-american",
+    "shenandoah-national-park"
+   ],
+   "type": "archaeological"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "county-landmarks"
+   ],
+   "era": "1926 onward",
+   "id": "mcva-shenandoah-national-park",
+   "location": {
+    "lat": 38.52651,
+    "lon": -78.43973,
+    "precision": "approximate",
+    "source": "USGS GNIS Big Meadows; the park boundary is drawn on the map"
+   },
+   "name": "Shenandoah National Park",
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Madison County: Historic Sites & Landmarks",
+     "url": "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks"
+    }
+   ],
+   "status": "verified",
+   "summary": "The park's eastern slopes lie in western Madison County. Its creation displaced mountain families whose land was taken for the park.",
+   "tags": [
+    "shenandoah-national-park",
+    "displacement"
+   ],
+   "type": "park"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "1930s",
+   "id": "mcva-skyline-drive",
+   "location": {
+    "lat": 38.52651,
+    "lon": -78.43973,
+    "precision": "approximate",
+    "source": "USGS GNIS Big Meadows; the district is the whole 105-mile road"
+   },
+   "name": "Skyline Drive Historic District",
+   "register": {
+    "dhr_id": "069-0234",
+    "nhl": true,
+    "nrhp": "1997-04-28",
+    "nrhp_ref": "97000375",
+    "vlr": "1996-12-04"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Skyline Drive Historic District (069-0234)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/069-0234/"
+    }
+   ],
+   "status": "verified",
+   "summary": "The 105-mile scenic road along the Blue Ridge crest through Shenandoah National Park, a New Deal-era landmark of conservation and recreation planning; it runs along the county's western edge. Marked at Big Meadows.",
+   "tags": [
+    "shenandoah-national-park",
+    "new-deal",
+    "road"
+   ],
+   "type": "district"
+  },
+  {
+   "access": "private",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "mid-1800s – early 1900s",
+   "id": "mcva-the-homeplace",
+   "location": {
+    "community": "Madison",
+    "lat": 38.38041,
+    "lon": -78.2575,
+    "precision": "community"
+   },
+   "name": "The Homeplace",
+   "register": {
+    "dhr_id": "056-5008",
+    "nrhp": "1999-08-05",
+    "nrhp_ref": "99000959",
+    "vlr": "1999-06-16"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: The Homeplace (056-5008)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-5008/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 1999 (PDF)",
+     "url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/056-5008_Homeplace_1999_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Clore family farm two miles north of the town of Madison, on land the family has held since 1744. Its buildings include a former furniture factory: the Clores were among about a dozen chair and furniture makers in the county from the mid-1800s to the mid-1900s.",
+   "tags": [
+    "farm",
+    "furniture-making"
+   ],
+   "type": "farm"
+  },
+  {
+   "access": "private",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "ca. 1793",
+   "id": "mcva-the-residence",
+   "location": {
+    "lat": 38.29,
+    "lon": -78.12,
+    "precision": "approximate",
+    "source": "USGS GNIS feature 1476932 (Woodberry Forest School campus)"
+   },
+   "name": "The Residence (Woodberry Forest)",
+   "register": {
+    "dhr_id": "056-0055",
+    "nrhp": "1979-06-19",
+    "nrhp_ref": "79003052",
+    "vlr": "1979-02-26"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: The Residence (056-0055)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0055/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 1979 (PDF)",
+     "url": "https://www.dhr.virginia.gov/VLR_to_transfer/PDFNoms/056-0055_The_Residence_1979_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "House built about 1793 for William Madison, a brother of President James Madison; letters show Thomas Jefferson was asked for plans. Robert Walker bought the property in 1870 and founded Woodberry Forest School here, and the house became the headmaster's residence. Shown at the school campus, not the house itself.",
+   "tags": [
+    "madison-family",
+    "jefferson",
+    "school"
+   ],
+   "type": "historic-home"
+  },
+  {
+   "access": "private",
+   "collections": [
+    "historic-register"
+   ],
+   "era": "1805–1814",
+   "id": "mcva-woodbourne",
+   "location": {
+    "community": "Madison",
+    "lat": 38.38041,
+    "lon": -78.2575,
+    "precision": "community"
+   },
+   "name": "Woodbourne",
+   "register": {
+    "dhr_id": "056-0038",
+    "nrhp": "1999-06-28",
+    "nrhp_ref": "99000727",
+    "vlr": "1998-06-17"
+   },
+   "sources": [
+    {
+     "accessed": "2026-11-29",
+     "reuse": "facts restated",
+     "title": "Virginia DHR: Woodbourne (056-0038)",
+     "url": "https://www.dhr.virginia.gov/historic-registers/056-0038/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "reuse": "federal record; facts restated",
+     "title": "National Register nomination, 1999 (PDF)",
+     "url": "https://www.dhr.virginia.gov/wp-content/uploads/2018/04/056-0038_Woodbourne_1999_Final_Nomination.pdf"
+    }
+   ],
+   "status": "verified",
+   "summary": "Two-story Flemish-bond brick farmhouse built between 1805 and 1814 for Henry Price, just outside the town of Madison. The brickwork is attributed to William B. Phillips, a mason who worked for Thomas Jefferson and later on the county courthouse. DHR notes the property later became home to a brewery.",
+   "tags": [
+    "federal",
+    "brick",
+    "easement"
+   ],
+   "type": "historic-home"
+  }
+ ]
+}

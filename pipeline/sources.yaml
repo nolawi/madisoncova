@@ -139,7 +139,7 @@ sources:
     title: Virginia Landmarks Register / National Register listings, Madison County
     owner: Virginia Department of Historic Resources
     url: https://www.dhr.virginia.gov/historic-registers/
-    format: html (curated manually into data/manual/landmarks.json from the county historic sites page)
+    format: html (curated manually into data/manual/places/*.yaml (see docs/PLACES.md))
     cadence: quarterly board meetings
     poll_every: manual
     reuse_status: public-record (text facts; images not reused)

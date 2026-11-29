@@ -3,3 +3,4 @@ openpyxl==3.1.5
 PyYAML==6.0.3
 pytest==9.1.1
 shapely==2.1.2
+pyshp==2.3.1

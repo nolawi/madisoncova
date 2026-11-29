@@ -1,30 +1,34 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { readManual } from '../../lib/data';
+import { inCollection, placePath, placeSchema, placesMeta } from '../../lib/places';
 import { fmtDate } from '../../lib/filters';
-const lm = readManual<any>('landmarks');
 const base = import.meta.env.BASE_URL;
+const sites = inCollection('county-landmarks').sort((a, b) => (a.era ?? '').localeCompare(b.era ?? ''));
+const meta = placesMeta()['county-landmarks'];
+const more = [
+  { label: 'Virginia Department of Historic Resources: Madison County register listings', href: 'https://www.dhr.virginia.gov/location/madison-county/' },
+  { label: 'Madison County African American Historical Association', href: 'https://mcaaha.org/' },
+  { label: 'Madison County Historical Society', href: 'https://madisonvahistoricalsociety.org/' },
+];
 ---
 <Base title="Historic sites and landmarks in Madison County, Virginia" description="Historic churches, the 1830 courthouse, the 1720s Hebron settlement, Shenandoah National Park and Rapidan Camp in Madison County, Virginia, with sources."
-  schema={lm ? lm.sites.map((s: any) => ({ '@type': s.kind === 'church' ? 'Church' : s.kind === 'landscape' ? 'Place' : 'LandmarksOrHistoricalBuildings', name: s.name, description: s.summary, containedInPlace: { '@type': 'AdministrativeArea', name: 'Madison County, Virginia' }, subjectOf: { '@type': 'WebPage', url: lm.meta.source_url } })) : []}
-  related={[['history/black-population/', 'Black population history'], ['history/construction/', 'New housing construction'], ['history/', 'All history pages']]}>
+  schema={sites.map((s) => placeSchema(s, new URL(`${base}${placePath(s)}`, Astro.site).toString()))}
+  related={[['places/', 'All historic register places'], ['map/', 'Map of historic places'], ['history/', 'All history pages']]}>
   <h1>Historic sites and landmarks in Madison County, Virginia</h1>
-  <p class="lede">A short, sourced list of places the county itself highlights. It is not the official historic register: check the state register before saying a building is listed.</p>
-  {lm ? (
-    <>
-      <ul class="cards">
-        {lm.sites.map((s: any) => (
-          <li class="card"><h2>{s.name}</h2><p class="stat-label">{s.era}</p><p>{s.summary}</p></li>
-        ))}
-      </ul>
-      <h2>Find out more</h2>
-      <ul>{lm.more.map((l: any) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}</ul>
-      <dl class="provenance" aria-label="Data provenance">
-        <dt>Source:</dt><dd><a href={lm.meta.source_url} rel="noopener">{lm.meta.source_title}</a></dd>
-        <dt>Curated:</dt><dd>{fmtDate(lm.meta.curated)}</dd>
-      </dl>
-      <p class="provenance">{lm.meta.policy}</p>
-    </>
-  ) : <p class="notice">The landmarks list has not been curated yet.</p>}
+  <p class="lede">The places the county itself highlights. For every property on the state and national registers, see <a href={`${base}places/`}>historic places in Madison County</a>.</p>
+  <ul class="cards">
+    {sites.map((s) => (
+      <li class="card"><h2><a href={`${base}${placePath(s)}`}>{s.name}</a></h2><p class="stat-label">{s.era}{s.register?.dhr_id && ' · on the state and national registers'}</p><p>{s.summary}</p></li>
+    ))}
+  </ul>
+  <h2>Find out more</h2>
+  <ul>{more.map((l) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}</ul>
+  {meta && (
+    <dl class="provenance" aria-label="Data provenance">
+      <dt>Source:</dt><dd><a href={meta.source_url} rel="noopener">Madison County, Virginia: Historic Sites & Landmarks</a></dd>
+      <dt>Checked:</dt><dd>{fmtDate(meta.checked)}</dd>
+    </dl>
+  )}
+  <p class="provenance">Facts restated in our own words. No images reused. Private homes and archaeological sites are never located on this site.</p>
   <p><a href={`${base}history/`}>More on Madison County history and growth</a></p>
 </Base>

@@ -1,4 +1,5 @@
 import { fmtDate, normalizeParcelQuery, usd } from '../lib/filters';
+import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 
 interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }
 type Hist = Record<string, { date: string | null; price: number | null; n: number; id: string }[]>;
@@ -25,35 +26,39 @@ export async function initParcelLookup(): Promise<void> {
 
   const loadIndex = async () => (index ??= await (await fetch(`${cfg.base}data/parcel-index.json`)).json());
 
+  let current = '';
   async function showMap(id: string) {
     mapEl!.hidden = false;
-    const maplibregl = (await import('maplibre-gl')).default;
-    await import('maplibre-gl/dist/maplibre-gl.css');
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    current = id;
+    const dark = isDark();
     const select = () => {
-      map.setFilter('sel-fill', ['==', ['get', 'id'], id]);
-      map.setFilter('sel-line', ['==', ['get', 'id'], id]);
-      const r = index![id]!;
+      if (!map.getLayer('mc-sel-fill')) return;
+      map.setFilter('mc-sel-fill', ['==', ['get', 'id'], current]);
+      map.setFilter('mc-sel-line', ['==', ['get', 'id'], current]);
+    };
+    const fly = () => {
+      const r = index![current]!;
       map.flyTo({ center: r.c, zoom: r.a && r.a > 200 ? 13 : r.a && r.a > 20 ? 14.5 : 16 });
     };
-    if (map) { select(); return; }
-    map = new maplibregl.Map({
+    if (map) { select(); fly(); return; }
+    map = await createMap({
       container: mapEl!,
-      style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': dark ? '#1b201d' : '#f3f1ea' } }] },
+      base: cfg.base,
       bounds: cfg.bbox,
-      attributionControl: { compact: true, customAttribution: 'Parcels: VGIN/VDEM · Flood: FEMA NFHL' },
+      quiet: true,
+      attribution: 'Parcels: VGIN/VDEM · Flood: FEMA NFHL',
+      overlays: (m) => {
+        ensureSource(m, 'mc-parcels', { type: 'geojson', data: `${cfg.base}data/parcels.geojson` });
+        ensureSource(m, 'mc-flood', { type: 'geojson', data: `${cfg.base}data/flood.geojson` });
+        ensureLayer(m, { id: 'mc-flood', type: 'fill', source: 'mc-flood', paint: { 'fill-color': '#2b6cb0', 'fill-opacity': 0.35 } });
+        ensureLayer(m, { id: 'mc-parcel-line', type: 'line', source: 'mc-parcels', minzoom: 12, paint: { 'line-color': dark ? '#9aa39d' : '#5d6862', 'line-width': 0.6 } });
+        ensureLayer(m, { id: 'mc-sel-fill', type: 'fill', source: 'mc-parcels', paint: { 'fill-color': '#c2410c', 'fill-opacity': 0.3 }, filter: ['==', ['get', 'id'], ''] });
+        ensureLayer(m, { id: 'mc-sel-line', type: 'line', source: 'mc-parcels', paint: { 'line-color': '#c2410c', 'line-width': 2.5 }, filter: ['==', ['get', 'id'], ''] });
+        if (map) select();
+      },
     });
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
-    map.on('load', () => {
-      map.addSource('parcels', { type: 'geojson', data: `${cfg.base}data/parcels.geojson` });
-      map.addSource('flood', { type: 'geojson', data: `${cfg.base}data/flood.geojson` });
-      map.addLayer({ id: 'flood', type: 'fill', source: 'flood', paint: { 'fill-color': '#2b6cb0', 'fill-opacity': 0.35 } });
-      map.addLayer({ id: 'parcel-line', type: 'line', source: 'parcels', paint: { 'line-color': dark ? '#5d6862' : '#9aa39d', 'line-width': 0.5 } });
-      map.addLayer({ id: 'sel-fill', type: 'fill', source: 'parcels', paint: { 'fill-color': '#c2410c', 'fill-opacity': 0.3 }, filter: ['==', ['get', 'id'], ''] });
-      map.addLayer({ id: 'sel-line', type: 'line', source: 'parcels', paint: { 'line-color': '#c2410c', 'line-width': 2.5 }, filter: ['==', ['get', 'id'], ''] });
-      map.on('click', 'parcel-line', () => {});
-      select();
-    });
+    select();
+    fly();
   }
 
   async function lookup(raw: string, push: boolean) {

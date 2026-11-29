@@ -1,0 +1,379 @@
+{
+ "communities": [
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495181,
+   "lat": 38.33207,
+   "lon": -78.16528,
+   "name": "Achash",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495203,
+   "lat": 38.32652,
+   "lon": -78.23223,
+   "name": "Aroda",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495213,
+   "lat": 38.43485,
+   "lon": -78.30195,
+   "name": "Aylor",
+   "quad": "Madison"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495229,
+   "lat": 38.45124,
+   "lon": -78.28167,
+   "name": "Banco",
+   "quad": "Madison"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1462937,
+   "lat": 36.66347,
+   "lon": -79.3453,
+   "name": "Beaver Park",
+   "quad": "Blairs"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1492575,
+   "lat": 38.52651,
+   "lon": -78.43973,
+   "name": "Big Meadows",
+   "quad": "Big Meadows"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1492632,
+   "lat": 38.42152,
+   "lon": -78.19361,
+   "name": "Brightwood",
+   "quad": "Brightwood"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495338,
+   "lat": 38.29846,
+   "lon": -78.17889,
+   "name": "Burnt Tree",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1465433,
+   "lat": 38.4579,
+   "lon": -78.30111,
+   "name": "Criglersville",
+   "quad": "Madison"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1492847,
+   "lat": 38.44235,
+   "lon": -78.23806,
+   "name": "Decapolis",
+   "quad": "Brightwood"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495479,
+   "lat": 38.47485,
+   "lon": -78.25639,
+   "name": "Duet",
+   "quad": "Madison"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495506,
+   "lat": 38.33819,
+   "lon": -78.20722,
+   "name": "Elly",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1496887,
+   "lat": 38.5254,
+   "lon": -78.2625,
+   "name": "Etlan",
+   "quad": "Old Rag Mountain"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495540,
+   "lat": 38.29902,
+   "lon": -78.13528,
+   "name": "Five Forks",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1492953,
+   "lat": 38.40152,
+   "lon": -78.11611,
+   "name": "Fordsville",
+   "quad": "Culpeper West"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495610,
+   "lat": 38.42263,
+   "lon": -78.36751,
+   "name": "Graves Mill",
+   "quad": "Madison"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1477402,
+   "lat": 38.45346,
+   "lon": -78.25222,
+   "name": "Haywood",
+   "quad": "Madison"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1499574,
+   "lat": 38.35485,
+   "lon": -78.38279,
+   "name": "Hood",
+   "quad": "Stanardsville"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1499627,
+   "lat": 38.36985,
+   "lon": -78.42806,
+   "name": "Kinderhook",
+   "quad": "Stanardsville"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1493192,
+   "lat": 38.43763,
+   "lon": -78.13833,
+   "name": "Leon",
+   "quad": "Brightwood"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495856,
+   "lat": 38.33624,
+   "lon": -78.12695,
+   "name": "Locust Dale",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1498511,
+   "lat": 38.38041,
+   "lon": -78.2575,
+   "name": "Madison",
+   "quad": "Madison"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495888,
+   "lat": 38.28096,
+   "lon": -78.14083,
+   "name": "Madison Mills",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1495996,
+   "lat": 38.5704,
+   "lon": -78.27778,
+   "name": "Nethers",
+   "quad": "Old Rag Mountain"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1493361,
+   "lat": 38.48374,
+   "lon": -78.18945,
+   "name": "Novum",
+   "quad": "Brightwood"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1499810,
+   "lat": 38.34624,
+   "lon": -78.2675,
+   "name": "O'Neal",
+   "quad": "Rochelle"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1496035,
+   "lat": 38.3668,
+   "lon": -78.16,
+   "name": "Oakpark",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1848400,
+   "lat": 38.55707,
+   "lon": -78.33306,
+   "name": "Oldrag",
+   "quad": "Old Rag Mountain"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1494596,
+   "lat": 38.55707,
+   "lon": -78.33223,
+   "name": "Oldrag (historical)",
+   "quad": "Old Rag Mountain"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1499912,
+   "lat": 38.34763,
+   "lon": -78.27,
+   "name": "Pratts",
+   "quad": "Rochelle"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1496124,
+   "lat": 38.31346,
+   "lon": -78.20723,
+   "name": "Radiant",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1499950,
+   "lat": 38.32263,
+   "lon": -78.25528,
+   "name": "Repton Mills",
+   "quad": "Rochelle"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1499977,
+   "lat": 38.29041,
+   "lon": -78.2725,
+   "name": "Rochelle",
+   "quad": "Rochelle"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1477707,
+   "lat": 38.39429,
+   "lon": -78.31389,
+   "name": "Ruth",
+   "quad": "Madison"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1500087,
+   "lat": 38.32124,
+   "lon": -78.30806,
+   "name": "Shelby",
+   "quad": "Rochelle"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1500092,
+   "lat": 38.30874,
+   "lon": -78.27306,
+   "name": "Shifflet Corner",
+   "quad": "Rochelle"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1477801,
+   "lat": 38.4879,
+   "lon": -78.32612,
+   "name": "Syria",
+   "quad": "Madison"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1496291,
+   "lat": 38.3043,
+   "lon": -78.1525,
+   "name": "Tanners",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1494284,
+   "lat": 38.45374,
+   "lon": -78.17167,
+   "name": "Tryme",
+   "quad": "Brightwood"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1496338,
+   "lat": 38.31791,
+   "lon": -78.17139,
+   "name": "Twymans Mill",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1496345,
+   "lat": 38.25902,
+   "lon": -78.23084,
+   "name": "Uno",
+   "quad": "Madison Mills"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1802673,
+   "lat": 38.40679,
+   "lon": -78.1025,
+   "name": "Waylandsburg",
+   "quad": "Culpeper West"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1500343,
+   "lat": 38.35568,
+   "lon": -78.34751,
+   "name": "Wolftown",
+   "quad": "Rochelle"
+  },
+  {
+   "class": "Populated Place",
+   "gnis_id": 1493569,
+   "lat": 38.40291,
+   "lon": -78.22167,
+   "name": "Zeus",
+   "quad": "Brightwood"
+  }
+ ],
+ "meta": {
+  "bbox": [
+   -78.4528,
+   38.23007,
+   -78.08269,
+   38.62731
+  ],
+  "built": "2026-11-29T18:18:02Z",
+  "dataset": "context",
+  "note": "Simplified for display. Not a survey or a legal boundary.",
+  "sources": [
+   {
+    "reuse": "public domain (U.S. federal work)",
+    "title": "U.S. Census Bureau TIGER/Line Shapefiles 2024 (county, area landmarks, roads, water)",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2024/"
+   },
+   {
+    "reuse": "public domain (U.S. federal work)",
+    "title": "USGS Geographic Names Information System, Domestic Names (Virginia)",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_VA_Text.zip"
+   }
+  ]
+ }
+}

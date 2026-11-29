@@ -1,0 +1,12 @@
+---
+import type { Source } from '../lib/places';
+import { fmtDay } from '../lib/places';
+interface Props { sources: Source[]; status?: string }
+const { sources, status } = Astro.props;
+---
+<section aria-labelledby="src-h">
+  <h2 id="src-h">Sources</h2>
+  <ul>{sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a> <span class="stat-label">(checked {fmtDay(s.accessed)}; {s.reuse})</span></li>)}</ul>
+  {status === 'needs-check' && <p class="notice">This entry still needs checking against its source.</p>}
+  <p class="provenance">Summaries on this site are written in our own words from the sources listed. Read the source for the full record.</p>
+</section>

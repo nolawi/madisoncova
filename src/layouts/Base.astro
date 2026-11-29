@@ -16,13 +16,16 @@ interface Props {
   schema?: object[];
   /** Related pages shown above the footer: [path relative to base, label]. */
   related?: [string, string][];
+  /** Breadcrumb label for pages without a fixed label (generated place pages). */
+  crumb?: string;
 }
-const { title, description, datasets, schema, related = [] } = Astro.props;
+const { title, description, datasets, schema, related = [], crumb } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const origin = new URL(base, Astro.site).toString();
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const rel = Astro.url.pathname.startsWith(base) ? Astro.url.pathname.slice(base.length) : Astro.url.pathname.replace(/^\//, '');
 const crumbs = crumbsFor(rel);
+if (crumb && crumbs.at(-1)?.path !== rel) crumbs.push({ name: crumb, path: rel });
 const pageTitle = fullTitle(title);
 const image = new URL(DEFAULT_IMAGE, origin).toString();
 const jsonld = graphFor({ origin, url: canonical, title: pageTitle, description, crumbs, image, datasets, extra: schema });
@@ -31,6 +34,8 @@ const nav = [
   ['market/', 'Market'],
   ['zip/22727/', 'ZIP 22727'],
   ['parcels/', 'Parcels'],
+  ['map/', 'Map'],
+  ['growth/', 'Growth'],
   ['history/', 'History'],
   ['about/data/', 'Data & sources'],
 ];

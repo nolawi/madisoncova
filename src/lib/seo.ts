@@ -19,6 +19,14 @@ export const PAGE_LABELS: Record<string, string> = {
   'history/landmarks/': 'Historic sites',
   'history/construction/': 'New construction',
   'about/data/': 'Data & sources',
+  'map/': 'Map',
+  'places/': 'Historic places',
+  'growth/': 'Growth',
+  'communities/': 'Communities',
+  'facts/': 'Facts',
+  'wineries/': 'Wineries',
+  'history/shenandoah-displacement/': 'Shenandoah park families',
+  'history/log-cabins/': 'Log buildings',
 };
 
 export interface Crumb { name: string; path: string }

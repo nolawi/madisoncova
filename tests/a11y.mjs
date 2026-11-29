@@ -11,7 +11,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const PORT = 4331;
 const BASE = `http://127.0.0.1:${PORT}`;
 const PAGES = ['/', '/sales/', '/market/', '/zip/22727/', '/parcels/?q=21-75F', '/history/', '/history/black-population/',
-  '/history/landmarks/', '/history/construction/', '/about/data/'];
+  '/history/landmarks/', '/history/construction/', '/about/data/', '/map/', '/places/', '/places/hebron-lutheran-church/'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const server = spawn('node_modules/.bin/astro', ['preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(PORT)], { stdio: 'ignore' });
 const problems = [];

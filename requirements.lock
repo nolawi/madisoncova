@@ -13,6 +13,7 @@ pluggy==1.7.0
 pycparser==3.12
 Pygments==2.21.0
 pypdfium2==5.15.2
+pyshp==2.3.1
 pytest==9.1.1
 PyYAML==6.0.3
 shapely==2.1.2
