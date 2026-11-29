@@ -18,6 +18,23 @@ path or a menu entry that is not a section fails the build.
 
 See `docs/PLACES.md`. Run `python3 -m pipeline.places` after editing.
 
+Pages read these records through the `places` content collection (`src/content.config.ts`), which checks
+every field against a schema at build time. A wrong status, a non-https source or a missing summary fails
+`npm run check` and the build, with the record id and field in the error. Pages call `getPlaces()` from
+`src/lib/collections.ts`; they never read the JSON directly.
+
+## Written pages (`src/content/pages/`)
+
+Every page's words live in Markdown: frontmatter holds `title` (20 to 110 characters), `description`
+(70 to 160), `heading`, `summary` (the card text on its section page), `order` and `related` links;
+the body is the page's introduction. Data-backed pages keep their charts and tables in `.astro` and
+read their words from here.
+
+To publish a new history article, add `src/content/pages/history/<slug>.md` with `article: true`
+and its `sources`. The template `src/pages/history/[slug].astro` renders it at `/history/<slug>/`
+and the history page lists it automatically. No page code is needed. Use relative links
+(`../../places/`) so the site works under any base path.
+
 ## Checks
 
 `npm run lint && npm run check && npm test`, then `npm run build && npm run check:seo && npm run smoke && npm run a11y`.

@@ -1,21 +1,25 @@
 ---
+import { render } from 'astro:content';
+import { getPage, getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { inCollection, placePath, placeSchema, placesMeta } from '../../lib/places';
+import { placePath, placeSchema, placesMeta } from '../../lib/places';
 import { fmtDate } from '../../lib/filters';
 const base = import.meta.env.BASE_URL;
-const sites = inCollection('county-landmarks').sort((a, b) => (a.era ?? '').localeCompare(b.era ?? ''));
+const sites = (await getPlaces()).filter((p) => p.collections.includes('county-landmarks')).sort((a, b) => (a.era ?? '').localeCompare(b.era ?? ''));
 const meta = placesMeta()['county-landmarks'];
 const more = [
   { label: 'Virginia Department of Historic Resources: Madison County register listings', href: 'https://www.dhr.virginia.gov/location/madison-county/' },
   { label: 'Madison County African American Historical Association', href: 'https://mcaaha.org/' },
   { label: 'Madison County Historical Society', href: 'https://madisonvahistoricalsociety.org/' },
 ];
+const page = await getPage('history/landmarks');
+const { Content } = await render(page.entry);
 ---
-<Base title="Historic sites and landmarks in Madison County, Virginia" description="Historic churches, the 1830 courthouse, the 1720s Hebron settlement, Shenandoah National Park and Rapidan Camp in Madison County, Virginia, with sources."
+<Base title={page.data.title} description={page.data.description}
   schema={sites.map((s) => placeSchema(s, new URL(`${base}${placePath(s)}`, Astro.site).toString()))}
-  related={[['places/', 'All historic register places'], ['map/', 'Map of historic places'], ['history/', 'All history pages']]}>
-  <h1>Historic sites and landmarks in Madison County, Virginia</h1>
-  <p class="lede">The places the county itself highlights. For every property on the state and national registers, see <a href={`${base}places/`}>historic places in Madison County</a>.</p>
+  related={page.related}>
+  <h1>{page.data.heading}</h1>
+  <div class="lede"><Content /></div>
   <ul class="cards">
     {sites.map((s) => (
       <li class="card"><h2><a href={`${base}${placePath(s)}`}>{s.name}</a></h2><p class="stat-label">{s.era}{s.register?.dhr_id && ' · on the state and national registers'}</p><p>{s.summary}</p></li>

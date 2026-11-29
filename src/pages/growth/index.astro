@@ -1,9 +1,10 @@
 ---
+import { getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { allPlaces, placePath, fmtDay } from '../../lib/places';
+import { placePath, fmtDay } from '../../lib/places';
 import { STATUS_LABEL, sortCases } from '../../lib/growth';
 const base = import.meta.env.BASE_URL;
-const cases = sortCases(allPlaces().filter((p) => p.type === 'development'));
+const cases = sortCases((await getPlaces()).filter((p) => p.type === 'development'));
 const site = cases.filter((p) => p.development?.scope !== 'countywide');
 const rules = cases.filter((p) => p.development?.scope === 'countywide');
 const homes = site.filter((p) => p.development?.status === 'proposed').reduce((s, p) => s + (p.development?.units ?? 0), 0);

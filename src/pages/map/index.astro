@@ -1,9 +1,10 @@
 ---
+import { getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { allPlaces, placesGeo, placePath, layerOf, LAYERS, TYPE_LABEL } from '../../lib/places';
+import { placesGeo, placePath, layerOf, LAYERS, TYPE_LABEL } from '../../lib/places';
 import { readPublished } from '../../lib/data';
 const base = import.meta.env.BASE_URL;
-const places = allPlaces();
+const places = await getPlaces();
 const geo = placesGeo(places, base);
 const comm = readPublished<any>('communities');
 const groups = LAYERS.map((l) => ({ ...l, items: places.filter((p) => layerOf(p) === l.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length);

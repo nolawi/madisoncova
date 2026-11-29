@@ -1,16 +1,16 @@
 ---
+import { render } from 'astro:content';
+import { getPage, getPagesIn } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
 const base = import.meta.env.BASE_URL;
-const pages = [
-  ['history/black-population/', 'Black population of Madison County', 'Census counts and shares for the county in 2010 and 2020, current survey estimates for the county and ZIP 22727, and what the records leave out.'],
-  ['history/landmarks/', 'Historic sites and landmarks', 'Churches, the courthouse, the 1720s German settlement and the national park lands, with links to the state register and local historical groups.'],
-  ['history/construction/', 'New housing construction since 2000', 'Homes authorized by building permits each year, from the Census Building Permits Survey.'],
-];
+const page = await getPage('history');
+const { Content } = await render(page.entry);
+const pages = (await getPagesIn('history/')).map((e) => [`${e.id}/`, e.data.heading, e.data.summary ?? ''] as const);
 ---
-<Base title="Madison County, Virginia history and growth: population, landmarks and construction" description="History and growth in Madison County, Virginia: Black population census history, historic sites and landmarks, and new home construction since 2000."
-  related={[['market/', 'Housing market today'], ['zip/22727/', 'ZIP 22727 and the Town of Madison'], ['about/data/', 'Data sources']]}>
-  <h1>History and growth in Madison County, Virginia</h1>
-  <p class="lede">Sourced pages on the county's people, places and building. Each page names its sources and says what they cannot tell you.</p>
+<Base title={page.data.title} description={page.data.description}
+  related={page.related}>
+  <h1>{page.data.heading}</h1>
+  <div class="lede"><Content /></div>
   <ul class="cards">
     {pages.map(([href, title, text]) => (
       <li class="card"><h2><a href={`${base}${href}`}>{title}</a></h2><p>{text}</p></li>

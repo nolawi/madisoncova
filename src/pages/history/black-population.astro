@@ -1,4 +1,6 @@
 ---
+import { render } from 'astro:content';
+import { getPage } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
 import { SOURCES } from '../../lib/seo';
 import Provenance from '../../components/Provenance.astro';
@@ -17,12 +19,14 @@ const geos = census ? [
   { label: 'ZIP 22727 area (ZCTA)', g: census.geos['zcta-22727'] },
 ] : [];
 const pct = (n: number) => `${n.toFixed(1)}%`;
+const page = await getPage('history/black-population');
+const { Content } = await render(page.entry);
 ---
-<Base title="Black population of Madison County, Virginia: census counts, shares and record gaps" description="Black population of Madison County, Virginia: 2010 and 2020 census counts and shares, survey estimates for the county and ZIP 22727, and record gaps."
+<Base title={page.data.title} description={page.data.description}
   datasets={[{ name: 'Black or African American population, Madison County, Virginia', description: 'Decennial census counts and shares for 2010 and 2020 and American Community Survey estimates with margins of error for the county and ZIP 22727.', basedOn: [SOURCES.decennial, SOURCES.acs] }]}
-  related={[['history/landmarks/', 'Historic sites and landmarks'], ['zip/22727/', 'ZIP 22727 Census estimates'], ['history/', 'All history pages']]}>
-  <h1>Black population of Madison County, Virginia</h1>
-  <p class="lede">How many Black residents the census has counted in Madison County, how that compares with ZIP 22727, and what these numbers cannot show. Figures are for Madison County, Virginia (FIPS 51113) unless a row says otherwise.</p>
+  related={page.related}>
+  <h1>{page.data.heading}</h1>
+  <div class="lede"><Content /></div>
 
   <section aria-labelledby="dec-h">
     <h2 id="dec-h">Census counts, 2010 and 2020</h2>

@@ -1,0 +1,27 @@
+---
+// Template for written history articles: any src/content/pages/history/<slug>.md with `article: true`.
+// Adding an article means adding a Markdown file; no new page code. See docs/CONTENT.md.
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPagesIn } from '../../lib/collections';
+
+export async function getStaticPaths() {
+  return (await getPagesIn('history/')).filter((e) => e.data.article)
+    .map((e) => ({ params: { slug: e.id.replace(/^history\//, '') }, props: { entry: e } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const related = entry.data.related.map((r) => [r.path, r.label] as [string, string]);
+---
+<Base title={entry.data.title} description={entry.data.description} crumb={entry.data.heading} related={related.length ? related : [['history/', 'All history pages']]}>
+  <article>
+    <h1>{entry.data.heading}</h1>
+    <Content />
+    {entry.data.sources.length > 0 && (
+      <section aria-labelledby="src-h">
+        <h2 id="src-h">Sources</h2>
+        <ul>{entry.data.sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a> <span class="stat-label">accessed {s.accessed}; {s.reuse}</span></li>)}</ul>
+      </section>
+    )}
+  </article>
+</Base>

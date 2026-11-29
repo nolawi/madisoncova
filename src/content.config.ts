@@ -1,0 +1,67 @@
+// Astro content collections. Every record the site renders is validated here at build time, so a typo in the
+// data fails `astro check`/`astro build` (and CI) instead of reaching the live site. See docs/CONTENT.md.
+import { defineCollection } from 'astro:content';
+import { file, glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const https = z.string().regex(/^https:\/\/\S+$/, 'an https URL');
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'a YYYY-MM-DD date');
+
+const source = z.object({ title: z.string().min(1), url: https, accessed: day, reuse: z.string().min(1) });
+const location = z.object({
+  precision: z.enum(['exact', 'approximate', 'community', 'parcel', 'withheld']),
+  lat: z.number().optional(), lon: z.number().optional(), community: z.string().optional(),
+  note: z.string().optional(), source: z.string().optional(), tax_map: z.array(z.string()).optional(),
+});
+const step = z.object({ date: day, event: z.string().min(1), body: z.string().optional(), url: https.optional() });
+const development = z.object({
+  status: z.enum(['proposed', 'under-review', 'approved', 'denied', 'withdrawn', 'on-hold', 'under-construction', 'built', 'open', 'adopted', 'in-progress', 'study']),
+  kind: z.string().min(1), case: z.string().optional(), acres: z.number().optional(), units: z.number().optional(),
+  megawatts: z.number().optional(), applicant: z.string().optional(), tax_map: z.array(z.string()).optional(),
+  timeline: z.array(step).optional(), last_checked: day, scope: z.enum(['site', 'countywide']).optional(),
+});
+
+/** Places and land-use cases: data/manual/places/*.yaml, published to places.json by `python3 -m pipeline.places`. */
+const places = defineCollection({
+  loader: file('data/published/places.json', { parser: (text) => JSON.parse(text).places }),
+  schema: z.object({
+    id: z.string().regex(/^mcva-[a-z0-9]+(-[a-z0-9]+)*$/),
+    name: z.string().min(1),
+    type: z.enum(['historic-home', 'farm', 'barn', 'mill', 'church', 'school', 'civic', 'district', 'archaeological', 'landmark',
+      'log-structure', 'community', 'park', 'winery', 'vineyard', 'brewery', 'development']),
+    era: z.string().optional(),
+    access: z.enum(['public', 'private', 'restricted', 'mixed']),
+    location,
+    summary: z.string().min(1),
+    register: z.object({ dhr_id: z.string().optional(), vlr: z.string().optional(), nrhp: z.string().optional(), nrhp_ref: z.string().optional(), nhl: z.boolean().optional() }).optional(),
+    tags: z.array(z.string()).optional(),
+    collections: z.array(z.string()),
+    sources: z.array(source).min(1),
+    status: z.enum(['verified', 'needs-check']),
+    website: https.optional(),
+    links: z.array(z.object({ label: z.string(), href: z.string() })).optional(),
+    development: development.optional(),
+    history: z.array(z.string()).optional(),
+  }).refine((p) => p.type !== 'development' || !!p.development, { message: 'developments need a development block' }),
+});
+
+/**
+ * Written pages: Markdown files under src/content/pages. Frontmatter holds the title, description, heading and related links;
+ * the Markdown body is the page's introduction (or, with `article: true`, the whole article).
+ * Data-backed pages (charts, tables) keep their data blocks in .astro and read their words from here.
+ */
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z.object({
+    title: z.string().min(20).max(110),
+    description: z.string().min(70).max(160),
+    heading: z.string().min(1),
+    summary: z.string().optional(),
+    order: z.number().default(99),
+    article: z.boolean().default(false),
+    related: z.array(z.object({ path: z.string().regex(/^([a-z0-9-]+\/)*$/), label: z.string().min(1) })).default([]),
+    sources: z.array(source).default([]),
+  }),
+});
+
+export const collections = { places, pages };

@@ -1,4 +1,5 @@
 ---
+import { getPage } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
 import { SOURCES } from '../../lib/seo';
 import Provenance from '../../components/Provenance.astro';
@@ -14,11 +15,12 @@ const bw = years.length ? (W - L) / years.length : 0;
 const base = import.meta.env.BASE_URL;
 const peak = years.reduce<PermitYear | null>((a, y) => (!a || y.units_total > a.units_total ? y : a), null);
 const low = years.reduce<PermitYear | null>((a, y) => (!a || y.units_total < a.units_total ? y : a), null);
+const page = await getPage('history/construction');
 ---
-<Base title="New housing construction in Madison County, Virginia since 2000 (building permits)" description="New homes authorized by building permits in Madison County, Virginia each year since 2000, by decade and housing type, from the Census Bureau."
+<Base title={page.data.title} description={page.data.description}
   datasets={[{ name: 'New housing units authorized by building permits, Madison County, Virginia, 2000 onward', description: 'Annual housing units authorized by building permits, by structure type, with imputed years flagged.', basedOn: [SOURCES.bps] }]}
-  related={[['market/', 'Housing market and home values'], ['history/landmarks/', 'Historic sites and landmarks'], ['history/black-population/', 'Black population history']]}>
-  <h1>New housing construction in Madison County, Virginia</h1>
+  related={page.related}>
+  <h1>{page.data.heading}</h1>
   {years.length ? (
     <>
       <p class="lede">

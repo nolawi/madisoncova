@@ -1,8 +1,9 @@
 ---
+import { getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
-import { allPlaces, placePath, TYPE_LABEL, layerOf, LAYERS } from '../../lib/places';
+import { placePath, TYPE_LABEL, layerOf, LAYERS } from '../../lib/places';
 const base = import.meta.env.BASE_URL;
-const places = allPlaces().filter((p) => p.type !== 'development');
+const places = (await getPlaces()).filter((p) => p.type !== 'development');
 const groups = LAYERS.filter((l) => l.id !== 'development').map((l) => ({ ...l, items: places.filter((p) => layerOf(p) === l.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length);
 const listed = places.filter((p) => p.register?.dhr_id).length;
 const listSchema = {

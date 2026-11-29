@@ -1,16 +1,17 @@
 ---
+import { getPlaces } from '../../lib/collections';
 import Base from '../../layouts/Base.astro';
 import PlaceSources from '../../components/PlaceSources.astro';
-import { allPlaces, slugOf, placePath, placeSchema, TYPE_LABEL, PRECISION_TEXT, fmtDay, type Place } from '../../lib/places';
+import { slugOf, placePath, placeSchema, TYPE_LABEL, PRECISION_TEXT, fmtDay, type Place } from '../../lib/places';
 
-export function getStaticPaths() {
-  return allPlaces().filter((p) => p.type !== 'development').map((p) => ({ params: { slug: slugOf(p) }, props: { p } }));
+export async function getStaticPaths() {
+  return (await getPlaces()).filter((p) => p.type !== 'development').map((p) => ({ params: { slug: slugOf(p) }, props: { p } }));
 }
 const { p } = Astro.props as { p: Place };
 const base = import.meta.env.BASE_URL;
 const url = new URL(`${base}${placePath(p)}`, Astro.site).toString();
 const kind = TYPE_LABEL[p.type] ?? p.type;
-const others = allPlaces().filter((o) => o.id !== p.id && o.type !== 'development' && (
+const others = (await getPlaces()).filter((o) => o.id !== p.id && o.type !== 'development' && (
   (p.location.community && o.location.community === p.location.community) || (o.tags ?? []).some((t) => (p.tags ?? []).includes(t))
 )).slice(0, 4);
 const where = p.location.community ? ` near ${p.location.community}` : '';

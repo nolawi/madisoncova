@@ -1,8 +1,9 @@
 ---
+import { getPlaces } from '../lib/collections';
 import Base from '../layouts/Base.astro';
 import { readPublished } from '../lib/data';
 import { totals, usd, fmtDate } from '../lib/filters';
-import { allPlaces, placePath, placesGeo, fmtDay, TYPE_LABEL, LAYERS } from '../lib/places';
+import { placePath, placesGeo, fmtDay, TYPE_LABEL, LAYERS } from '../lib/places';
 import { STATUS_LABEL } from '../lib/growth';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/compare';
 import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts } from '../lib/hub';
@@ -25,7 +26,7 @@ const top10y = !!madison && rows.every((r) => r.k === '51-113' || (r.t.change_10
 const pct = (v?: number) => (typeof v === 'number' ? `${v > 0 ? '+' : ''}${v}%` : '');
 const month = (ym?: string) => (ym ? new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
 
-const places = allPlaces();
+const places = await getPlaces();
 const tracker = growthTracker(places, today);
 const cases = places.filter((p) => p.type === 'development');
 const live = cases.filter((p) => ['proposed', 'under-review'].includes(p.development!.status)).length;
