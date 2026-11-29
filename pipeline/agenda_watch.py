@@ -7,7 +7,7 @@ Lists this year's agendas for the Board of Supervisors, Planning Commission, Boa
 Preliminary Development Review Committee from the county Agenda Center, reads each new agenda PDF, and flags the
 ones that mention land-use keywords (rezoning, special use permit, subdivision, site plan, solar, comprehensive plan,
 zoning ordinance amendment). It never edits data/manual/places: a person reviews the flagged agendas and updates
-developments.yaml (docs/PLACES.md). Deterministic, no model calls.
+developments.yaml (docs/CONTENT.md). Deterministic, no model calls.
 
 The report goes to .cache/reports/agenda-watch.md; the refresh workflow opens a review issue from it.
 """
@@ -93,7 +93,7 @@ def run(offline: bool = False, year: int | None = None) -> dict[str, Any]:
     flagged = [n for n in new if n.get("keywords")]
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"# Agenda watch: {len(flagged)} new agenda(s) with land-use items", "",
-             "Review each agenda and update `data/manual/places/developments.yaml` (see docs/PLACES.md). "
+             "Review each agenda and update `data/manual/places/developments.yaml` (see docs/CONTENT.md). "
              "Business and public applicants only; leave out private individuals and small home-occupation cases.", ""]
     for n in sorted(flagged, key=lambda x: x["date"]):
         lines.append(f"- [ ] {n['date']} {n['body']}: {', '.join(n['keywords'])}"

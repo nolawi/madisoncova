@@ -1,7 +1,7 @@
 # Places in Madison County listed on the Virginia Landmarks Register (VLR) and the National Register of
 # Historic Places (NRHP). Source list: Virginia DHR, "Madison (County)" register listings, checked 2026-11-29
 # (https://www.dhr.virginia.gov/location/madison-county/). Summaries are our own; DHR text is not copied.
-# Location rules (docs/PLACES.md): private homes and farms are placed only at their community; archaeological
+# Location rules (docs/CONTENT.md): private homes and farms are placed only at their community; archaeological
 # sites are never located; public buildings use the USGS GNIS point or the nomination's own coordinates.
 meta:
   collection: historic-register

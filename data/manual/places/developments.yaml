@@ -2,7 +2,7 @@
 # Planning Commission and Preliminary Development Review Committee agenda packets (which include staff reports and
 # the minutes of earlier meetings). Timeline dates are the date of the county document that records the step;
 # minutes are often published in a later packet, so a vote can be earlier than its date here.
-# Rules (docs/PLACES.md): county records are the citation; news is only a lead. Business or public applicants are
+# Rules (docs/CONTENT.md): county records are the citation; news is only a lead. Business or public applicants are
 # named; private individuals are not. Cases are located at the centroid of their tax map parcels.
 meta:
   collection: developments

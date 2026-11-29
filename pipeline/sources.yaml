@@ -1,4 +1,4 @@
-# Machine-readable source configuration for Madison VA Watch.
+# Machine-readable source configuration for the Madison County, VA guide pipeline.
 # Every adapter reads its entry here; the renderer never fetches sources directly.
 # reuse_status: verified | public-record | attribution-required | unverified | blocked
 # cadence: how often the publisher updates; poll_every: how often the scheduled refresh checks it.
@@ -155,7 +155,7 @@ sources:
     title: Virginia Landmarks Register / National Register listings, Madison County
     owner: Virginia Department of Historic Resources
     url: https://www.dhr.virginia.gov/historic-registers/
-    format: html (curated manually into data/manual/places/*.yaml (see docs/PLACES.md))
+    format: html (curated manually into data/manual/places/*.yaml (see docs/CONTENT.md))
     cadence: quarterly board meetings
     poll_every: manual
     reuse_status: public-record (text facts; images not reused)

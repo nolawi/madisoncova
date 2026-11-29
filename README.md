@@ -1,49 +1,82 @@
-# Madison County, VA guide (a Log Cabin Scout guide)
+# Madison County, VA guide
 
-Formerly "Madison VA Watch". Search-friendly information site about **Madison County, Virginia** (FIPS 51113): verified sales,
-market trends for the county and ZIP 22727, parcels and flood zones, Census data and local history.
-Static Astro site + Python data adapters + GitHub Actions. Live at https://madisoncova.logcabinscout.com/
-(deployed from `main` to the `gh-pages` branch of this repo; the old https://nolawi.github.io/madisoncova/ address
-redirects there). Part of [Log Cabin Scout](https://logcabinscout.com/).
+A small, automated, search-friendly guide to **Madison County, Virginia** (FIPS 51113): verified sales, home
+values against nearby counties and metros, taxes, parcels and flood zones, growth cases, Census data and local
+history. Every figure links to its public source and says how current it is.
 
-Checks: `npm run check:seo` (titles, descriptions, canonicals, social tags, JSON-LD, sitemap) and `npm run a11y`
-(axe-core WCAG 2.2 AA on every page in light/dark and desktop/phone, plus keyboard and landmark checks) run in CI
-after `npm run build`. `npm run og` re-renders the social preview image.
+- Live: https://madisoncova.logcabinscout.com/ (part of [Log Cabin Scout](https://logcabinscout.com/))
+- Stack: static Astro site, a Python data pipeline, GitHub Actions. No server, no database, no secrets.
+- Backlog and plans: [GitHub issues](https://github.com/nolawi/madisoncova/issues). Finished work is in closed issues and PRs.
 
-## Setup (new clone)
+## Docs
+
+| Doc | Read it for |
+|---|---|
+| [README.md](README.md) | what this is, how to run it, where everything lives (this page) |
+| [docs/CONTENT.md](docs/CONTENT.md) | adding or changing anything on the site: sections, sources, places, facts, pages, code |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | data refresh, deploy, CI, DNS, repository settings |
+| [SOURCES.md](SOURCES.md) | every data source, what was verified and its reuse terms |
+| [CLAUDE.md](CLAUDE.md) | short rules for Claude Code sessions in this repo |
+| [docs/archive/](docs/archive/README.md) | finished plans and drafts, kept for history |
+
+## Run it
+
 ```sh
 npm ci                                  # Node 22+
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.lock        # Python 3.12+
 ```
 
-## Everyday commands
 | Task | Command |
 |---|---|
 | Refresh all data (deterministic, no model calls) | `python3 -m pipeline.refresh` |
 | Refresh one source | `python3 -m pipeline.refresh --only county_verified_sales` |
-| Import a county file by hand | `python3 -m pipeline.refresh --manual county_verified_sales=path/to/file.xlsx` |
-| Re-parse cached raw copies offline | `python3 -m pipeline.refresh --offline` |
+| Rebuild place records after editing YAML | `python3 -m pipeline.places` |
 | Python tests | `python3 -m pytest -q pipeline/tests` |
-| Lint + type checks + unit tests | `npm run lint && npm run check && npm test` |
-| Build | `npm run build` |
-| Local preview | `npm run preview` → http://127.0.0.1:4321/ |
-| Browser smoke test (after build) | `npm run smoke` |
+| Lint, types, unit tests, unused code | `npm run lint && npm run check && npm test && npm run knip` |
+| Build and preview | `npm run build && npm run preview` (http://127.0.0.1:4321/) |
+| Browser checks after a build | `npm run check:seo && npm run smoke && npm run a11y` |
 
-The refresh prints a compact report and writes `.cache/reports/last-run.json`. A run with no source
-change leaves `data/published/` byte-identical. Exit code 2 means some sources failed and their
-last good snapshot is still published (marked stale on the site).
+## Where everything lives
 
-## Layout
-- `pipeline/sources.yaml`: source config (owner, URL, schema, cadence, reuse status, geography)
-- `pipeline/datasets/`: one runner per dataset (registry in `__init__.py`); `pipeline/parsers/`: the file parsers they use. Independent of the site.
-- `data/published/`: validated snapshots the site renders (committed; changes go through MRs)
-- `data/manual/`: hand-curated, sourced facts (landmarks, history notes)
-- `.cache/`: raw source copies, run state and reports (never committed)
-- `src/`: Astro pages and components
-- `.github/workflows/`: CI and the scheduled data refresh
-- `docs/OPERATIONS.md`: CI, schedules, preview and owner one-time settings
+```
+src/
+  content/        words and registries: sections.yaml (site map), sources.yaml (every outside link),
+                  pitch.yaml, facts.yaml, pages/*.md
+  pages/          route templates only; each calls one loader (no new pages: tests/pages-guard.test.ts)
+  components/     reusable blocks (charts, tables, provenance notes)
+  layouts/        Base.astro: menu, breadcrumbs, structured data, Official sources, footer
+  lib/
+    data/         the only code that reads files: load(name) with a schema per dataset
+    figures/      pure calculations and formatting (format.ts)
+    site/         site structure and words: sections, sources, seo, places, facts, pitch
+    pages/        one loader per page: everything a page shows, unit-tested
+  scripts/        browser code: maps, sales table, parcel lookup
+  styles/         site.css (the one stylesheet)
+data/
+  published/      validated snapshots the site renders, written by the pipeline (committed)
+  manual/         hand-kept data: places/*.yaml, compare.yaml (tax rates, distance points)
+pipeline/
+  sources.yaml    every source: URL, owner, schedule, reuse status
+  datasets/       one runner per dataset, registered in __init__.py
+  parsers/        file parsers the runners use (PDF, CSV, ArcGIS, Census)
+  places.py, agenda_watch.py, context_layers.py   place records, the agenda watcher, map context layers
+tests/            vitest unit tests, smoke.mjs and a11y.mjs (Playwright)
+scripts/          check-seo.mjs, render-og.mjs, open_refresh_pr.sh
+```
 
-## Returning later in Claude Code
-Open this checkout and run `/madison-watch build` to continue the release plan or
-`/madison-watch update` to refresh data. `STATUS.md` holds the resume point.
+The pipeline never imports site code, and the site never fetches sources: it only reads `data/`.
+
+## Status (2026-11-29)
+
+Shipped: verified sales with map and filters, county and ZIP 22727 market pages, the nearby-county, metro and tax
+comparisons, the "Why Madison County" homepage pitch, parcel lookup with FEMA flood indication, growth cases from
+county agendas, historic places and wineries, the county map with communities, and history pages (Black
+population, landmarks, construction). Search Console covers the site through the logcabinscout.com domain property.
+
+Known gaps:
+- County sales come from one PDF: a screened subset with uneven coverage (2022: 30, 2023: 33, 2024: 107 sales). No feed.
+- Redfin downloads return 403. Decennial counts before 2010 need an NHGIS account.
+- Zoning is only in the county's own viewer; there is no reusable feed.
+- Black history stories need the Madison County African American Historical Association's sourcing and permission;
+  they have not been contacted (outreach needs the owner's approval).

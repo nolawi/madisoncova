@@ -1,4 +1,4 @@
-"""Shared place records (docs/PLACES.md): validate data/manual/places/*.yaml and publish places.json.
+"""Shared place records (docs/CONTENT.md): validate data/manual/places/*.yaml and publish places.json.
 
     python3 -m pipeline.places          # validate and write data/published/places.json
     python3 -m pipeline.places --check  # validate only; exit 1 if places.json is out of date
@@ -165,7 +165,7 @@ def build() -> dict[str, Any]:
             p["collections"] = sorted({coll, *(p.get("collections") or [])})
             places.append(p)
     places.sort(key=lambda p: p["id"])
-    return {"meta": {"dataset": "places", "schema": "docs/PLACES.md", "collections": collections}, "places": places}
+    return {"meta": {"dataset": "places", "schema": "docs/CONTENT.md", "collections": collections}, "places": places}
 
 
 def main(argv: list[str] | None = None) -> int:

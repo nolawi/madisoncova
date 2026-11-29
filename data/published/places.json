@@ -23,7 +23,7 @@
    }
   },
   "dataset": "places",
-  "schema": "docs/PLACES.md"
+  "schema": "docs/CONTENT.md"
  },
  "places": [
   {

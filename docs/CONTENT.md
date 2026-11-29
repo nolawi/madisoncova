@@ -1,93 +1,124 @@
-# Managing content
+# Adding or changing content
 
-The site is a hub, not a pile of pages. Content is data: edit a file under `src/content/` or
-`data/manual/`, run the checks, open a pull request. Do not add new files under `src/pages/`.
+The site is a hub, not a pile of pages. Content is data: edit a file under `src/content/` or `data/manual/`, run
+the checks, open a pull request. Do not add files under `src/pages/` (see "No new pages" below).
+
+Every file below is checked against a schema at build or test time. A mistake fails CI with the file and field
+named in the error.
 
 ## Sections (`src/content/sections.yaml`)
 
-One entry per section. It drives the top menu, breadcrumbs, the homepage hub, the footer,
-the sharing image, the "Official sources" list and the pages the smoke and accessibility checks
-visit. The file is validated at build time (`src/lib/sections.ts`): an unknown source key, a bad
-path or a menu entry that is not a section fails the build.
+One entry per section. It drives the top menu, breadcrumbs, the homepage hub, the footer, the sharing image, the
+"Official sources" list and the pages the smoke and accessibility checks visit (`src/lib/site/sections.ts`).
 
 - Rename a section: change `name`, `nav` or `crumb`.
-- Show an official source on a section: add it to `src/content/sources.yaml`, then list its key in the section's `official`.
+- Show an official source on a section: add the source to `sources.yaml`, then list its key in the section's `official`.
 - Change a sharing image: edit `image`, then run `npm run og` and commit `public/og/`.
 
 ## Sources and outside links (`src/content/sources.yaml`)
 
-Every official source and outside link the site shows lives here once, by key: `name`, `url` (https),
-`note`, and an optional longer `label`. Pages, the "Official sources" asides, Dataset structured data
-and link lists (`lists`) refer to keys through `src/lib/sources.ts`, so a URL never appears twice.
-An unknown key, a repeated URL or a URL typed into a page fails the tests.
+Every official source and outside link the site shows lives here once, by key: `name`, `url` (https), `note`,
+and an optional longer `label`. Pages, the "Official sources" asides, Dataset structured data and link lists
+(`lists`) refer to keys through `src/lib/site/sources.ts`, so a URL never appears twice. An unknown key, a
+repeated URL or a URL typed into a page fails `tests/sources.test.ts`.
 
 ## Places and growth cases (`data/manual/places/*.yaml`)
 
-See `docs/PLACES.md`. Run `python3 -m pipeline.places` after editing.
+Every place the site describes (historic homes, churches, mills, log buildings, landmarks, wineries, communities
+and land-use cases) is one record. After editing, run `python3 -m pipeline.places`, which validates the records
+and writes `data/published/places.json`. CI fails if the YAML and the JSON are out of step.
 
-Pages read these records through the `places` content collection (`src/content.config.ts`), which checks
-every field against a schema at build time. A wrong status, a non-https source or a missing summary fails
-`npm run check` and the build, with the record id and field in the error. Pages call `getPlaces()` from
-`src/lib/collections.ts`; they never read the JSON directly.
+**IDs.** `id` is `mcva-` plus a lowercase slug, for example `mcva-hebron-lutheran-church`. Once published an ID
+never changes or gets reused: Log Cabin Scout and outside links point at it. To rename a place, change `name`.
 
-## Homepage pitch (`src/content/pitch.yaml`)
+**Where a place shows.** Historic places have no page of their own. Each is an entry on `/places/` (anchor
+`#<id without mcva->`) and on the map, and its name links to its official record: `website` if set, otherwise
+the Virginia DHR register page for `register.dhr_id`, otherwise its first source. Old `/places/<slug>/` URLs
+redirect to the entry (`astro.config.mjs`). Land-use cases have a page at `/growth/<slug>/`.
 
-The "Why Madison County" block at the top of the homepage. Edit its heading, intro, button (label and https
-link) and the not-financial-advice note here. The figures (price per acre, value against nearby counties,
-10-year change) are computed from the published data in `src/lib/pitch.ts`, so they update with every refresh.
+| Field | Required | Notes |
+|---|---|---|
+| `id` | yes | see above |
+| `name` | yes | |
+| `type` | yes | historic-home, farm, barn, mill, church, school, civic, district, archaeological, landmark, log-structure, community, park, winery, vineyard, brewery, development |
+| `era` | no | free text ("ca. 1798", "1840s") |
+| `access` | yes | public, private, restricted (archaeology), mixed (districts) |
+| `location` | yes | see location rules |
+| `register` | no | `dhr_id`, `vlr`, `nrhp` (dates), `nrhp_ref`, `nhl` |
+| `summary` | yes | 1 to 3 sentences in our own words; never copied text |
+| `tags`, `collections` | no | collections group records for pages (the file's `meta.collection` is added automatically) |
+| `sources` | yes | each: `title`, `url` (https), `accessed` (YYYY-MM-DD), `reuse` (terms in a few words) |
+| `status` | yes | verified, needs-check |
+| `website`, `links` | no | official site (used as the place's link); internal links (`label`, `href`) |
+| `development` | developments only | `status`, `kind`, `case`, `acres`, `units`, `megawatts`, `applicant` (business names only), `tax_map`, `timeline` (`date`, `event`, `body`, `url`), `last_checked`, `scope` |
+
+**Location rules.** `location.precision` is one of:
+- `exact`: a public place at its real point. Needs `lat`, `lon` and `source` (for example "USGS GNIS feature 1467905").
+- `approximate`: near, not at, the place (a campus, a district corner). Needs `source`. Private places at this
+  precision are rounded to two decimals (about 1 km) when published.
+- `community`: shown at the USGS GNIS point of a named community (`community: Wolftown`). Use it for every
+  private home, farm and barn.
+- `withheld`: not mapped. Always used for archaeological sites, and when no reliable location exists.
+
+The validator rejects exact points for private or restricted places, archaeological sites with any location,
+unknown communities, and points outside the county.
+
+**Growth cases** come from county records only (Board, Planning Commission and review committee agenda packets).
+News is a lead, never the citation. Business and public applicants are named; private individuals are not. The
+weekly agenda watcher (`pipeline/agenda_watch.py`) opens an "Agenda watch" issue when new agendas mention
+land-use keywords; a person then updates `developments.yaml`.
+
+**Adding a place:** find it in a primary source (DHR register page and nomination, NPS, county records, ABC
+licence), add it with sources and `status: verified` only after checking, run
+`python3 -m pipeline.places && python3 -m pytest -q pipeline/tests/test_places.py`, and record any new source in
+`SOURCES.md`.
+
+## Homepage pitch (`src/content/pitch.yaml`) and comparisons (`data/manual/compare.yaml`)
+
+The "Why Madison County" block: heading, intro, button (label and https link) and the not-financial-advice note.
+Its figures are computed from published data (`src/lib/figures/invest.ts`), so they update with every refresh.
 Keep the words factual: no forecasts, guarantees or claims the figures don't show.
+
+`compare.yaml` holds the yearly real estate tax rates per county (update once a year from Virginia Tax) and the
+points used for straight-line distances.
 
 ## Facts (`src/content/facts.yaml`)
 
-One sentence per fact, in our own words. Cite it with `place:` (the id of a verified place record,
-which supplies the link and the official source) or with `source: { name, url }`. The first three
-appear in the homepage facts strip after the live Census and permit figures, and all of them are
-listed on `/history/` under "Did you know?", in file order. A fact that cites an unknown or
-unverified place fails the build and `tests/facts.test.ts`.
-
-## Communities (`data/published/communities.json`)
-
-Refreshed by the pipeline from USGS GNIS. They have no pages: `/map/` lists them all (each name
-moves the map there, `?community=<slug>`), and the homepage map block links the better-known ones
-(`MAIN_COMMUNITIES` in `src/lib/communities.ts`).
+One sentence per fact, in our own words. Cite it with `place:` (the id of a verified place record, which supplies
+the link and source) or `source: { name, url }`. The first three appear on the homepage after the live Census and
+permit figures; all of them are on `/history/` under "Did you know?", in file order.
 
 ## Written pages (`src/content/pages/`)
 
-Every page's words live in Markdown: frontmatter holds `title` (20 to 110 characters), `description`
-(70 to 160), `heading`, `summary` (the card text on its section page), `order` and `related` links;
-the body is the page's introduction. Data-backed pages keep their charts and tables in `.astro` and
-read their words from here.
+Every page's words live in Markdown: frontmatter holds `title` (20 to 110 characters), `description` (70 to 160),
+`heading`, `summary` (the card text on its section page), `order` and `related` links; the body is the page's
+introduction.
 
-To publish a new history article, add `src/content/pages/history/<slug>.md` with `article: true`
-and its `sources`. The template `src/pages/history/[slug].astro` renders it at `/history/<slug>/`
-and the history page lists it automatically. No page code is needed. Use relative links
-(`../../places/`) so the site works under any base path.
+To publish a history article, add `src/content/pages/history/<slug>.md` with `article: true` and its `sources`.
+The template `src/pages/history/[slug].astro` renders it at `/history/<slug>/` and the history page lists it.
+No page code is needed. Use relative links (`../../places/`).
 
-## Building blocks (`src/components/`)
+## Code: where things go
 
-Reuse these instead of writing new markup:
-
-| Component | Use |
+| You want to | Put it in |
 |---|---|
-| `CompareBars` | Madison vs nearby counties, bar panels by period |
-| `RegionalCompare` | the comparison with summary, table and Page County note |
-| `LineChart` | a value over time |
-| `CensusTable` | Census estimates with margins of error |
-| `MarketPanel`, `ClosedCounts` | home value and sales panels |
-| `SalesMap` | sales on a map; `src/scripts/places-map.ts` for places |
-| `Provenance` | "source, last checked, data through" note under a figure |
-| `PlaceSources` | a record's source list |
-| `ListingLinks` | links out to listing sites |
+| read a new published dataset | a schema in `src/lib/data/schemas.ts`; read it with `load(name)` |
+| compute a figure | a pure function in `src/lib/figures/`, with a unit test in `tests/` |
+| format a number or date | `src/lib/figures/format.ts` (reuse what is there) |
+| show a figure on a page | the page's loader in `src/lib/pages/`; the page only renders what the loader returns |
+| add a data source | a runner in `pipeline/datasets/`, one line in its `REGISTRY`, an entry in `pipeline/sources.yaml` |
 
-The layout (`Base.astro`) adds the menu, breadcrumbs, structured data, sharing image, Official
-sources and Related pages, all from `sections.yaml`.
+Reusable blocks in `src/components/`: `CompareBars` and `RegionalCompare` (county comparison), `LineChart`,
+`CensusTable`, `MarketPanel` and `ClosedCounts`, `SalesMap`, `Provenance` (source, last checked, data through),
+`PlaceSources` and `ListingLinks`.
 
 ## No new pages
 
-`tests/pages-guard.test.ts` lists every file allowed under `src/pages/`. Adding one fails the tests.
-Changing that list needs the owner's agreement; almost everything belongs in `src/content/` or
+`tests/pages-guard.test.ts` lists every file allowed under `src/pages/` and fails if a page's frontmatter grows
+past 25 lines. Adding a page needs the owner's agreement; almost everything belongs in `src/content/` or
 `data/manual/` instead.
 
 ## Checks
 
-`npm run lint && npm run check && npm test`, then `npm run build && npm run check:seo && npm run smoke && npm run a11y`.
+`npm run lint && npm run check && npm test && npm run knip`, then
+`npm run build && npm run check:seo && npm run smoke && npm run a11y`, and `python3 -m pytest -q pipeline/tests`.

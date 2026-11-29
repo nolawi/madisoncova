@@ -8,13 +8,28 @@ everything in this repo is public.
 | Workflow / job | When | What |
 |---|---|---|
 | `CI / python-tests` | every PR, push to main | pytest; re-parses the cached county PDF and fails if `data/published` would differ |
-| `CI / web-checks` | every PR, push to main | `astro check`, `tsc --noEmit`, vitest |
-| `CI / build` | every PR, push to main | production build, Playwright smoke (desktop + mobile), uploads `site-preview` artifact |
+| `CI / web-checks` | every PR, push to main | ESLint, `astro check`, `tsc --noEmit`, vitest, knip (unused files, exports and dependencies) |
+| `CI / build` | every PR, push to main | production build, SEO check, Playwright smoke (desktop + mobile), axe accessibility check, uploads `site-preview` artifact |
+| `Deploy public site` | push to main | builds and force-pushes `dist/` to `gh-pages` (see Public site) |
 | `Data refresh` | Mondays 11:17 UTC (06:17 EST / 07:17 EDT), or "Run workflow" | `python -m pipeline.refresh`; if `data/published` changed, force-pushes `refresh/auto`, opens/updates one PR, dispatches CI on it and requests auto-merge |
 
-Polling is weekly; adapters skip unchanged payloads using HTTP validators and SHA-256, so most runs
+Polling is weekly; runners skip unchanged payloads using HTTP validators and SHA-256, so most runs
 end with "no data change; repository untouched" and push nothing. The county sales file has no feed:
 re-import manually with `python -m pipeline.refresh --manual county_verified_sales=<file>` on a branch.
+
+## Data pipeline
+
+`pipeline/sources.yaml` lists every source. `python -m pipeline.refresh` walks it in order and calls the runner
+registered for each source id in `pipeline/datasets/__init__.py`; each runner's docstring names its source,
+schedule and output file. A runner fetches, skips work when the payload is unchanged, parses (with
+`pipeline/parsers/`), validates and publishes `data/published/<dataset>.json` with a provenance entry. A failed
+source keeps its last good snapshot and shows as stale on the site.
+
+To add a source: add its entry to `sources.yaml`, write `pipeline/datasets/<name>.py` with `run(ctx)`, add one
+line to `REGISTRY`, add a schema in `src/lib/data/schemas.ts`, and test it in `pipeline/tests/`.
+
+Map context layers (county line, park, roads, streams, communities) are rebuilt by hand when Census publishes a
+new TIGER year: `python3 -m pipeline.context_layers --tiger-dir <dir> --gnis <DomesticNames_VA.txt>`.
 
 ## Previews
 Each CI run uploads a `site-preview` artifact (download, unzip, then `npx serve .` inside it). Locally:
@@ -44,6 +59,11 @@ built HTML/JSON.
 - Manual deploy: same build, then push `dist/` (with `.nojekyll`) to `gh-pages`.
 - Published fields: sale date, price, parcel map IDs, acreage, instrument year/number (county public record);
   aggregated ZHVI, ACS, BPS, decennial, FEMA and VGIN geometry with attribution on each page. No raw files, no owner names.
+
+## Search Console
+
+The logcabinscout.com domain property (DNS TXT) covers this subdomain, so no meta tag is needed. The sitemap
+(`sitemap-index.xml`) is submitted there; check Indexing > Pages for coverage.
 
 ## Claude runs (separate entry point)
 Routine refreshes never call a model. For broken feeds or new features run Claude Code in a checkout with
