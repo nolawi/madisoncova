@@ -2,8 +2,8 @@
 
 Search-friendly information site about **Madison County, Virginia** (FIPS 51113): verified sales,
 market trends for the county and ZIP 22727, parcels and flood zones, Census data and local history.
-Static Astro site + Python data adapters + GitHub Actions (private repository). Private preview only until the owner approves
-a public deployment.
+Static Astro site + Python data adapters + GitHub Actions. Live at https://nolawi.github.io/madisoncova/
+(deployed from `main` to the `gh-pages` branch of this repo).
 
 ## Setup (new clone)
 ```sh
