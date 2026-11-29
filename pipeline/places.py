@@ -26,9 +26,9 @@ TYPES = {
     "landmark", "log-structure", "community", "park", "winery", "vineyard", "brewery", "development",
 }
 ACCESS = {"public", "private", "restricted", "mixed"}
-PRECISION = {"exact", "approximate", "community", "withheld"}
+PRECISION = {"exact", "approximate", "community", "parcel", "withheld"}
 STATUS = {"verified", "needs-check"}
-DEV_STATUS = {"proposed", "under-review", "approved", "denied", "withdrawn", "under-construction", "built", "adopted"}
+DEV_STATUS = {"proposed", "under-review", "approved", "denied", "withdrawn", "on-hold", "under-construction", "built", "open", "adopted", "in-progress", "study"}
 ID_RE = re.compile(r"^mcva-[a-z0-9]+(-[a-z0-9]+)*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Rough county box with a margin; points outside are almost certainly typos.
@@ -44,6 +44,25 @@ def load_communities() -> dict[str, dict[str, Any]]:
     if not p.exists():
         return {}
     return {c["name"]: c for c in json.loads(p.read_text())["communities"]}
+
+
+_PARCELS: dict[str, tuple[float, float]] | None = None
+
+
+def parcel_centroids() -> dict[str, tuple[float, float]]:
+    """Tax map ID -> centroid (lon, lat) from the published VGIN parcel layer."""
+    global _PARCELS
+    if _PARCELS is None:
+        from .adapters.parcels import feature_centroid
+
+        _PARCELS = {}
+        p = PUBLISHED / "parcels.geojson"
+        if p.exists():
+            for f in json.loads(p.read_text())["features"]:
+                c = feature_centroid(f["geometry"])
+                if c:
+                    _PARCELS[f["properties"]["id"]] = c
+    return _PARCELS
 
 
 def _need(rec: dict[str, Any], key: str, where: str) -> Any:
@@ -89,6 +108,16 @@ def validate_place(rec: dict[str, Any], communities: dict[str, dict[str, Any]], 
         if not c:
             raise PlaceError(f"{where}: community {name!r} is not in communities.json")
         loc.update(lat=c["lat"], lon=c["lon"])
+    elif prec == "parcel":
+        # Land-use cases are public records filed by tax map number; the point is the parcel's centroid.
+        if rec["type"] != "development":
+            raise PlaceError(f"{where}: parcel precision is only for land-use cases")
+        ids = _need(loc, "tax_map", where)
+        pts = [parcel_centroids().get(i) for i in ids]
+        if not all(pts):
+            raise PlaceError(f"{where}: tax map {ids} not found in parcels.geojson")
+        loc.update(lon=round(sum(p[0] for p in pts) / len(pts), 5), lat=round(sum(p[1] for p in pts) / len(pts), 5),
+                   source="Centroid of the VGIN parcel outline")
     elif prec in ("exact", "approximate"):
         if not isinstance(loc.get("lat"), (int, float)) or not isinstance(loc.get("lon"), (int, float)):
             raise PlaceError(f"{where}: exact or approximate location needs lat and lon")

@@ -93,7 +93,8 @@ a.card { text-decoration: none; color: inherit; }
 a.card h2 { color: var(--accent); text-decoration: underline; }
 .basemap-switch { display: flex; align-items: center; gap: .35rem; padding: .2rem .4rem; background: var(--panel); color: var(--fg); font-size: .8rem; }
 .basemap-switch select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
-.map .maplibregl-ctrl-attrib { color: #1d2421; }
+.map .maplibregl-ctrl-attrib, .map .maplibregl-ctrl-attrib a { color: #1d2421; }
+.map .maplibregl-ctrl-attrib a { text-decoration: underline; }
 .map-tall { height: min(75vh, 640px); }
 .layer-toggles { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; border: 1px solid var(--line); border-radius: 6px; padding: .5rem .8rem; margin: 0 0 .8rem; }
 .layer-toggles label { display: inline-flex; align-items: center; gap: .35rem; }
