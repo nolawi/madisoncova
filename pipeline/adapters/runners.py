@@ -274,6 +274,11 @@ def run_zhvi_zip(ctx: Context) -> dict[str, Any]:
     return _zhvi(ctx, "market_zip", [{"RegionName": z} for z in ctx.county["zips"]], "zip")
 
 
+@adapter("zillow_zhvi_metro")
+def run_zhvi_metro(ctx: Context) -> dict[str, Any]:
+    return _zhvi(ctx, "market_metro", [{"RegionName": m} for m in ctx.cfg["metros"]], "metro")
+
+
 # ---------------------------------------------------------------- ACS 5-year
 ACS_PARSER = "acs-v1"
 import datetime as _dtm  # noqa: E402

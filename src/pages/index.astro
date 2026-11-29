@@ -10,7 +10,7 @@ import { communityRows, mainCommunities } from '../lib/communities';
 import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts } from '../lib/hub';
 import CompareBars from '../components/CompareBars.astro';
 import { PUBLISHER_URL, HUB_SECTIONS } from '../lib/seo';
-import { PITCH, pricePerAcre, valueGap, growthRank, usdRound } from '../lib/pitch';
+import { PITCH, COMPARE, pricePerAcre, valueGap, growthRank, usdRound, taxRows, distances, metroRows } from '../lib/pitch';
 
 const base = import.meta.env.BASE_URL;
 const origin = new URL(base, Astro.site).toString();
@@ -34,6 +34,11 @@ const big = acre.find((b) => b.min === 25), mid = acre.find((b) => b.min === 5);
 const gap = valueGap(rows, '51-113');
 const gRank = growthRank(rows, '51-113');
 const names = (rs: { name: string }[]) => { const n = rs.map((r) => r.name.replace(' County', '')); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0] ?? ''; };
+const taxes = taxRows(COMPARE.tax.rates, rows);
+const myTax = taxes.find((x) => x.k === '51-113');
+const dists = distances(COMPARE.distances);
+const crow = dists.find((d) => d.name === 'Charlottesville') ?? dists[0];
+const metros = madison?.latest_value ? metroRows(readPublished<any>('market_metro'), madison.latest_value) : [];
 const ord = (n: number) => ['', 'fastest', 'second fastest', 'third fastest'][n] ?? `${n}th`;
 
 const places = await getPlaces();
@@ -81,6 +86,21 @@ const hubList = {
         <li><span class="pitch-figure">{pct(gRank.pct)}</span><span class="pitch-label">typical home value over 10 years</span>
           <span class="stat-label">The {ord(gRank.rank)} rise among Madison and {gRank.of - 1} nearby counties.</span>
           <a href={`${base}market/`}>Housing market</a></li>
+      )}
+      {metros[0] && metros[0].diff > 0 && (
+        <li><span class="pitch-figure">{usdRound(metros[0].diff)}</span><span class="pitch-label">less than a typical home in the {metros[0].name}</span>
+          <span class="stat-label">{metros.slice(1).map((m) => `${m.name} homes cost ${m.diff >= 0 ? `${usdRound(m.diff)} more` : `${usdRound(-m.diff)} less`}`).join('. ')}. Same Zillow index.</span>
+          <a href={`${base}market/#metro-h`}>Metro comparison</a></li>
+      )}
+      {myTax && (
+        <li><span class="pitch-figure">{`$${myTax.rate.toFixed(2)}`}</span><span class="pitch-label">real estate tax per $100, {COMPARE.tax.year}</span>
+          <span class="stat-label">{myTax.bill && <>About {usdRound(myTax.bill)} a year on the typical home. </>}Lower than {names(taxes.filter((x) => x.rate > myTax.rate))}.</span>
+          <a href={`${base}market/#tax-h`}>Tax by county</a></li>
+      )}
+      {crow && (
+        <li><span class="pitch-figure">{crow.miles} miles</span><span class="pitch-label">to {crow.name}, as the crow flies</span>
+          <span class="stat-label">From the town of Madison: {dists.filter((d) => d !== crow).map((d) => `${d.name} ${d.miles}`).join(', ')} miles. Driving distances are longer.</span>
+          <a href={`${base}map/`}>County map</a></li>
       )}
     </ul>
     <p class="pitch-cta"><a class="button" href={PITCH.cta.url}>{PITCH.cta.label}</a></p>

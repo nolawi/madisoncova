@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PITCH, parsePitch, pricePerAcre, valueGap, growthRank, usdRound, type Sale } from '../src/lib/pitch';
+import { PITCH, parsePitch, pricePerAcre, valueGap, growthRank, usdRound, COMPARE, parseCompare, taxRows, miles, distances, metroRows, type Sale } from '../src/lib/pitch';
 
 const sale = (price: number, acres: number, extra: Partial<Sale> = {}): Sale =>
   ({ date: '2024-01-01', price, total_acreage: acres, acreage_complete: true, uncertain: false, flags: [], ...extra });
@@ -26,5 +26,25 @@ describe('homepage pitch', () => {
   });
   it('rounds dollars to the nearest hundred', () => {
     expect(usdRound(17166)).toBe('$17,200');
+  });
+});
+
+describe('pitch phase 2: taxes, distances, metros', () => {
+  it('loads compare.yaml and rejects a non-https source', () => {
+    expect(COMPARE.tax.rates['51-113']).toBeGreaterThan(0);
+    const bad = fs.readFileSync('data/manual/compare.yaml', 'utf8').replace('url: https://tax.', 'url: http://tax.');
+    expect(() => parseCompare(bad)).toThrow(/tax\.source\.url/);
+  });
+  it('sorts tax rates lowest first and computes the bill on the typical value', () => {
+    const t = taxRows({ a: 0.9, me: 0.5 }, [row('a', 500000, 0), row('me', 400000, 0)]);
+    expect(t.map((x) => [x.k, x.bill])).toEqual([['me', 2000], ['a', 4500]]);
+  });
+  it('measures straight-line miles', () => {
+    expect(miles({ lat: 38.379354, lon: -78.258598 }, { lat: 38.037658, lon: -78.485381 })).toBe(27);
+    expect(distances(COMPARE.distances)[0].miles).toBeLessThan(distances(COMPARE.distances).at(-1)!.miles);
+  });
+  it('orders metros by how much more they cost', () => {
+    const m = metroRows({ series: { a: { available: true, region: 'A', trailing: { latest_value: 600, latest_month: '2026-10' } }, b: { available: false } } }, 400);
+    expect(m).toEqual([{ name: 'A metro', value: 600, month: '2026-10', diff: 200 }]);
   });
 });

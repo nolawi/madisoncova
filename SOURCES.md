@@ -16,6 +16,9 @@ Machine-readable configuration lives in `pipeline/sources.yaml`. This file recor
 | Historic sites | [County Historic Sites & Landmarks](https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks), [Virginia DHR registers](https://www.dhr.virginia.gov/historic-registers/) | County page curated into `data/manual/landmarks.json` (7 sites). DHR list loads dynamically and could not be parsed. | Text facts only, no images, no coordinates. Register status not stated until checked in DHR. |
 | Black history | Madison County African American Historical Association | Not yet contacted; outreach needs owner approval. | Stories must be sourced and permissioned. |
 | Listings | LandWatch Madison County, Bright MLS display policy, ATTOM | Links only. | Embedding listings or photos needs a feed with display rights and pricing review. |
+| Metro home values | [Zillow ZHVI, metro](https://www.zillow.com/research/data/) | Pipeline source `zillow_zhvi_metro` (Washington DC, Charlottesville and Richmond metros) to `market_metro.json`. | Attribution required, same terms as the county ZHVI. |
+| Real estate tax rates | [Virginia Tax, TY 2025 local tax rates](https://tax.ur.virginia.gov/sites/default/files/inline-files/2025-local-tax-rates.pdf) | Hand-entered once a year in `data/manual/compare.yaml`. | Public government data; nominal rates only. |
+| Distances | [Census Gazetteer Files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html) | Place internal points in `data/manual/compare.yaml`; straight-line miles computed at build. | Public domain. Not driving routes. |
 
 ## Reuse candidates (chosen)
 - **Astro** 7 static site (MIT). **MapLibre GL JS** 5 (BSD-3) with no commercial basemap. **yaml** (ISC).

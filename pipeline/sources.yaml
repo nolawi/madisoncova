@@ -87,6 +87,22 @@ sources:
     geography: zip
     dataset: market
 
+  zillow_zhvi_metro:
+    title: Zillow Home Value Index (ZHVI), all homes, smoothed, seasonally adjusted, metro area
+    owner: Zillow Research
+    url: https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv
+    definitions: https://www.zillow.com/research/data/
+    format: csv
+    cadence: monthly
+    poll_every: weekly
+    reuse_status: attribution-required
+    geography: metro
+    dataset: market
+    metros:   # the metro areas buyers compare Madison County with (homepage pitch and market page)
+      - "Washington, DC"
+      - "Charlottesville, VA"
+      - "Richmond, VA"
+
   redfin_market_tracker:
     title: Redfin Data Center market tracker (county and ZIP)
     owner: Redfin

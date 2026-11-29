@@ -1,0 +1,31 @@
+# Hand-entered comparison data for the homepage pitch and the market page (investment plan #48, Phase 2).
+# Every block names its public source. Update once a year; checked by src/lib/pitch.ts and tests/pitch.test.ts.
+
+# Real estate tax: nominal county rate per $100 of assessed value (Table 1, county levies for county purposes).
+# Keys match the county series keys in data/published/market_county.json (state-county FIPS).
+tax:
+  year: 2025
+  source:
+    name: "Virginia Department of Taxation, Tax Rates for County, City, Town, and Districts, TY 2025"
+    url: https://tax.ur.virginia.gov/sites/default/files/inline-files/2025-local-tax-rates.pdf
+  rates:
+    "51-113": 0.51    # Madison
+    "51-003": 0.895   # Albemarle
+    "51-047": 0.43    # Culpeper
+    "51-079": 0.69    # Greene
+    "51-137": 0.62    # Orange
+    "51-157": 0.63    # Rappahannock
+
+# Straight-line distances from the Town of Madison, from Census Gazetteer internal points (not driving routes).
+distances:
+  source:
+    name: "U.S. Census Bureau, 2024 Gazetteer Files (places)"
+    url: https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html
+  from: { name: "Town of Madison", lat: 38.379354, lon: -78.258598 }
+  to:
+    - { name: "Culpeper", lat: 38.470292, lon: -77.999764 }
+    - { name: "Charlottesville", lat: 38.037658, lon: -78.485381 }
+    - { name: "Harrisonburg", lat: 38.436255, lon: -78.873303 }
+    - { name: "Fredericksburg", lat: 38.299272, lon: -77.486658 }
+    - { name: "Washington, DC", lat: 38.904247, lon: -77.016517 }
+    - { name: "Richmond", lat: 37.531399, lon: -77.476009 }

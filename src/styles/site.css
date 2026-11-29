@@ -157,3 +157,4 @@ ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
 .button { display: inline-block; background: var(--accent); color: var(--accent-fg); padding: .55rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; }
 .button:hover { filter: brightness(1.1); }
 .pitch .pitch-note { font-size: .875rem; color: var(--muted); margin: 0; }
+tr.is-focus th, tr.is-focus td { font-weight: 700; }

@@ -71,3 +71,54 @@ export function growthRank(rows: CompareRow[], focus: string): { rank: number; o
 
 /** Round to the nearest $100 for display. */
 export const usdRound = (n: number) => `$${(Math.round(n / 100) * 100).toLocaleString('en-US')}`;
+
+// ---- Phase 2: taxes, distances and metro comparison (data/manual/compare.yaml, data/published/market_metro.json)
+
+const Src = z.object({ name: z.string().min(1), url: z.string().regex(/^https:\/\/\S+$/) }).strict();
+const Pt = z.object({ name: z.string().min(1), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).strict();
+const Compare = z.object({
+  tax: z.object({ year: z.number().int().min(2000), source: Src, rates: z.record(z.string().regex(/^\d{2}-\d{3}$/), z.number().positive().max(5)) }).strict(),
+  distances: z.object({ source: Src, from: Pt, to: z.array(Pt).min(1) }).strict(),
+}).strict();
+export type CompareData = z.infer<typeof Compare>;
+
+export function parseCompare(text: string): CompareData {
+  const r = Compare.safeParse(parse(text));
+  if (!r.success) throw new Error(`data/manual/compare.yaml: ${r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`);
+  return r.data;
+}
+export const COMPARE: CompareData = parseCompare(fs.readFileSync(path.resolve(process.cwd(), 'data/manual/compare.yaml'), 'utf8'));
+
+export interface TaxRow { k: string; name: string; rate: number; value?: number; bill?: number }
+
+/**
+ * Tax rate per county, lowest first, with the yearly bill on that county's typical home value
+ * (nominal rate × value; actual bills depend on the assessment and any relief programs).
+ */
+export function taxRows(rates: Record<string, number>, rows: CompareRow[]): TaxRow[] {
+  const byK = new Map(rows.map((r) => [r.k, r]));
+  return Object.entries(rates).map(([k, rate]) => {
+    const r = byK.get(k), value = r?.t.latest_value as number | undefined;
+    return { k, name: r?.name ?? k, rate, value, bill: value ? Math.round((value * rate) / 100) : undefined };
+  }).sort((a, b) => a.rate - b.rate);
+}
+
+/** Great-circle distance in miles, rounded. */
+export function miles(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return Math.round(2 * 3958.8 * Math.asin(Math.sqrt(h)));
+}
+
+export const distances = (d: CompareData['distances']) =>
+  d.to.map((p) => ({ name: p.name, miles: miles(d.from, p) })).sort((a, b) => a.miles - b.miles);
+
+export interface MetroRow { name: string; value: number; month: string; diff: number }
+
+/** Metro typical home values against the county's, largest gap first (diff = metro − county). */
+export function metroRows(metro: any, county: number): MetroRow[] {
+  return Object.values<any>(metro?.series ?? {})
+    .filter((s) => s.available && s.trailing?.latest_value)
+    .map((s) => ({ name: `${s.region} metro`, value: s.trailing.latest_value, month: s.trailing.latest_month, diff: s.trailing.latest_value - county }))
+    .sort((a, b) => b.diff - a.diff);
+}

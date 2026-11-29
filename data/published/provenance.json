@@ -151,6 +151,16 @@
    "sources": [
     "zillow_zhvi_zip"
    ]
+  },
+  {
+   "data_through": "2026-10",
+   "dataset": "market_metro",
+   "imported_at": "2026-11-29T22:03:16Z",
+   "rows": 957,
+   "source_sha256": "282011eb9494933c8b081580f935fa402dd4849167ee4b197791b2dea287a0c5",
+   "sources": [
+    "zillow_zhvi_metro"
+   ]
   }
  ]
 }
