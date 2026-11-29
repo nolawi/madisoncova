@@ -19,3 +19,15 @@ describe('seo helpers', () => {
     expect(JSON.stringify(g)).not.toMatch(/Rating|Offer/);
   });
 });
+
+describe('section images', () => {
+  it('maps each section to its own image and falls back to the default', async () => {
+    const { imageFor, SECTION_IMAGES, DEFAULT_IMAGE } = await import('../src/lib/seo');
+    const fs = await import('node:fs');
+    expect(imageFor('growth/fishback-road-neighborhood/')[0]).toBe('og/growth.png');
+    expect(imageFor('zip/22727/')[0]).toBe('og/zip.png');
+    expect(imageFor('')[0]).toBe(DEFAULT_IMAGE);
+    expect(imageFor('about/data/')[0]).toBe(DEFAULT_IMAGE);
+    for (const [img] of Object.values(SECTION_IMAGES)) expect(fs.existsSync(`public/${img}`)).toBe(true);
+  });
+});

@@ -8,6 +8,29 @@ export const TITLE_SUFFIX = ' | Log Cabin Scout';
 export const DEFAULT_IMAGE = 'og/default.png';
 export const DEFAULT_IMAGE_ALT = 'Log Cabin Scout cabin mark with the words Madison County, Virginia: a Log Cabin Scout guide';
 
+/** Social preview per top-level section (rendered by scripts/render-og.mjs), with its alt text. */
+export const SECTION_IMAGES: Record<string, [string, string]> = {
+  sales: ['og/sales.png', 'Madison County home and land sales: a Log Cabin Scout guide'],
+  market: ['og/market.png', 'Madison County home values: a Log Cabin Scout guide'],
+  growth: ['og/growth.png', 'New developments in Madison County: a Log Cabin Scout guide'],
+  places: ['og/places.png', 'Historic Madison County places: a Log Cabin Scout guide'],
+  map: ['og/map.png', 'Map of Madison County, Virginia: a Log Cabin Scout guide'],
+  history: ['og/history.png', 'Madison County history: a Log Cabin Scout guide'],
+  parcels: ['og/parcels.png', 'Madison County parcel lookup: a Log Cabin Scout guide'],
+  zip: ['og/zip.png', 'Madison, Virginia 22727: a Log Cabin Scout guide'],
+};
+
+/** Social image and alt text for a path relative to the base. */
+export function imageFor(rel: string): [string, string] {
+  return SECTION_IMAGES[rel.split('/')[0]] ?? [DEFAULT_IMAGE, DEFAULT_IMAGE_ALT];
+}
+
+/** Sections linked from every page footer, in hub order. */
+export const HUB_SECTIONS: [string, string][] = [
+  ['sales/', 'What sold'], ['market/', 'Housing market'], ['growth/', 'Growth'], ['places/', 'Historic places'],
+  ['map/', 'Map'], ['history/', 'History'], ['parcels/', 'Parcels and flood zones'], ['zip/22727/', 'ZIP 22727'],
+];
+
 /** Labels for each page path (relative to the base). Used for breadcrumbs; a segment without a label is skipped. */
 export const PAGE_LABELS: Record<string, string> = {
   'sales/': 'What sold',

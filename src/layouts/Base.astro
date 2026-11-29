@@ -2,7 +2,7 @@
 import { isIndexable } from '../lib/data';
 import { READY } from '../lib/routes';
 import {
-  crumbsFor, fullTitle, graphFor, serializeJson, DEFAULT_IMAGE, DEFAULT_IMAGE_ALT, PUBLISHER, PUBLISHER_URL, SITE_NAME,
+  crumbsFor, fullTitle, graphFor, serializeJson, imageFor, HUB_SECTIONS, PUBLISHER, PUBLISHER_URL, SITE_NAME,
   type DatasetSpec,
 } from '../lib/seo';
 import '../styles/site.css';
@@ -27,7 +27,8 @@ const rel = Astro.url.pathname.startsWith(base) ? Astro.url.pathname.slice(base.
 const crumbs = crumbsFor(rel);
 if (crumb && crumbs.at(-1)?.path !== rel) crumbs.push({ name: crumb, path: rel });
 const pageTitle = fullTitle(title);
-const image = new URL(DEFAULT_IMAGE, origin).toString();
+const [imagePath, imageAlt] = imageFor(rel);
+const image = new URL(imagePath, origin).toString();
 const jsonld = graphFor({ origin, url: canonical, title: pageTitle, description, crumbs, image, datasets, extra: schema });
 const nav = [
   ['sales/', 'What sold'],
@@ -43,6 +44,9 @@ const here = Astro.url.pathname;
 // Routes appear in navigation only once their release ships.
 const shown = nav.filter(([href]) => READY.has(href!));
 const relatedShown = related.filter(([p]) => READY.has(p) || READY.has(p.split('/')[0] + '/'));
+// Every page links back to the hub, so each section is one click from all the others.
+if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every section in one place']);
+const footerSections = HUB_SECTIONS.filter(([p]) => READY.has(p));
 ---
 <!doctype html>
 <html lang="en">
@@ -63,12 +67,12 @@ const relatedShown = related.filter(([p]) => READY.has(p) || READY.has(p.split('
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={DEFAULT_IMAGE_ALT} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
-    <meta name="twitter:image:alt" content={DEFAULT_IMAGE_ALT} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
     <script type="application/ld+json" set:html={serializeJson(jsonld)} />
@@ -110,6 +114,7 @@ const relatedShown = related.filter(([p]) => READY.has(p) || READY.has(p.split('
       )}
     </main>
     <footer class="site-footer">
+      <nav aria-label="Sections"><ul class="footer-sections"><li><a href={base}>Guide home</a></li>{footerSections.map(([p, label]) => <li><a href={`${base}${p}`}>{label}</a></li>)}</ul></nav>
       <p><strong>Part of <a href={PUBLISHER_URL}>{PUBLISHER}</a></strong>, which tracks log cabins for sale and past listings. This Madison County guide covers real estate data, the market and local history.</p>
       <p>This is an independent information site about Madison County, Virginia (FIPS 51113). It is not affiliated with Madison County government. Figures come from the public sources named on each page. Nothing here is an appraisal, survey, legal or permit determination.</p>
       <p><a href={`${base}about/data/`}>Data sources, refresh status and methodology</a> · <a href={PUBLISHER_URL}>Log cabins for sale on Log Cabin Scout</a></p>

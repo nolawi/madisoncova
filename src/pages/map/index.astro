@@ -9,7 +9,7 @@ const comm = readPublished<any>('communities');
 const groups = LAYERS.map((l) => ({ ...l, items: places.filter((p) => layerOf(p) === l.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length);
 ---
 <Base title="Map of Madison County, Virginia: historic places, communities and developments" description="Interactive map of Madison County, Virginia: historic homes and churches, log cabins, landmarks, wineries, communities and recent land-use cases."
-  related={[['places/', 'All historic places'], ['growth/', 'Growth and developments'], ['communities/', 'Towns and communities']]}>
+  related={[['places/', 'All historic places'], ['growth/', 'Growth and developments'], ['history/', 'Madison County history']]}>
   <h1>Map of Madison County, Virginia</h1>
   <p class="lede">Historic places, log buildings, landmarks, wineries and recent land-use cases on one map, with the county line, Shenandoah National Park and {comm?.communities.length ?? 'the'} named communities. Private homes appear only at their community.</p>
   <fieldset class="layer-toggles" id="layer-toggles">

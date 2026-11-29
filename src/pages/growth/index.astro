@@ -8,8 +8,12 @@ const site = cases.filter((p) => p.development?.scope !== 'countywide');
 const rules = cases.filter((p) => p.development?.scope === 'countywide');
 const homes = site.filter((p) => p.development?.status === 'proposed').reduce((s, p) => s + (p.development?.units ?? 0), 0);
 const checked = cases.map((p) => p.development!.last_checked).sort().at(-1);
+const listSchema = {
+  '@type': 'ItemList', name: 'Growth and land-use cases in Madison County, Virginia',
+  itemListElement: cases.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: new URL(`${base}${placePath(p)}`, Astro.site).toString() })),
+};
 ---
-<Base title="Growth and new developments in Madison County, Virginia" description="Rezonings, new neighborhoods, businesses, event venues, parks and zoning changes in Madison County, Virginia, from county Board and Planning Commission records."
+<Base schema={[listSchema]} title="Growth and new developments in Madison County, Virginia" description="Rezonings, new neighborhoods, businesses, event venues, parks and zoning changes in Madison County, Virginia, from county Board and Planning Commission records."
   related={[['map/', 'Map of developments and places'], ['history/construction/', 'New homes built since 2000'], ['market/', 'Housing market']]}>
   <h1>Growth and new developments in Madison County, Virginia</h1>
   <p class="lede">What is being proposed, approved and built, taken from the county's own agendas and minutes since 2024. {homes > 0 && <>The largest live proposal would add {homes} homes near the Town of Madison.</>} Proposed does not mean approved, and approved does not mean built.</p>

@@ -5,9 +5,13 @@ const base = import.meta.env.BASE_URL;
 const places = allPlaces().filter((p) => p.type !== 'development');
 const groups = LAYERS.filter((l) => l.id !== 'development').map((l) => ({ ...l, items: places.filter((p) => layerOf(p) === l.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length);
 const listed = places.filter((p) => p.register?.dhr_id).length;
+const listSchema = {
+  '@type': 'ItemList', name: 'Historic places in Madison County, Virginia',
+  itemListElement: places.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: new URL(`${base}${placePath(p)}`, Astro.site).toString() })),
+};
 ---
-<Base title="Historic places in Madison County, Virginia: homes, churches, mills and landmarks" description={`${listed} Madison County, Virginia places on the state and national historic registers, plus county landmarks and log buildings, each with a short history and sources.`}
-  related={[['map/', 'Map of historic places'], ['history/', 'Madison County history'], ['communities/', 'Towns and communities']]}>
+<Base schema={[listSchema]} title="Historic places in Madison County, Virginia: homes, churches, mills and landmarks" description={`${listed} Madison County, Virginia places on the state and national historic registers, plus county landmarks and log buildings, each with a short history and sources.`}
+  related={[['map/', 'Map of historic places'], ['history/', 'Madison County history'], ['growth/', 'Growth and new developments']]}>
   <h1>Historic places in Madison County, Virginia</h1>
   <p class="lede">{listed} places in the county are on the Virginia Landmarks Register and the National Register of Historic Places. This guide gives each one a short history in our own words, with links to the official nomination. Private homes are shown on the <a href={`${base}map/`}>map</a> only at their community.</p>
   {groups.map((g) => (
