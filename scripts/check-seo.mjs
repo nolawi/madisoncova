@@ -52,7 +52,7 @@ for (const f of files) {
     if (data['@context'] !== 'https://schema.org') err(rel, 'JSON-LD @context is not https://schema.org');
     for (const n of graph) {
       if (!n['@type']) err(rel, 'JSON-LD node without @type');
-      if (/Rating|Offer|Review/.test(JSON.stringify(n))) err(rel, `JSON-LD ${n['@type']} contains ratings/offers/reviews`);
+      if (/"@type":"(AggregateRating|Rating|Offer|AggregateOffer|Review)"|"(aggregateRating|offers|review|reviews)":/.test(JSON.stringify(n))) err(rel, `JSON-LD ${n['@type']} contains ratings/offers/reviews`);
       for (const u of JSON.stringify(n).match(/"(?:url|item|@id)":"([^"]+)"/g) ?? []) {
         const v = u.split('":"')[1].slice(0, -1);
         if (!/^https:\/\//.test(v) && indexable) err(rel, `JSON-LD URL not absolute https: ${v}`);

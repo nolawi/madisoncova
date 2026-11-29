@@ -103,3 +103,6 @@ a.card h2 { color: var(--accent); text-decoration: underline; }
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
 dl.facts dt { font-weight: 600; }
 @media (max-width: 560px) { dl.facts { grid-template-columns: 1fr; } dl.facts dd { margin: 0 0 .4rem; } }
+.badge.status-proposed, .badge.status-under-review, .badge.status-on-hold, .badge.status-study { background: var(--warn-bg); color: var(--warn-fg); }
+.badge.status-approved, .badge.status-adopted, .badge.status-open, .badge.status-built, .badge.status-under-construction, .badge.status-in-progress { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--fg); }
+ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }

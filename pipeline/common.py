@@ -47,12 +47,13 @@ class FetchError(RuntimeError):
 
 
 def fetch(url: str, *, timeout: float = 60, retries: int = 3, backoff: float = 2.0,
-          max_bytes: int = 300 * 1024 * 1024) -> bytes:
-    """GET with timeout and bounded exponential-backoff retries."""
+          max_bytes: int = 300 * 1024 * 1024, method: str = "GET", data: bytes | None = None,
+          headers: dict[str, str] | None = None) -> bytes:
+    """GET (or POST with `data`) with timeout and bounded exponential-backoff retries."""
     last: Exception | None = None
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": USER_AGENT, **(headers or {})})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 final = resp.geturl()
                 if "missing_key" in final:

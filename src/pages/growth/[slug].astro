@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import PlaceSources from '../../components/PlaceSources.astro';
+import { allPlaces, slugOf, placePath, placeSchema, fmtDay, type Place } from '../../lib/places';
+import { STATUS_LABEL, daysSince, STALE_DAYS } from '../../lib/growth';
+export function getStaticPaths() {
+  return allPlaces().filter((p) => p.type === 'development').map((p) => ({ params: { slug: slugOf(p) }, props: { p } }));
+}
+const { p } = Astro.props as { p: Place };
+const d = p.development!;
+const base = import.meta.env.BASE_URL;
+const url = new URL(`${base}${placePath(p)}`, Astro.site).toString();
+const today = new Date().toISOString().slice(0, 10);
+const stale = daysSince(d.last_checked, today) > STALE_DAYS;
+const desc = `${p.name}: ${STATUS_LABEL[d.status]?.toLowerCase()} ${d.kind} in Madison County, Virginia. ${p.summary}`.replace(/\s+/g, ' ');
+const description = desc.length > 158 ? desc.slice(0, desc.lastIndexOf(' ', 154)) + '…' : desc;
+---
+<Base crumb={p.name} title={`${p.name}, Madison County, Virginia`} description={description} schema={[placeSchema(p, url)]}
+  related={[['growth/', 'All growth and developments'], ['map/', 'Map of developments'], ['history/construction/', 'New homes built since 2000']]}>
+  <article>
+    <h1>{p.name}</h1>
+    <p class="stat-label"><span class={`badge status-${d.status}`}>{STATUS_LABEL[d.status]}</span> · {d.kind}{d.case && <> · county case {d.case}</>}</p>
+    <p class="lede">{p.summary}</p>
+    <dl class="facts">
+      {d.applicant && <><dt>Applicant</dt><dd>{d.applicant}</dd></>}
+      {d.acres && <><dt>Area</dt><dd>{d.acres.toLocaleString('en-US')} acres</dd></>}
+      {d.units && <><dt>Homes</dt><dd>{d.units.toLocaleString('en-US')}</dd></>}
+      {d.tax_map && <><dt>Tax map parcels</dt><dd>{d.tax_map.map((t, i) => <>{i > 0 && ', '}<a href={`${base}parcels/?q=${encodeURIComponent(t)}`}>{t}</a></>)}</dd></>}
+      <dt>Last checked</dt><dd>{fmtDay(d.last_checked)}</dd>
+    </dl>
+    {stale && <p class="notice">This entry has not been re-checked for more than {STALE_DAYS} days. Check the county Agenda Center for newer meetings.</p>}
+    {(d.timeline ?? []).length > 0 && (
+      <section aria-labelledby="tl-h">
+        <h2 id="tl-h">Timeline from county records</h2>
+        <ol class="timeline">
+          {d.timeline!.map((s) => <li><strong>{fmtDay(s.date)}: {s.event}.</strong> {s.body} {s.url && <a href={s.url} rel="noopener">County document</a>}</li>)}
+        </ol>
+        <p class="provenance">Dates are those of the county document recording each step; minutes are often published in a later meeting's packet.</p>
+      </section>
+    )}
+    {typeof p.location.lat === 'number' && <p><a href={`${base}map/?place=${encodeURIComponent(p.id)}`}>See it on the map</a></p>}
+    {(p.links ?? []).map((l) => <p><a href={`${base}${l.href}`}>{l.label}</a></p>)}
+    <PlaceSources sources={p.sources} status={p.status} />
+  </article>
+</Base>

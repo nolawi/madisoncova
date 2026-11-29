@@ -37,6 +37,16 @@ R4 is PR #2 in this repo.
 - [x] R4 Black population history (decennial 2010/2020 counts + ACS county vs ZCTA with MOE, record gaps), landmarks (curated, text only), construction (BPS 2000–2025, imputed years flagged), regional ZHVI comparison on /market/
 - [ ] Tourism/cabin page: not built; needs verified, reusable short-term rental and visitor data
 
+## Map, places and growth (2026-11-29)
+- Base map on every map (OpenFreeMap streets / USGS topo / simple offline fallback), context layers from TIGER 2024 + GNIS
+  (`pipeline/context_layers.py`). `/map/` shows all place records.
+- Shared place records: `data/manual/places/*.yaml` -> `python3 -m pipeline.places` -> `data/published/places.json`
+  (docs/PLACES.md). 22 DHR register listings, county landmarks, 23 land-use cases (`/growth/`).
+- Agenda watcher: `python3 -m pipeline.agenda_watch` runs in the Monday refresh, remembers seen agendas in
+  `data/published/agenda_watch.json` (2026 agendas through 2026-11-29 already reviewed) and opens an "Agenda watch"
+  issue when new agendas mention land-use keywords. A person updates developments.yaml from it.
+- Market comparison leaves out Page County (`src/lib/compare.ts`, owner request).
+
 ## Source gaps
 - County sales: PDF only, screened subset, uneven coverage (2022: 30, 2023: 33, 2024: 107). XLSX not posted.
 - Redfin downloads 403. Census API needs a key; ACS and decennial load from summary/PL files without one.
