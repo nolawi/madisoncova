@@ -136,3 +136,7 @@ ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
 .hub-facts p { margin: 0 0 .25rem; }
 .footer-sections { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
 .footer-sections a { display: inline-block; padding: .35rem 0; }
+.official { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.official ul { padding-left: 1.1rem; }
+.official li { margin: .3rem 0; }
+.official li .stat-label { display: block; }

@@ -88,7 +88,7 @@ export interface DatasetSpec {
 }
 
 /** The whole JSON-LD graph for one page. `origin` is the site URL including the base path, with a trailing slash. */
-export function graphFor(opts: { origin: string; url: string; title: string; description: string; crumbs: Crumb[]; image: string; datasets?: DatasetSpec[]; extra?: object[] }) {
+export function graphFor(opts: { origin: string; url: string; title: string; description: string; crumbs: Crumb[]; image: string; datasets?: DatasetSpec[]; extra?: object[]; citations?: { name: string; url: string }[] }) {
   const { origin, url, title, description, crumbs, image } = opts;
   const site = { '@id': origin + '#website' };
   const org = { '@id': PUBLISHER_URL + '#organization' };
@@ -96,7 +96,8 @@ export function graphFor(opts: { origin: string; url: string; title: string; des
     { '@type': 'Organization', '@id': org['@id'], name: PUBLISHER, url: PUBLISHER_URL, logo: PUBLISHER_URL + 'logo-mark.svg', sameAs: PUBLISHER_SAME_AS },
     { '@type': 'WebSite', '@id': site['@id'], url: origin, name: SITE_NAME, alternateName: 'Madison County, Virginia guide from Log Cabin Scout', inLanguage: 'en-US', publisher: org, about: COUNTY_PLACE, isPartOf: { '@type': 'WebSite', url: PUBLISHER_URL, name: PUBLISHER } },
     { '@type': 'WebPage', '@id': url + '#webpage', url, name: title, description, inLanguage: 'en-US', isPartOf: site, publisher: org, primaryImageOfPage: { '@type': 'ImageObject', url: image },
-      ...(crumbs.length > 1 ? { breadcrumb: { '@id': url + '#breadcrumb' } } : {}), about: COUNTY_PLACE },
+      ...(crumbs.length > 1 ? { breadcrumb: { '@id': url + '#breadcrumb' } } : {}), about: COUNTY_PLACE,
+      ...(opts.citations?.length ? { citation: opts.citations.map((c) => ({ '@type': 'CreativeWork', name: c.name, url: c.url })) } : {}) },
   ];
   if (crumbs.length > 1) {
     graph.push({ '@type': 'BreadcrumbList', '@id': url + '#breadcrumb', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: origin + c.path })) });

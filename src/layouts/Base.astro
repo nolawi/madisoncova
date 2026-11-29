@@ -5,6 +5,7 @@ import {
   crumbsFor, fullTitle, graphFor, serializeJson, imageFor, HUB_SECTIONS, PUBLISHER, PUBLISHER_URL, SITE_NAME,
   type DatasetSpec,
 } from '../lib/seo';
+import { officialFor } from '../lib/official';
 import '../styles/site.css';
 
 interface Props {
@@ -29,7 +30,8 @@ if (crumb && crumbs.at(-1)?.path !== rel) crumbs.push({ name: crumb, path: rel }
 const pageTitle = fullTitle(title);
 const [imagePath, imageAlt] = imageFor(rel);
 const image = new URL(imagePath, origin).toString();
-const jsonld = graphFor({ origin, url: canonical, title: pageTitle, description, crumbs, image, datasets, extra: schema });
+const official = officialFor(rel);
+const jsonld = graphFor({ origin, url: canonical, title: pageTitle, description, crumbs, image, datasets, extra: schema, citations: official });
 const nav = [
   ['sales/', 'What sold'],
   ['market/', 'Market'],
@@ -106,6 +108,12 @@ const footerSections = HUB_SECTIONS.filter(([p]) => READY.has(p));
     )}
     <main id="main" tabindex="-1">
       <slot />
+      {official.length > 0 && (
+        <aside class="official" aria-labelledby="official-h">
+          <h2 id="official-h">Official sources</h2>
+          <ul>{official.map((o) => <li><a href={o.url} rel="noopener">{o.name}</a> <span class="stat-label">{o.note}</span></li>)}</ul>
+        </aside>
+      )}
       {relatedShown.length > 0 && (
         <aside class="related" aria-labelledby="related-h">
           <h2 id="related-h">Related pages</h2>
