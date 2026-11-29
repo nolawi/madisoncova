@@ -20,7 +20,7 @@ sections:
     name: What sold
     nav: What sold
     hub: true
-    image: { kicker: "What sold", title: "Madison County home and land sales", sub: "Every verified sale with price, acreage, date and parcel.", alt: "Madison County home and land sales: a Log Cabin Scout guide" }
+    image: { kicker: "What sold", title: "Madison County home and land sales", sub: "Every verified sale with price, acreage, date and parcel.", alt: "Madison County home and land sales: Madison County, VA Real Estate" }
     official: [salesData, reassessment, gis]
     test: [/sales/]
   - path: market/
@@ -28,7 +28,7 @@ sections:
     name: Housing market
     nav: Market
     hub: true
-    image: { kicker: "Housing market", title: "Madison County home values", sub: "Trends and how Madison compares with nearby counties.", alt: "Madison County home values: a Log Cabin Scout guide" }
+    image: { kicker: "Housing market", title: "Madison County home values", sub: "Trends and how Madison compares with nearby counties.", alt: "Madison County home values: Madison County, VA Real Estate" }
     official: [zillow, quickfacts, bps]
     test: [/market/]
   - path: growth/
@@ -36,7 +36,7 @@ sections:
     name: Growth and new developments
     nav: Growth
     hub: true
-    image: { kicker: "Growth", title: "New developments in Madison County", sub: "Rezonings, new neighborhoods and plans from county records.", alt: "New developments in Madison County: a Log Cabin Scout guide" }
+    image: { kicker: "Growth", title: "New developments in Madison County", sub: "Rezonings, new neighborhoods and plans from county records.", alt: "New developments in Madison County: Madison County, VA Real Estate" }
     official: [agenda, planning, zoning]
     test: [/growth/, /growth/fishback-road-neighborhood/]
   - path: places/
@@ -44,7 +44,7 @@ sections:
     name: Historic places
     crumb: Historic places
     hub: true
-    image: { kicker: "Historic places", title: "Historic Madison County", sub: "Register homes, churches, mills, landmarks and log buildings.", alt: "Historic Madison County places: a Log Cabin Scout guide" }
+    image: { kicker: "Historic places", title: "Historic Madison County", sub: "Register homes, churches, mills, landmarks and log buildings.", alt: "Historic Madison County places: Madison County, VA Real Estate" }
     official: [dhr, nrhp, countyHistoric]
     test: [/places/]
   - path: map/
@@ -52,7 +52,7 @@ sections:
     name: Map
     nav: Map
     hub: true
-    image: { kicker: "Map", title: "Map of Madison County, Virginia", sub: "Historic places, communities and developments on one map.", alt: "Map of Madison County, Virginia: a Log Cabin Scout guide" }
+    image: { kicker: "Map", title: "Map of Madison County, Virginia", sub: "Historic places, communities and developments on one map.", alt: "Map of Madison County, Virginia: Madison County, VA Real Estate" }
     official: [tiger, gnis, shen]
     test: [/map/]
   - path: history/
@@ -60,7 +60,7 @@ sections:
     name: History
     nav: History
     hub: true
-    image: { kicker: "History", title: "Madison County history", sub: "Population, landmarks and housing construction, with sources.", alt: "Madison County history: a Log Cabin Scout guide" }
+    image: { kicker: "History", title: "Madison County history", sub: "Population, landmarks and housing construction, with sources.", alt: "Madison County history: Madison County, VA Real Estate" }
     official: [censusProfile, bps, dhr, countyHistoric]
     test: [/history/, /history/black-population/, /history/landmarks/, /history/construction/]
   - path: parcels/
@@ -68,7 +68,7 @@ sections:
     name: Parcels and flood zones
     nav: Parcels
     hub: true
-    image: { kicker: "Parcels", title: "Madison County parcel lookup", sub: "Find a parcel outline and its FEMA flood zone.", alt: "Madison County parcel lookup: a Log Cabin Scout guide" }
+    image: { kicker: "Parcels", title: "Madison County parcel lookup", sub: "Find a parcel outline and its FEMA flood zone.", alt: "Madison County parcel lookup: Madison County, VA Real Estate" }
     official: [gis, fema, vgin]
     test: [/parcels/?q=21-75F]
   - path: zip/22727/
@@ -76,7 +76,7 @@ sections:
     name: ZIP 22727
     nav: ZIP 22727
     hub: true
-    image: { kicker: "ZIP 22727", title: "Madison, Virginia 22727", sub: "Home values and Census estimates for the Madison ZIP.", alt: "Madison, Virginia 22727: a Log Cabin Scout guide" }
+    image: { kicker: "ZIP 22727", title: "Madison, Virginia 22727", sub: "Home values and Census estimates for the Madison ZIP.", alt: "Madison, Virginia 22727: Madison County, VA Real Estate" }
     official: [zipProfile, quickfacts]
     test: [/zip/22727/]
   - path: about/data/

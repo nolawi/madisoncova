@@ -1,4 +1,4 @@
-// Renders the 1200x630 social previews (default and one per section) to public/og/*.png from Log Cabin Scout's cabin mark.
+// Renders the 1200x630 social previews (default and one per section) to public/og/*.png with the cabin mark and the site name.
 // Run after changing the wording: `node scripts/render-og.mjs`. The PNG is committed; builds do not run this.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ const cabin = fs.readFileSync(new URL('../public/favicon.svg', import.meta.url),
 // One image per section with an `image` in src/content/sections.yaml, plus the default.
 const reg = parse(fs.readFileSync(new URL('../src/content/sections.yaml', import.meta.url), 'utf8'));
 const SECTIONS = [
-  ['default', 'Local guide', 'Madison County, Virginia', 'Verified sales, market trends, growth, historic places and local history.'],
+  ['default', 'Real estate guide', 'Madison County, Virginia', 'Land, homes, sales, growth and history, each from a public record.'],
   ...reg.sections.filter((s) => s.image).map((s) => [s.key, s.image.kicker, s.image.title, s.image.sub]),
 ];
 const page = (kicker, title, sub) => `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -26,7 +26,7 @@ const page = (kicker, title, sub) => `<!doctype html><html><head><meta charset="
     <div class="kicker">${kicker}</div>
     <h1>${title}</h1>
     <p>${sub}</p>
-    <div class="by">A Log Cabin Scout guide</div>
+    <div class="by">Madison County, VA Real Estate</div>
   </div>
 </body></html>`;
 const browser = await chromium.launch();

@@ -1,14 +1,15 @@
-// Site identity, page labels for breadcrumbs, and JSON-LD builders. Section facts come from src/content/sections.yaml.
+// Site identity (the site's own name; Log Cabin Scout is the publisher and the cabin listings), page labels for breadcrumbs, and JSON-LD builders. Section facts come from src/content/sections.yaml.
 import { REGISTRY, SECTIONS } from './sections';
 import { source } from './sources';
 
-export const SITE_NAME = 'Madison County, VA guide';
+export const SITE_NAME = 'Madison County, VA Real Estate';
+export const TAGLINE = 'Land, homes, growth and history in Madison County, Virginia';
 export const PUBLISHER = 'Log Cabin Scout';
 export const PUBLISHER_URL = 'https://logcabinscout.com/';
 const PUBLISHER_SAME_AS = ['https://www.instagram.com/logcabinscout/'];
-const TITLE_SUFFIX = ' | Log Cabin Scout';
+const TITLE_SUFFIX = ' | ' + SITE_NAME;
 export const DEFAULT_IMAGE = 'og/default.png';
-const DEFAULT_IMAGE_ALT = 'Log Cabin Scout cabin mark with the words Madison County, Virginia: a Log Cabin Scout guide';
+const DEFAULT_IMAGE_ALT = `Cabin mark with the words Madison County, Virginia: ${SITE_NAME}`;
 
 /** Social preview per section (rendered by `npm run og` from sections.yaml), with its alt text. */
 export const SECTION_IMAGES: Record<string, [string, string]> = Object.fromEntries(
@@ -49,9 +50,12 @@ export function crumbsFor(rel: string): Crumb[] {
   return out;
 }
 
-/** Title with the site suffix, unless the page title already names Log Cabin Scout. */
+/** Longest title scripts/check-seo.mjs accepts. */
+const TITLE_MAX = 110;
+
+/** Title with the site name as suffix, unless the title already names the site or the suffix would push it past TITLE_MAX. */
 export function fullTitle(title: string): string {
-  return title.includes(PUBLISHER) ? title : title + TITLE_SUFFIX;
+  return title.includes(SITE_NAME) || (title + TITLE_SUFFIX).length > TITLE_MAX ? title : title + TITLE_SUFFIX;
 }
 
 const COUNTY_PLACE = {
@@ -78,7 +82,7 @@ export function graphFor(opts: { origin: string; url: string; title: string; des
   const org = { '@id': PUBLISHER_URL + '#organization' };
   const graph: any[] = [
     { '@type': 'Organization', '@id': org['@id'], name: PUBLISHER, url: PUBLISHER_URL, logo: PUBLISHER_URL + 'logo-mark.svg', sameAs: PUBLISHER_SAME_AS },
-    { '@type': 'WebSite', '@id': site['@id'], url: origin, name: SITE_NAME, alternateName: 'Madison County, Virginia guide from Log Cabin Scout', inLanguage: 'en-US', publisher: org, about: COUNTY_PLACE, isPartOf: { '@type': 'WebSite', url: PUBLISHER_URL, name: PUBLISHER } },
+    { '@type': 'WebSite', '@id': site['@id'], url: origin, name: SITE_NAME, alternateName: 'Madison County, Virginia real estate guide', description: TAGLINE, inLanguage: 'en-US', publisher: org, about: COUNTY_PLACE },
     { '@type': 'WebPage', '@id': url + '#webpage', url, name: title, description, inLanguage: 'en-US', isPartOf: site, publisher: org, primaryImageOfPage: { '@type': 'ImageObject', url: image },
       ...(crumbs.length > 1 ? { breadcrumb: { '@id': url + '#breadcrumb' } } : {}), about: COUNTY_PLACE,
       ...(opts.citations?.length ? { citation: opts.citations.map((c) => ({ '@type': 'CreativeWork', name: c.name, url: c.url })) } : {}) },

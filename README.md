@@ -1,10 +1,10 @@
-# Madison County, VA guide
+# Madison County, VA Real Estate
 
-A small, automated, search-friendly guide to **Madison County, Virginia** (FIPS 51113): verified sales, home
+A small, automated, search-friendly real estate guide to **Madison County, Virginia** (FIPS 51113): verified sales, home
 values against nearby counties and metros, taxes, parcels and flood zones, growth cases, Census data and local
 history. Every figure links to its public source and says how current it is.
 
-- Live: https://madisoncova.logcabinscout.com/ (part of [Log Cabin Scout](https://logcabinscout.com/))
+- Live: https://madisoncova.logcabinscout.com/ (published by [Log Cabin Scout](https://logcabinscout.com/), which supplies the cabin listings)
 - Stack: static Astro site, a Python data pipeline, GitHub Actions. No server, no database, no secrets.
 - Backlog and plans: [GitHub issues](https://github.com/nolawi/madisoncova/issues). Finished work is in closed issues and PRs.
 

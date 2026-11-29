@@ -1,4 +1,4 @@
-# Madison County, VA guide
+# Madison County, VA Real Estate
 
 Start with `README.md` (what it is, status, where everything lives). For build or update work, follow
 `.claude/skills/madison-watch/SKILL.md` (`/madison-watch build`, `/madison-watch update`).

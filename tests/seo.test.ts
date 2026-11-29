@@ -8,8 +8,10 @@ describe('seo helpers', () => {
     expect(crumbsFor('about/data/').map((c) => c.path)).toEqual(['', 'about/data/']);
   });
   it('adds the suffix once', () => {
-    expect(fullTitle('Market')).toBe('Market | Log Cabin Scout');
-    expect(fullTitle('About Log Cabin Scout')).toBe('About Log Cabin Scout');
+    expect(fullTitle('Market')).toBe('Market | Madison County, VA Real Estate');
+    expect(fullTitle('About Madison County, VA Real Estate')).toBe('About Madison County, VA Real Estate');
+    const long = 'x'.repeat(90);
+    expect(fullTitle(long)).toBe(long);
   });
   it('emits a breadcrumb list ending at the page URL and no ratings', () => {
     const o = 'https://madisoncova.logcabinscout.com/';

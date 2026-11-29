@@ -1,7 +1,7 @@
 ---
 import { isIndexable } from '../lib/site/seo';
 import {
-  crumbsFor, fullTitle, graphFor, serializeJson, imageFor, HUB_SECTIONS, MENU, PUBLISHER, PUBLISHER_URL, SITE_NAME,
+  crumbsFor, fullTitle, graphFor, serializeJson, imageFor, HUB_SECTIONS, MENU, PUBLISHER, PUBLISHER_URL, SITE_NAME, TAGLINE,
   type DatasetSpec,
 } from '../lib/site/seo';
 import { sourcesFor, isSection } from '../lib/site/sections';
@@ -71,7 +71,7 @@ if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every
     <header class="site-header">
       <a class="brand" href={base}>
         <img src={`${base}favicon.svg`} alt="" width="32" height="32" />
-        <span><span class="brand-name">Madison County, VA</span><span class="brand-sub">a Log Cabin Scout guide</span></span>
+        <span><span class="brand-name">{SITE_NAME}</span><span class="brand-sub">{TAGLINE}</span></span>
       </a>
       <nav aria-label="Main">
         <ul>
@@ -108,8 +108,8 @@ if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every
       )}
     </main>
     <footer class="site-footer">
-      <nav aria-label="Sections"><ul class="footer-sections"><li><a href={base}>Guide home</a></li>{HUB_SECTIONS.map(([p, label]) => <li><a href={`${base}${p}`}>{label}</a></li>)}</ul></nav>
-      <p><strong>Part of <a href={PUBLISHER_URL}>{PUBLISHER}</a></strong>, which tracks log cabins for sale and past listings. This Madison County guide covers real estate data, the market and local history.</p>
+      <nav aria-label="Sections"><ul class="footer-sections"><li><a href={base}>Home</a></li>{HUB_SECTIONS.map(([p, label]) => <li><a href={`${base}${p}`}>{label}</a></li>)}</ul></nav>
+      <p><strong>{SITE_NAME}</strong> covers land, homes, sales, growth and history in Madison County, Virginia. Log cabin listings by <a href={PUBLISHER_URL}>{PUBLISHER}</a>.</p>
       <p>This is an independent information site about Madison County, Virginia (FIPS 51113). It is not affiliated with Madison County government. Figures come from the public sources named on each page. Nothing here is an appraisal, survey, legal or permit determination.</p>
       <p><a href={`${base}about/data/`}>Data sources, refresh status and methodology</a> · <a href={PUBLISHER_URL}>Log cabins for sale on Log Cabin Scout</a></p>
     </footer>

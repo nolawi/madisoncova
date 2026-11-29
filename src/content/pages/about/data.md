@@ -1,6 +1,6 @@
 ---
-title: "Data sources and refresh status for the Madison County, Virginia guide"
-description: "Sources, reuse status, update cadence and refresh status for every dataset in the Madison County, Virginia guide from Log Cabin Scout."
+title: "Data sources and refresh status for Madison County, VA Real Estate"
+description: "Sources, reuse status, update cadence and refresh status for every dataset on Madison County, VA Real Estate, from public records."
 heading: Data sources and refresh status
 related:
   - { path: sales/, label: Verified sales }
