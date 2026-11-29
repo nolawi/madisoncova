@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { readPublished } from '../lib/data';
+import { totals, usd, fmtDate } from '../lib/filters';
+const sales = readPublished<any>('sales');
+const t = sales ? totals(sales.transactions) : null;
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Madison VA Watch: Madison County, Virginia real estate, market and history" description="Independent guide to Madison County, Virginia: verified home and land sales, market trends for the county and ZIP 22727, parcels, flood zones, Census data and local history.">
+  <h1>Madison County, Virginia: what sold, what's changing, and what makes it distinct</h1>
+  <p class="lede">For buyers, residents and anyone considering a move to Madison County in Virginia's Piedmont, at the edge of Shenandoah National Park. Every figure links to its public source and shows how current it is.</p>
+  <div class="cards">
+    <a class="card" href={`${base}sales/`}><h2>What sold</h2>{t && <p><span class="stat">{t.count}</span> <span class="stat-label">verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}. Median {usd(t.median)}.</span></p>}</a>
+    <a class="card" href={`${base}market/`}><h2>County market</h2><p class="stat-label">Home value trends with explicit periods and definitions.</p></a>
+    <a class="card" href={`${base}zip/22727/`}><h2>ZIP 22727</h2><p class="stat-label">The Madison postal ZIP, which is not the same as the county or the Town of Madison.</p></a>
+    <a class="card" href={`${base}parcels/`}><h2>Parcels and flood zones</h2><p class="stat-label">Look up a parcel ID, its mapped outline and FEMA flood areas.</p></a>
+    <a class="card" href={`${base}history/`}><h2>History and growth</h2><p class="stat-label">Black population history, historic landmarks and housing construction.</p></a>
+  </div>
+  <h2>Geography used on this site</h2>
+  <ul>
+    <li><strong>Madison County</strong>: the county boundary (Census FIPS 51113). County figures cover the whole county.</li>
+    <li><strong>ZIP 22727</strong>: a U.S. Postal Service delivery area. It covers much of the county but not all of it, and it crosses no exact county line.</li>
+    <li><strong>ZCTA 22727</strong>: the Census Bureau's area approximating ZIP 22727, used for Census statistics.</li>
+    <li><strong>Town of Madison</strong>: the small incorporated town and county seat, a separate and much smaller area.</li>
+  </ul>
+</Base>

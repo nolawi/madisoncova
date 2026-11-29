@@ -5,4 +5,4 @@ Start with `STATUS.md` (last verified phase, gaps, merge links). For build or up
 Long spec: `REQUIREMENTS.md`. Source log: `SOURCES.md`. Read those only when a task needs them.
 
 Rules: never commit secrets or raw source payloads; keep adapters (`pipeline/`) independent of the
-site (`src/`); every change to `main` goes through an MR with a green pipeline.
+site (`src/`); every change to `main` goes through a pull request with green CI.

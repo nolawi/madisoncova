@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import Provenance from '../../components/Provenance.astro';
+import SalesMap from '../../components/SalesMap.astro';
+import { readPublished } from '../../lib/data';
+import { parcelLinks } from '../../lib/parcel-links';
+import { apply, DEFAULT_FILTERS, totals, usd, acres, fmtDate, type Transaction } from '../../lib/filters';
+
+const sales = readPublished<{ meta: any; transactions: Transaction[] }>('sales');
+const txs = sales ? apply(sales.transactions, DEFAULT_FILTERS) : [];
+const t = totals(txs);
+const years = [...new Set(txs.map((x) => x.year).filter(Boolean))].sort() as number[];
+const byYear: Record<string, number> = sales?.meta.summary.transactions_by_year ?? {};
+const FLAG_TEXT: Record<string, string> = {
+  missing_instrument: 'No instrument number: grouping uncertain',
+  price_mismatch: 'Parcel rows list different prices',
+  date_mismatch: 'Parcel rows list different dates',
+  invalid_date: 'Date could not be read',
+  instrument_year_differs: 'Recorded in a different year than the sale date',
+  duplicate_parcel: 'Duplicate parcel row removed',
+  acreage_incomplete: 'Some parcels have no acreage',
+  missing_price: 'Price missing',
+};
+const title = 'What sold in Madison County, Virginia? Verified home and land sales';
+const desc = sales
+  ? `Search ${t.count} verified sales in Madison County, Virginia from ${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}: price, date, acreage and parcel ID, from county reassessment records.`
+  : 'Verified home and land sales in Madison County, Virginia from county reassessment records.';
+---
+<Base title={title} description={desc}>
+  <h1>What sold in Madison County, Virginia?</h1>
+  <p class="lede">
+    Historical verified sales that the county reassessor used for the 2025 general reassessment.
+    Each row is one sale. A sale that covered several parcels is counted once, with its parcels listed.
+  </p>
+  <Provenance meta={sales?.meta} sourceIds={['county_verified_sales']} extra={[['Records', `${sales?.meta.rows ?? 0} parcel rows grouped into ${t.count} sales`]]} />
+  {sales && (
+    <>
+      <p class="notice">
+        <strong>Coverage:</strong> {sales.meta.coverage_note} Sales per year in this file:{' '}
+        {Object.entries(byYear).map(([y, n]) => `${y}: ${n}`).join(', ')}.
+        These are recorded sale prices, not assessed values or asking prices. Land-use type is not in this file, so
+        vacant-land filters and land-only price per acre are not offered.
+      </p>
+
+      <form class="filters" id="sales-filters" role="search" aria-label="Filter sales" method="get">
+        <label>Parcel ID contains<input name="parcel" autocomplete="off" placeholder="e.g. 21-75A" /></label>
+        <label>Year<select name="year"><option value="">All years</option>{years.map((y) => <option value={y}>{y}</option>)}</select></label>
+        <label>Min price ($)<input name="minPrice" inputmode="numeric" /></label>
+        <label>Max price ($)<input name="maxPrice" inputmode="numeric" /></label>
+        <label>Min acres<input name="minAcres" inputmode="decimal" /></label>
+        <label>Max acres<input name="maxAcres" inputmode="decimal" /></label>
+        <label>Sort by<select name="order">
+          <option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option>
+          <option value="price-desc">Highest price</option><option value="price-asc">Lowest price</option>
+          <option value="acres-desc">Most acres</option><option value="acres-asc">Fewest acres</option>
+          <option value="parcels-desc">Most parcels</option><option value="parcels-asc">Fewest parcels</option>
+        </select></label>
+        <div class="actions"><button type="submit">Apply</button><button type="reset" class="secondary">Clear</button></div>
+      </form>
+
+      <div class="summary-bar" id="sales-summary" aria-live="polite">
+        <span><strong data-k="count">{t.count}</strong> sales</span>
+        <span><strong data-k="parcels">{t.parcels}</strong> parcels</span>
+        <span>Total <strong data-k="total">{usd(t.total)}</strong></span>
+        <span>Median <strong data-k="median">{usd(t.median)}</strong></span>
+      </div>
+
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sales-caption">
+        <table class="stack" id="sales-table">
+          <caption id="sales-caption">Verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}. Source: Madison County reassessment. Select a column heading to sort.</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-sort="date" aria-sort="descending"><button type="button" class="sort">Sale date</button></th>
+              <th scope="col" class="num" data-sort="price" aria-sort="none"><button type="button" class="sort">Price</button></th>
+              <th scope="col" class="num" data-sort="acres" aria-sort="none"><button type="button" class="sort">Acres</button></th>
+              <th scope="col" class="num" data-sort="parcels" aria-sort="none"><button type="button" class="sort">Parcels</button></th>
+              <th scope="col">Parcel IDs</th>
+              <th scope="col">Instrument</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {txs.map((x) => (
+              <tr data-id={x.id}>
+                <td data-label="Sale date">{fmtDate(x.date)}</td>
+                <td data-label="Price" class="num">{usd(x.price)}</td>
+                <td data-label="Acres" class="num">{acres(x.total_acreage, x.acreage_complete)}</td>
+                <td data-label="Parcels" class="num">{x.parcel_count}</td>
+                <td data-label="Parcel IDs"><ul class="parcel-list">{x.parcels.map((p) => <li><a href={parcelLinks(p.map_id)}>{p.map_id}</a>{x.parcel_count > 1 && p.acreage !== null && <span class="stat-label"> · {p.acreage} ac</span>}</li>)}</ul></td>
+                <td data-label="Instrument">{x.instrument ? `${x.instrument.year} #${x.instrument.number}` : <span class="badge warn">none</span>}</td>
+                <td data-label="Notes">{x.flags.map((f) => <span class={`badge ${f === 'acreage_incomplete' ? '' : 'warn'}`}>{FLAG_TEXT[f] ?? f}</span>)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="empty" id="sales-empty" hidden>No sales match these filters. Try widening the price or acreage range, or clear the filters.</p>
+      </div>
+      <script type="application/json" id="sales-data" set:html={JSON.stringify(sales.transactions)} />
+      <SalesMap />
+      <p class="provenance">Parcel ID links open the parcel lookup on this site, which links to official county records. Sale prices are as listed by the county. Instrument numbers refer to the recording year and instrument number in the Madison County Circuit Court land records.</p>
+    </>
+  )}
+  <script>
+    import { initSalesTable } from '../../scripts/sales-table';
+    initSalesTable();
+  </script>
+</Base>

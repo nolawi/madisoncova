@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import { readPublished, readStatus } from '../../lib/data';
+import { fmtDate } from '../../lib/filters';
+import fs from 'node:fs';
+import yaml from '../../lib/yaml';
+
+const cfg = yaml(fs.readFileSync('pipeline/sources.yaml', 'utf8'));
+const status = readStatus();
+const prov = readPublished<any>('provenance');
+const d = (s?: string) => (s ? fmtDate(s.slice(0, 10)) : '—');
+---
+<Base title="Data sources and refresh status | Madison VA Watch" description="Sources, reuse status, update cadence and refresh status for every dataset on Madison VA Watch, a site about Madison County, Virginia.">
+  <h1>Data sources and refresh status</h1>
+  <p class="lede">Each dataset is fetched by a scheduled script, validated, and published only when it changes. If a source fails, the last valid snapshot stays up and is labeled stale. "Last checked" is when we looked; "data through" is the latest period the data covers.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="src-cap">
+    <table class="stack">
+      <caption id="src-cap">Configured sources</caption>
+      <thead><tr><th scope="col">Source</th><th scope="col">Owner</th><th scope="col">Geography</th><th scope="col">Updates</th><th scope="col">Reuse</th><th scope="col">Last checked</th><th scope="col">Data through</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {Object.entries(cfg.sources).map(([id, s]: [string, any]) => {
+          const st = status[id] ?? {};
+          const state = s.enabled === false ? 'disabled' : st.stale ? 'stale' : st.last_success ? 'ok' : 'not run in this build';
+          return (
+            <tr>
+              <td data-label="Source"><a href={s.landing_page || s.url || s.api}>{s.title}</a></td>
+              <td data-label="Owner">{s.owner}</td>
+              <td data-label="Geography">{s.geography}</td>
+              <td data-label="Updates">{s.cadence}</td>
+              <td data-label="Reuse">{s.reuse_status}</td>
+              <td data-label="Last checked">{d(st.last_checked)}</td>
+              <td data-label="Data through">{st.data_through ? d(st.data_through) : '—'}</td>
+              <td data-label="Status"><span class={`badge ${state === 'stale' ? 'stale' : state === 'ok' ? '' : 'warn'}`}>{state}</span>{s.notes && <div class="stat-label">{s.notes}</div>}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+  <h2>Dataset versions used</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="ver-cap">
+    <table class="stack">
+      <caption id="ver-cap">Each time a published dataset changed</caption>
+      <thead><tr><th scope="col">Dataset</th><th scope="col">Imported</th><th scope="col">Data through</th><th scope="col">Rows</th><th scope="col">Source digest</th></tr></thead>
+      <tbody>
+        {(prov?.versions ?? []).slice().reverse().map((v: any) => (
+          <tr><td data-label="Dataset">{v.dataset}</td><td data-label="Imported">{d(v.imported_at)}</td><td data-label="Data through">{v.data_through ?? '—'}</td><td data-label="Rows">{v.rows}</td><td data-label="Digest"><code>{String(v.source_sha256).slice(0, 12)}</code></td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <h2>Methodology notes</h2>
+  <ul>
+    <li><strong>Sales</strong> are grouped into transactions by county, instrument year and instrument number. A bundled sale's price counts once. Rows without an instrument number stay as separate, uncertain sales.</li>
+    <li><strong>Recorded sales, assessed values and asking prices</strong> are different things and are never mixed in one figure.</li>
+    <li><strong>Maps</strong> use VGIN parcel outlines and FEMA flood layers without a commercial basemap. Map lines are indications, not surveys, buildability or permit determinations.</li>
+  </ul>
+</Base>

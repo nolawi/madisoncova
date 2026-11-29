@@ -1,0 +1,34 @@
+---
+import { readStatus } from '../lib/data';
+import { fmtDate } from '../lib/filters';
+
+interface Props {
+  meta: Record<string, any> | null | undefined;
+  sourceIds: string[];
+  extra?: [string, string][];
+}
+const { meta, sourceIds, extra = [] } = Astro.props;
+const status = readStatus();
+const stale = sourceIds.map((s) => [s, status[s]] as const).filter(([, st]) => st?.stale);
+const checked = sourceIds.map((s) => status[s]?.last_checked).filter(Boolean).sort().at(-1);
+const iso = (s?: string | null) => (s ? fmtDate(s.slice(0, 10)) : 'Unknown');
+---
+{stale.length > 0 && (
+  <p class="notice stale" role="status">
+    Stale data: the last refresh could not update {stale.map(([s]) => s).join(', ')}. Showing the last
+    valid snapshot (last successful check {iso(stale[0]![1]?.last_success)}).
+  </p>
+)}
+{meta ? (
+  <dl class="provenance" aria-label="Data provenance">
+    <dt>Source:</dt><dd>{meta.source_url ? <a href={meta.source_url} rel="noopener">{meta.source_title}</a> : meta.source_title}</dd>
+    {meta.source_date && <><dt>Source date:</dt><dd>{iso(meta.source_date)}</dd></>}
+    {meta.data_from && <><dt>Data from:</dt><dd>{iso(meta.data_from)}</dd></>}
+    {meta.data_through && <><dt>Data through:</dt><dd>{iso(meta.data_through)}</dd></>}
+    <dt>Imported:</dt><dd>{iso(meta.imported_at)}</dd>
+    <dt>Last checked:</dt><dd>{checked ? iso(checked) : 'not recorded in this build'}</dd>
+    {extra.map(([k, v]) => <><dt>{k}:</dt><dd>{v}</dd></>)}
+  </dl>
+) : (
+  <p class="notice">This dataset has not been imported yet. The page will fill in after the next successful refresh.</p>
+)}

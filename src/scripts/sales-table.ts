@@ -1,0 +1,83 @@
+import {
+  apply, parseFilters, serializeFilters, totals, usd,
+  type SalesFilters, type SortKey, type Transaction,
+} from '../lib/filters';
+
+export function initSalesTable(): void {
+  const form = document.getElementById('sales-filters') as HTMLFormElement | null;
+  const table = document.getElementById('sales-table') as HTMLTableElement | null;
+  const dataEl = document.getElementById('sales-data');
+  if (!form || !table || !dataEl) return;
+  const all: Transaction[] = JSON.parse(dataEl.textContent || '[]');
+  const tbody = table.tBodies[0]!;
+  const rows = new Map<string, HTMLTableRowElement>();
+  for (const tr of Array.from(tbody.rows)) rows.set(tr.dataset.id!, tr);
+  const empty = document.getElementById('sales-empty')!;
+  const summary = document.getElementById('sales-summary')!;
+
+  let state: SalesFilters = parseFilters(new URLSearchParams(location.search));
+
+  const fillForm = () => {
+    const set = (n: string, v: unknown) => {
+      const el = form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | null;
+      if (el) el.value = v === null || v === undefined ? '' : String(v);
+    };
+    set('parcel', state.parcel); set('year', state.year); set('minPrice', state.minPrice);
+    set('maxPrice', state.maxPrice); set('minAcres', state.minAcres); set('maxAcres', state.maxAcres);
+    const order = form.elements.namedItem('order') as HTMLSelectElement | null;
+    if (order) {
+      const v = `${state.sort}-${state.dir}`;
+      order.value = Array.from(order.options).some((o) => o.value === v) ? v : 'date-desc';
+    }
+  };
+
+  const render = (push: boolean) => {
+    const shown = apply(all, state);
+    const frag = document.createDocumentFragment();
+    const visible = new Set(shown.map((t) => t.id));
+    for (const t of shown) frag.appendChild(rows.get(t.id)!);
+    for (const [id, tr] of rows) if (!visible.has(id)) frag.appendChild(tr);
+    tbody.appendChild(frag);
+    for (const [id, tr] of rows) tr.hidden = !visible.has(id);
+    empty.hidden = shown.length > 0;
+    const tt = totals(shown);
+    const put = (k: string, v: string) => { const el = summary.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
+    put('count', String(tt.count)); put('parcels', String(tt.parcels));
+    put('total', usd(tt.total)); put('median', usd(tt.median));
+    for (const th of Array.from(table.tHead!.rows[0]!.cells)) {
+      const k = th.dataset.sort;
+      if (!k) continue;
+      th.setAttribute('aria-sort', k === state.sort ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+    }
+    const qs = serializeFilters(state);
+    const url = `${location.pathname}${qs ? `?${qs}` : ''}`;
+    if (push) history.replaceState(null, '', url);
+    document.dispatchEvent(new CustomEvent('sales:filtered', { detail: shown }));
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const p = new URLSearchParams();
+    for (const [k, v] of fd.entries()) if (k !== 'order' && String(v).trim()) p.set(k, String(v));
+    const [sort, dir] = String(fd.get('order') || `${state.sort}-${state.dir}`).split('-');
+    p.set('sort', sort!); p.set('dir', dir!);
+    state = parseFilters(p);
+    render(true);
+  });
+  form.addEventListener('change', () => form.requestSubmit());
+  form.addEventListener('reset', () => {
+    setTimeout(() => { state = { ...parseFilters(new URLSearchParams()) }; render(true); }, 0);
+  });
+  table.tHead!.addEventListener('click', (e) => {
+    const th = (e.target as HTMLElement).closest('th[data-sort]') as HTMLElement | null;
+    if (!th) return;
+    const k = th.dataset.sort as SortKey;
+    state = { ...state, dir: state.sort === k && state.dir === 'desc' ? 'asc' : 'desc', sort: k };
+    fillForm();
+    render(true);
+  });
+
+  fillForm();
+  render(false);
+}

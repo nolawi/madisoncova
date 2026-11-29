@@ -21,7 +21,8 @@ Arguments: `build` (continue the release plan) or `update` (refresh data). A pla
 4. `failed>0`: the last good snapshot is still published and marked stale. Investigate only the
    failed source: fetch a small sample, compare with `expected_schema` in `pipeline/sources.yaml`,
    fix the adapter in `pipeline/adapters/`, add a test in `pipeline/tests/`, run `python3 -m pytest -q`.
-5. Changes: on a branch `refresh/<date>` commit `data/published/`, push, open an MR; merge when CI is green.
+5. Changes: on a branch `refresh/<date>` commit `data/published/`, push, open a PR with `gh pr create`;
+   `gh pr merge --auto --squash` once CI (python-tests, web-checks, build) is green.
 6. A county file with no feed: `python3 -m pipeline.refresh --manual county_verified_sales=path.xlsx`.
 
 ## build
@@ -32,11 +33,12 @@ Arguments: `build` (continue the release plan) or `update` (refresh data). A pla
    `pipeline/tests/` and `tests/`.
 5. Checks: `npm run check && npm test && python3 -m pytest -q && npm run build`.
    Fix recoverable failures; re-run only what failed.
-6. Push, open the MR, enable auto-merge on green pipeline, then verify the merged SHA on `main`.
-7. Update `STATUS.md`: last verified phase, source gaps, MR/pipeline links, merged SHA.
+6. Push, `gh pr create`, `gh pr merge --auto --squash`, then verify the merged SHA on `main`
+   (`gh pr view --json mergeCommit,headRefOid,baseRefName`).
+7. Update `STATUS.md`: last verified phase, source gaps, PR/run links, merged SHA.
 
 ## Limits
 - Public deployment, charges, domains and contacting county staff need the owner's approval.
-- Scheduled refreshes are plain scripts (`.gitlab-ci.yml` job `refresh`); they never call a model.
+- Scheduled refreshes are plain scripts (`.github/workflows/refresh.yml`); they never call a model.
 - An optional headless Claude job must use `--max-turns`, a narrow `--allowedTools` list, and a
-  project-scoped token, and must save progress to `STATUS.md` before its limit.
+  repo-scoped token, and must save progress to `STATUS.md` before its limit.

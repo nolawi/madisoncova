@@ -1,0 +1,3918 @@
+{
+ "meta": {
+  "county_fips": "51113",
+  "coverage_note": "Sales the county reassessor verified for the 2025 general reassessment. This is a screened subset of recorded deeds, not every transfer, and coverage is uneven by month.",
+  "data_from": "2022-01-18",
+  "data_through": "2024-12-27",
+  "dataset": "sales",
+  "geography": "Madison County, Virginia (county boundary)",
+  "imported_at": "2026-11-29T16:27:55Z",
+  "label": "Historical verified reassessment sales",
+  "landing_page": "https://www.madisonco.virginia.gov/575/General-Reassessment",
+  "parser_version": "sales-v2",
+  "rows": 204,
+  "source_date": "2025-02-18",
+  "source_id": "county_verified_sales",
+  "source_sha256": "6f620f70dc8e2d6d60af7d225e68a2afa3e4a50d6e136d4a88fa5eedae6f73cf",
+  "source_title": "2025 Madison County Verified Sale Data",
+  "source_url": "https://www.madisonco.virginia.gov/DocumentCenter/View/51835",
+  "summary": {
+   "date_max": "2024-12-27",
+   "date_min": "2022-01-18",
+   "flag_counts": {
+    "acreage_incomplete": 2
+   },
+   "multi_parcel_transactions": 21,
+   "row_count": 204,
+   "transaction_count": 170,
+   "transactions_by_year": {
+    "2022": 30,
+    "2023": 33,
+    "2024": 107
+   },
+   "uncertain_transactions": 0
+  }
+ },
+ "transactions": [
+  {
+   "acreage_complete": true,
+   "date": "2022-01-18",
+   "flags": [],
+   "id": "51113-2022-84",
+   "instrument": {
+    "number": "84",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.91,
+     "map_id": "57-36A"
+    }
+   ],
+   "price": 430000,
+   "total_acreage": 2.91,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-01-18",
+   "flags": [],
+   "id": "51113-2022-93",
+   "instrument": {
+    "number": "93",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.0,
+     "map_id": "62-9I"
+    }
+   ],
+   "price": 315000,
+   "total_acreage": 5.0,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-01-19",
+   "flags": [],
+   "id": "51113-2022-97",
+   "instrument": {
+    "number": "97",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 4.705,
+     "map_id": "62-1A"
+    }
+   ],
+   "price": 600000,
+   "total_acreage": 4.705,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-02-02",
+   "flags": [],
+   "id": "51113-2022-166",
+   "instrument": {
+    "number": "166",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 3,
+   "parcels": [
+    {
+     "acreage": 3.56,
+     "map_id": "27A-1-24"
+    },
+    {
+     "acreage": 3.55,
+     "map_id": "27A-1-25"
+    },
+    {
+     "acreage": 5.03,
+     "map_id": "27A-1-26"
+    }
+   ],
+   "price": 735000,
+   "total_acreage": 12.14,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-02-02",
+   "flags": [],
+   "id": "51113-2022-325",
+   "instrument": {
+    "number": "325",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 10.0,
+     "map_id": "54-6"
+    }
+   ],
+   "price": 349000,
+   "total_acreage": 10.0,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-02-09",
+   "flags": [],
+   "id": "51113-2022-210",
+   "instrument": {
+    "number": "210",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 14.94,
+     "map_id": "54-6F"
+    }
+   ],
+   "price": 575000,
+   "total_acreage": 14.94,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-02-15",
+   "flags": [],
+   "id": "51113-2022-241",
+   "instrument": {
+    "number": "241",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 13.128,
+     "map_id": "13-35B"
+    }
+   ],
+   "price": 260000,
+   "total_acreage": 13.128,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-03-02",
+   "flags": [],
+   "id": "51113-2022-327",
+   "instrument": {
+    "number": "327",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.263,
+     "map_id": "64-49A"
+    }
+   ],
+   "price": 277000,
+   "total_acreage": 3.263,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-03-03",
+   "flags": [],
+   "id": "51113-2022-331",
+   "instrument": {
+    "number": "331",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 6.676,
+     "map_id": "40C-1-9"
+    }
+   ],
+   "price": 430000,
+   "total_acreage": 6.676,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-03-10",
+   "flags": [],
+   "id": "51113-2022-365",
+   "instrument": {
+    "number": "365",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.307,
+     "map_id": "63-36"
+    }
+   ],
+   "price": 207000,
+   "total_acreage": 1.307,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-03-10",
+   "flags": [],
+   "id": "51113-2022-374",
+   "instrument": {
+    "number": "374",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.855,
+     "map_id": "58-108A"
+    }
+   ],
+   "price": 380000,
+   "total_acreage": 1.855,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-05-04",
+   "flags": [],
+   "id": "51113-2022-657",
+   "instrument": {
+    "number": "657",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.629,
+     "map_id": "63-38B"
+    }
+   ],
+   "price": 275000,
+   "total_acreage": 1.629,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-05-13",
+   "flags": [],
+   "id": "51113-2022-714",
+   "instrument": {
+    "number": "714",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 0.362,
+     "map_id": "30-88"
+    },
+    {
+     "acreage": 0.109,
+     "map_id": "30-89B"
+    }
+   ],
+   "price": 277000,
+   "total_acreage": 0.471,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-05-16",
+   "flags": [],
+   "id": "51113-2022-732",
+   "instrument": {
+    "number": "732",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.511,
+     "map_id": "42-4F"
+    }
+   ],
+   "price": 428890,
+   "total_acreage": 3.511,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-05-19",
+   "flags": [],
+   "id": "51113-2022-767",
+   "instrument": {
+    "number": "767",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.013,
+     "map_id": "40C-1-21"
+    }
+   ],
+   "price": 503000,
+   "total_acreage": 3.013,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-05-20",
+   "flags": [],
+   "id": "51113-2022-776",
+   "instrument": {
+    "number": "776",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 22.149,
+     "map_id": "57-77"
+    }
+   ],
+   "price": 730000,
+   "total_acreage": 22.149,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-05-20",
+   "flags": [],
+   "id": "51113-2022-784",
+   "instrument": {
+    "number": "784",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 90.213,
+     "map_id": "39-60"
+    }
+   ],
+   "price": 1100000,
+   "total_acreage": 90.213,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-05-31",
+   "flags": [],
+   "id": "51113-2022-843",
+   "instrument": {
+    "number": "843",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.226,
+     "map_id": "49-1-22"
+    }
+   ],
+   "price": 439000,
+   "total_acreage": 3.226,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-06-13",
+   "flags": [],
+   "id": "51113-2022-909",
+   "instrument": {
+    "number": "909",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 7,
+   "parcels": [
+    {
+     "acreage": 52.366,
+     "map_id": "21-24"
+    },
+    {
+     "acreage": 36.452,
+     "map_id": "21-75A"
+    },
+    {
+     "acreage": 3.005,
+     "map_id": "21-75B"
+    },
+    {
+     "acreage": 3.005,
+     "map_id": "21-75E"
+    },
+    {
+     "acreage": 3.005,
+     "map_id": "21-75F"
+    },
+    {
+     "acreage": 3.005,
+     "map_id": "21-24A"
+    },
+    {
+     "acreage": 3.005,
+     "map_id": "21-24B"
+    }
+   ],
+   "price": 2396000,
+   "total_acreage": 103.843,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-06-16",
+   "flags": [],
+   "id": "51113-2022-933",
+   "instrument": {
+    "number": "933",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.0,
+     "map_id": "50-99"
+    }
+   ],
+   "price": 625000,
+   "total_acreage": 5.0,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-06-21",
+   "flags": [],
+   "id": "51113-2022-946",
+   "instrument": {
+    "number": "946",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.665,
+     "map_id": "49A-1-3"
+    }
+   ],
+   "price": 275000,
+   "total_acreage": 0.665,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-07-05",
+   "flags": [],
+   "id": "51113-2022-1014",
+   "instrument": {
+    "number": "1014",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.686,
+     "map_id": "39A-19"
+    }
+   ],
+   "price": 275000,
+   "total_acreage": 0.686,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-07-07",
+   "flags": [],
+   "id": "51113-2022-1025",
+   "instrument": {
+    "number": "1025",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 13.16,
+     "map_id": "62-5E"
+    }
+   ],
+   "price": 400000,
+   "total_acreage": 13.16,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-08-01",
+   "flags": [],
+   "id": "51113-2022-1134",
+   "instrument": {
+    "number": "1134",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 2.441,
+     "map_id": "40-13B"
+    },
+    {
+     "acreage": 6.059,
+     "map_id": "40-13C"
+    }
+   ],
+   "price": 650000,
+   "total_acreage": 8.5,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-10-17",
+   "flags": [],
+   "id": "51113-2022-1543",
+   "instrument": {
+    "number": "1543",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.833,
+     "map_id": "20-4E"
+    }
+   ],
+   "price": 101000,
+   "total_acreage": 0.833,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-10-19",
+   "flags": [],
+   "id": "51113-2022-1557",
+   "instrument": {
+    "number": "1557",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.511,
+     "map_id": "7-6"
+    }
+   ],
+   "price": 295000,
+   "total_acreage": 5.511,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-10-31",
+   "flags": [],
+   "id": "51113-2022-1607",
+   "instrument": {
+    "number": "1607",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.485,
+     "map_id": "40-40B"
+    }
+   ],
+   "price": 325000,
+   "total_acreage": 3.485,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-11-03",
+   "flags": [],
+   "id": "51113-2022-1626",
+   "instrument": {
+    "number": "1626",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.0,
+     "map_id": "48-85C"
+    }
+   ],
+   "price": 280526,
+   "total_acreage": 1.0,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": false,
+   "date": "2022-11-10",
+   "flags": [
+    "acreage_incomplete"
+   ],
+   "id": "51113-2022-1668",
+   "instrument": {
+    "number": "1668",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": null,
+     "map_id": "48A-1-49"
+    },
+    {
+     "acreage": null,
+     "map_id": "48A-1-50"
+    }
+   ],
+   "price": 365000,
+   "total_acreage": null,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2022-12-05",
+   "flags": [],
+   "id": "51113-2022-1763",
+   "instrument": {
+    "number": "1763",
+    "year": 2022
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 26.333,
+     "map_id": "15-36G"
+    }
+   ],
+   "price": 760000,
+   "total_acreage": 26.333,
+   "uncertain": false,
+   "year": 2022
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-01-27",
+   "flags": [],
+   "id": "51113-2023-93",
+   "instrument": {
+    "number": "93",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.434,
+     "map_id": "49-20A"
+    }
+   ],
+   "price": 170000,
+   "total_acreage": 0.434,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-01-31",
+   "flags": [],
+   "id": "51113-2023-109",
+   "instrument": {
+    "number": "109",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 2.075,
+     "map_id": "48-22B"
+    },
+    {
+     "acreage": 1.921,
+     "map_id": "48-22C"
+    }
+   ],
+   "price": 328000,
+   "total_acreage": 3.996,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-02-13",
+   "flags": [],
+   "id": "51113-2023-157",
+   "instrument": {
+    "number": "157",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.762,
+     "map_id": "48-13P"
+    }
+   ],
+   "price": 387000,
+   "total_acreage": 1.762,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-02-16",
+   "flags": [],
+   "id": "51113-2023-178",
+   "instrument": {
+    "number": "178",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 16.851,
+     "map_id": "63-2"
+    }
+   ],
+   "price": 595000,
+   "total_acreage": 16.851,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-02-22",
+   "flags": [],
+   "id": "51113-2023-187",
+   "instrument": {
+    "number": "187",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.104,
+     "map_id": "58-5A"
+    }
+   ],
+   "price": 380000,
+   "total_acreage": 5.104,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-03-10",
+   "flags": [],
+   "id": "51113-2023-252",
+   "instrument": {
+    "number": "252",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.905,
+     "map_id": "55-25"
+    }
+   ],
+   "price": 402500,
+   "total_acreage": 3.905,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-04-06",
+   "flags": [],
+   "id": "51113-2023-378",
+   "instrument": {
+    "number": "378",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.329,
+     "map_id": "58A-1-11"
+    }
+   ],
+   "price": 177750,
+   "total_acreage": 0.329,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-04-07",
+   "flags": [],
+   "id": "51113-2023-387",
+   "instrument": {
+    "number": "387",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.867,
+     "map_id": "46-43C"
+    }
+   ],
+   "price": 163450,
+   "total_acreage": 0.867,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-04-17",
+   "flags": [],
+   "id": "51113-2023-428",
+   "instrument": {
+    "number": "428",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 38.301,
+     "map_id": "49-40D"
+    }
+   ],
+   "price": 1450000,
+   "total_acreage": 38.301,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-05-03",
+   "flags": [],
+   "id": "51113-2023-495",
+   "instrument": {
+    "number": "495",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.0,
+     "map_id": "55-9A"
+    }
+   ],
+   "price": 365500,
+   "total_acreage": 3.0,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-05-17",
+   "flags": [],
+   "id": "51113-2023-563",
+   "instrument": {
+    "number": "563",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.0,
+     "map_id": "54-4A"
+    }
+   ],
+   "price": 240000,
+   "total_acreage": 3.0,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-05-26",
+   "flags": [],
+   "id": "51113-2023-614",
+   "instrument": {
+    "number": "614",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 4.1,
+     "map_id": "45A-2-8"
+    }
+   ],
+   "price": 135000,
+   "total_acreage": 4.1,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-06-12",
+   "flags": [],
+   "id": "51113-2023-675",
+   "instrument": {
+    "number": "675",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 4,
+   "parcels": [
+    {
+     "acreage": 6.32,
+     "map_id": "58-63"
+    },
+    {
+     "acreage": 571.097,
+     "map_id": "64-120"
+    },
+    {
+     "acreage": 246.46,
+     "map_id": "64-111"
+    },
+    {
+     "acreage": 15.582,
+     "map_id": "65-4"
+    }
+   ],
+   "price": 5700000,
+   "total_acreage": 839.459,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-06-22",
+   "flags": [],
+   "id": "51113-2023-716",
+   "instrument": {
+    "number": "716",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.187,
+     "map_id": "22-55B"
+    }
+   ],
+   "price": 300000,
+   "total_acreage": 3.187,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-06-29",
+   "flags": [],
+   "id": "51113-2023-743",
+   "instrument": {
+    "number": "743",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.39,
+     "map_id": "58-71B"
+    }
+   ],
+   "price": 389000,
+   "total_acreage": 3.39,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-07-14",
+   "flags": [],
+   "id": "51113-2023-808",
+   "instrument": {
+    "number": "808",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 0.86,
+     "map_id": "35A-1-1-4"
+    },
+    {
+     "acreage": 1.12,
+     "map_id": "35A-1-1-5"
+    }
+   ],
+   "price": 281000,
+   "total_acreage": 1.98,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-07-18",
+   "flags": [],
+   "id": "51113-2023-824",
+   "instrument": {
+    "number": "824",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.203,
+     "map_id": "46-15"
+    }
+   ],
+   "price": 150000,
+   "total_acreage": 2.203,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-07-21",
+   "flags": [],
+   "id": "51113-2023-852",
+   "instrument": {
+    "number": "852",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.0,
+     "map_id": "57-5B"
+    }
+   ],
+   "price": 545000,
+   "total_acreage": 3.0,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-07-23",
+   "flags": [],
+   "id": "51113-2023-887",
+   "instrument": {
+    "number": "887",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 35.052,
+     "map_id": "43-5"
+    }
+   ],
+   "price": 750000,
+   "total_acreage": 35.052,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-07-31",
+   "flags": [],
+   "id": "51113-2023-898",
+   "instrument": {
+    "number": "898",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 3,
+   "parcels": [
+    {
+     "acreage": 20.0,
+     "map_id": "20-2"
+    },
+    {
+     "acreage": 5.993,
+     "map_id": "20-2D"
+    },
+    {
+     "acreage": 6.0,
+     "map_id": "20-2H"
+    }
+   ],
+   "price": 795000,
+   "total_acreage": 31.993,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-08-07",
+   "flags": [],
+   "id": "51113-2023-924",
+   "instrument": {
+    "number": "924",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 15.0,
+     "map_id": "30-5C"
+    }
+   ],
+   "price": 825000,
+   "total_acreage": 15.0,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-08-10",
+   "flags": [],
+   "id": "51113-2023-953",
+   "instrument": {
+    "number": "953",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.0,
+     "map_id": "54-30B"
+    }
+   ],
+   "price": 425000,
+   "total_acreage": 3.0,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-08-11",
+   "flags": [],
+   "id": "51113-2023-958",
+   "instrument": {
+    "number": "958",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.459,
+     "map_id": "39A-90"
+    }
+   ],
+   "price": 269000,
+   "total_acreage": 0.459,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-09-01",
+   "flags": [],
+   "id": "51113-2023-1088",
+   "instrument": {
+    "number": "1088",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.25,
+     "map_id": "63-16A"
+    }
+   ],
+   "price": 250000,
+   "total_acreage": 2.25,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-09-19",
+   "flags": [],
+   "id": "51113-2023-1155",
+   "instrument": {
+    "number": "1155",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.0,
+     "map_id": "32-50H"
+    }
+   ],
+   "price": 455000,
+   "total_acreage": 5.0,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-09-25",
+   "flags": [],
+   "id": "51113-2023-1175",
+   "instrument": {
+    "number": "1175",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 7.399,
+     "map_id": "46-16C"
+    }
+   ],
+   "price": 236000,
+   "total_acreage": 7.399,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-10-02",
+   "flags": [],
+   "id": "51113-2023-1211",
+   "instrument": {
+    "number": "1211",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 10.0,
+     "map_id": "47-1A"
+    }
+   ],
+   "price": 507500,
+   "total_acreage": 10.0,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-10-03",
+   "flags": [],
+   "id": "51113-2023-1216",
+   "instrument": {
+    "number": "1216",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.017,
+     "map_id": "50-76B"
+    }
+   ],
+   "price": 475000,
+   "total_acreage": 3.017,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-11-01",
+   "flags": [],
+   "id": "51113-2023-1354",
+   "instrument": {
+    "number": "1354",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.0,
+     "map_id": "51-45"
+    }
+   ],
+   "price": 295000,
+   "total_acreage": 3.0,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-11-17",
+   "flags": [],
+   "id": "51113-2023-1415",
+   "instrument": {
+    "number": "1415",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.02,
+     "map_id": "58-70E"
+    }
+   ],
+   "price": 375000,
+   "total_acreage": 2.02,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-11-21",
+   "flags": [],
+   "id": "51113-2023-1435",
+   "instrument": {
+    "number": "1435",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.504,
+     "map_id": "58-108"
+    }
+   ],
+   "price": 426500,
+   "total_acreage": 3.504,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-12-04",
+   "flags": [],
+   "id": "51113-2023-1487",
+   "instrument": {
+    "number": "1487",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 298.112,
+     "map_id": "46-99"
+    },
+    {
+     "acreage": 34.498,
+     "map_id": "46-99A"
+    }
+   ],
+   "price": 3200000,
+   "total_acreage": 332.61,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2023-12-28",
+   "flags": [],
+   "id": "51113-2023-1578",
+   "instrument": {
+    "number": "1578",
+    "year": 2023
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.96,
+     "map_id": "62-13A"
+    }
+   ],
+   "price": 500000,
+   "total_acreage": 2.96,
+   "uncertain": false,
+   "year": 2023
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-01-08",
+   "flags": [],
+   "id": "51113-2024-20",
+   "instrument": {
+    "number": "20",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.0,
+     "map_id": "65-10E"
+    }
+   ],
+   "price": 570000,
+   "total_acreage": 5.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-01-23",
+   "flags": [],
+   "id": "51113-2024-80",
+   "instrument": {
+    "number": "80",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.87,
+     "map_id": "36A-2-1-33"
+    }
+   ],
+   "price": 300000,
+   "total_acreage": 0.87,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-01-25",
+   "flags": [],
+   "id": "51113-2024-106",
+   "instrument": {
+    "number": "106",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.48,
+     "map_id": "33-27"
+    }
+   ],
+   "price": 300000,
+   "total_acreage": 1.48,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-02-21",
+   "flags": [],
+   "id": "51113-2024-202",
+   "instrument": {
+    "number": "202",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.0,
+     "map_id": "59-48F"
+    }
+   ],
+   "price": 365000,
+   "total_acreage": 1.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-03-15",
+   "flags": [],
+   "id": "51113-2024-316",
+   "instrument": {
+    "number": "316",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 31.694,
+     "map_id": "52-3C"
+    }
+   ],
+   "price": 1670000,
+   "total_acreage": 31.694,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-03-21",
+   "flags": [],
+   "id": "51113-2024-337",
+   "instrument": {
+    "number": "337",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 36.978,
+     "map_id": "38-4H"
+    }
+   ],
+   "price": 975000,
+   "total_acreage": 36.978,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-03-25",
+   "flags": [],
+   "id": "51113-2024-357",
+   "instrument": {
+    "number": "357",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.038,
+     "map_id": "22-21D"
+    }
+   ],
+   "price": 310000,
+   "total_acreage": 2.038,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-03-27",
+   "flags": [],
+   "id": "51113-2024-385",
+   "instrument": {
+    "number": "385",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 120.2,
+     "map_id": "54-14A"
+    }
+   ],
+   "price": 2150000,
+   "total_acreage": 120.2,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-04-08",
+   "flags": [],
+   "id": "51113-2024-436",
+   "instrument": {
+    "number": "436",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.027,
+     "map_id": "0-59"
+    }
+   ],
+   "price": 385000,
+   "total_acreage": 3.027,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-04-10",
+   "flags": [],
+   "id": "51113-2024-446",
+   "instrument": {
+    "number": "446",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.0,
+     "map_id": "3-99B"
+    }
+   ],
+   "price": 349000,
+   "total_acreage": 1.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-04-17",
+   "flags": [],
+   "id": "51113-2024-240",
+   "instrument": {
+    "number": "240",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 25.035,
+     "map_id": "55-18M"
+    }
+   ],
+   "price": 835000,
+   "total_acreage": 25.035,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-04-18",
+   "flags": [],
+   "id": "51113-2024-507",
+   "instrument": {
+    "number": "507",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.085,
+     "map_id": "62-8B"
+    }
+   ],
+   "price": 430000,
+   "total_acreage": 3.085,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-04-22",
+   "flags": [],
+   "id": "51113-2024-512",
+   "instrument": {
+    "number": "512",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 7.17,
+     "map_id": "4-47A"
+    }
+   ],
+   "price": 825000,
+   "total_acreage": 7.17,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-04-22",
+   "flags": [],
+   "id": "51113-2024-520",
+   "instrument": {
+    "number": "520",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.053,
+     "map_id": "7-5"
+    }
+   ],
+   "price": 530000,
+   "total_acreage": 5.053,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-04-26",
+   "flags": [],
+   "id": "51113-2024-540",
+   "instrument": {
+    "number": "540",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.061,
+     "map_id": "50-26D"
+    }
+   ],
+   "price": 340000,
+   "total_acreage": 3.061,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-05-17",
+   "flags": [],
+   "id": "51113-2024-652",
+   "instrument": {
+    "number": "652",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.53,
+     "map_id": "45A-2-2"
+    }
+   ],
+   "price": 441000,
+   "total_acreage": 3.53,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-06-07",
+   "flags": [],
+   "id": "51113-2024-733",
+   "instrument": {
+    "number": "733",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 28.064,
+     "map_id": "52-25"
+    }
+   ],
+   "price": 999500,
+   "total_acreage": 28.064,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-06-14",
+   "flags": [],
+   "id": "51113-2024-763",
+   "instrument": {
+    "number": "763",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 18.0,
+     "map_id": "28-1B"
+    }
+   ],
+   "price": 469900,
+   "total_acreage": 18.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-06-26",
+   "flags": [],
+   "id": "51113-2024-819",
+   "instrument": {
+    "number": "819",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.838,
+     "map_id": "62-11E"
+    }
+   ],
+   "price": 426400,
+   "total_acreage": 5.838,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-06-28",
+   "flags": [],
+   "id": "51113-2024-840",
+   "instrument": {
+    "number": "840",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.001,
+     "map_id": "37-2A"
+    }
+   ],
+   "price": 725000,
+   "total_acreage": 3.001,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-07-02",
+   "flags": [],
+   "id": "51113-2024-850",
+   "instrument": {
+    "number": "850",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.547,
+     "map_id": "49-5-192"
+    }
+   ],
+   "price": 460000,
+   "total_acreage": 3.547,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-01",
+   "flags": [],
+   "id": "51113-2024-984",
+   "instrument": {
+    "number": "984",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.886,
+     "map_id": "33-53B"
+    }
+   ],
+   "price": 408056,
+   "total_acreage": 3.886,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-01",
+   "flags": [],
+   "id": "51113-2024-990",
+   "instrument": {
+    "number": "990",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.961,
+     "map_id": "46-93D"
+    }
+   ],
+   "price": 400000,
+   "total_acreage": 3.961,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-01",
+   "flags": [],
+   "id": "51113-2024-995",
+   "instrument": {
+    "number": "995",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 232.06,
+     "map_id": "56-5"
+    }
+   ],
+   "price": 1535000,
+   "total_acreage": 232.06,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-02",
+   "flags": [],
+   "id": "51113-2024-1006",
+   "instrument": {
+    "number": "1006",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 77.453,
+     "map_id": "36-13"
+    }
+   ],
+   "price": 340000,
+   "total_acreage": 77.453,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-02",
+   "flags": [],
+   "id": "51113-2024-1010",
+   "instrument": {
+    "number": "1010",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 30.0,
+     "map_id": "50-69"
+    }
+   ],
+   "price": 940000,
+   "total_acreage": 30.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-07",
+   "flags": [],
+   "id": "51113-2024-1020",
+   "instrument": {
+    "number": "1020",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.38,
+     "map_id": "32-103C"
+    }
+   ],
+   "price": 330000,
+   "total_acreage": 1.38,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-07",
+   "flags": [],
+   "id": "51113-2024-1024",
+   "instrument": {
+    "number": "1024",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 4.0,
+     "map_id": "47-35F"
+    }
+   ],
+   "price": 524900,
+   "total_acreage": 4.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-07",
+   "flags": [],
+   "id": "51113-2024-1032",
+   "instrument": {
+    "number": "1032",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 3,
+   "parcels": [
+    {
+     "acreage": 75.093,
+     "map_id": "21-32"
+    },
+    {
+     "acreage": 51.18,
+     "map_id": "21-33"
+    },
+    {
+     "acreage": 7.497,
+     "map_id": "21-72A"
+    }
+   ],
+   "price": 2200000,
+   "total_acreage": 133.77,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-07",
+   "flags": [],
+   "id": "51113-2024-1033",
+   "instrument": {
+    "number": "1033",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 4.0,
+     "map_id": "58-82A"
+    }
+   ],
+   "price": 380000,
+   "total_acreage": 4.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-08",
+   "flags": [],
+   "id": "51113-2024-1035",
+   "instrument": {
+    "number": "1035",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 4.596,
+     "map_id": "40-79I"
+    }
+   ],
+   "price": 825000,
+   "total_acreage": 4.596,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-09",
+   "flags": [],
+   "id": "51113-2024-1043",
+   "instrument": {
+    "number": "1043",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 69.012,
+     "map_id": "41-58"
+    }
+   ],
+   "price": 1445000,
+   "total_acreage": 69.012,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-12",
+   "flags": [],
+   "id": "51113-2024-1048",
+   "instrument": {
+    "number": "1048",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.325,
+     "map_id": "32-95"
+    }
+   ],
+   "price": 199900,
+   "total_acreage": 1.325,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-13",
+   "flags": [],
+   "id": "51113-2024-1056",
+   "instrument": {
+    "number": "1056",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.032,
+     "map_id": "33-53C"
+    }
+   ],
+   "price": 411100,
+   "total_acreage": 3.032,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-13",
+   "flags": [],
+   "id": "51113-2024-1059",
+   "instrument": {
+    "number": "1059",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 6.05,
+     "map_id": "40-105"
+    }
+   ],
+   "price": 410000,
+   "total_acreage": 6.05,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-14",
+   "flags": [],
+   "id": "51113-2024-1067",
+   "instrument": {
+    "number": "1067",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.383,
+     "map_id": "62-11B"
+    }
+   ],
+   "price": 320000,
+   "total_acreage": 5.383,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-16",
+   "flags": [],
+   "id": "51113-2024-1081",
+   "instrument": {
+    "number": "1081",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.856,
+     "map_id": "48-14F"
+    }
+   ],
+   "price": 400000,
+   "total_acreage": 2.856,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-16",
+   "flags": [],
+   "id": "51113-2024-1084",
+   "instrument": {
+    "number": "1084",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.828,
+     "map_id": "30-105"
+    }
+   ],
+   "price": 365000,
+   "total_acreage": 2.828,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-21",
+   "flags": [],
+   "id": "51113-2024-1104",
+   "instrument": {
+    "number": "1104",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 6.128,
+     "map_id": "50-31"
+    }
+   ],
+   "price": 560000,
+   "total_acreage": 6.128,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-26",
+   "flags": [],
+   "id": "51113-2024-1114",
+   "instrument": {
+    "number": "1114",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.333,
+     "map_id": "20-10"
+    }
+   ],
+   "price": 264000,
+   "total_acreage": 0.333,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-27",
+   "flags": [],
+   "id": "51113-2024-1125",
+   "instrument": {
+    "number": "1125",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.852,
+     "map_id": "50-39"
+    }
+   ],
+   "price": 470000,
+   "total_acreage": 2.852,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-30",
+   "flags": [],
+   "id": "51113-2024-1138",
+   "instrument": {
+    "number": "1138",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.76,
+     "map_id": "36A-2-2-60"
+    }
+   ],
+   "price": 60000,
+   "total_acreage": 2.76,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-08-30",
+   "flags": [],
+   "id": "51113-2024-1144",
+   "instrument": {
+    "number": "1144",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.0,
+     "map_id": "62-9P"
+    }
+   ],
+   "price": 750000,
+   "total_acreage": 5.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-03",
+   "flags": [],
+   "id": "51113-2024-1154",
+   "instrument": {
+    "number": "1154",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.0,
+     "map_id": "25-6B"
+    }
+   ],
+   "price": 299900,
+   "total_acreage": 1.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-03",
+   "flags": [],
+   "id": "51113-2024-1156",
+   "instrument": {
+    "number": "1156",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 10.0,
+     "map_id": "42-3A"
+    }
+   ],
+   "price": 600000,
+   "total_acreage": 10.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-06",
+   "flags": [],
+   "id": "51113-2024-1170",
+   "instrument": {
+    "number": "1170",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.39,
+     "map_id": "32-103E"
+    }
+   ],
+   "price": 345000,
+   "total_acreage": 2.39,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-06",
+   "flags": [],
+   "id": "51113-2024-1177",
+   "instrument": {
+    "number": "1177",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.0,
+     "map_id": "14-9F"
+    }
+   ],
+   "price": 81000,
+   "total_acreage": 3.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-09",
+   "flags": [],
+   "id": "51113-2024-1183",
+   "instrument": {
+    "number": "1183",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.72,
+     "map_id": "59-54L"
+    }
+   ],
+   "price": 430000,
+   "total_acreage": 3.72,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-11",
+   "flags": [],
+   "id": "51113-2024-1198",
+   "instrument": {
+    "number": "1198",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.0,
+     "map_id": "63-18"
+    }
+   ],
+   "price": 396000,
+   "total_acreage": 5.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-12",
+   "flags": [],
+   "id": "51113-2024-1204",
+   "instrument": {
+    "number": "1204",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.89,
+     "map_id": "65-28B"
+    }
+   ],
+   "price": 315000,
+   "total_acreage": 1.89,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-12",
+   "flags": [],
+   "id": "51113-2024-1208",
+   "instrument": {
+    "number": "1208",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 9.119,
+     "map_id": "56-3A"
+    }
+   ],
+   "price": 900000,
+   "total_acreage": 9.119,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-13",
+   "flags": [],
+   "id": "51113-2024-1211",
+   "instrument": {
+    "number": "1211",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 9.457,
+     "map_id": "50-27D"
+    }
+   ],
+   "price": 610000,
+   "total_acreage": 9.457,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-17",
+   "flags": [],
+   "id": "51113-2024-1230",
+   "instrument": {
+    "number": "1230",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 4.912,
+     "map_id": "57-23"
+    }
+   ],
+   "price": 185000,
+   "total_acreage": 4.912,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-20",
+   "flags": [],
+   "id": "51113-2024-1249",
+   "instrument": {
+    "number": "1249",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.0,
+     "map_id": "63-74"
+    }
+   ],
+   "price": 259900,
+   "total_acreage": 1.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-23",
+   "flags": [],
+   "id": "51113-2024-1257",
+   "instrument": {
+    "number": "1257",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.01,
+     "map_id": "1-26C"
+    }
+   ],
+   "price": 315000,
+   "total_acreage": 1.01,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-25",
+   "flags": [],
+   "id": "51113-2024-1276",
+   "instrument": {
+    "number": "1276",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 17.297,
+     "map_id": "2-20F"
+    },
+    {
+     "acreage": 6.0,
+     "map_id": "42-20B"
+    }
+   ],
+   "price": 1200000,
+   "total_acreage": 23.297,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-26",
+   "flags": [],
+   "id": "51113-2024-1277",
+   "instrument": {
+    "number": "1277",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 6.207,
+     "map_id": "50-31A"
+    }
+   ],
+   "price": 446500,
+   "total_acreage": 6.207,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-30",
+   "flags": [],
+   "id": "51113-2024-1293",
+   "instrument": {
+    "number": "1293",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 7.81,
+     "map_id": "46-94K"
+    },
+    {
+     "acreage": 0.11,
+     "map_id": "46-95D"
+    }
+   ],
+   "price": 473000,
+   "total_acreage": 7.92,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-30",
+   "flags": [],
+   "id": "51113-2024-1300",
+   "instrument": {
+    "number": "1300",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.0,
+     "map_id": "42-12A"
+    }
+   ],
+   "price": 459900,
+   "total_acreage": 3.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-09-30",
+   "flags": [],
+   "id": "51113-2024-1303",
+   "instrument": {
+    "number": "1303",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.185,
+     "map_id": "45-14I"
+    }
+   ],
+   "price": 550000,
+   "total_acreage": 5.185,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-03",
+   "flags": [],
+   "id": "51113-2024-1316",
+   "instrument": {
+    "number": "1316",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 9.287,
+     "map_id": "50-64L"
+    }
+   ],
+   "price": 790000,
+   "total_acreage": 9.287,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-03",
+   "flags": [],
+   "id": "51113-2024-1318",
+   "instrument": {
+    "number": "1318",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 47.733,
+     "map_id": "22-19C"
+    },
+    {
+     "acreage": 56.222,
+     "map_id": "22-19D"
+    }
+   ],
+   "price": 1050000,
+   "total_acreage": 103.955,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-03",
+   "flags": [],
+   "id": "51113-2024-1320",
+   "instrument": {
+    "number": "1320",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 49.579,
+     "map_id": "15-50C"
+    }
+   ],
+   "price": 350000,
+   "total_acreage": 49.579,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-04",
+   "flags": [],
+   "id": "51113-2024-1326",
+   "instrument": {
+    "number": "1326",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 1.674,
+     "map_id": "21A-1-D-3"
+    },
+    {
+     "acreage": 1.16,
+     "map_id": "21A-1-D-2"
+    }
+   ],
+   "price": 625000,
+   "total_acreage": 2.834,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-04",
+   "flags": [],
+   "id": "51113-2024-1332",
+   "instrument": {
+    "number": "1332",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 0.274,
+     "map_id": "25-18"
+    },
+    {
+     "acreage": 8.848,
+     "map_id": "25-18E"
+    }
+   ],
+   "price": 365000,
+   "total_acreage": 9.122,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-07",
+   "flags": [],
+   "id": "51113-2024-1347",
+   "instrument": {
+    "number": "1347",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.843,
+     "map_id": "40-37A"
+    }
+   ],
+   "price": 155000,
+   "total_acreage": 0.843,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-07",
+   "flags": [],
+   "id": "51113-2024-1351",
+   "instrument": {
+    "number": "1351",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 3,
+   "parcels": [
+    {
+     "acreage": 1.141,
+     "map_id": "39A-83"
+    },
+    {
+     "acreage": 0.958,
+     "map_id": "39A-84"
+    },
+    {
+     "acreage": 0.055,
+     "map_id": "9A-85A"
+    }
+   ],
+   "price": 525000,
+   "total_acreage": 2.154,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-15",
+   "flags": [],
+   "id": "51113-2024-1374",
+   "instrument": {
+    "number": "1374",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.0,
+     "map_id": "8-61Q"
+    }
+   ],
+   "price": 575000,
+   "total_acreage": 1.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-16",
+   "flags": [],
+   "id": "51113-2024-1389",
+   "instrument": {
+    "number": "1389",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.62,
+     "map_id": "33-44B"
+    }
+   ],
+   "price": 643000,
+   "total_acreage": 5.62,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-18",
+   "flags": [],
+   "id": "51113-2024-1402",
+   "instrument": {
+    "number": "1402",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.4,
+     "map_id": "35A-1-3-23"
+    }
+   ],
+   "price": 324000,
+   "total_acreage": 3.4,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-18",
+   "flags": [],
+   "id": "51113-2024-1408",
+   "instrument": {
+    "number": "1408",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.94,
+     "map_id": "35-1-11"
+    }
+   ],
+   "price": 199900,
+   "total_acreage": 3.94,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-22",
+   "flags": [],
+   "id": "51113-2024-1419",
+   "instrument": {
+    "number": "1419",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.275,
+     "map_id": "24-43"
+    }
+   ],
+   "price": 480000,
+   "total_acreage": 2.275,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-23",
+   "flags": [],
+   "id": "51113-2024-1424",
+   "instrument": {
+    "number": "1424",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 11.936,
+     "map_id": "37-8C"
+    }
+   ],
+   "price": 682000,
+   "total_acreage": 11.936,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-24",
+   "flags": [],
+   "id": "51113-2024-1429",
+   "instrument": {
+    "number": "1429",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.169,
+     "map_id": "32-100"
+    }
+   ],
+   "price": 396000,
+   "total_acreage": 3.169,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-25",
+   "flags": [],
+   "id": "51113-2024-1434",
+   "instrument": {
+    "number": "1434",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.519,
+     "map_id": "40-50P"
+    }
+   ],
+   "price": 469900,
+   "total_acreage": 1.519,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-25",
+   "flags": [],
+   "id": "51113-2024-1436",
+   "instrument": {
+    "number": "1436",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.235,
+     "map_id": "33-53D"
+    }
+   ],
+   "price": 425597,
+   "total_acreage": 3.235,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-28",
+   "flags": [],
+   "id": "51113-2024-1441",
+   "instrument": {
+    "number": "1441",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 3,
+   "parcels": [
+    {
+     "acreage": 40.5,
+     "map_id": "40-43"
+    },
+    {
+     "acreage": 71.482,
+     "map_id": "40-44"
+    },
+    {
+     "acreage": 74.494,
+     "map_id": "40-45"
+    }
+   ],
+   "price": 1295000,
+   "total_acreage": 186.476,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-29",
+   "flags": [],
+   "id": "51113-2024-1454",
+   "instrument": {
+    "number": "1454",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 5.33,
+     "map_id": "52-23"
+    }
+   ],
+   "price": 385000,
+   "total_acreage": 5.33,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-30",
+   "flags": [],
+   "id": "51113-2024-1456",
+   "instrument": {
+    "number": "1456",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.066,
+     "map_id": "40B-1-21"
+    }
+   ],
+   "price": 305000,
+   "total_acreage": 1.066,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-10-30",
+   "flags": [],
+   "id": "51113-2024-1460",
+   "instrument": {
+    "number": "1460",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 13.343,
+     "map_id": "41-18N"
+    }
+   ],
+   "price": 259000,
+   "total_acreage": 13.343,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-01",
+   "flags": [],
+   "id": "51113-2024-1469",
+   "instrument": {
+    "number": "1469",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.506,
+     "map_id": "58-108C"
+    }
+   ],
+   "price": 452000,
+   "total_acreage": 3.506,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-01",
+   "flags": [],
+   "id": "51113-2024-1471",
+   "instrument": {
+    "number": "1471",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.005,
+     "map_id": "58-116B"
+    }
+   ],
+   "price": 340000,
+   "total_acreage": 3.005,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-06",
+   "flags": [],
+   "id": "51113-2024-1490",
+   "instrument": {
+    "number": "1490",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 6.291,
+     "map_id": "50-60"
+    }
+   ],
+   "price": 267500,
+   "total_acreage": 6.291,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-07",
+   "flags": [],
+   "id": "51113-2024-1497",
+   "instrument": {
+    "number": "1497",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.534,
+     "map_id": "32-109A"
+    }
+   ],
+   "price": 55000,
+   "total_acreage": 2.534,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-08",
+   "flags": [],
+   "id": "51113-2024-1501",
+   "instrument": {
+    "number": "1501",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 207.21,
+     "map_id": "45-16"
+    }
+   ],
+   "price": 1700000,
+   "total_acreage": 207.21,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-12",
+   "flags": [],
+   "id": "51113-2024-1505",
+   "instrument": {
+    "number": "1505",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.0,
+     "map_id": "22-19E"
+    }
+   ],
+   "price": 83000,
+   "total_acreage": 3.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-13",
+   "flags": [],
+   "id": "51113-2024-1514",
+   "instrument": {
+    "number": "1514",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.018,
+     "map_id": "55-4A"
+    }
+   ],
+   "price": 235000,
+   "total_acreage": 1.018,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-14",
+   "flags": [],
+   "id": "51113-2024-1524",
+   "instrument": {
+    "number": "1524",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.0,
+     "map_id": "43-6D"
+    }
+   ],
+   "price": 530000,
+   "total_acreage": 3.0,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-15",
+   "flags": [],
+   "id": "51113-2024-1529",
+   "instrument": {
+    "number": "1529",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.54,
+     "map_id": "39-69A"
+    }
+   ],
+   "price": 312000,
+   "total_acreage": 1.54,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-18",
+   "flags": [],
+   "id": "51113-2024-1539",
+   "instrument": {
+    "number": "1539",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 2.121,
+     "map_id": "48-7"
+    }
+   ],
+   "price": 475000,
+   "total_acreage": 2.121,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-21",
+   "flags": [],
+   "id": "51113-2024-1553",
+   "instrument": {
+    "number": "1553",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.61,
+     "map_id": "40C-1-16"
+    }
+   ],
+   "price": 469990,
+   "total_acreage": 3.61,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-11-25",
+   "flags": [],
+   "id": "51113-2024-1564",
+   "instrument": {
+    "number": "1564",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.294,
+     "map_id": "46-8B"
+    }
+   ],
+   "price": 135000,
+   "total_acreage": 0.294,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-04",
+   "flags": [],
+   "id": "51113-2024-1678",
+   "instrument": {
+    "number": "1678",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 113.62,
+     "map_id": "13-32"
+    }
+   ],
+   "price": 725000,
+   "total_acreage": 113.62,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-12",
+   "flags": [],
+   "id": "51113-2024-1626",
+   "instrument": {
+    "number": "1626",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.637,
+     "map_id": "64-64A"
+    }
+   ],
+   "price": 348500,
+   "total_acreage": 1.637,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-12",
+   "flags": [],
+   "id": "51113-2024-1631",
+   "instrument": {
+    "number": "1631",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.664,
+     "map_id": "49-2-35"
+    }
+   ],
+   "price": 540000,
+   "total_acreage": 3.664,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-13",
+   "flags": [],
+   "id": "51113-2024-1636",
+   "instrument": {
+    "number": "1636",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 10.415,
+     "map_id": "40-90B"
+    }
+   ],
+   "price": 750000,
+   "total_acreage": 10.415,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-16",
+   "flags": [],
+   "id": "51113-2024-1643",
+   "instrument": {
+    "number": "1643",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 19.185,
+     "map_id": "36-7A"
+    }
+   ],
+   "price": 800000,
+   "total_acreage": 19.185,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": false,
+   "date": "2024-12-17",
+   "flags": [
+    "acreage_incomplete"
+   ],
+   "id": "51113-2024-1646",
+   "instrument": {
+    "number": "1646",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 3,
+   "parcels": [
+    {
+     "acreage": 0.34,
+     "map_id": "32A-24A"
+    },
+    {
+     "acreage": 0.34,
+     "map_id": "32A-24B"
+    },
+    {
+     "acreage": null,
+     "map_id": "32A-24C"
+    }
+   ],
+   "price": 294500,
+   "total_acreage": 0.68,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-18",
+   "flags": [],
+   "id": "51113-2024-1653",
+   "instrument": {
+    "number": "1653",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 7.038,
+     "map_id": "54-42D"
+    }
+   ],
+   "price": 160000,
+   "total_acreage": 7.038,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-19",
+   "flags": [],
+   "id": "51113-2024-1668",
+   "instrument": {
+    "number": "1668",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 13.847,
+     "map_id": "58-21"
+    },
+    {
+     "acreage": 4.5,
+     "map_id": "58-21A"
+    }
+   ],
+   "price": 215000,
+   "total_acreage": 18.347,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-20",
+   "flags": [],
+   "id": "51113-2024-1674",
+   "instrument": {
+    "number": "1674",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 2,
+   "parcels": [
+    {
+     "acreage": 28.993,
+     "map_id": "49-40B"
+    },
+    {
+     "acreage": 29.499,
+     "map_id": "49-40C"
+    }
+   ],
+   "price": 895000,
+   "total_acreage": 58.492,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-20",
+   "flags": [],
+   "id": "51113-2024-1676",
+   "instrument": {
+    "number": "1676",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.1,
+     "map_id": "51-21J"
+    }
+   ],
+   "price": 475000,
+   "total_acreage": 3.1,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-23",
+   "flags": [],
+   "id": "51113-2024-1684",
+   "instrument": {
+    "number": "1684",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 3.638,
+     "map_id": "42-10H"
+    }
+   ],
+   "price": 349000,
+   "total_acreage": 3.638,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-27",
+   "flags": [],
+   "id": "51113-2024-1688",
+   "instrument": {
+    "number": "1688",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 0.617,
+     "map_id": "39A-92"
+    }
+   ],
+   "price": 235000,
+   "total_acreage": 0.617,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-27",
+   "flags": [],
+   "id": "51113-2024-1690",
+   "instrument": {
+    "number": "1690",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 1.542,
+     "map_id": "48-60A"
+    }
+   ],
+   "price": 350000,
+   "total_acreage": 1.542,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-27",
+   "flags": [],
+   "id": "51113-2024-1697",
+   "instrument": {
+    "number": "1697",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 100.931,
+     "map_id": "51-26E"
+    }
+   ],
+   "price": 1300000,
+   "total_acreage": 100.931,
+   "uncertain": false,
+   "year": 2024
+  },
+  {
+   "acreage_complete": true,
+   "date": "2024-12-27",
+   "flags": [],
+   "id": "51113-2024-1698",
+   "instrument": {
+    "number": "1698",
+    "year": 2024
+   },
+   "land_use": "unknown",
+   "parcel_count": 1,
+   "parcels": [
+    {
+     "acreage": 50.611,
+     "map_id": "46-23D"
+    }
+   ],
+   "price": 1025000,
+   "total_acreage": 50.611,
+   "uncertain": false,
+   "year": 2024
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "madison-va-watch",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "check": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "refresh": "python3 -m pipeline.refresh",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.6",
+    "astro": "7.4.13",
+    "maplibre-gl": "5.20.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "playwright": "1.63.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

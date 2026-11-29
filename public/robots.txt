@@ -1,0 +1,3 @@
+# Private preview: do not index. Replace at public launch (see docs/DEPLOY.md).
+User-agent: *
+Disallow: /

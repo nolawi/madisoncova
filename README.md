@@ -2,7 +2,7 @@
 
 Search-friendly information site about **Madison County, Virginia** (FIPS 51113): verified sales,
 market trends for the county and ZIP 22727, parcels and flood zones, Census data and local history.
-Static Astro site + Python data adapters + GitLab CI. Private preview only until the owner approves
+Static Astro site + Python data adapters + GitHub Actions (private repository). Private preview only until the owner approves
 a public deployment.
 
 ## Setup (new clone)
@@ -36,6 +36,7 @@ last good snapshot is still published (marked stale on the site).
 - `data/manual/`: hand-curated, sourced facts (landmarks, history notes)
 - `.cache/`: raw source copies, run state and reports (never committed)
 - `src/`: Astro pages and components
+- `.github/workflows/`: CI and the scheduled data refresh
 - `docs/OPERATIONS.md`: CI, schedules, preview and owner one-time settings
 
 ## Returning later in Claude Code

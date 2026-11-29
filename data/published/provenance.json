@@ -1,0 +1,64 @@
+{
+ "versions": [
+  {
+   "data_through": "2024-12-27",
+   "dataset": "sales",
+   "imported_at": "2026-11-29T16:23:56Z",
+   "rows": 204,
+   "source_sha256": "6f620f70dc8e2d6d60af7d225e68a2afa3e4a50d6e136d4a88fa5eedae6f73cf",
+   "sources": [
+    "county_verified_sales"
+   ]
+  },
+  {
+   "data_through": "2026-05-08",
+   "dataset": "parcels",
+   "imported_at": "2026-11-29T16:27:43Z",
+   "rows": 9767,
+   "source_sha256": "c92ecfacca48b1b5a0721eae55924079c399f7e9ae42bd0206981e8a50ded6ba",
+   "sources": [
+    "vgin_parcels"
+   ]
+  },
+  {
+   "data_through": "9999-09-09",
+   "dataset": "flood",
+   "imported_at": "2026-11-29T16:27:47Z",
+   "rows": 108,
+   "source_sha256": "9c38ed1941df57a1ebd0e2fcb105d6133f5b8298176f35b41cd0694634548bd3",
+   "sources": [
+    "fema_nfhl"
+   ]
+  },
+  {
+   "data_through": "2024-12-27",
+   "dataset": "sales",
+   "imported_at": "2026-11-29T16:27:55Z",
+   "rows": 204,
+   "source_sha256": "6f620f70dc8e2d6d60af7d225e68a2afa3e4a50d6e136d4a88fa5eedae6f73cf",
+   "sources": [
+    "county_verified_sales"
+   ]
+  },
+  {
+   "data_through": "2020-09-18",
+   "dataset": "flood",
+   "imported_at": "2026-11-29T16:27:55Z",
+   "rows": 108,
+   "source_sha256": "9c38ed1941df57a1ebd0e2fcb105d6133f5b8298176f35b41cd0694634548bd3",
+   "sources": [
+    "fema_nfhl"
+   ]
+  },
+  {
+   "data_through": "2026-05-08",
+   "dataset": "parcels",
+   "imported_at": "2026-11-29T16:28:02Z",
+   "rows": 9767,
+   "source_sha256": "f75c9f47cf65a413e29ee5d819a7c8d77e80f3463702aa55f11ffc06aa4af556",
+   "sources": [
+    "vgin_parcels"
+   ]
+  }
+ ]
+}

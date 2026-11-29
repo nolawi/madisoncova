@@ -1,0 +1,57 @@
+---
+import { isIndexable } from '../lib/data';
+import '../styles/site.css';
+
+interface Props { title: string; description: string; }
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const base = import.meta.env.BASE_URL;
+const nav = [
+  ['sales/', 'What sold'],
+  ['market/', 'Market'],
+  ['zip/22727/', 'ZIP 22727'],
+  ['parcels/', 'Parcels'],
+  ['history/', 'History'],
+  ['about/data/', 'Data & sources'],
+];
+const here = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!isIndexable && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href={base}>Madison VA Watch</a>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map(([href, label]) => {
+            const full = `${base}${href}`;
+            return <li><a href={full} aria-current={here.startsWith(full) ? 'page' : undefined}>{label}</a></li>;
+          })}
+        </ul>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>Madison VA Watch is an independent information site about Madison County, Virginia (FIPS 51113). It is not affiliated with Madison County government. Figures come from the public sources named on each page. Nothing here is an appraisal, survey, legal or permit determination.</p>
+      <p><a href={`${base}about/data/`}>Data sources, refresh status and methodology</a></p>
+    </footer>
+  </body>
+</html>

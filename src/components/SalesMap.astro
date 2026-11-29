@@ -1,0 +1,39 @@
+---
+import { readPublished } from '../lib/data';
+import { subset, MAP_MIN_JOIN_RATE } from '../lib/geo';
+import type { Transaction } from '../lib/filters';
+
+const sales = readPublished<{ transactions: Transaction[] }>('sales');
+const parcels = readPublished<{ meta: any }>('parcels');
+const join = parcels?.meta.sales_join;
+const ok = !!(sales && join && join.rate >= MAP_MIN_JOIN_RATE);
+let geo = null;
+if (ok) {
+  const owner = new Map<string, string>();
+  for (const t of sales!.transactions) for (const p of t.parcels) owner.set(p.map_id, t.id);
+  geo = subset(new Set(owner.keys()));
+  for (const f of geo.features) f.properties.tx = owner.get(f.properties.id);
+}
+const unmatched: string[] = parcels?.meta.sales_unmatched ?? [];
+---
+<section aria-labelledby="sales-map-h">
+  <h2 id="sales-map-h">Map of sold parcels</h2>
+  {ok ? (
+    <>
+      <p>
+        {join.matched} of {join.parcels} sold parcels matched a Virginia parcel boundary ({Math.round(join.rate * 100)}%).
+        The map follows the table filters. The table above is the full text alternative to this map.
+        {unmatched.length > 0 && <> Parcels without a boundary match stay in the table: {unmatched.join(', ')}.</>}
+      </p>
+      <div id="sales-map" class="map" role="img" aria-label="Map of Madison County parcels in the filtered sales list"></div>
+      <script type="application/json" id="sales-geo" set:html={JSON.stringify(geo)} />
+      <p class="provenance">{parcels!.meta.attribution} No basemap tiles are used.</p>
+    </>
+  ) : (
+    <p class="notice">The map is hidden because too few sale parcels matched a parcel boundary to draw it reliably. Every sale remains in the table.</p>
+  )}
+</section>
+<script>
+  import { initSalesMap } from '../scripts/sales-map';
+  initSalesMap();
+</script>

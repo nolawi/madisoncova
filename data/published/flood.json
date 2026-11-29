@@ -1,0 +1,21 @@
+{
+ "meta": {
+  "attribution": "Flood hazard areas: FEMA National Flood Hazard Layer. Map indication only; check the effective FIRM and a survey for determinations.",
+  "county_fips": "51113",
+  "data_through": "2020-09-18",
+  "dataset": "flood",
+  "imported_at": "2026-11-29T16:27:55Z",
+  "panel_count": 28,
+  "parser_version": "flood-v2",
+  "rows": 108,
+  "source_date": "2020-09-18",
+  "source_id": "fema_nfhl",
+  "source_sha256": "9c38ed1941df57a1ebd0e2fcb105d6133f5b8298176f35b41cd0694634548bd3",
+  "source_title": "FEMA National Flood Hazard Layer, Flood Hazard Zones",
+  "source_url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28",
+  "zones": [
+   "A",
+   "AE"
+  ]
+ }
+}

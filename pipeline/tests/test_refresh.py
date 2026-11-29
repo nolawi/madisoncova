@@ -1,0 +1,83 @@
+"""Refresh behavior: idempotence, last-good retention on failure, stale status."""
+import importlib
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from pipeline import common as c
+
+ROOT = Path(__file__).resolve().parents[2]
+REAL = sorted((c.RAW / "county_verified_sales").glob("*.pdf")) if (c.RAW / "county_verified_sales").exists() else []
+
+
+@pytest.fixture
+def sandbox(tmp_path, monkeypatch):
+    """Point published/cache dirs at a temp copy so tests never touch the repo snapshot."""
+    pub = tmp_path / "published"
+    pub.mkdir()
+    cache = tmp_path / "cache"
+    monkeypatch.setattr(c, "PUBLISHED", pub)
+    monkeypatch.setattr(c, "CACHE", cache)
+    monkeypatch.setattr(c, "RAW", cache / "raw")
+    monkeypatch.setattr(c, "STATE", cache / "state")
+    monkeypatch.setattr(c, "REPORTS", cache / "reports")
+    from pipeline.adapters import registry
+    monkeypatch.setattr(registry, "PROVENANCE", pub / "provenance.json")
+    monkeypatch.setenv("MVW_NOW", "2026-01-01T00:00:00Z")
+    return tmp_path
+
+
+def _seed_pdf(sandbox):
+    d = c.RAW / "county_verified_sales"
+    d.mkdir(parents=True)
+    shutil.copy(REAL[-1], d / "seed.pdf")
+
+
+@pytest.mark.skipif(not REAL, reason="county PDF not cached")
+def test_second_identical_run_changes_nothing(sandbox, monkeypatch):
+    from pipeline import refresh
+    _seed_pdf(sandbox)
+    assert refresh.run(["--only", "county_verified_sales", "--offline"]) == 0
+    first = {p.name: p.read_bytes() for p in c.PUBLISHED.iterdir()}
+    monkeypatch.setenv("MVW_NOW", "2026-02-01T00:00:00Z")
+    assert refresh.run(["--only", "county_verified_sales", "--offline"]) == 0
+    second = {p.name: p.read_bytes() for p in c.PUBLISHED.iterdir()}
+    assert first == second
+    report = json.loads((c.REPORTS / "last-run.json").read_text())
+    assert report["sources"]["county_verified_sales"]["status"] == "unchanged"
+    assert report["changed"] == []
+
+
+@pytest.mark.skipif(not REAL, reason="county PDF not cached")
+def test_failure_keeps_last_good_and_marks_stale(sandbox, monkeypatch):
+    from pipeline import refresh
+    _seed_pdf(sandbox)
+    assert refresh.run(["--only", "county_verified_sales", "--offline"]) == 0
+    good = (c.PUBLISHED / "sales.json").read_bytes()
+
+    def boom(*a, **k):
+        raise c.FetchError("simulated outage")
+    monkeypatch.setattr(c, "fetch", boom)
+    monkeypatch.setenv("MVW_NOW", "2026-03-01T00:00:00Z")
+    assert refresh.run(["--only", "county_verified_sales"]) == 2
+    assert (c.PUBLISHED / "sales.json").read_bytes() == good
+    status = json.loads((c.STATE / "status.json").read_text())["county_verified_sales"]
+    assert status["stale"] is True
+    assert status["last_checked"] == "2026-03-01T00:00:00Z"
+    assert status["last_success"] == "2026-01-01T00:00:00Z"
+
+
+def test_bad_payload_rejected_without_publishing(sandbox, monkeypatch):
+    from pipeline import refresh
+    monkeypatch.setattr(c, "fetch", lambda *a, **k: b"<html>moved</html>")
+    assert refresh.run(["--only", "county_verified_sales"]) == 2
+    assert not (c.PUBLISHED / "sales.json").exists()
+
+
+def test_overlapping_runs_blocked(sandbox):
+    with c.run_lock():
+        with pytest.raises(RuntimeError):
+            with c.run_lock():
+                pass

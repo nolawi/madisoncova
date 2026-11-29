@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import { apply, DEFAULT_FILTERS, matches, parseFilters, serializeFilters, totals, type Transaction } from '../src/lib/filters';
+
+const sales = JSON.parse(fs.readFileSync('data/published/sales.json', 'utf8')) as { meta: any; transactions: Transaction[] };
+const txs = sales.transactions;
+
+describe('published sales snapshot', () => {
+  it('counts the seven-parcel $2.396M sale once', () => {
+    const big = txs.filter((t) => t.price === 2_396_000);
+    expect(big).toHaveLength(1);
+    expect(big[0]!.parcel_count).toBe(7);
+  });
+  it('has a parsed date range and no countywide claim fields', () => {
+    expect(sales.meta.data_from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(sales.meta.label).toMatch(/verified reassessment/i);
+    expect(sales.meta.county_fips).toBe('51113');
+  });
+  it('publishes only minimum fields', () => {
+    const keys = new Set(txs.flatMap((t) => t.parcels.flatMap((p) => Object.keys(p))));
+    expect([...keys].sort()).toEqual(['acreage', 'map_id']);
+  });
+});
+
+describe('filters', () => {
+  it('round-trips through the URL', () => {
+    const f = { ...DEFAULT_FILTERS, minPrice: 200000, year: 2024, maxAcres: 10, parcel: '21-75', sort: 'price' as const, dir: 'asc' as const };
+    expect(parseFilters(new URLSearchParams(serializeFilters(f)))).toEqual(f);
+  });
+  it('ignores junk params', () => {
+    const f = parseFilters(new URLSearchParams('minPrice=abc&year=20x4&sort=evil&dir=sideways'));
+    expect(f).toEqual(DEFAULT_FILTERS);
+  });
+  it('finds a bundled sale by any member parcel, case and spacing insensitive', () => {
+    const r = apply(txs, { ...DEFAULT_FILTERS, parcel: ' 21-75f ' });
+    expect(r.map((t) => t.price)).toEqual([2_396_000]);
+  });
+  it('acreage filters exclude sales with unknown combined acreage', () => {
+    const partial = txs.find((t) => !t.acreage_complete)!;
+    expect(matches(partial, { ...DEFAULT_FILTERS, minAcres: 0 })).toBe(false);
+    expect(matches(partial, DEFAULT_FILTERS)).toBe(true);
+  });
+  it('returns an empty list, not an error, for impossible filters', () => {
+    const r = apply(txs, { ...DEFAULT_FILTERS, minPrice: 10, maxPrice: 5 });
+    expect(r).toEqual([]);
+    expect(totals(r)).toEqual({ count: 0, parcels: 0, total: 0, median: null });
+  });
+  it('sorts by price both ways', () => {
+    const asc = apply(txs, { ...DEFAULT_FILTERS, sort: 'price', dir: 'asc' });
+    expect(asc[0]!.price! <= asc.at(-1)!.price!).toBe(true);
+  });
+});

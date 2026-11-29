@@ -3,6 +3,10 @@
 Source: the owner's Claude Code handoff (2026-11-29). This file is the long-form spec; `STATUS.md` is the short resume point.
 
 ## Authority and limits
+> 2026-11-29: the owner switched hosting to a **private GitHub repository**. Read "GitLab" below as the
+> equivalent GitHub feature: MR → pull request, pipeline → Actions workflow, protected branch → branch
+> protection/ruleset, project access token → GITHUB_TOKEN or fine-grained token, Pages preview → CI artifact.
+
 - One private GitLab.com project in the owner's personal namespace, display name **Madison VA Watch**, slug `madison-va-watch` (fallback `madison-va-real-estate-watch` if the slug belongs to something else). Pass explicit private visibility; verify namespace, URL and privacy before pushing.
 - Allowed without asking: implement, CI, merge checks, scheduled data refresh, private preview, merging tested MRs in that project.
 - Needs separate owner approval: public deployment, any charge, domain purchase, contacting county staff.

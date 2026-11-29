@@ -1,0 +1,100 @@
+// Browser smoke test against a built site: `npm run build && npm run smoke`.
+// Desktop + mobile, keyboard filters, URL persistence, empty state, map, source links.
+import { chromium, devices } from 'playwright';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+
+const PORT = 4329;
+const BASE = `http://127.0.0.1:${PORT}`;
+const shots = process.env.SMOKE_SHOTS || '';
+const server = spawn('npx', ['astro', 'preview', '--host', '127.0.0.1', '--port', String(PORT)], { stdio: 'ignore' });
+const fail = (m) => { console.error('FAIL', m); server.kill(); process.exit(1); };
+const ok = (m) => console.log('ok  ', m);
+
+async function waitUp() {
+  for (let i = 0; i < 60; i++) {
+    try { if ((await fetch(BASE + '/')).ok) return; } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  fail('preview server did not start');
+}
+
+try {
+  await waitUp();
+  const browser = await chromium.launch();
+  const errors = [];
+  for (const [label, opts] of [['desktop', { viewport: { width: 1280, height: 900 } }], ['mobile', devices['Pixel 7']]]) {
+    const ctx = await browser.newContext(opts);
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
+    await page.goto(`${BASE}/sales/`);
+    const h1 = await page.textContent('h1');
+    if (!/Madison County, Virginia/.test(h1)) fail('sales h1');
+    const total = await page.locator('#sales-table tbody tr:not([hidden])').count();
+    if (total < 100) fail(`${label}: only ${total} rows`);
+    ok(`${label}: ${total} sales rendered`);
+
+    // Keyboard: focus parcel field via Tab order, type, submit with Enter.
+    await page.locator('input[name=parcel]').focus();
+    await page.keyboard.type('21-75F');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => location.search.includes('parcel=21-75F'));
+    const rows = page.locator('#sales-table tbody tr:not([hidden])');
+    if ((await rows.count()) !== 1) fail(`${label}: parcel search should give 1 row`);
+    const txt = await rows.first().textContent();
+    if (!txt.includes('$2,396,000') || !txt.includes('21-24B')) fail('seven-parcel sale row');
+    ok(`${label}: parcel search finds the 7-parcel $2,396,000 sale as one row`);
+
+    // URL persistence: reload keeps filter.
+    await page.reload();
+    if ((await page.inputValue('input[name=parcel]')) !== '21-75F') fail('filter not restored from URL');
+    if ((await rows.count()) !== 1) fail('filtered rows after reload');
+    ok(`${label}: filters persist in the URL`);
+
+    // Empty state.
+    await page.goto(`${BASE}/sales/?minPrice=999999999`);
+    if (!(await page.isVisible('#sales-empty'))) fail('empty state hidden');
+    if ((await page.textContent('[data-k=count]')) !== '0') fail('count not zero');
+    ok(`${label}: empty result shows message and zero totals`);
+
+    // Sorting via keyboard on a header button.
+    await page.goto(`${BASE}/sales/`);
+    await page.locator('th[data-sort=price] button').focus();
+    await page.keyboard.press('Enter');
+    if ((await page.getAttribute('th[data-sort=price]', 'aria-sort')) !== 'descending') fail('sort aria');
+    ok(`${label}: header sort is keyboard operable with aria-sort`);
+
+    // Source link + provenance present.
+    const src = await page.getAttribute('.provenance a', 'href');
+    if (!src?.includes('madisonco.virginia.gov')) fail('source link');
+    ok(`${label}: county source link present`);
+
+    if (label === 'desktop') {
+      await page.waitForSelector('#sales-map canvas', { timeout: 15000 });
+      ok('desktop: map canvas rendered');
+    }
+    if (shots) await page.screenshot({ path: `${shots}/sales-${label}.png`, fullPage: false });
+
+    // Horizontal overflow check on mobile.
+    if (label === 'mobile') {
+      const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      if (over) fail('mobile horizontal page scroll');
+      ok('mobile: no horizontal page scroll');
+    }
+    for (const path of (process.env.SMOKE_PAGES || '/,/about/data/').split(',')) {
+      const r = await page.goto(BASE + path);
+      if (!r || r.status() !== 200) fail(`${path} status ${r?.status()}`);
+      if (label === 'mobile' && await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`${path} mobile overflow`);
+      if (shots) await page.screenshot({ path: `${shots}/${label}${path.replaceAll('/', '_') || '_home'}.png` });
+    }
+    ok(`${label}: ${(process.env.SMOKE_PAGES || '/,/about/data/').split(',').length} other pages load`);
+    await ctx.close();
+  }
+  if (errors.length) fail(`page errors: ${errors.join(' | ')}`);
+  await browser.close();
+  console.log('smoke: all passed');
+} catch (e) {
+  fail(e.stack || e);
+} finally {
+  server.kill();
+}

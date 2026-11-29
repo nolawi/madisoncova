@@ -1,0 +1,138 @@
+# Machine-readable source configuration for Madison VA Watch.
+# Every adapter reads its entry here; the renderer never fetches sources directly.
+# reuse_status: verified | public-record | attribution-required | unverified | blocked
+# cadence: how often the publisher updates; poll_every: how often the scheduled refresh checks it.
+
+county:
+  name: Madison County, Virginia
+  fips: "51113"
+  state_fips: "51"
+  county_fips: "113"
+  zips: ["22727"]          # extend here; coverage checks run per ZIP
+  town: Town of Madison
+
+sources:
+  county_verified_sales:
+    title: 2025 Madison County Verified Sale Data
+    owner: Madison County Commissioner of the Revenue / reassessment contractor
+    url: https://www.madisonco.virginia.gov/DocumentCenter/View/51835
+    landing_page: https://www.madisonco.virginia.gov/575/General-Reassessment
+    format: pdf
+    expected_schema: ["MRECNO", "MAP-#", "PRICE", "MONTH", "DAY", "YEAR", "INST. YR.", "INST. #", "ACREAGE", "TOTAL PRIOR VAL", "PROPOSED TOTAL", "MULTI SALE PROPOSED TTL"]
+    published_fields: [map_id, price, date, inst_year, inst_no, acreage]
+    cadence: one-time (reassessment cycle, roughly every 4-6 years)
+    poll_every: weekly
+    reuse_status: public-record
+    geography: county
+    dataset: sales
+    min_rows: 150
+    manual_import: data/manual/county_sales.xlsx   # preferred if the county supplies the XLSX
+    notes: >-
+      Historical verified sales used for the 2025 general reassessment. Not every recorded deed;
+      the reassessor screened sales for arm's-length validity. No recurring feed verified.
+
+  vgin_parcels:
+    title: Virginia Parcels (VGIN)
+    owner: Virginia Geographic Information Network, VDEM
+    url: https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Parcels/FeatureServer/0
+    format: arcgis-featureserver
+    expected_schema: [FIPS, LOCALITY, PARCELID, PTM_ID, LASTUPDATE]
+    cadence: quarterly
+    poll_every: weekly
+    reuse_status: attribution-required
+    geography: county
+    dataset: parcels
+    min_rows: 9000
+
+  fema_nfhl:
+    title: FEMA National Flood Hazard Layer, Flood Hazard Zones
+    owner: Federal Emergency Management Agency
+    url: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28
+    format: arcgis-mapserver
+    cadence: irregular (map revisions)
+    poll_every: monthly
+    reuse_status: public-domain
+    geography: county
+    dataset: flood
+
+  zillow_zhvi_county:
+    title: Zillow Home Value Index (ZHVI), all homes, smoothed, seasonally adjusted, county
+    owner: Zillow Research
+    url: https://files.zillowstatic.com/research/public_csvs/zhvi/County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv
+    definitions: https://www.zillow.com/research/data/
+    format: csv
+    cadence: monthly
+    poll_every: weekly
+    reuse_status: attribution-required
+    geography: county
+    dataset: market
+    match: {StateCodeFIPS: "51", MunicipalCodeFIPS: "113"}
+
+  zillow_zhvi_zip:
+    title: Zillow Home Value Index (ZHVI), all homes, smoothed, seasonally adjusted, ZIP code
+    owner: Zillow Research
+    url: https://files.zillowstatic.com/research/public_csvs/zhvi/Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv
+    definitions: https://www.zillow.com/research/data/
+    format: csv
+    cadence: monthly
+    poll_every: weekly
+    reuse_status: attribution-required
+    geography: zip
+    dataset: market
+
+  redfin_market_tracker:
+    title: Redfin Data Center market tracker (county and ZIP)
+    owner: Redfin
+    url: https://redfin-public-data.s3.us-west-2.amazonaws.com/redfin_market_tracker/county_market_tracker.tsv000.gz
+    cadence: monthly
+    poll_every: monthly
+    reuse_status: blocked
+    geography: county
+    dataset: market
+    notes: Download URL returned HTTP 403 on 2026-11-29. Kept as a candidate; adapter disabled.
+    enabled: false
+
+  acs5:
+    title: American Community Survey 5-year estimates (table-based summary file)
+    owner: U.S. Census Bureau
+    url: https://www2.census.gov/programs-surveys/acs/summary_file/{year}/table-based-SF/data/5YRData/acsdt5y{year}-{table}.dat
+    api: https://api.census.gov/data/{year}/acs/acs5   # used when CENSUS_API_KEY is set
+    years: [2023, 2018, 2013]
+    tables: [b01003, b25001, b25002, b25003, b25077, b02001, b25034]
+    cadence: annual (December)
+    poll_every: monthly
+    reuse_status: public-domain
+    geography: county+zcta
+    dataset: census
+
+  decennial:
+    title: Decennial Census (2000, 2010, 2020) race counts
+    owner: U.S. Census Bureau
+    api: https://api.census.gov/data/{year}/dec/{dataset}
+    cadence: every 10 years
+    poll_every: quarterly
+    reuse_status: public-domain
+    geography: county+zcta
+    dataset: history
+    requires: CENSUS_API_KEY   # api.census.gov now redirects keyless requests to missing_key.html
+
+  census_bps:
+    title: Census Building Permits Survey, county annual
+    owner: U.S. Census Bureau
+    url: https://www2.census.gov/econ/bps/County/co{year}a.txt
+    cadence: monthly / annual
+    poll_every: monthly
+    reuse_status: public-domain
+    geography: county
+    dataset: permits
+
+  dhr_registers:
+    title: Virginia Landmarks Register / National Register listings, Madison County
+    owner: Virginia Department of Historic Resources
+    url: https://www.dhr.virginia.gov/historic-registers/
+    format: html (curated manually into data/manual/landmarks.yaml)
+    cadence: quarterly board meetings
+    poll_every: manual
+    reuse_status: public-record (text facts; images not reused)
+    geography: county
+    dataset: landmarks
