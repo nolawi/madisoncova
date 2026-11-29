@@ -1,0 +1,23 @@
+# Sources shortlist and verification log
+
+Machine-readable configuration lives in `pipeline/sources.yaml`. This file records what was verified, when, and what is still open. "Viewable" and "republishable" are different questions.
+
+| Feature | Source | Verified 2026-11-29 | Open questions |
+|---|---|---|---|
+| Recorded sales | [County reassessment page](https://www.madisonco.virginia.gov/575/General-Reassessment), [2025 Verified Sale Data PDF](https://www.madisonco.virginia.gov/DocumentCenter/View/51835) | PDF downloads (6 pages, 204 parcel rows, 170 transactions, 2022-01-18 to 2024-12-27). PDF metadata title shows it was printed from an XLSX ("...for GIS Sale Layer"). Instrument year+number present on every row. 22-909 = $2,396,000 across 7 parcels. | Underlying XLSX not posted. No recurring feed. Coverage is a screened subset, sparse before Aug 2024. |
+| Parcels | [VGIN Virginia Parcels FeatureServer](https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Parcels/FeatureServer/0) | 9,767 Madison parcels (FIPS 51113), LASTUPDATE 2026-05-08. PTM_ID decodes to county map IDs; 197 of 204 sale parcels join (96.6%). | Attribution "VGIN"; cartographic use only. No address field in this layer. |
+| Flood | [FEMA NFHL layer 28](https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28) | DFIRM 51113C, 108 special flood hazard polygons, latest panel effective 2020-09-18. | Public domain. Map indication only. |
+| Zoning | [County WebGIS](https://www.webgis.net/va/Madison/) | Viewer exists (third-party hosted). | No verified reusable zoning feed or terms. Not displayed; links only. |
+| Market | [Zillow Research](https://www.zillow.com/research/data/) ZHVI CSVs | County and ZIP files download (13.6 MB / 125 MB), updated 2026-11-16. | Zillow terms require attribution; ZHVI is a modeled value index, not sales. |
+| Market | [Redfin Data Center](https://www.redfin.com/news/data-center/) | S3 tracker URLs return HTTP 403. | Disabled until a working download URL and terms are confirmed. |
+| Census | ACS 5-year table-based summary files on www2.census.gov | Per-table files download without a key (~18 MB each). | api.census.gov now requires a key (keyless requests redirect to missing_key). |
+| Census | Decennial API | Requires `CENSUS_API_KEY` (free). | Needed for 2000/2010/2020 race enumerations. |
+| Permits | [Census Building Permits Survey](https://www2.census.gov/econ/bps/County/) | Annual county files reachable. | County coverage is imputed for some years; label it. |
+| Historic sites | [Virginia DHR registers](https://www.dhr.virginia.gov/historic-registers/) | Site reachable. | Curated manually; text facts only, no images reused. |
+| Black history | Madison County African American Historical Association | Not yet contacted; outreach needs owner approval. | Stories must be sourced and permissioned. |
+| Listings | LandWatch Madison County, Bright MLS display policy, ATTOM | Links only. | Embedding listings or photos needs a feed with display rights and pricing review. |
+
+## Reuse candidates (chosen)
+- **Astro** 7 static site (MIT). **MapLibre GL JS** 5 (BSD-3) with no commercial basemap. **yaml** (ISC).
+- **pdfplumber** (MIT) for the county PDF; **openpyxl** (MIT) for a future county XLSX; **PyYAML** (MIT).
+- **Vitest** (MIT), **pytest** (MIT), **Playwright** (Apache-2.0) for smoke tests. TanStack Table not needed at ~200 rows.

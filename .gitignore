@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp
+.env
