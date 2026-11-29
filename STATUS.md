@@ -21,8 +21,10 @@ DNS: `CNAME madisoncova → nolawi.github.io` at GoDaddy (added 2026-11-29). The
 The site is a side project of Log Cabin Scout (https://logcabinscout.com/), served at
 https://madisoncova.logcabinscout.com/. Shipped: title suffix and Log Cabin Scout branding, social card
 (`public/og/default.png`), JSON-LD (WebSite, Organization, WebPage, BreadcrumbList, Dataset, landmarks), visible
-breadcrumbs and related links, `scripts/check-seo.mjs` and `tests/a11y.mjs` in CI. Search Console: submit the
-subdomain sitemap under the existing logcabinscout.com domain property (issue #13). Plan: docs/SEO_AND_LOGCABINSCOUT_PLAN.md.
+breadcrumbs and related links, `scripts/check-seo.mjs` and `tests/a11y.mjs` in CI. Search Console (#35, done
+2026-11-29): the logcabinscout.com domain property (DNS TXT) covers the subdomain, so no meta tag is needed.
+Submitted `sitemap-index.xml` and `sitemap-0.xml` (36 pages discovered); the homepage is indexed and a
+re-crawl was requested. Check Indexing > Pages there for coverage. Plan: docs/SEO_AND_LOGCABINSCOUT_PLAN.md.
 Note for the Log Cabin Scout project: docs/LOGCABINSCOUT_HANDOFF.md. Backlog: GitHub issues (labels seo, migration, data).
 
 ## PRs, runs, merged SHAs
