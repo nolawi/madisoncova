@@ -16,6 +16,11 @@ build and Playwright smoke (desktop + mobile) pass.
 ## Public site
 https://nolawi.github.io/madisoncova/ (branch gh-pages of this repo, written by deploy.yml; see docs/OPERATIONS.md)
 
+## Next: SEO and move under Log Cabin Scout
+The site is now a side project of Log Cabin Scout (https://logcabinscout.com/). Planned host:
+https://madisoncova.logcabinscout.com/ (not live; DNS is an owner step). Plan: docs/SEO_AND_LOGCABINSCOUT_PLAN.md.
+Note for the Log Cabin Scout project: docs/LOGCABINSCOUT_HANDOFF.md. Backlog: GitHub issues (labels seo, migration, data).
+
 ## PRs, runs, merged SHAs
 R1–R3 were reviewed and merged in the retired private repo (PRs #1–#3, CI green); in this repo they are
 commits 0480f16 (R1), dbd31c4 (R2) and 96df286 (R3). The move to this repo is PR #1 (c66343a).
