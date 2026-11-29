@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { featuredPlaces, growthTracker, latestSale, lastAgenda, FEATURED_PLACES } from '../src/lib/hub';
+import { allPlaces } from '../src/lib/places';
+
+const dev = (id: string, status: string, steps: [string, string][], scope?: 'countywide') => ({
+  id, name: id, type: 'development', access: 'public', location: { precision: 'withheld' }, summary: '', collections: [], sources: [], status: 'verified',
+  development: { status, kind: 'x', last_checked: '2026-11-29', scope, timeline: steps.map(([date, event]) => ({ date, event })) },
+}) as any;
+
+describe('homepage hub', () => {
+  it('puts upcoming steps first, soonest first, then the most recent', () => {
+    const r = growthTracker([
+      dev('a', 'proposed', [['2026-10-01', 'filed']]),
+      dev('b', 'proposed', [['2026-11-01', 'filed'], ['2026-12-10', 'hearing']]),
+      dev('c', 'under-review', [['2026-12-01', 'review']]),
+      dev('d', 'approved', [['2026-11-20', 'approved']]),
+      dev('e', 'denied', [['2026-12-02', 'appeal']]),
+      dev('f', 'adopted', [['2026-12-03', 'x']], 'countywide'),
+    ], '2026-11-29', 4);
+    expect(r.map((x) => [x.place.id, x.upcoming])).toEqual([['c', true], ['b', true], ['d', false], ['a', false]]);
+  });
+  it('finds the latest sale and agenda', () => {
+    expect(latestSale([{ id: '1', date: '2024-01-02' }, { id: '2', date: null }, { id: '3', date: '2024-05-01' }])?.id).toBe('3');
+    expect(lastAgenda({ seen: { a: { date: '2026-11-03' }, b: { date: '2026-12-01' } } })).toBe('2026-12-01');
+    expect(lastAgenda(null)).toBeNull();
+  });
+  it('every featured place exists in places.json', () => {
+    expect(featuredPlaces(allPlaces()).map((p) => p.id)).toEqual(FEATURED_PLACES);
+  });
+});

@@ -106,3 +106,23 @@ dl.facts dt { font-weight: 600; }
 .badge.status-proposed, .badge.status-under-review, .badge.status-on-hold, .badge.status-study { background: var(--warn-bg); color: var(--warn-fg); }
 .badge.status-approved, .badge.status-adopted, .badge.status-open, .badge.status-built, .badge.status-under-construction, .badge.status-in-progress { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--fg); }
 ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
+/* Homepage hub */
+.hub-latest { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: .9rem 1.1rem; margin: 1.5rem 0; }
+.hub-latest h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.hub-latest ul { list-style: none; margin: 0 0 .4rem; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.hub-kicker { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.hub-grid { display: grid; grid-template-columns: 1fr; grid-auto-flow: row dense; gap: 1rem; margin: 1.5rem 0 2rem; }
+.hub-block { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; min-width: 0; }
+.hub-block h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.hub-block p { margin: .3rem 0; }
+.hub-block ul { margin: .3rem 0; padding-left: 1.1rem; }
+@media (min-width: 640px) { .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hub-wide { grid-column: span 2; } }
+.hub-tracker, .hub-places { list-style: none; padding: 0 !important; display: grid; gap: .5rem; }
+.hub-tracker li { display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; border-top: 1px solid var(--line); padding-top: .45rem; }
+.hub-tracker .stat-label { flex-basis: 100%; }
+.hub-places { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.hub-places .stat-label { display: block; }
+.hub-search label { display: block; font-size: .9rem; color: var(--muted); }
+.hub-search span { display: flex; gap: .4rem; flex-wrap: wrap; }
+.hub-search input { font: inherit; padding: .45rem .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); min-height: 44px; flex: 1 1 8rem; min-width: 0; }

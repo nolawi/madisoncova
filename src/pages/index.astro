@@ -2,22 +2,132 @@
 import Base from '../layouts/Base.astro';
 import { readPublished } from '../lib/data';
 import { totals, usd, fmtDate } from '../lib/filters';
-import { READY } from '../lib/routes';
+import { allPlaces, placePath, fmtDay, TYPE_LABEL } from '../lib/places';
+import { STATUS_LABEL } from '../lib/growth';
+import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/compare';
+import { featuredPlaces, growthTracker, latestSale, lastAgenda } from '../lib/hub';
+import { PUBLISHER_URL } from '../lib/seo';
+
+const base = import.meta.env.BASE_URL;
+const origin = new URL(base, Astro.site).toString();
+const today = new Date().toISOString().slice(0, 10);
+
 const sales = readPublished<any>('sales');
 const t = sales ? totals(sales.transactions) : null;
-const base = import.meta.env.BASE_URL;
+const last = sales ? latestSale<any>(sales.transactions) : null;
+
+const market = readPublished<any>('market_county');
+const madison = market?.series?.['51-113']?.trailing ?? null;
+const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
+const valueRank = rows.findIndex((r) => r.k === '51-113') + 1;
+const top10y = !!madison && rows.every((r) => r.k === '51-113' || (r.t.change_10y?.pct ?? -Infinity) < madison.change_10y?.pct);
+const pct = (v?: number) => (typeof v === 'number' ? `${v > 0 ? '+' : ''}${v}%` : '');
+const month = (ym?: string) => (ym ? new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
+
+const places = allPlaces();
+const tracker = growthTracker(places, today);
+const cases = places.filter((p) => p.type === 'development');
+const live = cases.filter((p) => ['proposed', 'under-review'].includes(p.development!.status)).length;
+const featured = featuredPlaces(places);
+const register = places.filter((p) => p.register?.dhr_id).length;
+const agenda = lastAgenda(readPublished<any>('agenda_watch'));
+
+const sections: [string, string][] = [
+  ['sales/', 'What sold'], ['market/', 'Housing market'], ['growth/', 'Growth and new developments'],
+  ['places/', 'Historic places'], ['map/', 'Map'], ['history/', 'History'], ['parcels/', 'Parcels and flood zones'], ['zip/22727/', 'ZIP 22727'],
+];
+const hubList = {
+  '@type': 'ItemList', '@id': origin + '#sections', name: 'Sections of the Madison County, Virginia guide',
+  itemListElement: sections.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
+};
 ---
-<Base title="Madison County, Virginia guide: home sales, market, parcels and history" description="Independent guide to Madison County, Virginia: verified home and land sales, market trends, parcels and flood zones, Census data and local history.">
+<Base title="Madison County, Virginia guide: home sales, market, growth, historic places and map" description="Independent guide to Madison County, Virginia: verified home sales, market trends, new developments, historic places, a county map, parcels and history." schema={[hubList]}>
   <h1>Madison County, Virginia: what sold, what's changing, and what makes it distinct</h1>
   <p class="lede">A Log Cabin Scout guide for buyers, residents and anyone considering a move to Madison County in Virginia's Piedmont, at the edge of Shenandoah National Park. Every figure links to its public source and shows how current it is.</p>
-  <div class="cards">
-    <a class="card" href={`${base}sales/`}><h2>What sold</h2>{t && <p><span class="stat">{t.count}</span> <span class="stat-label">verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}. Median {usd(t.median)}.</span></p>}</a>
-    <a class="card" href={`${base}market/`}><h2>County market</h2><p class="stat-label">Home value trends with explicit periods and definitions.</p></a>
-    <a class="card" href={`${base}zip/22727/`}><h2>ZIP 22727</h2><p class="stat-label">The Madison postal ZIP, which is not the same as the county or the Town of Madison.</p></a>
-    {READY.has('parcels/') && <a class="card" href={`${base}parcels/`}><h2>Parcels and flood zones</h2><p class="stat-label">Look up a parcel ID, its mapped outline and FEMA flood areas.</p></a>}
-    {READY.has('history/') && <a class="card" href={`${base}history/`}><h2>History and growth</h2><p class="stat-label">Black population history, historic landmarks and housing construction.</p></a>}
-    <a class="card" href="https://logcabinscout.com/"><h2>Log cabins for sale</h2><p class="stat-label">Log Cabin Scout, the site behind this guide, tracks log cabins for sale and past listings.</p></a>
+
+  <section class="hub-latest" aria-labelledby="latest-h">
+    <h2 id="latest-h">Latest in Madison County</h2>
+    <ul>
+      {tracker[0] && <li><span class="hub-kicker">{tracker[0].upcoming ? 'Coming up' : 'Latest county record'}</span>
+        <a href={`${base}${placePath(tracker[0].place)}`}>{tracker[0].place.name}</a>: {fmtDay(tracker[0].date)}, {tracker[0].event.replace(/\.$/, '')}.</li>}
+      {last && <li><span class="hub-kicker">Latest recorded sale</span>
+        <a href={`${base}sales/`}>{usd(last.price)}</a> for {last.total_acreage ? `${Math.round(last.total_acreage * 10) / 10} acres` : 'a property'}, recorded {fmtDate(last.date)}.</li>}
+      {madison && <li><span class="hub-kicker">Typical home value</span>
+        <a href={`${base}market/`}>{usd(madison.latest_value)}</a> in {month(madison.latest_month)}, {pct(madison.change_1y?.pct)} over the past year.</li>}
+    </ul>
+    {agenda && <p class="stat-label">County agendas are checked weekly for new land-use items. Latest agenda read: {fmtDay(agenda)}.</p>}
+  </section>
+
+  <div class="hub-grid">
+    <section class="hub-block" aria-labelledby="sold-h">
+      <h2 id="sold-h"><a href={`${base}sales/`}>What sold</a></h2>
+      {t && <p><span class="stat">{t.count}</span> <span class="stat-label">verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}</span></p>}
+      {t && <p>Median price {usd(t.median)}. Filter by price, acreage and year, and see each sale on the map.</p>}
+    </section>
+
+    <section class="hub-block" aria-labelledby="market-h">
+      <h2 id="market-h"><a href={`${base}market/`}>Housing market</a></h2>
+      {madison && <p><span class="stat">{pct(madison.change_10y?.pct)}</span> <span class="stat-label">typical home value over 10 years</span></p>}
+      {rows.length > 1 && valueRank > 0 && <p>Compared with {rows.length - 1} nearby counties: rank {valueRank} of {rows.length} by typical value{top10y ? ', with the biggest 10-year rise among them' : ''}. <a href={`${base}market/#region-h`}>See the comparison</a>.</p>}
+    </section>
+
+    <section class="hub-block" aria-labelledby="map-h">
+      <h2 id="map-h"><a href={`${base}map/`}>Map</a></h2>
+      <p>Historic places, log buildings, landmarks and developments on one county map, with streets, USGS topo or a simple base map.</p>
+    </section>
+
+    <section class="hub-block hub-wide" aria-labelledby="growth-h">
+      <h2 id="growth-h"><a href={`${base}growth/`}>Growth and new developments</a></h2>
+      <p class="stat-label">{cases.length} land-use cases and plans from county records, {live} still being decided.</p>
+      <ul class="hub-tracker">
+        {tracker.map((r) => (
+          <li>
+            <a href={`${base}${placePath(r.place)}`}>{r.place.name}</a>
+            <span class={`badge status-${r.place.development!.status}`}>{STATUS_LABEL[r.place.development!.status]}</span>
+            <span class="stat-label">{r.upcoming ? 'Next' : 'Latest'}: {fmtDay(r.date)}, {r.event.replace(/\.$/, '')}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="hub-block" aria-labelledby="history-h">
+      <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
+      <ul>
+        <li><a href={`${base}history/landmarks/`}>Historic sites and landmarks</a></li>
+        <li><a href={`${base}history/black-population/`}>Black population of the county</a></li>
+        <li><a href={`${base}history/construction/`}>New homes built since 2000</a></li>
+      </ul>
+    </section>
+
+    <section class="hub-block hub-wide" aria-labelledby="places-h">
+      <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
+      <p class="stat-label">{register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
+      <ul class="hub-places">
+        {featured.map((p) => (
+          <li><a href={`${base}${placePath(p)}`}>{p.name}</a> <span class="stat-label">{TYPE_LABEL[p.type]}{p.era && `, ${p.era}`}</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="hub-block" aria-labelledby="parcels-h">
+      <h2 id="parcels-h"><a href={`${base}parcels/`}>Parcels and flood zones</a></h2>
+      <form action={`${base}parcels/`} method="get" class="hub-search">
+        <label for="hub-q">Tax map ID</label>
+        <span><input id="hub-q" name="q" autocomplete="off" placeholder="e.g. 21-75A" required /> <button type="submit">Look up</button></span>
+      </form>
+    </section>
+
+    <section class="hub-block" aria-labelledby="zip-h">
+      <h2 id="zip-h"><a href={`${base}zip/22727/`}>ZIP 22727</a></h2>
+      <p>The Madison postal ZIP, which is not the same as the county or the Town of Madison.</p>
+    </section>
+
+    <section class="hub-block hub-wide" aria-labelledby="lcs-h">
+      <h2 id="lcs-h"><a href={PUBLISHER_URL}>Log cabins for sale</a></h2>
+      <p>Log Cabin Scout, the site behind this guide, tracks log cabins for sale and past listings.</p>
+    </section>
   </div>
+
   <h2>Geography used on this site</h2>
   <ul>
     <li><strong>Madison County</strong>: the county boundary (Census FIPS 51113). County figures cover the whole county.</li>
