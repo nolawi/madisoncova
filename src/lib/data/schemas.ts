@@ -94,4 +94,3 @@ export const DATASETS = {
 export type DatasetName = keyof typeof DATASETS;
 export type Dataset<N extends DatasetName> = z.infer<(typeof DATASETS)[N]>;
 export type Transaction = z.infer<typeof Transaction>;
-export type Parcel = z.infer<typeof Parcel>;
