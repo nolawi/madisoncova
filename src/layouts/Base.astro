@@ -15,6 +15,9 @@ const nav = [
   ['about/data/', 'Data & sources'],
 ];
 const here = Astro.url.pathname;
+// Routes appear in navigation only once their release ships.
+import { READY } from '../lib/routes';
+const shown = nav.filter(([href]) => READY.has(href!));
 ---
 <!doctype html>
 <html lang="en">
@@ -39,7 +42,7 @@ const here = Astro.url.pathname;
       <a class="brand" href={base}>Madison VA Watch</a>
       <nav aria-label="Main">
         <ul>
-          {nav.map(([href, label]) => {
+          {shown.map(([href, label]) => {
             const full = `${base}${href}`;
             return <li><a href={full} aria-current={here.startsWith(full) ? 'page' : undefined}>{label}</a></li>;
           })}

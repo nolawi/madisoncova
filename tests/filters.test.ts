@@ -50,3 +50,27 @@ describe('filters', () => {
     expect(asc[0]!.price! <= asc.at(-1)!.price!).toBe(true);
   });
 });
+
+import { share, reliability } from '../src/lib/census';
+describe('census helpers', () => {
+  it('computes shares with an MOE', () => {
+    const s = share({ e: 5742, m: 595 }, { e: 14044, m: null });
+    expect(s.pct).toBeCloseTo(40.9, 1);
+    expect(s.moe).toBeGreaterThan(0);
+  });
+  it('flags noisy estimates', () => {
+    expect(reliability({ e: 396, m: 171 })).toBe('use caution');
+    expect(reliability({ e: 10, m: 20 })).toBe('unreliable');
+    expect(reliability({ e: 14044, m: null })).toBe('');
+  });
+});
+
+import { fmtDate } from '../src/lib/filters';
+describe('fmtDate', () => {
+  it('handles day, month and year precision', () => {
+    expect(fmtDate('2024-12-27')).toBe('Dec 27, 2024');
+    expect(fmtDate('2026-10')).toBe('October 2026');
+    expect(fmtDate('2025')).toBe('2025');
+    expect(fmtDate(null)).toBe('Unknown');
+  });
+});

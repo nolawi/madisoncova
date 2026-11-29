@@ -127,3 +127,23 @@ def run_lock(name: str = "refresh"):
     finally:
         with contextlib.suppress(FileNotFoundError):
             lock.unlink()
+
+
+def head(url: str, *, timeout: float = 30) -> dict[str, str] | None:
+    """HEAD request -> {etag,last_modified,length}; None if missing (404). Cheap change check."""
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                h = resp.headers
+                return {"etag": h.get("ETag", ""), "last_modified": h.get("Last-Modified", ""),
+                        "length": h.get("Content-Length", "")}
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return None
+            if exc.code in (401, 403):
+                raise FetchError(f"{url}: HTTP {exc.code}")
+        except (urllib.error.URLError, TimeoutError, OSError):
+            pass
+        time.sleep(2 ** attempt)
+    raise FetchError(f"HEAD failed for {url}")

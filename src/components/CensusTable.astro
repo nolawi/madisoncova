@@ -1,0 +1,25 @@
+---
+import { ROWS, fmtN, fmtUSD, moe, reliability, type Geo } from '../lib/census';
+interface Props { geos: { key: string; label: string; data: Geo }[]; meta: any }
+const { geos, meta } = Astro.props;
+---
+<div class="table-wrap" tabindex="0" role="region" aria-labelledby="acs-cap">
+  <table class="stack">
+    <caption id="acs-cap">ACS 5-year estimates, {meta.period} (vintage {meta.vintage}). Estimates ± 90% margin of error. Survey estimates, not counts.</caption>
+    <thead><tr><th scope="col">Measure</th>{geos.map((g) => <th scope="col" class="num">{g.label}</th>)}</tr></thead>
+    <tbody>
+      {ROWS.map(([v, label, usd]) => (
+        <tr>
+          <th scope="row">{label}</th>
+          {geos.map((g) => {
+            const c = g.data[v];
+            const r = reliability(c);
+            const val = v === 'B25035_001' ? String(c?.e ?? '—') : usd ? fmtUSD(c?.e) : fmtN(c?.e);
+            return <td class="num" data-label={g.label}>{val}<div class="stat-label">{moe(c, usd)}{r && r !== 'ok' && <> <span class="badge warn">{r}</span></>}</div></td>;
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<p class="provenance">Source: U.S. Census Bureau, <a href={meta.source_url}>{meta.source_title}</a>, table-based summary file. "Use caution" means the margin of error is large relative to the estimate (coefficient of variation over 15%); "unreliable" means over 40%.</p>

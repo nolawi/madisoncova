@@ -138,5 +138,10 @@ export const acres = (n: number | null, complete = true): string =>
 export function fmtDate(iso: string | null): string {
   if (!iso) return 'Unknown';
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y!, m! - 1, d!)).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  if (!y) return 'Unknown';
+  if (!m) return String(y);
+  const opts: Intl.DateTimeFormatOptions = d
+    ? { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }
+    : { year: 'numeric', month: 'long', timeZone: 'UTC' };
+  return new Date(Date.UTC(y, m - 1, d || 1)).toLocaleDateString('en-US', opts);
 }

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { readPublished } from '../lib/data';
 import { totals, usd, fmtDate } from '../lib/filters';
+import { READY } from '../lib/routes';
 const sales = readPublished<any>('sales');
 const t = sales ? totals(sales.transactions) : null;
 const base = import.meta.env.BASE_URL;
@@ -13,8 +14,8 @@ const base = import.meta.env.BASE_URL;
     <a class="card" href={`${base}sales/`}><h2>What sold</h2>{t && <p><span class="stat">{t.count}</span> <span class="stat-label">verified sales, {fmtDate(sales.meta.data_from)} to {fmtDate(sales.meta.data_through)}. Median {usd(t.median)}.</span></p>}</a>
     <a class="card" href={`${base}market/`}><h2>County market</h2><p class="stat-label">Home value trends with explicit periods and definitions.</p></a>
     <a class="card" href={`${base}zip/22727/`}><h2>ZIP 22727</h2><p class="stat-label">The Madison postal ZIP, which is not the same as the county or the Town of Madison.</p></a>
-    <a class="card" href={`${base}parcels/`}><h2>Parcels and flood zones</h2><p class="stat-label">Look up a parcel ID, its mapped outline and FEMA flood areas.</p></a>
-    <a class="card" href={`${base}history/`}><h2>History and growth</h2><p class="stat-label">Black population history, historic landmarks and housing construction.</p></a>
+    {READY.has('parcels/') && <a class="card" href={`${base}parcels/`}><h2>Parcels and flood zones</h2><p class="stat-label">Look up a parcel ID, its mapped outline and FEMA flood areas.</p></a>}
+    {READY.has('history/') && <a class="card" href={`${base}history/`}><h2>History and growth</h2><p class="stat-label">Black population history, historic landmarks and housing construction.</p></a>}
   </div>
   <h2>Geography used on this site</h2>
   <ul>

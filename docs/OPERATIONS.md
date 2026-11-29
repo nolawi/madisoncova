@@ -34,9 +34,18 @@ Cloud), so Pages is **not** used. The private preview is:
 5. Actions minutes: private repos use the account's included minutes (2,000/month on Free). A weekly refresh plus
    CI on PRs uses well under that; no purchase needed.
 
-## Public launch (needs owner approval)
-Choose a host, set `PUBLIC_SITE_URL` and `PUBLIC_INDEXABLE=1` at build time, replace `public/robots.txt`, and
-confirm attribution: Zillow (ZHVI), VGIN parcels, FEMA NFHL, Census. No map tiles are used.
+## Public site (approved by the owner 2026-11-29)
+https://nolawi.github.io/madisoncova/ is served by GitHub Pages from the **public** repo `nolawi/madisoncova`,
+branch `gh-pages`, which holds only built HTML/JSON. Source, raw files and workflows stay private here.
+- `.github/workflows/deploy.yml` builds main with `PUBLIC_SITE_URL=https://nolawi.github.io`,
+  `PUBLIC_BASE_PATH=/madisoncova/`, `PUBLIC_INDEXABLE=1` and force-pushes `dist/` to `gh-pages`.
+- Needs secret `PAGES_DEPLOY_TOKEN` (fine-grained token, repository access: only `nolawi/madisoncova`,
+  permission Contents: read and write). Without it the job warns and skips; a manual deploy is
+  `PUBLIC_SITE_URL=https://nolawi.github.io PUBLIC_BASE_PATH=/madisoncova/ PUBLIC_INDEXABLE=1 npm run build`
+  then push `dist/` (with `.nojekyll`) to `gh-pages` of `nolawi/madisoncova`.
+- Owner one-time: in `nolawi/madisoncova` Settings → Pages → Source "Deploy from a branch" → `gh-pages` / root.
+- Published fields: sale date, price, parcel map IDs, acreage, instrument year/number (county public record);
+  aggregated ZHVI, ACS, BPS, FEMA and VGIN geometry with attribution on each page. No raw files, no owner names.
 
 ## Claude runs (separate entry point)
 Routine refreshes never call a model. For broken feeds or new features run Claude Code in a checkout with

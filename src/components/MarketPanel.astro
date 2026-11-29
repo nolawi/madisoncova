@@ -1,0 +1,32 @@
+---
+import LineChart from './LineChart.astro';
+import Provenance from './Provenance.astro';
+import { usd } from '../lib/filters';
+
+interface Props { series: any; meta: any; sourceId: string; place: string; id: string }
+const { series, meta, sourceId, place, id } = Astro.props;
+const tr = series?.trailing ?? {};
+const MIN_POINTS = 24;
+const thin = !series?.available || (series.points?.length ?? 0) < MIN_POINTS;
+const periods: [string, string][] = [['change_1y', '1 year'], ['change_3y', '3 years'], ['change_5y', '5 years'], ['change_10y', '10 years']];
+const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<section aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`}>Typical home value in {place}</h2>
+  {thin ? (
+    <p class="notice"><span class="badge warn">Coverage: not available</span> The provider does not publish a reliable home value series for {place}{series?.reason ? ` (${series.reason})` : ''}. Nothing is estimated here in its place.</p>
+  ) : (
+    <>
+      <div class="cards">
+        <div class="card"><div class="stat-label">Zillow Home Value Index, {monthName(tr.latest_month)}</div><div class="stat">{usd(tr.latest_value)}</div></div>
+        {periods.filter(([k]) => tr[k]).map(([k, label]) => (
+          <div class="card"><div class="stat-label">Change over {label} ({monthName(tr[k].from)} to {monthName(tr.latest_month)})</div>
+            <div class="stat">{tr[k].pct > 0 ? '+' : ''}{tr[k].pct}%</div><div class="stat-label">from {usd(tr[k].from_value)}</div></div>
+        ))}
+      </div>
+      <LineChart id={id} points={series.points} label={`Zillow Home Value Index, ${place}, monthly, ${series.points[0][0]} to ${tr.latest_month}. Smoothed and seasonally adjusted.`} />
+      <p class="provenance"><strong>Definition:</strong> {meta.definition} {meta.attribution}</p>
+    </>
+  )}
+  <Provenance meta={meta} sourceIds={[sourceId]} />
+</section>

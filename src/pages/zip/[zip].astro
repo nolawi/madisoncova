@@ -1,0 +1,54 @@
+---
+import fs from 'node:fs';
+import Base from '../../layouts/Base.astro';
+import MarketPanel from '../../components/MarketPanel.astro';
+import CensusTable from '../../components/CensusTable.astro';
+import ListingLinks from '../../components/ListingLinks.astro';
+import Provenance from '../../components/Provenance.astro';
+import { readPublished } from '../../lib/data';
+import { share } from '../../lib/census';
+import yaml from '../../lib/yaml';
+
+export function getStaticPaths() {
+  const cfg = yaml(fs.readFileSync('pipeline/sources.yaml', 'utf8'));
+  return (cfg.county.zips as string[]).map((zip) => ({ params: { zip } }));
+}
+const { zip } = Astro.params as { zip: string };
+const market = readPublished<any>('market_zip');
+const census = readPublished<any>('census');
+const series = market?.series?.[zip] ?? null;
+const zcta = census?.geos?.[`zcta-${zip}`];
+const county = census?.geos?.county;
+const popShare = zcta && county ? share(zcta.B01003_001, county.B01003_001) : null;
+const base = import.meta.env.BASE_URL;
+const place = `ZIP ${zip} (Madison, Virginia)`;
+---
+<Base title={`ZIP ${zip} Madison, Virginia: home values and Census data`} description={`Home value trend and Census estimates for ZIP ${zip} (Madison, Virginia), with how the ZIP differs from Madison County and the Town of Madison.`}>
+  <h1>ZIP {zip}: Madison, Virginia</h1>
+  <p class="lede">ZIP {zip} is the Madison post office's delivery area. It is not the same as Madison County or the Town of Madison.</p>
+  <section aria-labelledby="geo-h">
+    <h2 id="geo-h">Which area is this?</h2>
+    <ul>
+      <li><strong>ZIP {zip}</strong> is a set of mail delivery routes. Market data below uses Zillow's ZIP-level series.</li>
+      <li><strong>ZCTA {zip}</strong> is the Census Bureau's 2020 block-based approximation of the ZIP. Census figures below use it.
+        {popShare?.pct != null && <> Its estimated population is about {popShare.pct}% of the county's (± {popShare.moe} points).</>}</li>
+      <li><strong><a href={`${base}market/`}>Madison County</a></strong> is larger. Other ZIPs (for example Rochelle, Etlan, Brightwood, Wolftown, Leon and Syria) also serve parts of the county.</li>
+      <li><strong>The Town of Madison</strong> is the small incorporated county seat inside this ZIP; town-only figures are not shown here.</li>
+    </ul>
+  </section>
+  <MarketPanel id="zhvi-zip" series={series} meta={market?.meta} sourceId="zillow_zhvi_zip" place={place} />
+  <section aria-labelledby="sales-zip-h">
+    <h2 id="sales-zip-h">Recorded sales in this ZIP</h2>
+    <p class="notice"><span class="badge warn">Coverage: not available</span> The county's verified sales file lists parcel IDs but no ZIP or address, so sales are not split by ZIP. See <a href={`${base}sales/`}>all county sales</a>.</p>
+  </section>
+  <section aria-labelledby="census-zip-h">
+    <h2 id="census-zip-h">Population and housing (Census estimates)</h2>
+    {zcta && county ? (
+      <>
+        <CensusTable meta={census.meta} geos={[{ key: 'zcta', label: `ZCTA ${zip}`, data: zcta }, { key: 'county', label: 'Madison County', data: county }]} />
+        <Provenance meta={census.meta} sourceIds={['acs5']} />
+      </>
+    ) : <p class="notice"><span class="badge warn">Coverage: not available</span> No Census estimates are imported for ZCTA {zip}.</p>}
+  </section>
+  <ListingLinks scope="zip" zip={zip} />
+</Base>

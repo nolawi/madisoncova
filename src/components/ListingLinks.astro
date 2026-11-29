@@ -1,0 +1,22 @@
+---
+interface Props { scope: 'county' | 'zip'; zip?: string }
+const { scope, zip } = Astro.props;
+const links = scope === 'county'
+  ? [
+      ['Homes for sale in Madison County, VA (Zillow)', 'https://www.zillow.com/madison-county-va/'],
+      ['Homes for sale in Madison County, VA (Realtor.com)', 'https://www.realtor.com/realestateandhomes-search/Madison-County_VA'],
+      ['Land for sale in Madison County, VA (LandWatch)', 'https://www.landwatch.com/virginia-land-for-sale/madison-county'],
+      ['Homes for sale in Madison County, VA (Redfin)', 'https://www.redfin.com/county/2975/VA/Madison-County'],
+    ]
+  : [
+      [`Homes for sale in ZIP ${zip} (Zillow)`, `https://www.zillow.com/homes/for_sale/${zip}_rb/`],
+      [`Homes for sale in ZIP ${zip} (Realtor.com)`, `https://www.realtor.com/realestateandhomes-search/${zip}`],
+      ['Land for sale in Madison County, VA (LandWatch)', 'https://www.landwatch.com/virginia-land-for-sale/madison-county'],
+    ];
+---
+<section aria-labelledby="listings-h">
+  <h2 id="listings-h">Homes and land for sale now</h2>
+  <p>Active listings change daily and belong to the listing services, so this site links to them rather than copying them. Asking prices are not sale prices. Showing listings or photos here would need a feed with public display rights.</p>
+  <ul>{links.map(([label, href]) => <li><a href={href} rel="noopener nofollow">{label}</a></li>)}</ul>
+  <p class="stat-label">Inventory (homes for sale) is not shown as a number: no source with verified Madison County coverage and reuse terms is configured yet.</p>
+</section>

@@ -204,3 +204,156 @@ def run_flood(ctx: Context) -> dict[str, Any]:
         gpath.write_text(gtext)
         changed = True
     return {"status": "updated" if changed else "unchanged", "rows": meta["rows"], "data_through": eff}
+
+
+# ---------------------------------------------------------------- Zillow ZHVI
+from . import market_census as mc  # noqa: E402
+
+MARKET_PARSER = "market-v1"
+
+
+def _version_key(heads: list[Any]) -> str:
+    return c.sha256_bytes(_json.dumps(heads, sort_keys=True).encode())
+
+
+def _zhvi(ctx: Context, dataset: str, match_list: list[dict[str, str]], geography: str) -> dict[str, Any]:
+    url = ctx.cfg["url"]
+    if ctx.offline:
+        data = ctx.get(url, ".csv")
+        version = c.sha256_bytes(data)
+    else:
+        h = c.head(url)
+        if h is None:
+            raise c.FetchError(f"{url} not found")
+        version = _version_key([url, h["etag"], h["last_modified"], h["length"]])
+        prev = unchanged_digest(dataset, version, MARKET_PARSER)
+        if prev:
+            return {"status": "unchanged", "rows": prev["rows"], "data_through": prev["data_through"]}
+        data = c.fetch(url, timeout=300)
+    series = {}
+    for match in match_list:
+        rows = mc.zhvi_rows(data, match)
+        key = "-".join(match.values())
+        if not rows:
+            series[key] = {"available": False, "points": [], "reason": "region not in provider file"}
+            continue
+        r = rows[0]
+        series[key] = {"available": True, **{k: v for k, v in r.items() if k != "points"},
+                       "points": r["points"], "trailing": mc.trailing(r["points"])}
+    avail = [s for s in series.values() if s["available"]]
+    through = max((s["points"][-1][0] for s in avail), default=None)
+    meta = {
+        "dataset": dataset, "parser_version": MARKET_PARSER, "source_id": ctx.source_id,
+        "source_title": ctx.cfg["title"], "source_url": ctx.cfg["definitions"], "download_url": url,
+        "data_through": through, "rows": sum(len(s["points"]) for s in avail), "geography": geography,
+        "definition": ("Zillow Home Value Index (ZHVI): a smoothed, seasonally adjusted measure of the typical "
+                       "home value for homes in the 35th to 65th percentile range, all home types. It is a "
+                       "modeled estimate of value, not a count or average of recorded sale prices."),
+        "attribution": "Data: Zillow Home Value Index (ZHVI), Zillow Research, zillow.com/research/data.",
+    }
+    changed, _ = publish(dataset, {"meta": meta, "series": series}, source_ids=[ctx.source_id], source_digest=version)
+    return {"status": "updated" if changed else "unchanged", "rows": meta["rows"], "data_through": through}
+
+
+@adapter("zillow_zhvi_county")
+def run_zhvi_county(ctx: Context) -> dict[str, Any]:
+    return _zhvi(ctx, "market_county", [ctx.cfg["match"]], "county")
+
+
+@adapter("zillow_zhvi_zip")
+def run_zhvi_zip(ctx: Context) -> dict[str, Any]:
+    return _zhvi(ctx, "market_zip", [{"RegionName": z} for z in ctx.county["zips"]], "zip")
+
+
+# ---------------------------------------------------------------- ACS 5-year
+ACS_PARSER = "acs-v1"
+import datetime as _dtm  # noqa: E402
+
+
+def _latest_acs_year(ctx: Context) -> int:
+    tmpl = ctx.cfg["url"]
+    this = _dtm.date.today().year
+    for y in range(this, this - 5, -1):
+        try:
+            if c.head(tmpl.format(year=y, table=ctx.cfg["tables"][0])):
+                return y
+        except c.FetchError:  # www2 answers 401/403 for directories that do not exist yet
+            continue
+    raise c.FetchError("no ACS 5-year table-based files found in the last 5 years")
+
+
+@adapter("acs5")
+def run_acs(ctx: Context) -> dict[str, Any]:
+    st, co = ctx.county["state_fips"], ctx.county["county_fips"]
+    geo_ids = {f"0500000US{st}{co}": "county"} | {f"860Z200US{z}": f"zcta-{z}" for z in ctx.county["zips"]}
+    tmpl = ctx.cfg["url"]
+    year = _latest_acs_year(ctx) if not ctx.offline else int(ctx.cfg.get("offline_year", 2024))
+    urls = [tmpl.format(year=year, table=t) for t in ctx.cfg["tables"]]
+    heads = [] if ctx.offline else [[u, c.head(u)] for u in urls]
+    if any(h is None for _, h in heads):
+        raise c.FetchError("some ACS tables missing: " + ", ".join(u for u, h in heads if h is None))
+    version = _version_key([year, heads, sorted(geo_ids)])
+    if not ctx.offline:
+        prev = unchanged_digest("census", version, ACS_PARSER)
+        if prev:
+            return {"status": "unchanged", "rows": prev["rows"], "data_through": prev["data_through"]}
+    geos: dict[str, dict[str, Any]] = {g: {} for g in geo_ids.values()}
+    for t, u in zip(ctx.cfg["tables"], urls):
+        data = c.fetch(u, timeout=180) if not ctx.offline else ctx.get(u, f"-{t}.dat")
+        if not ctx.offline:
+            c.cache_raw(ctx.source_id, data, f"-{t}.dat")
+        parsed = mc.acs_rows(data, list(geo_ids))
+        for gid, label in geo_ids.items():
+            if gid not in parsed:
+                raise ValueError(f"{gid} missing from {t}")
+            geos[label].update(parsed[gid])
+    meta = {
+        "dataset": "census", "parser_version": ACS_PARSER, "source_id": ctx.source_id,
+        "source_title": f"American Community Survey 5-year estimates, {year - 4}-{year}",
+        "source_url": "https://www.census.gov/programs-surveys/acs/data/summary-file.html",
+        "vintage": year, "period": f"{year - 4}-{year}", "data_through": f"{year}-12-31",
+        "rows": sum(len(v) for v in geos.values()), "tables": ctx.cfg["tables"],
+        "geographies": {"county": f"Madison County, Virginia (FIPS {st}{co})",
+                        **{f"zcta-{z}": f"ZCTA {z} (Census approximation of ZIP {z}, 2020 boundaries)" for z in ctx.county["zips"]}},
+        "note": ("ACS figures are survey estimates with 90% margins of error, pooled over five years. "
+                 "They are not counts. Decennial census figures are enumerations."),
+    }
+    changed, _ = publish("census", {"meta": meta, "geos": geos}, source_ids=[ctx.source_id], source_digest=version)
+    return {"status": "updated" if changed else "unchanged", "rows": meta["rows"], "data_through": meta["data_through"]}
+
+
+# ---------------------------------------------------------------- Building permits
+BPS_PARSER = "bps-v1"
+
+
+@adapter("census_bps")
+def run_bps(ctx: Context) -> dict[str, Any]:
+    st, co = ctx.county["state_fips"], ctx.county["county_fips"]
+    this = _dtm.date.today().year
+    years = list(range(2000, this + 1))
+    urls = {y: ctx.cfg["url"].format(year=y) for y in years}
+    heads = {y: c.head(u) for y, u in urls.items()} if not ctx.offline else {}
+    present = [y for y in years if heads.get(y)] if heads else years
+    version = _version_key([[y, heads.get(y)] for y in present])
+    prev = unchanged_digest("permits", version, BPS_PARSER)
+    if prev:
+        return {"status": "unchanged", "rows": prev["rows"], "data_through": prev["data_through"]}
+    rows = []
+    for y in present:
+        raw = c.fetch(urls[y], timeout=90)
+        c.cache_raw(ctx.source_id, raw, f"-{y}.txt")
+        r = mc.bps_county(raw.decode("latin-1"), st, co)
+        rows.append(r if r else {"year": y, "missing": True})
+    good = [r for r in rows if not r.get("missing")]
+    if len(good) < 10:
+        raise ValueError(f"only {len(good)} BPS years parsed")
+    meta = {
+        "dataset": "permits", "parser_version": BPS_PARSER, "source_id": ctx.source_id,
+        "source_title": ctx.cfg["title"], "source_url": "https://www.census.gov/construction/bps/",
+        "data_from": f"{good[0]['year']}", "data_through": f"{good[-1]['year']}-12-31", "rows": len(good),
+        "geography": "Madison County, Virginia (permit-issuing places in the county)",
+        "note": ("New privately owned housing units authorized by building permits. Counts are permits, not "
+                 "completions. When a jurisdiction does not report, the Census Bureau imputes; those years are flagged."),
+    }
+    changed, _ = publish("permits", {"meta": meta, "years": rows}, source_ids=[ctx.source_id], source_digest=version)
+    return {"status": "updated" if changed else "unchanged", "rows": len(good), "data_through": meta["data_through"]}

@@ -4,6 +4,7 @@ import Provenance from '../../components/Provenance.astro';
 import SalesMap from '../../components/SalesMap.astro';
 import { readPublished } from '../../lib/data';
 import { parcelLinks } from '../../lib/parcel-links';
+import { READY } from '../../lib/routes';
 import { apply, DEFAULT_FILTERS, totals, usd, acres, fmtDate, type Transaction } from '../../lib/filters';
 
 const sales = readPublished<{ meta: any; transactions: Transaction[] }>('sales');
@@ -86,7 +87,7 @@ const desc = sales
                 <td data-label="Price" class="num">{usd(x.price)}</td>
                 <td data-label="Acres" class="num">{acres(x.total_acreage, x.acreage_complete)}</td>
                 <td data-label="Parcels" class="num">{x.parcel_count}</td>
-                <td data-label="Parcel IDs"><ul class="parcel-list">{x.parcels.map((p) => <li><a href={parcelLinks(p.map_id)}>{p.map_id}</a>{x.parcel_count > 1 && p.acreage !== null && <span class="stat-label"> · {p.acreage} ac</span>}</li>)}</ul></td>
+                <td data-label="Parcel IDs"><ul class="parcel-list">{x.parcels.map((p) => <li>{READY.has('parcels/') ? <a href={parcelLinks(p.map_id)}>{p.map_id}</a> : p.map_id}{x.parcel_count > 1 && p.acreage !== null && <span class="stat-label"> · {p.acreage} ac</span>}</li>)}</ul></td>
                 <td data-label="Instrument">{x.instrument ? `${x.instrument.year} #${x.instrument.number}` : <span class="badge warn">none</span>}</td>
                 <td data-label="Notes">{x.flags.map((f) => <span class={`badge ${f === 'acreage_incomplete' ? '' : 'warn'}`}>{FLAG_TEXT[f] ?? f}</span>)}</td>
               </tr>
@@ -97,7 +98,7 @@ const desc = sales
       </div>
       <script type="application/json" id="sales-data" set:html={JSON.stringify(sales.transactions)} />
       <SalesMap />
-      <p class="provenance">Parcel ID links open the parcel lookup on this site, which links to official county records. Sale prices are as listed by the county. Instrument numbers refer to the recording year and instrument number in the Madison County Circuit Court land records.</p>
+      <p class="provenance">Sale prices are as listed by the county. Instrument numbers refer to the recording year and instrument number in the Madison County Circuit Court land records.</p>
     </>
   )}
   <script>
