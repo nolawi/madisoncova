@@ -23,6 +23,11 @@ export const DEFAULT_FILTERS: SalesFilters = {
   parcel: '', sort: 'date', dir: 'desc',
 };
 
+/** How many of the filters kept under "More filters" (year, price and acreage) are set. */
+export function activeFilterCount(f: SalesFilters): number {
+  return [f.year, f.minPrice, f.maxPrice, f.minAcres, f.maxAcres].filter((v) => v !== null).length;
+}
+
 function num(v: string | null): number | null {
   if (v === null || v.trim() === '') return null;
   const n = Number(v.replace(/[$,\s]/g, ''));

@@ -26,19 +26,26 @@ const { sales, span, totals: t, years, perYear, description, rows } = salesData(
       </p>
 
       <form class="filters" id="sales-filters" role="search" aria-label="Filter sales" method="get">
-        <label>Parcel ID contains<input name="parcel" autocomplete="off" placeholder="e.g. 21-75A" /></label>
-        <label>Year<select name="year"><option value="">All years</option>{years.map((y) => <option value={y}>{y}</option>)}</select></label>
-        <label>Min price ($)<input name="minPrice" inputmode="numeric" /></label>
-        <label>Max price ($)<input name="maxPrice" inputmode="numeric" /></label>
-        <label>Min acres<input name="minAcres" inputmode="decimal" /></label>
-        <label>Max acres<input name="maxAcres" inputmode="decimal" /></label>
-        <label>Sort by<select name="order">
-          <option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option>
-          <option value="price-desc">Highest price</option><option value="price-asc">Lowest price</option>
-          <option value="acres-desc">Most acres</option><option value="acres-asc">Fewest acres</option>
-          <option value="parcels-desc">Most parcels</option><option value="parcels-asc">Fewest parcels</option>
-        </select></label>
-        <div class="actions"><button type="submit">Apply</button><button type="reset" class="secondary">Clear</button></div>
+        <div class="filters-main">
+          <label>Parcel ID contains<input name="parcel" autocomplete="off" placeholder="e.g. 21-75A" /></label>
+          <label>Sort by<select name="order">
+            <option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option>
+            <option value="price-desc">Highest price</option><option value="price-asc">Lowest price</option>
+            <option value="acres-desc">Most acres</option><option value="acres-asc">Fewest acres</option>
+            <option value="parcels-desc">Most parcels</option><option value="parcels-asc">Fewest parcels</option>
+          </select></label>
+          <div class="actions"><button type="submit">Apply</button><button type="reset" class="secondary">Clear</button></div>
+        </div>
+        <details class="filters-more" id="sales-more">
+          <summary>More filters <span class="stat-label" id="sales-more-count"></span></summary>
+          <div class="filters-grid">
+            <label>Year<select name="year"><option value="">All years</option>{years.map((y) => <option value={y}>{y}</option>)}</select></label>
+            <label>Min price ($)<input name="minPrice" inputmode="numeric" /></label>
+            <label>Max price ($)<input name="maxPrice" inputmode="numeric" /></label>
+            <label>Min acres<input name="minAcres" inputmode="decimal" /></label>
+            <label>Max acres<input name="maxAcres" inputmode="decimal" /></label>
+          </div>
+        </details>
       </form>
 
       <div class="summary-bar" id="sales-summary" aria-live="polite">
@@ -49,33 +56,30 @@ const { sales, span, totals: t, years, perYear, description, rows } = salesData(
       </div>
 
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sales-caption">
-        <table class="stack" id="sales-table">
+        <table class="stack compact" id="sales-table">
           <caption id="sales-caption">Verified sales, {span}. Source: Madison County reassessment. Select a column heading to sort.</caption>
           <thead>
             <tr>
               <th scope="col" data-sort="date" aria-sort="descending"><button type="button" class="sort">Sale date</button></th>
               <th scope="col" class="num" data-sort="price" aria-sort="none"><button type="button" class="sort">Price</button></th>
               <th scope="col" class="num" data-sort="acres" aria-sort="none"><button type="button" class="sort">Acres</button></th>
-              <th scope="col" class="num" data-sort="parcels" aria-sort="none"><button type="button" class="sort">Parcels</button></th>
-              <th scope="col">Parcel IDs</th>
-              <th scope="col">Instrument</th>
-              <th scope="col">Notes</th>
+              <th scope="col" data-sort="parcels" aria-sort="none"><button type="button" class="sort">Parcels</button></th>
+              <th scope="col">Record</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((x) => (
               <tr data-id={x.id}>
-                <td data-label="Sale date">{x.date}</td>
-                <td data-label="Price" class="num">{x.price}</td>
-                <td data-label="Acres" class="num">{x.acres}</td>
-                <td data-label="Parcels" class="num">{x.count}</td>
-                <td data-label="Parcel IDs"><ul class="parcel-list">{x.parcels.map((p) => <li><a href={p.href}>{p.id}</a>{p.acres !== null && <span class="stat-label"> · {p.acres} ac</span>}</li>)}</ul></td>
-                <td data-label="Instrument">{x.instrument ?? <span class="badge warn">none</span>}</td>
-                <td data-label="Notes">{x.flags.map((f) => <span class={`badge ${f.warn ? 'warn' : ''}`}>{f.text}</span>)}</td>
+                <td data-label="Sale date" class="c-date">{x.date}</td>
+                <td data-label="Price" class="num c-price">{x.price}</td>
+                <td data-label="Acres" class="num c-acres">{x.acres}{x.hasAcres && <span class="unit"> ac</span>}</td>
+                <td data-label="Parcels" class="c-parcels"><ul class="parcel-list">{x.parcels.map((p) => <li><a href={p.href}>{p.id}</a>{p.acres !== null && <span class="stat-label"> · {p.acres} ac</span>}</li>)}</ul></td>
+                <td data-label="Record" class="c-record">{x.instrument && <span class="stat-label">Instr. {x.instrument}</span>}{x.flags.map((f) => <> <span class={`badge ${f.warn ? 'warn' : ''}`}>{f.text}</span></>)}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        <p class="show-all" id="sales-show-all" hidden><button type="button" class="secondary">Show all <span data-k="all"></span> sales</button></p>
         <p class="empty" id="sales-empty" hidden>No sales match these filters. Try widening the price or acreage range, or clear the filters.</p>
       </div>
       <script type="application/json" id="sales-data" set:html={JSON.stringify(sales.transactions)} />

@@ -36,9 +36,14 @@ try {
     await page.goto(`${BASE}/sales/`);
     const h1 = await page.textContent('h1');
     if (!/Madison County, Virginia/.test(h1)) fail('sales h1');
+    const first = await page.locator('#sales-table tbody tr:not([hidden])').count();
+    if (first !== 25) fail(`${label}: first view shows ${first} rows, want 25`);
+    if (await page.isVisible('input[name=minPrice]')) fail(`${label}: More filters should start closed`);
+    await page.click('#sales-show-all button');
     const total = await page.locator('#sales-table tbody tr:not([hidden])').count();
     if (total < 100) fail(`${label}: only ${total} rows`);
-    ok(`${label}: ${total} sales rendered`);
+    if (await page.isVisible('#sales-show-all')) fail(`${label}: Show all still visible`);
+    ok(`${label}: 25 rows first, then all ${total} sales; More filters start closed`);
 
     // Keyboard: focus parcel field via Tab order, type, submit with Enter.
     await page.locator('input[name=parcel]').focus();
@@ -60,6 +65,7 @@ try {
     // Empty state.
     await page.goto(`${BASE}/sales/?minPrice=999999999`);
     if (!(await page.isVisible('#sales-empty'))) fail('empty state hidden');
+    if (!(await page.isVisible('input[name=minPrice]'))) fail('More filters should open when one of them is set');
     if ((await page.textContent('[data-k=count]')) !== '0') fail('count not zero');
     ok(`${label}: empty result shows message and zero totals`);
 

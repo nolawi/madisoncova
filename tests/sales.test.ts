@@ -1,7 +1,7 @@
 import { fmtDate } from '../src/lib/figures/format';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { apply, DEFAULT_FILTERS, matches, parseFilters, serializeFilters, totals, type Transaction } from '../src/lib/figures/sales';
+import { activeFilterCount, apply, DEFAULT_FILTERS, matches, parseFilters, serializeFilters, totals, type Transaction } from '../src/lib/figures/sales';
 
 const sales = JSON.parse(fs.readFileSync('data/published/sales.json', 'utf8')) as { meta: any; transactions: Transaction[] };
 const txs = sales.transactions;
@@ -24,6 +24,10 @@ describe('published sales snapshot', () => {
 });
 
 describe('filters', () => {
+  it('counts the filters kept under More filters', () => {
+    expect(activeFilterCount(DEFAULT_FILTERS)).toBe(0);
+    expect(activeFilterCount({ ...DEFAULT_FILTERS, parcel: '21', year: 2024, minAcres: 0 })).toBe(2);
+  });
   it('round-trips through the URL', () => {
     const f = { ...DEFAULT_FILTERS, minPrice: 200000, year: 2024, maxAcres: 10, parcel: '21-75', sort: 'price' as const, dir: 'asc' as const };
     expect(parseFilters(new URLSearchParams(serializeFilters(f)))).toEqual(f);

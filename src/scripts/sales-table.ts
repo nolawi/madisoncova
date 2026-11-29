@@ -1,5 +1,8 @@
 import { usd } from '../lib/figures/format';
-import { apply, parseFilters, serializeFilters, totals, type SalesFilters, type SortKey, type Transaction } from '../lib/figures/sales';
+import { activeFilterCount, apply, parseFilters, serializeFilters, totals, type SalesFilters, type SortKey, type Transaction } from '../lib/figures/sales';
+
+/** Rows shown before "Show all", so the table stays short. */
+const FIRST_ROWS = 25;
 
 export function initSalesTable(): void {
   const form = document.getElementById('sales-filters') as HTMLFormElement | null;
@@ -12,6 +15,11 @@ export function initSalesTable(): void {
   for (const tr of Array.from(tbody.rows)) rows.set(tr.dataset.id!, tr);
   const empty = document.getElementById('sales-empty')!;
   const summary = document.getElementById('sales-summary')!;
+  const more = document.getElementById('sales-more') as HTMLDetailsElement | null;
+  const moreCount = document.getElementById('sales-more-count');
+  const showAll = document.getElementById('sales-show-all');
+  let expanded = false;
+  showAll?.querySelector('button')?.addEventListener('click', () => { expanded = true; render(false); });
 
   let state: SalesFilters = parseFilters(new URLSearchParams(location.search));
 
@@ -36,8 +44,18 @@ export function initSalesTable(): void {
     for (const t of shown) frag.appendChild(rows.get(t.id)!);
     for (const [id, tr] of rows) if (!visible.has(id)) frag.appendChild(tr);
     tbody.appendChild(frag);
-    for (const [id, tr] of rows) tr.hidden = !visible.has(id);
+    const limit = expanded ? Infinity : FIRST_ROWS;
+    const inView = new Set(shown.slice(0, limit).map((t) => t.id));
+    for (const [id, tr] of rows) tr.hidden = !inView.has(id);
     empty.hidden = shown.length > 0;
+    if (showAll) {
+      showAll.hidden = shown.length <= limit;
+      const n = showAll.querySelector('[data-k="all"]');
+      if (n) n.textContent = String(shown.length);
+    }
+    const hiddenActive = activeFilterCount(state);
+    if (moreCount) moreCount.textContent = hiddenActive ? `(${hiddenActive} on)` : '';
+    if (more && hiddenActive) more.open = true;
     const tt = totals(shown);
     const put = (k: string, v: string) => { const el = summary.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
     put('count', String(tt.count)); put('parcels', String(tt.parcels));

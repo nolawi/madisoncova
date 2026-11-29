@@ -33,7 +33,7 @@ export function salesData(base: string) {
       ? `Search ${t.count} verified sales in Madison County, Virginia from ${span}: price, date, acreage and parcel ID, from county reassessment records.`
       : 'Verified home and land sales in Madison County, Virginia from county reassessment records.',
     rows: txs.map((x) => ({
-      id: x.id, date: fmtDate(x.date), price: usd(x.price), acres: acres(x.total_acreage, x.acreage_complete), count: x.parcel_count,
+      id: x.id, date: fmtDate(x.date), price: usd(x.price), acres: acres(x.total_acreage, x.acreage_complete), hasAcres: x.total_acreage !== null, count: x.parcel_count,
       parcels: x.parcels.map((p) => ({ id: p.map_id, href: `${base}parcels/?q=${encodeURIComponent(p.map_id)}`, acres: x.parcel_count > 1 ? p.acreage : null })),
       instrument: x.instrument ? `${x.instrument.year} #${x.instrument.number}` : null,
       flags: x.flags.map((f) => ({ text: FLAG_TEXT[f] ?? f, warn: f !== 'acreage_incomplete' })),
