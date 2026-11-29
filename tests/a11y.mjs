@@ -5,13 +5,16 @@ import { chromium, devices } from 'playwright';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { parse as parseYaml } from 'yaml';
+// Pages to visit come from src/content/sections.yaml (home.test and each section's test list).
+const REG = parseYaml(fs.readFileSync(new URL('../src/content/sections.yaml', import.meta.url), 'utf8'));
+const REGISTRY_PAGES = [...(REG.home.test ?? ['/']), ...REG.sections.flatMap((s) => s.test ?? [])];
 
 const require = createRequire(import.meta.url);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const PORT = 4331;
 const BASE = `http://127.0.0.1:${PORT}`;
-const PAGES = ['/', '/sales/', '/market/', '/zip/22727/', '/parcels/?q=21-75F', '/history/', '/history/black-population/',
-  '/history/landmarks/', '/history/construction/', '/about/data/', '/map/', '/places/', '/places/hebron-lutheran-church/', '/growth/', '/growth/fishback-road-neighborhood/'];
+const PAGES = REGISTRY_PAGES;
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const server = spawn('node_modules/.bin/astro', ['preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(PORT)], { stdio: 'ignore' });
 const problems = [];

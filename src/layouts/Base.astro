@@ -2,7 +2,7 @@
 import { isIndexable } from '../lib/data';
 import { READY } from '../lib/routes';
 import {
-  crumbsFor, fullTitle, graphFor, serializeJson, imageFor, HUB_SECTIONS, PUBLISHER, PUBLISHER_URL, SITE_NAME,
+  crumbsFor, fullTitle, graphFor, serializeJson, imageFor, HUB_SECTIONS, MENU, PUBLISHER, PUBLISHER_URL, SITE_NAME,
   type DatasetSpec,
 } from '../lib/seo';
 import { officialFor } from '../lib/official';
@@ -32,16 +32,7 @@ const [imagePath, imageAlt] = imageFor(rel);
 const image = new URL(imagePath, origin).toString();
 const official = officialFor(rel);
 const jsonld = graphFor({ origin, url: canonical, title: pageTitle, description, crumbs, image, datasets, extra: schema, citations: official });
-const nav = [
-  ['sales/', 'What sold'],
-  ['market/', 'Market'],
-  ['zip/22727/', 'ZIP 22727'],
-  ['parcels/', 'Parcels'],
-  ['map/', 'Map'],
-  ['growth/', 'Growth'],
-  ['history/', 'History'],
-  ['about/data/', 'Data & sources'],
-];
+const nav = MENU;
 const here = Astro.url.pathname;
 // Routes appear in navigation only once their release ships.
 const shown = nav.filter(([href]) => READY.has(href!));

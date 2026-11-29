@@ -2,19 +2,14 @@
 // Run after changing the wording: `node scripts/render-og.mjs`. The PNG is committed; builds do not run this.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
+import { parse } from 'yaml';
 
 const cabin = fs.readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8');
-// One image per section; keep in sync with SECTION_IMAGES in src/lib/seo.ts.
+// One image per section with an `image` in src/content/sections.yaml, plus the default.
+const reg = parse(fs.readFileSync(new URL('../src/content/sections.yaml', import.meta.url), 'utf8'));
 const SECTIONS = [
   ['default', 'Local guide', 'Madison County, Virginia', 'Verified sales, market trends, growth, historic places and local history.'],
-  ['sales', 'What sold', 'Madison County home and land sales', 'Every verified sale with price, acreage, date and parcel.'],
-  ['market', 'Housing market', 'Madison County home values', 'Trends and how Madison compares with nearby counties.'],
-  ['growth', 'Growth', 'New developments in Madison County', 'Rezonings, new neighborhoods and plans from county records.'],
-  ['places', 'Historic places', 'Historic Madison County', 'Register homes, churches, mills, landmarks and log buildings.'],
-  ['map', 'Map', 'Map of Madison County, Virginia', 'Historic places, communities and developments on one map.'],
-  ['history', 'History', 'Madison County history', 'Population, landmarks and housing construction, with sources.'],
-  ['parcels', 'Parcels', 'Madison County parcel lookup', 'Find a parcel outline and its FEMA flood zone.'],
-  ['zip', 'ZIP 22727', 'Madison, Virginia 22727', 'Home values and Census estimates for the Madison ZIP.'],
+  ...reg.sections.filter((s) => s.image).map((s) => [s.key, s.image.kicker, s.image.title, s.image.sub]),
 ];
 const page = (kicker, title, sub) => `<!doctype html><html><head><meta charset="utf-8"><style>
   body { margin: 0; width: 1200px; height: 630px; display: flex; font-family: Georgia, 'Times New Roman', serif; background: #F6F0E4; color: #243E32; }

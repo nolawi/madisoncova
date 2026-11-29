@@ -1,0 +1,121 @@
+# The site map in one place. Navigation, breadcrumbs, the homepage hub, the footer, sharing images,
+# "Official sources" and the smoke/accessibility page lists all read this file (src/lib/sections.ts).
+# To add or rename a section, edit it here. See docs/CONTENT.md.
+#
+# sections: top-level sections, in homepage (hub) order.
+#   path     URL path without the leading slash, ending in /
+#   name     full name (homepage, footer, structured data)
+#   nav      short label in the top menu (omit to keep it out of the menu)
+#   crumb    breadcrumb label (defaults to nav, then name)
+#   hub      true = listed on the homepage hub and in the footer
+#   image    sharing image: kicker, title, sub (rendered by `npm run og` to public/og/<key>.png), alt text
+#   official keys from `sources` below, shown as "Official sources" on every page in the section
+#   test     extra pages for the smoke and accessibility checks
+# pages: other pages that need a breadcrumb label.
+# menu: top menu order (paths).
+
+sections:
+  - path: sales/
+    key: sales
+    name: What sold
+    nav: What sold
+    hub: true
+    image: { kicker: "What sold", title: "Madison County home and land sales", sub: "Every verified sale with price, acreage, date and parcel.", alt: "Madison County home and land sales: a Log Cabin Scout guide" }
+    official: [salesData, reassessment, gis]
+    test: [/sales/]
+  - path: market/
+    key: market
+    name: Housing market
+    nav: Market
+    hub: true
+    image: { kicker: "Housing market", title: "Madison County home values", sub: "Trends and how Madison compares with nearby counties.", alt: "Madison County home values: a Log Cabin Scout guide" }
+    official: [zillow, quickfacts, bps]
+    test: [/market/]
+  - path: growth/
+    key: growth
+    name: Growth and new developments
+    nav: Growth
+    hub: true
+    image: { kicker: "Growth", title: "New developments in Madison County", sub: "Rezonings, new neighborhoods and plans from county records.", alt: "New developments in Madison County: a Log Cabin Scout guide" }
+    official: [agenda, planning, zoning]
+    test: [/growth/, /growth/fishback-road-neighborhood/]
+  - path: places/
+    key: places
+    name: Historic places
+    crumb: Historic places
+    hub: true
+    image: { kicker: "Historic places", title: "Historic Madison County", sub: "Register homes, churches, mills, landmarks and log buildings.", alt: "Historic Madison County places: a Log Cabin Scout guide" }
+    official: [dhr, nrhp, countyHistoric]
+    test: [/places/, /places/hebron-lutheran-church/]
+  - path: map/
+    key: map
+    name: Map
+    nav: Map
+    hub: true
+    image: { kicker: "Map", title: "Map of Madison County, Virginia", sub: "Historic places, communities and developments on one map.", alt: "Map of Madison County, Virginia: a Log Cabin Scout guide" }
+    official: [tiger, gnis, shen]
+    test: [/map/]
+  - path: history/
+    key: history
+    name: History
+    nav: History
+    hub: true
+    image: { kicker: "History", title: "Madison County history", sub: "Population, landmarks and housing construction, with sources.", alt: "Madison County history: a Log Cabin Scout guide" }
+    official: [censusProfile, bps, dhr, countyHistoric]
+    test: [/history/, /history/black-population/, /history/landmarks/, /history/construction/]
+  - path: parcels/
+    key: parcels
+    name: Parcels and flood zones
+    nav: Parcels
+    hub: true
+    image: { kicker: "Parcels", title: "Madison County parcel lookup", sub: "Find a parcel outline and its FEMA flood zone.", alt: "Madison County parcel lookup: a Log Cabin Scout guide" }
+    official: [gis, fema, vgin]
+    test: [/parcels/?q=21-75F]
+  - path: zip/22727/
+    key: zip
+    name: ZIP 22727
+    nav: ZIP 22727
+    hub: true
+    image: { kicker: "ZIP 22727", title: "Madison, Virginia 22727", sub: "Home values and Census estimates for the Madison ZIP.", alt: "Madison, Virginia 22727: a Log Cabin Scout guide" }
+    official: [zipProfile, quickfacts]
+    test: [/zip/22727/]
+  - path: about/data/
+    key: about
+    name: Data & sources
+    nav: Data & sources
+    official: [county, quickfacts, censusProfile]
+    test: [/about/data/]
+
+home:
+  official: [county, quickfacts, censusProfile, agenda, dhr]
+  test: [/]
+
+menu: [sales/, market/, zip/22727/, parcels/, map/, growth/, history/, about/data/]
+
+pages:
+  history/black-population/: Black population
+  history/landmarks/: Historic sites
+  history/construction/: New construction
+
+# Official and primary sources. Every URL was checked to load on 2026-11-29.
+sources:
+  county: { name: "Madison County government", url: "https://www.madisonco.virginia.gov/", note: "Official county website" }
+  quickfacts: { name: "Census QuickFacts: Madison County", url: "https://www.census.gov/quickfacts/madisoncountyvirginia", note: "Population, housing and income at a glance" }
+  censusProfile: { name: "data.census.gov: Madison County profile", url: "https://data.census.gov/profile/Madison_County,_Virginia?g=050XX00US51113", note: "Full Census tables for the county" }
+  zipProfile: { name: "data.census.gov: ZCTA 22727 profile", url: "https://data.census.gov/profile/22727?g=860XX00US22727", note: "Census tables for the 22727 area" }
+  salesData: { name: "County verified sale data", url: "https://www.madisonco.virginia.gov/DocumentCenter/View/51835", note: "The county list behind every sale on this site" }
+  reassessment: { name: "County general reassessment", url: "https://www.madisonco.virginia.gov/575/General-Reassessment", note: "Assessed values and the reassessment schedule" }
+  zillow: { name: "Zillow Research housing data", url: "https://www.zillow.com/research/data/", note: "Home Value Index used for the market figures" }
+  bps: { name: "Census Building Permits Survey", url: "https://www.census.gov/construction/bps/", note: "New homes authorized each year" }
+  agenda: { name: "County Agenda Center", url: "https://www.madisonco.virginia.gov/AgendaCenter", note: "Board, Planning Commission and BZA agendas and minutes" }
+  planning: { name: "County Planning and Zoning", url: "https://www.madisonco.virginia.gov/151/Planning-Zoning", note: "Applications, the comprehensive plan and staff contacts" }
+  zoning: { name: "County zoning map and ordinances", url: "https://www.madisonco.virginia.gov/402/Zoning-Map-Ordinances", note: "Zoning districts and the ordinance text" }
+  dhr: { name: "Virginia DHR historic registers", url: "https://www.dhr.virginia.gov/historic-registers/", note: "Virginia Landmarks Register listings and nominations" }
+  nrhp: { name: "National Register of Historic Places", url: "https://www.nps.gov/subjects/nationalregister/database-research.htm", note: "National Park Service register database" }
+  countyHistoric: { name: "County historic sites and landmarks", url: "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks", note: "The county's own landmarks page" }
+  shen: { name: "Shenandoah National Park", url: "https://www.nps.gov/shen/index.htm", note: "National Park Service" }
+  tiger: { name: "Census TIGER/Line shapefiles", url: "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html", note: "County line, roads, streams and park boundary" }
+  gnis: { name: "USGS Geographic Names Information System", url: "https://www.usgs.gov/tools/geographic-names-information-system-gnis", note: "Official community and feature names" }
+  gis: { name: "County GIS parcel viewer", url: "https://www.webgis.net/va/Madison/", note: "The county's own parcel map" }
+  fema: { name: "FEMA Flood Map Service Center", url: "https://msc.fema.gov/portal/home", note: "Official flood maps by address" }
+  vgin: { name: "Virginia Geographic Information Network", url: "https://vgin.vdem.virginia.gov/", note: "Statewide parcel outlines" }

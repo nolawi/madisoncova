@@ -7,7 +7,7 @@ import { STATUS_LABEL } from '../lib/growth';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../lib/compare';
 import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts } from '../lib/hub';
 import CompareBars from '../components/CompareBars.astro';
-import { PUBLISHER_URL } from '../lib/seo';
+import { PUBLISHER_URL, HUB_SECTIONS } from '../lib/seo';
 
 const base = import.meta.env.BASE_URL;
 const origin = new URL(base, Astro.site).toString();
@@ -36,10 +36,7 @@ const geo = placesGeo(places, base);
 const layerCounts = LAYERS.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n);
 const facts = hubFacts({ decennial: readPublished<any>('decennial'), permits: readPublished<any>('permits'), places, communities: readPublished<any>('communities')?.communities?.length });
 
-const sections: [string, string][] = [
-  ['sales/', 'What sold'], ['market/', 'Housing market'], ['growth/', 'Growth and new developments'],
-  ['places/', 'Historic places'], ['map/', 'Map'], ['history/', 'History'], ['parcels/', 'Parcels and flood zones'], ['zip/22727/', 'ZIP 22727'],
-];
+const sections = HUB_SECTIONS;
 const hubList = {
   '@type': 'ItemList', '@id': origin + '#sections', name: 'Sections of the Madison County, Virginia guide',
   itemListElement: sections.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),

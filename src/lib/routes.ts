@@ -1,2 +1,4 @@
-// Top-level routes that have shipped. Add a route here when its release merges.
-export const READY = new Set<string>(['sales/', 'market/', 'zip/22727/', 'parcels/', 'history/', 'about/data/', 'map/', 'places/', 'growth/']);
+// Sections that have shipped: every section listed in src/content/sections.yaml.
+import { SECTIONS } from './sections';
+
+export const READY = new Set<string>(SECTIONS.map((s) => s.path));

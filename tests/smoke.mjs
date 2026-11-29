@@ -2,6 +2,13 @@
 // Desktop + mobile, keyboard filters, URL persistence, empty state, map, source links.
 import { chromium, devices } from 'playwright';
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import { parse as parseYaml } from 'yaml';
+// Pages to visit come from src/content/sections.yaml (home.test and each section's test list).
+const REG = parseYaml(fs.readFileSync(new URL('../src/content/sections.yaml', import.meta.url), 'utf8'));
+const REGISTRY_PAGES = [...(REG.home.test ?? ['/']), ...REG.sections.flatMap((s) => s.test ?? [])];
+// The parcel page is exercised in detail above; sales has its own checks too.
+const PAGES = process.env.SMOKE_PAGES ? process.env.SMOKE_PAGES.split(',') : REGISTRY_PAGES.filter((p) => !p.startsWith('/parcels/'));
 
 const PORT = 4329;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -103,13 +110,13 @@ try {
       if (over) fail('mobile horizontal page scroll');
       ok('mobile: no horizontal page scroll');
     }
-    for (const path of (process.env.SMOKE_PAGES || '/,/about/data/,/market/,/zip/22727/,/history/,/history/black-population/,/history/landmarks/,/history/construction/,/map/,/places/,/places/hebron-lutheran-church/,/growth/,/growth/fishback-road-neighborhood/').split(',')) {
+    for (const path of PAGES) {
       const r = await page.goto(BASE + path);
       if (!r || r.status() !== 200) fail(`${path} status ${r?.status()}`);
       if (label === 'mobile' && await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`${path} mobile overflow`);
       if (shots) await page.screenshot({ path: `${shots}/${label}${path.replaceAll('/', '_') || '_home'}.png`, fullPage: !!process.env.SMOKE_FULL });
     }
-    ok(`${label}: ${(process.env.SMOKE_PAGES || '/,/about/data/,/market/,/zip/22727/,/history/,/history/black-population/,/history/landmarks/,/history/construction/,/map/,/places/,/places/hebron-lutheran-church/,/growth/,/growth/fishback-road-neighborhood/').split(',').length} other pages load`);
+    ok(`${label}: ${PAGES.length} other pages load`);
     await ctx.close();
   }
   if (errors.length) fail(`page errors: ${errors.join(' | ')}`);
