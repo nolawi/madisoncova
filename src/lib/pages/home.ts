@@ -13,6 +13,7 @@ import { totals } from '../figures/sales';
 import type { Fact } from '../site/facts';
 import { BUILD } from '../site/build';
 import { ALLOWS } from '../site/allows';
+import { DOWNTOWN } from '../site/downtown';
 import { PITCH } from '../site/pitch';
 import { LAYERS, placeHref, placePath, placesGeo, slugOf, TYPE_LABEL, type Place } from '../site/places';
 import { source } from '../site/sources';
@@ -200,7 +201,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
   };
 
-  return { pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? []), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**
@@ -265,5 +266,25 @@ export function allowsBlock() {
     districts: ALLOWS.districts,
     steps: ALLOWS.steps.map((s) => ({ ...s, source: source(s.source) })),
     ordinance: source(ALLOWS.ordinance),
+  };
+}
+
+/**
+ * "Downtown Madison is changing": the 2026 auction of three downtown parcels from src/content/downtown.yaml, with
+ * each parcel's mapped acres and a parcel lookup link, and how far the west-of-town communities are from it.
+ */
+export function downtownBlock(base: string, westMinutes: { name: string; minutes: number }[]) {
+  const parcels = load('parcels')?.parcels ?? {};
+  const rows = DOWNTOWN.parcels.map((p) => {
+    const acres = parcels[p.parcel]?.a;
+    return {
+      ...p, acres: typeof acres === 'number' ? `${acres.toFixed(1)} acres` : null,
+      href: `${base}parcels/?q=${encodeURIComponent(p.parcel)}`, source: source(p.source),
+    };
+  });
+  const near = westMinutes.length ? `${westMinutes[0].minutes} to ${westMinutes[westMinutes.length - 1].minutes} minutes` : null;
+  return {
+    heading: DOWNTOWN.heading, intro: DOWNTOWN.intro, plans: DOWNTOWN.plans, note: DOWNTOWN.note, checked: fmtDay(DOWNTOWN.checked), rows,
+    near: near ? `The communities west of town are an estimated ${near} from here by car.` : null,
   };
 }

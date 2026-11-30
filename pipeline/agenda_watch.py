@@ -33,6 +33,8 @@ KEYWORDS = {
     "comprehensive plan": r"comprehensive\s+plan",
     "zoning amendment": r"\bZOA-\d|ordinance\s+amendment",
     "data center": r"data\s+center",
+    # The downtown parcels sold at auction in 2026 (#79): any filing that names them.
+    "downtown auction parcels": r"\b39A[\s-]*1[356]\b|210\s+Washington\s+St|150\s+N(orth)?\.?\s+Main\s+St",
 }
 CASE_RE = re.compile(r"Case\s*No\.?\s*([A-Z]{2,4}\s*-\s*[0-9][0-9A-Z-]*)", re.I)
 STATE = PUBLISHED / "agenda_watch.json"

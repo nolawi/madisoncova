@@ -1,0 +1,24 @@
+---
+// "Downtown Madison is changing" on the homepage (issue #79): the 2026 downtown auction, public facts only.
+import type { downtownBlock } from '../lib/pages/home';
+
+type Props = ReturnType<typeof downtownBlock>;
+const { heading, intro, plans, note, checked, rows, near } = Astro.props;
+---
+<section class="pitch downtown" aria-labelledby="downtown-h">
+  <h2 id="downtown-h">{heading}</h2>
+  <p>{intro}{near && <> {near}</>}</p>
+  <ul class="build-list">
+    {rows.map((r) => (
+      <li class="card">
+        <h3>{r.address}</h3>
+        {r.result && <p class="top-price">{r.result}</p>}
+        <p class="stat-label">Tax map {r.parcel}{r.acres && <> · {r.acres}</>}</p>
+        <p>{r.what}</p>
+        <p><a href={r.source.url} rel="noopener nofollow">{r.source.label ?? r.source.name}</a> · <a href={r.href}>Parcel map</a></p>
+      </li>
+    ))}
+  </ul>
+  <p>{plans}</p>
+  <p class="pitch-note">{note} Checked {checked}.</p>
+</section>
