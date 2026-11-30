@@ -7,7 +7,7 @@ import { fmtDate, fmtDay, fmtN, listNames, monthYear, pct, usd, usdRound } from 
 import { permitSummary } from '../figures/build';
 import { STATUS_LABEL } from '../figures/growth';
 import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from '../figures/hub';
-import { broadbandRows } from '../figures/broadband';
+import { bandMax, westFigures } from '../figures/areas';
 import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
 import { totals } from '../figures/sales';
 import type { Fact } from '../site/facts';
@@ -41,11 +41,40 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
   const salesSpan = sales ? `${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}` : '';
 
-  // "Why Madison County" tiles, each shown only when its data is present.
+  // "Why build west of Madison" tiles, each shown only when its data is present: the focus area first
+  // (ZIP 22727 west of town, from data/published/areas.json), then the county comparisons.
   const tiles: Tile[] = [];
+  const areas = load('areas');
+  const west = areas && sales ? westFigures(areas, sales.transactions) : null;
+  const westCommunities = west ? communityRows(load('communities')?.communities ?? [], places)
+    .filter((c) => west.communities.includes(c.name))
+    .sort((a, b) => west.communities.indexOf(a.name) - west.communities.indexOf(b.name))
+    .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })) : [];
+  if (west) {
+    const max = bandMax(west.farthest);
+    tiles.push({
+      figure: `${fmtN(west.acres)} acres`, label: `west of town in ZIP 22727${max ? `, all within ${max} miles of Madison` : ''}`,
+      detail: `${fmtN(west.parcels)} parcels. ${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`,
+      href: `${base}zip/22727/`, link: 'ZIP 22727',
+    });
+    if (west.big.parcels) {
+      tiles.push({
+        figure: `${west.big.share}%`, label: `of that land is in tracts of ${west.big.min} acres or more`,
+        detail: `${fmtN(west.big.parcels)} parcels hold ${fmtN(west.big.acres)} acres: room for estates and farms. VGIN parcel outlines.`,
+        href: `${base}parcels/`, link: 'Look up a parcel',
+      });
+    }
+  }
   const acre = sales ? pricePerAcre(sales.transactions) : [];
   const big = acre.find((b) => b.min === 25), mid = acre.find((b) => b.min === 5);
-  if (big?.median) {
+  if (west?.perAcre) {
+    const p = west.perAcre;
+    tiles.push({
+      figure: usdRound(p.west), label: 'median price per acre west of town, 25 acres or more',
+      detail: `${p.rest ? `Rest of the county: ${usdRound(p.rest)} (${p.restN} sales). ` : ''}${p.westN} county-verified sales west of town, ${salesSpan}; a small sample, and prices include any buildings.`,
+      href: `${base}sales/`, link: 'Every sale',
+    });
+  } else if (big?.median) {
     tiles.push({
       figure: usdRound(big.median), label: 'median price per acre, 25 acres or more',
       detail: `${mid?.median ? `5 to 25 acres: ${usdRound(mid.median)} per acre. ` : ''}${big.n + (mid?.n ?? 0)} county-verified sales, ${salesSpan}; prices include any buildings.`,
@@ -86,15 +115,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       href: `${base}market/#tax-h`, link: 'Tax by county',
     });
   }
-  const bb = broadbandRows(load('broadband'));
-  if (bb?.focus?.last !== null && bb?.focus?.last !== undefined) {
-    const f = bb.focus;
-    tiles.push({
-      figure: `${Math.round(f.last!)}%`, label: `of households have broadband, ${bb.lastPeriod}`,
-      detail: `${f.change !== null ? `${f.change >= 0 ? 'Up' : 'Down'} ${Math.abs(f.change)} points from ${bb.firstPeriod}. ` : ''}${bb.stateRow?.last ? `Virginia: ${Math.round(bb.stateRow.last)}%. ` : ''}Census estimates.`,
-      href: `${base}market/#broadband-h`, link: 'Broadband by county',
-    });
-  }
+  // Broadband stays on /market/ (#77: the homepage leads with the focus area and keeps eight tiles).
   const dists = distances(COMPARE.distances);
   const crow = dists.find((d) => d.name === 'Charlottesville') ?? dists[0];
   if (crow) {
@@ -173,7 +194,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
   };
 
-  return { pitch: { ...PITCH, tiles }, build: buildBlock(places, base), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { pitch: { ...PITCH, tiles, westCommunities }, build: buildBlock(places, base), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**
