@@ -49,6 +49,21 @@ jobs:
         run: |
           printf '\n---\n_Opened by the weekly data refresh (pipeline/agenda_watch.py)._\n' >> .cache/reports/agenda-watch.md
           gh issue create --title "Agenda watch: new land-use items to review ($(date -u +%Y-%m-%d))" --label data --body-file .cache/reports/agenda-watch.md
+      - name: Check whether the estate listings need a re-check
+        id: listings
+        run: |
+          set +e
+          python scripts/listing_check.py
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+      - name: Open a listing re-check issue
+        if: steps.listings.outputs.rc == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(gh issue list --state open --search 'Re-check estate listings in:title' --json number --jq '.[].number')" ]; then
+            printf '\n---\n_Opened by the weekly data refresh (scripts/listing_check.py)._\n' >> .cache/reports/listing-check.md
+            gh issue create --title "Re-check estate listings ($(date -u +%Y-%m-%d))" --label data --body-file .cache/reports/listing-check.md
+          fi
       - uses: actions/cache/save@v4
         if: always()
         with:

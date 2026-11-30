@@ -88,3 +88,16 @@ def test_every_enabled_source_has_one_runner():
     enabled = {k for k, v in sources.items() if v.get("enabled", True) is not False and v.get("poll_every") != "manual"}
     assert set(REGISTRY) <= set(sources), "registry names a source missing from pipeline/sources.yaml"
     assert enabled == set(REGISTRY), "an enabled source in pipeline/sources.yaml has no runner"
+
+
+
+def test_listing_check_flags_stale_listings(monkeypatch):
+    """scripts/listing_check.py: ok within 30 days of `checked`, exit 3 and a review note after."""
+    import runpy
+    monkeypatch.chdir(ROOT)
+    main = runpy.run_path(str(ROOT / "scripts" / "listing_check.py"))["main"]
+    assert main(["2099-01-01"]) == 3
+    assert "Zillow page" in (ROOT / ".cache" / "reports" / "listing-check.md").read_text()
+    import yaml
+    checked = yaml.safe_load((ROOT / "src/content/build.yaml").read_text())["checked"]
+    assert main([str(checked)]) == 0
