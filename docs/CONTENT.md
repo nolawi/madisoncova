@@ -94,7 +94,9 @@ center and writes `data/published/areas.json`, with totals per area and band in 
 "west of town" should come from that file, not from new geometry in site code. After editing the YAML, run
 `python3 -m pipeline.areas`; CI fails if the YAML and the JSON are out of step. The ZIP and town outlines are in
 `data/published/areas.geojson` (served at `/data/areas.geojson`) and are rebuilt only for a new Census vintage
-(`docs/OPERATIONS.md`).
+(`docs/OPERATIONS.md`). Estimated drive minutes to the town (`data/published/drive.json`, built by
+`pipeline/drive_times.py`) feed the homepage communities line and "Minutes from town" on the ZIP page; they are
+labeled as estimates everywhere they show.
 
 ## Highest sales (`data/manual/top-sales.yaml`)
 

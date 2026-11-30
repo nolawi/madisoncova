@@ -39,7 +39,7 @@ describe('homepage', () => {
     const names = d.pitch.westCommunities.map((c) => c.name);
     expect(names).toEqual(expect.arrayContaining(['Ruth', 'Criglersville', 'Syria']));
     expect(names).not.toContain('Madison');
-    for (const c of d.pitch.westCommunities) expect(c.href).toMatch(/map\/\?community=/);
+    for (const c of d.pitch.westCommunities) { expect(c.href).toMatch(/map\/\?community=/); expect(c.minutes).toBeGreaterThan(0); }
   });
   it('fills the latest strip, sales block and facts', () => {
     expect(d.latest.map((l) => l.kicker)).toContain('Latest recorded sale');
@@ -83,6 +83,9 @@ describe('market and ZIP pages', () => {
   it('builds one page per ZIP', () => {
     expect(zipPaths().map((p) => p.params.zip)).toContain('22727');
     expect(zipData('22727').popShare?.pct).toBeGreaterThan(0);
+    const m = zipData('22727').minutes!;
+    expect(m.bands.reduce((n, b) => n + b.acres, 0)).toBe(m.total);
+    for (const c of m.communities) expect(c.slug).toMatch(/^[a-z0-9-]+$/);
   });
 });
 

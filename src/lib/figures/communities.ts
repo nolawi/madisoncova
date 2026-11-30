@@ -8,7 +8,8 @@ interface CommunityRow extends Community { slug: string; former: boolean; nearby
 /** Better-known communities, listed first on the homepage map block when they are in the data. */
 const MAIN_COMMUNITIES = ['Madison', 'Wolftown', 'Etlan', 'Criglersville', 'Graves Mill', 'Syria', 'Leon', 'Rochelle', 'Brightwood', 'Banco', 'Locust Dale', 'Madison Mills'];
 
-const communitySlug = (name: string) =>
+/** URL slug for a community (the map's ?community= value). */
+export const communitySlug = (name: string) =>
   name.toLowerCase().replace(/\(historical\)/, 'former').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** Great-circle distance in km. */

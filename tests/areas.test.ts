@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { load } from '../src/lib/data';
-import { bandMax, westFigures } from '../src/lib/figures/areas';
+import { bandMax, driveFigures, westFigures } from '../src/lib/figures/areas';
 
 // The focus-area snapshot (issue #76) is read through its schema, so a malformed refresh fails here first.
 describe('published focus areas', () => {
@@ -51,5 +51,24 @@ describe('west-of-town figures', () => {
     const ids = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`w${i}`, { ar: 'west' as const }]));
     const many = westFigures(snap({ sales: ids }), Array.from({ length: 5 }, (_, i) => sale(`w${i}`, 500_000)))!;
     expect(many.perAcre).toEqual({ west: 10_000, westN: 5, rest: null, restN: 0 });
+  });
+});
+
+describe('drive figures', () => {
+  const drive = {
+    meta: { bands: ['0-10', '10-15', '15-20', '20+'] },
+    communities: { Ruth: { min: 7.6, mi: 4 }, Syria: { min: 15.2, mi: 9 }, Leon: { min: 9, mi: 8 } },
+    summary: { town: {}, east: {}, other: {}, west: { '0-10': { parcels: 2, acres: 60 }, '10-15': { parcels: 1, acres: 15 }, '15-20': { parcels: 1, acres: 20 }, '20+': { parcels: 1, acres: 5 } } },
+  };
+  const areas = { communities: { Ruth: { ar: 'west' as const, mi: 5 }, Syria: { ar: 'west' as const, mi: 9 }, Leon: { ar: 'other' as const, mi: 7 } } };
+  it('totals the land within 15 minutes and lists west-of-town communities nearest first', () => {
+    const f = driveFigures(drive, areas);
+    expect(f).toMatchObject({ within: 15, share: 75, acres: 75, total: 100 });
+    expect(f.communities).toEqual([{ name: 'Ruth', minutes: 8, roadMiles: 4, miles: 5 }, { name: 'Syria', minutes: 15, roadMiles: 9, miles: 9 }]);
+  });
+  it('matches the published snapshot', () => {
+    const f = driveFigures(load('drive')!, load('areas')!);
+    expect(f.share).toBeGreaterThan(0);
+    expect(f.communities.map((c) => c.name)).toContain('Criglersville');
   });
 });

@@ -1,6 +1,9 @@
 // The ZIP page: one page per ZIP listed in pipeline/sources.yaml, with its home value series and Census estimates.
 import { load, pipelineConfig } from '../data';
 import { share } from '../figures/census';
+import { driveFigures } from '../figures/areas';
+import { fmtDate } from '../figures/format';
+import { communitySlug } from '../figures/communities';
 
 export const zipPaths = () => pipelineConfig().county.zips.map((zip) => ({ params: { zip } }));
 
@@ -9,8 +12,16 @@ export function zipData(zip: string) {
   const census = load('census');
   const zcta = census?.geos[`zcta-${zip}`];
   const county = census?.geos.county;
+  // "Minutes from town" (issue #78): only for the focus ZIP in data/manual/areas.yaml.
+  const areas = load('areas');
+  const drive = load('drive');
+  const minutes = areas && drive && areas.meta.zip === zip ? {
+    ...(() => { const f = driveFigures(drive, areas); return { ...f, communities: f.communities.map((c) => ({ ...c, slug: communitySlug(c.name) })) }; })(),
+    bands: drive.meta.bands.map((b) => ({ band: b, ...(drive.summary.west?.[b] ?? { parcels: 0, acres: 0 }) })),
+    method: drive.meta.method, source: drive.meta.source, built: drive.meta.imported_at ? fmtDate(drive.meta.imported_at.slice(0, 10)) : null,
+  } : null;
   return {
-    market, census, zcta, county,
+    market, census, zcta, county, minutes,
     series: market?.series[zip] ?? null,
     popShare: zcta && county ? share(zcta.B01003_001, county.B01003_001) : null,
   };

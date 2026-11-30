@@ -50,3 +50,25 @@ export function westFigures(areas: AreasSnapshot, txs: (Sale & { id: string })[]
 
 /** Upper edge of a band label in miles ("5-10" -> 10, "0-5" -> 5), or null for an open band ("10+"). */
 export const bandMax = (label: string): number | null => (/^\d+(\.\d+)?-(\d+(\.\d+)?)$/.test(label) ? Number(label.split('-')[1]) : null);
+
+interface DriveSnapshot {
+  meta: { bands: string[] };
+  communities: Record<string, { min: number; mi: number }>;
+  summary: Record<AreaId, Record<string, { parcels: number; acres: number }>>;
+}
+
+/**
+ * Estimated drive time west of town (issue #78): the share of west-of-town acres within `within` minutes of the
+ * town (bands that end at or below it), and each west-of-town community's minutes, road miles and straight miles.
+ */
+export function driveFigures(drive: DriveSnapshot, areas: Pick<AreasSnapshot, 'communities'>, within = 15) {
+  const west = drive.summary.west ?? {};
+  const total = Object.values(west).reduce((n, b) => n + b.acres, 0);
+  const near = Object.entries(west).filter(([b]) => { const m = bandMax(b); return m !== null && m <= within; })
+    .reduce((n, [, b]) => n + b.acres, 0);
+  const communities = Object.entries(areas.communities)
+    .filter(([n, c]) => c.ar === 'west' && drive.communities[n] && !/\(historical\)/.test(n))
+    .map(([name, c]) => ({ name, minutes: Math.round(drive.communities[name].min), roadMiles: drive.communities[name].mi, miles: c.mi }))
+    .sort((a, b) => a.minutes - b.minutes || a.name.localeCompare(b.name));
+  return { within, share: total ? Math.round((near / total) * 100) : null, acres: near, total, communities };
+}
