@@ -14,10 +14,19 @@ export type CompareData = z.infer<typeof Compare>;
 export const parseCompare = (text: string): CompareData => checkYaml('data/manual/compare.yaml', Compare, text);
 export const COMPARE: CompareData = readYaml('data/manual/compare.yaml', Compare);
 
+const ZillowUrl = z.string().regex(/^https:\/\/www\.zillow\.com\/\S+$/);
 const TopSales = z.object({
   count: z.number().int().min(1).max(12),
   highlight: z.number().int().positive(),
-  zillow: z.record(z.string().regex(/^\d{4}-\d+$/), z.string().regex(/^https:\/\/www\.zillow\.com\/\S+$/)),
+  zillow: z.record(z.string().regex(/^\d{4}-\d+$/), ZillowUrl),
+  extra: z.array(z.object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    price: z.number().int().positive(),
+    acres: z.number().positive().optional(),
+    parcels: z.array(z.string().min(1)).min(1),
+    source: Src,
+    zillow: ZillowUrl.optional(),
+  }).strict()).default([]),
 }).strict();
 type TopSalesData = z.infer<typeof TopSales>;
 

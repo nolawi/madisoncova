@@ -161,6 +161,16 @@
    "sources": [
     "zillow_zhvi_metro"
    ]
+  },
+  {
+   "data_through": "2024-12-31",
+   "dataset": "broadband",
+   "imported_at": "2026-11-30T00:18:33Z",
+   "rows": 32,
+   "source_sha256": "4b31269c1e3810fd512c15b54aecb47a4967ba64282f2befb91e6d883471f9ef",
+   "sources": [
+    "acs5_broadband"
+   ]
   }
  ]
 }

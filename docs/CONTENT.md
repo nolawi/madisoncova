@@ -87,7 +87,13 @@ points used for straight-line distances.
 The "Highest sales" cards on `/sales/` and the homepage show the top verified county sales by price (`count`) and mark
 those at or above `highlight`. Each card links to Zillow's sold-homes search for the county. To link a sale to its own
 Zillow page, add it under `zillow`, keyed by its deed instrument as `YEAR-NUMBER` (the Record column in the sales
-table). Link only: never copy Zillow photos, descriptions or estimates.
+table). Link only: never copy Zillow photos, descriptions or estimates. A high-value sale missing from the county's
+list goes under `extra`, with its public record as `source`; it joins the ranking and shows that source on its card.
+
+## Buyer's checklist (`src/content/checklist.yaml`)
+
+The "Before you buy" list on `/parcels/`: one question per item (`check`, `detail`), each pointing at an official
+source by its key in `sources.yaml`. An unknown key fails the build.
 
 ## Facts (`src/content/facts.yaml`)
 

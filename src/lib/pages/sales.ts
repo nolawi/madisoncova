@@ -48,22 +48,37 @@ export function salesData(base: string) {
 export interface TopSaleCard {
   price: string; date: string; acres: string; marked: boolean; instrument: string | null;
   parcels: { id: string; href: string }[]; zillow: { href: string; label: string };
+  /** Set for a sale added by hand in data/manual/top-sales.yaml (not in the county's verified list). */
+  source: { name: string; url: string } | null;
 }
 
 /** The highest verified sales as cards, for /sales/ and the homepage. `n` defaults to data/manual/top-sales.yaml. */
 export function topSaleCards(base: string, n = TOP_SALES.count): { cards: TopSaleCard[]; highlight: string } {
   const sales = load('sales');
   const sold = source('zillowSold');
-  const cards = topSales(sales?.transactions ?? [], n).map((t) => {
+  const parcelLinks = (ids: string[]) => ids.map((id) => ({ id, href: `${base}parcels/?q=${encodeURIComponent(id)}` }));
+  const zillow = (own?: string) => (own ? { href: own, label: 'This property on Zillow' } : { href: sold.url, label: 'Sold homes on Zillow' });
+  const county = topSales(sales?.transactions ?? [], n).map((t) => {
     const key = instrumentKey(t);
-    const own = key ? TOP_SALES.zillow[key] : undefined;
     return {
-      price: usd(t.price), date: fmtDate(t.date), acres: acres(t.total_acreage, t.acreage_complete),
-      marked: (t.price ?? 0) >= TOP_SALES.highlight, instrument: t.instrument ? `${t.instrument.year} #${t.instrument.number}` : null,
-      parcels: t.parcels.map((p) => ({ id: p.map_id, href: `${base}parcels/?q=${encodeURIComponent(p.map_id)}` })),
-      zillow: own ? { href: own, label: 'This property on Zillow' } : { href: sold.url, label: 'Sold homes on Zillow' },
+      sort: [t.price ?? 0, t.date ?? ''] as const,
+      card: {
+        price: usd(t.price), date: fmtDate(t.date), acres: acres(t.total_acreage, t.acreage_complete),
+        marked: (t.price ?? 0) >= TOP_SALES.highlight, instrument: t.instrument ? `${t.instrument.year} #${t.instrument.number}` : null,
+        parcels: parcelLinks(t.parcels.map((p) => p.map_id)), zillow: zillow(key ? TOP_SALES.zillow[key] : undefined), source: null,
+      },
     };
   });
+  const added = TOP_SALES.extra.map((x) => ({
+    sort: [x.price, x.date] as const,
+    card: {
+      price: usd(x.price), date: fmtDate(x.date), acres: x.acres === undefined ? 'Unknown' : acres(x.acres),
+      marked: x.price >= TOP_SALES.highlight, instrument: null, parcels: parcelLinks(x.parcels), zillow: zillow(x.zillow), source: x.source,
+    },
+  }));
+  const cards = [...county, ...added]
+    .sort((a, b) => b.sort[0] - a.sort[0] || b.sort[1].localeCompare(a.sort[1]))
+    .slice(0, n).map((x) => x.card);
   return { cards, highlight: `$${+(TOP_SALES.highlight / 1e6).toFixed(1)}M` };
 }
 

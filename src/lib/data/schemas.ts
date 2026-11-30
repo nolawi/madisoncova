@@ -81,6 +81,13 @@ export const DATASETS = {
     parcels: z.record(z.string(), z.object({ a: num.optional(), c: z.tuple([num, num]).optional(), f: z.array(z.string()).optional(), fs: num.optional() }).loose()),
   }),
   flood: z.object({ meta: Meta }),
+  broadband: z.object({
+    meta: Meta.extend({ focus: z.string(), state: z.string(), names: z.record(z.string(), z.string()), note: z.string() }),
+    periods: z.array(z.object({
+      vintage: z.number().int(), period: z.string(),
+      geos: z.record(z.string(), z.object({ households: Cell, broadband: Cell, share: num.nullable() })),
+    })).min(1),
+  }),
   agenda_watch: z.object({ meta: Meta, seen: z.record(z.string(), z.object({ date: day, body: z.string().optional() }).loose()) }),
   provenance: z.object({
     versions: z.array(z.object({ dataset: z.string(), sources: z.array(z.string()), imported_at: z.string().optional(), data_through: z.string().optional(), rows: z.number().int().optional() }).loose()),

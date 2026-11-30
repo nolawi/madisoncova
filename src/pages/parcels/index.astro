@@ -5,6 +5,7 @@ import Provenance from '../../components/Provenance.astro';
 import { load } from '../../lib/data';
 
 import { linkText, source, sourceList, sources } from '../../lib/site/sources';
+import { CHECKLIST } from '../../lib/site/checklist';
 
 const parcels = load('parcels');
 const flood = load('flood');
@@ -42,6 +43,14 @@ const fm = parcels?.meta.flood;
     </ul>
     <h3>Official county and federal sources</h3>
     <ul>{sourceList('parcels').map((l) => <li><a href={l.url} rel="noopener">{linkText(l)}</a></li>)}</ul>
+  </section>
+
+  <section class="checklist" aria-labelledby="checklist-h">
+    <h2 id="checklist-h">{CHECKLIST.heading}</h2>
+    <p>{CHECKLIST.intro}</p>
+    <ol>
+      {CHECKLIST.items.map((i) => <li><strong>{i.check}.</strong> {i.detail} <a href={i.source.url} rel="noopener">{linkText(i.source)}</a></li>)}
+    </ol>
   </section>
 
   <Provenance meta={parcels?.meta} sourceIds={['vgin_parcels']} extra={[['Parcels', `${parcels?.meta.rows ?? 0}`]]} />

@@ -1,0 +1,30 @@
+# "Before you buy": the buyer's checklist on /parcels/ (issue #48, Phase 3). One item per question a buyer should
+# answer, in our own words, each pointing at the official source by its key in src/content/sources.yaml.
+# Checked by src/lib/site/checklist.ts and tests/sources.test.ts. See docs/CONTENT.md.
+heading: Before you buy land or a home in Madison County
+intro: "Questions to answer for any property, and where the official answer is. This site doesn't answer them for you: check each one with the office named, and with a local agent, surveyor and attorney."
+items:
+  - check: Flood zone
+    detail: "The parcel lookup above shows whether an outline touches a FEMA flood hazard area. The official FIRM panel, an elevation certificate or a survey decides it."
+    source: fema
+  - check: Zoning and what you can build
+    detail: "Zoning district, minimum lot size and allowed uses decide whether you can subdivide, add a dwelling or run a business. The county's zoning office answers this for a specific parcel."
+    source: planning
+  - check: Conservation easements
+    detail: "Land under a conservation easement has permanent limits on building and subdivision. An easement is recorded with the deed and stays with the land when it sells."
+    source: vof
+  - check: Protected land nearby
+    detail: "See which neighboring land is conserved or public, such as Shenandoah National Park, and so unlikely to be developed."
+    source: dcrLands
+  - check: Well and septic
+    detail: "Rural properties usually rely on a private well and a septic system. Ask for the permits and records, and whether the soil supports a new or replacement system."
+    source: vdhDistrict
+  - check: Land use taxation
+    detail: "Farm and forest land enrolled in the county's land use program is taxed on its use value. Ask whether the property is enrolled and what roll-back taxes would apply if its use changes."
+    source: revenue
+  - check: Deed, survey and right of way
+    detail: "Confirm the boundaries, any easements for roads or utilities, and legal access from a public road in the deed records."
+    source: clerk
+  - check: Schools
+    detail: "State profiles for the county's public schools: test results, attendance, enrollment and spending."
+    source: schoolQuality

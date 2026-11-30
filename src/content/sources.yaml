@@ -39,6 +39,14 @@ sources:
   vgin: { name: "Virginia Geographic Information Network", url: "https://vgin.vdem.virginia.gov/", note: "Statewide parcel outlines" }
   shen: { name: "Shenandoah National Park", url: "https://www.nps.gov/shen/index.htm", note: "National Park Service" }
 
+  # Buyer's checklist (state agencies)
+  vof: { name: "Virginia Outdoors Foundation", label: "Virginia Outdoors Foundation (conservation easements)", url: "https://www.vof.org/", note: "Land under a conservation easement can't be subdivided or built on beyond its terms" }
+  dcrLands: { name: "Virginia DCR Conservation Lands Database", url: "https://www.dcr.virginia.gov/natural-heritage/clinfo", note: "Protected and conserved land across Virginia, with maps" }
+  vdhWells: { name: "Virginia Department of Health: wells and septic", url: "https://www.vdh.virginia.gov/environmental-health/onsite-sewage-water-services-updated/", note: "Permits and rules for private wells and septic systems" }
+  vdhDistrict: { name: "Rappahannock-Rapidan Health District", label: "Rappahannock-Rapidan Health District (Madison County's health department)", url: "https://www.vdh.virginia.gov/rappahannock-rapidan/", note: "Local office for well and septic permits and records" }
+  schoolQuality: { name: "Virginia School Quality Profile: Madison County Public Schools", url: "https://schoolquality.virginia.gov/divisions/madison-county-public-schools", note: "State test results, enrollment, attendance and spending" }
+  schools: { name: "Madison County Public Schools", url: "https://www.madisonschools.k12.va.us/", note: "The school division's own site: schools, calendar and bus routes" }
+
   # Housing market
   zillowHomes: { name: "Zillow: homes for sale in Madison County, VA", url: "https://www.zillow.com/madison-county-va/", note: "Active listings (link only)" }
   zillowSold: { name: "Zillow: recently sold homes in Madison County, VA", url: "https://www.zillow.com/madison-county-va/sold/", note: "Sold listings with photos (link only)" }

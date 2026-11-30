@@ -24,12 +24,13 @@ const sales = load('sales')!;
 describe('homepage', () => {
   const d = homeData({ places, facts, base, origin, today: '2026-11-29' });
   it('builds every pitch tile from the data, each with a link', () => {
-    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['Every sale', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'County map']);
+    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['Every sale', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'Broadband by county', 'County map']);
     for (const t of d.pitch.tiles) expect(t.href.startsWith(base)).toBe(true);
     const big = pricePerAcre(sales.transactions).find((b) => b.min === 25)!;
     expect(d.pitch.tiles[0].figure).toBe(usdRound(big.median!));
     expect(d.pitch.tiles[4].figure).toMatch(/^\$0\.\d\d$/);
-    expect(d.pitch.tiles[5].figure).toMatch(/^\d+ miles$/);
+    expect(d.pitch.tiles[5].figure).toMatch(/^\d+%$/);
+    expect(d.pitch.tiles[6].figure).toMatch(/^\d+ miles$/);
   });
   it('fills the latest strip, sales block and facts', () => {
     expect(d.latest.map((l) => l.kicker)).toContain('Latest recorded sale');
@@ -65,6 +66,7 @@ describe('sales page', () => {
 describe('market and ZIP pages', () => {
   it('compares metros and tax rates', () => {
     const d = marketData();
+    expect(d.broadband?.rows.find((r) => r.focus)).toBeTruthy();
     expect(d.metros?.rows.length).toBeGreaterThan(0);
     expect(d.tax.rows.filter((r) => r.focus)).toHaveLength(1);
     expect(d.month).toMatch(/^[A-Z][a-z]+ \d{4}$/);

@@ -8,3 +8,12 @@
 count: 5
 highlight: 4000000 # sales at or above this price are marked
 zillow: {}
+# extra: a high-value sale that is not in the county's verified list, added by hand. Each one needs a public
+#   record as its source (a deed, the county's assessment record or a recorded-sale listing), never a guess:
+#   - date: 2025-06-01
+#     price: 4500000
+#     acres: 120.5            # optional
+#     parcels: ["12-34"]      # tax map IDs
+#     source: { name: "Madison County land records", url: "https://..." }
+#     zillow: https://www.zillow.com/homedetails/...   # optional
+extra: []

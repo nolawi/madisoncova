@@ -6,6 +6,7 @@ import { communityRows, mainCommunities } from '../figures/communities';
 import { fmtDate, fmtDay, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
 import { STATUS_LABEL } from '../figures/growth';
 import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from '../figures/hub';
+import { broadbandRows } from '../figures/broadband';
 import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
 import { totals } from '../figures/sales';
 import type { Fact } from '../site/facts';
@@ -77,6 +78,15 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       figure: `$${myTax.rate.toFixed(2)}`, label: `real estate tax per $100, ${COMPARE.tax.year}`,
       detail: `${myTax.bill ? `About ${usdRound(myTax.bill)} a year on the typical home. ` : ''}Lower than ${county(taxes.filter((x) => x.rate > myTax.rate))}.`,
       href: `${base}market/#tax-h`, link: 'Tax by county',
+    });
+  }
+  const bb = broadbandRows(load('broadband'));
+  if (bb?.focus?.last !== null && bb?.focus?.last !== undefined) {
+    const f = bb.focus;
+    tiles.push({
+      figure: `${Math.round(f.last!)}%`, label: `of households have broadband, ${bb.lastPeriod}`,
+      detail: `${f.change !== null ? `${f.change >= 0 ? 'Up' : 'Down'} ${Math.abs(f.change)} points from ${bb.firstPeriod}. ` : ''}${bb.stateRow?.last ? `Virginia: ${Math.round(bb.stateRow.last)}%. ` : ''}Census estimates.`,
+      href: `${base}market/#broadband-h`, link: 'Broadband by county',
     });
   }
   const dists = distances(COMPARE.distances);

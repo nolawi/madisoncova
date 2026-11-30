@@ -141,6 +141,20 @@ sources:
     dataset: history
     notes: 2000 PL files and pre-2000 county race counts are not machine-readable here (NHGIS needs an account).
 
+  acs5_broadband:
+    title: American Community Survey 5-year estimates, table B28002 (internet subscriptions)
+    owner: U.S. Census Bureau
+    url: https://www2.census.gov/programs-surveys/acs/summary_file/{year}/table-based-SF/data/5YRData/acsdt5y{year}-b28002.dat
+    landing_page: https://www.census.gov/programs-surveys/acs
+    offline_year: 2024
+    cadence: annual (December)
+    poll_every: monthly
+    reuse_status: public-domain
+    geography: county
+    dataset: broadband
+    neighbors: ["047", "079", "137", "157", "139", "003"]   # same counties as the Zillow comparison
+    names: {"51047": Culpeper, "51079": Greene, "51137": Orange, "51157": Rappahannock, "51139": Page, "51003": Albemarle}
+
   census_bps:
     title: Census Building Permits Survey, county annual
     owner: U.S. Census Bureau

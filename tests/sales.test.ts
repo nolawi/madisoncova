@@ -98,5 +98,8 @@ describe('highest sales', () => {
     expect(parseTopSales(text.replace('zillow: {}', 'zillow: { "2022-909": "https://www.zillow.com/homedetails/x/1_zpid/" }')).zillow['2022-909']).toMatch(/zillow/);
     expect(() => parseTopSales(text.replace('zillow: {}', 'zillow: { "2022-909": "https://example.com/photo.jpg" }'))).toThrow();
     expect(() => parseTopSales(text.replace('zillow: {}', 'zillow: { "22-909": "https://www.zillow.com/x/" }'))).toThrow();
+    const extra = 'extra:\n  - { date: "2025-06-01", price: 4500000, parcels: ["12-34"], source: { name: "Deed", url: "https://example.gov/deed" } }\n';
+    expect(parseTopSales(text.replace('extra: []\n', extra)).extra[0]!.price).toBe(4_500_000);
+    expect(() => parseTopSales(text.replace('extra: []\n', extra.replace(', source: { name: "Deed", url: "https://example.gov/deed" }', '')))).toThrow();
   });
 });

@@ -10,7 +10,9 @@ import { marketData } from '../../lib/pages/market';
 import { sources } from '../../lib/site/sources';
 
 const base = import.meta.env.BASE_URL;
-const { market, series, census, month, metros, tax } = marketData();
+const { market, series, census, month, metros, tax, broadband, broadbandMeta } = marketData();
+const pctx = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)}%`);
+const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v} pts`);
 ---
 <Base title="Madison County, Virginia housing market: home values, sales and Census data" description="Madison County, Virginia housing market: home value trend with 1 to 10 year changes, verified sales by quarter, and Census housing and population estimates."
   datasets={[{ name: 'Madison County, Virginia housing market indicators', description: 'Monthly home value index, closed sales per quarter and Census population and housing estimates for Madison County, Virginia.', basedOn: sources('zillow', 'salesData', 'acs') }]}
@@ -46,6 +48,20 @@ const { market, series, census, month, metros, tax } = marketData();
     </table></div>
     <p class="provenance">Source: <a href={tax.source.url} rel="noopener">{tax.source.name}</a> (nominal rates). Typical home values: Zillow, {month}.</p>
   </section>
+  {broadband && (
+    <section aria-labelledby="broadband-h">
+      <h2 id="broadband-h">Broadband at home</h2>
+      <p>Share of households with a broadband internet subscription, by county, in the first and latest Census 5-year periods ({broadband.firstPeriod} and {broadband.lastPeriod}). Highest first.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Broadband subscriptions by county table"><table>
+        <thead><tr><th scope="col">Area</th><th scope="col">{broadband.firstPeriod}</th><th scope="col">{broadband.lastPeriod}</th><th scope="col">Change</th></tr></thead>
+        <tbody>
+          {broadband.rows.map((r) => <tr class={r.focus ? 'is-focus' : undefined}><th scope="row">{r.state ? r.name : `${r.name} County`}</th><td>{pctx(r.first)}</td><td>{pctx(r.last)}</td><td>{pts(r.change)}</td></tr>)}
+        </tbody>
+      </table></div>
+      <p class="provenance">{broadbandMeta?.note}</p>
+      <Provenance meta={broadbandMeta ?? undefined} sourceIds={['acs5_broadband']} />
+    </section>
+  )}
   <ClosedCounts />
   <section aria-labelledby="census-h">
     <h2 id="census-h">Population and housing (Census estimates)</h2>

@@ -1,6 +1,7 @@
-// The market page: county home value series, the metro and tax comparisons and Census estimates.
+// The market page: county home value series, the metro, tax and broadband comparisons and Census estimates.
 import { load } from '../data';
 import { COMPARE } from '../data/manual';
+import { broadbandRows } from '../figures/broadband';
 import { compareRows } from '../figures/compare';
 import { monthYear, usd } from '../figures/format';
 import { metroRows, taxRows } from '../figures/invest';
@@ -15,6 +16,7 @@ export function marketData() {
   const value = series?.trailing?.latest_value;
   return {
     market, series, census: load('census'),
+    broadband: broadbandRows(load('broadband')), broadbandMeta: load('broadband')?.meta ?? null,
     month: monthYear(series?.trailing?.latest_month),
     metros: value && metro ? {
       county: usd(value),

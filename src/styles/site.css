@@ -174,6 +174,8 @@ ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
 .top-sales-list .card p { margin: 0 0 .3rem; }
 .top-price { font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .top-parcels { font-size: .9rem; }
+.checklist ol { padding-left: 1.4rem; }
+.checklist li { margin: .5rem 0; max-width: 75ch; }
 .pitch { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.5rem 0; }
 .pitch h2 { margin: 0 0 .4rem; font-size: 1.35rem; }
 .pitch > p { margin: 0 0 .8rem; max-width: 70ch; }
