@@ -1,0 +1,33 @@
+# The site's focus area (issue #76): ZIP 22727, weighted to the countryside west of the Town of Madison.
+# pipeline/areas.py tags every parcel, verified sale and community with one area and one distance band, using
+# these definitions and the outlines in data/published/areas.geojson. Edit here, then run `python3 -m pipeline.areas`.
+# See docs/CONTENT.md ("Focus area").
+
+zip: "22727"
+
+# Distances are straight-line miles from this point (the town's Census internal point, as in compare.yaml).
+center: { name: "Town of Madison", lat: 38.379354, lon: -78.258598 }
+
+# Areas, checked in this order. A parcel is placed by its center point.
+#   town  inside the Town of Madison limits
+#   west  in ZIP 22727, outside the town, and west of the center's longitude (toward the Blue Ridge)
+#   east  the rest of ZIP 22727
+#   other the rest of Madison County (other ZIP codes)
+areas:
+  - { id: town, name: "Town of Madison" }
+  - { id: west, name: "West of town", note: "Toward the Blue Ridge: Ruth, Criglersville, Syria, Graves Mill, Banco and Wolftown." }
+  - { id: east, name: "Rest of 22727" }
+  - { id: other, name: "Rest of Madison County" }
+
+# Distance bands, in miles from the center: upper edges. Anything beyond the last edge is "<last>+".
+bands: [5, 10]
+
+# Outlines, built by `python3 -m pipeline.areas --zcta <zip> --place <zip>` (public domain, U.S. Census Bureau).
+outlines:
+  zcta:
+    name: "U.S. Census Bureau, 2020 ZIP Code Tabulation Areas, cartographic boundary 1:500,000"
+    url: https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_zcta520_500k.zip
+  place:
+    name: "U.S. Census Bureau, TIGER/Line 2024 places, Virginia (Madison town, GEOID 5148488)"
+    url: https://www2.census.gov/geo/tiger/TIGER2024/PLACE/tl_2024_51_place.zip
+note: "ZIP Code Tabulation Areas approximate postal ZIP codes and the 1:500,000 outline is generalized, so a few parcels on the ZIP edge may be placed on the wrong side. Distances are straight-line, not driving."

@@ -82,6 +82,17 @@ Keep the words factual: no forecasts, guarantees or claims the figures don't sho
 `compare.yaml` holds the yearly real estate tax rates per county (update once a year from Virginia Tax) and the
 points used for straight-line distances.
 
+## Focus area (`data/manual/areas.yaml`)
+
+The site's focus is ZIP 22727, weighted to the countryside west of the Town of Madison (#48). `areas.yaml` defines
+the ZIP, the center point, four areas (`town`, `west`, `east`, `other`, in that order) and the distance bands in
+miles. `pipeline/areas.py` tags every parcel, verified sale and community with its area, band and miles from the
+center and writes `data/published/areas.json`, with totals per area and band in `summary`. Figures for
+"west of town" should come from that file, not from new geometry in site code. After editing the YAML, run
+`python3 -m pipeline.areas`; CI fails if the YAML and the JSON are out of step. The ZIP and town outlines are in
+`data/published/areas.geojson` (served at `/data/areas.geojson`) and are rebuilt only for a new Census vintage
+(`docs/OPERATIONS.md`).
+
 ## Highest sales (`data/manual/top-sales.yaml`)
 
 The "Highest sales" cards on `/sales/` and the homepage show the top verified county sales by price (`count`) and mark

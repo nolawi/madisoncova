@@ -55,12 +55,12 @@ src/
   styles/         site.css (the one stylesheet)
 data/
   published/      validated snapshots the site renders, written by the pipeline (committed)
-  manual/         hand-kept data: places/*.yaml, compare.yaml (tax rates, distance points)
+  manual/         hand-kept data: places/*.yaml, compare.yaml (tax rates, distance points), areas.yaml (focus area)
 pipeline/
   sources.yaml    every source: URL, owner, schedule, reuse status
   datasets/       one runner per dataset, registered in __init__.py
   parsers/        file parsers the runners use (PDF, CSV, ArcGIS, Census)
-  places.py, agenda_watch.py, context_layers.py   place records, the agenda watcher, map context layers
+  places.py, agenda_watch.py, context_layers.py, areas.py   place records, the agenda watcher, map context layers, focus-area tags
 tests/            vitest unit tests, smoke.mjs and a11y.mjs (Playwright)
 scripts/          check-seo.mjs, render-og.mjs, open_refresh_pr.sh
 ```
