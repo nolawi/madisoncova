@@ -191,5 +191,12 @@ ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
 tr.is-focus th, tr.is-focus td { font-weight: 700; }
 .build-list { list-style: none; padding: 0; margin: .75rem 0 1rem; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .build-list .card p { margin: 0 0 .3rem; }
+.allows-list dl { margin: .4rem 0; display: grid; grid-template-columns: auto 1fr; gap: .2rem .6rem; font-size: .95rem; }
+.allows-list dt { font-weight: 600; }
+.allows-list dd { margin: 0; }
+.allows-list h3 { margin: 0 0 .2rem; }
+.allows-steps { padding-left: 1.25rem; margin: .5rem 0 1rem; }
+.allows-steps li { margin-bottom: .4rem; }
+.allows h3 { margin: 1rem 0 .25rem; font-size: 1.05rem; }
 .build-list .card h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
 .build-list .top-price { font-size: 1.25rem; }

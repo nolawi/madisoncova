@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import CompareBars from '../components/CompareBars.astro';
 import BuildHere from '../components/BuildHere.astro';
+import CountyAllows from '../components/CountyAllows.astro';
 import TopSales from '../components/TopSales.astro';
 import { getFacts, getPlaces } from '../lib/site/collections';
 import { homeData } from '../lib/pages/home';
@@ -34,6 +35,8 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
   </section>
 
   <BuildHere {...d.build} />
+
+  <CountyAllows {...d.allows} />
 
   <TopSales {...d.topSales} heading="Highest recorded sales" more={`${base}sales/#top-sales-h`} />
 

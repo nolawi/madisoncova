@@ -115,6 +115,13 @@ permits data (`src/lib/figures/build.ts`). The file holds the words and up to si
 `place` id it mentions and its Zillow property page. Restate those few facts and update `checked` when you re-check
 them. Never copy Zillow photos, descriptions or estimates.
 
+## What the county allows (`src/content/allows.yaml`)
+
+The homepage section after "What gets built here": zoning minimums for a house in the C-1, A-1 and R-1 districts
+and the steps to a building permit, restated in our own words from the county zoning ordinance with the section
+numbers. Each step names its office by a key in `sources.yaml`. When the ordinance is amended, re-check the rows
+against Municode and update `checked`. Keep it a summary that sends readers to the county, never legal advice.
+
 ## Buyer's checklist (`src/content/checklist.yaml`)
 
 The "Before you buy" list on `/parcels/`: one question per item (`check`, `detail`), each pointing at an official

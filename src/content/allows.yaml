@@ -1,0 +1,57 @@
+# The homepage "What the county allows" section (issue #80): the zoning rules that matter most for building a
+# home in the countryside, and the steps to a building permit. Restated in our own words from the county's
+# zoning ordinance (Appendix A of the Madison County Code) with the section numbers, so readers can check them.
+# This is a summary, not legal advice: the zoning office decides for a specific parcel.
+#   districts: one row per district, in the order shown. source: a key in src/content/sources.yaml.
+#   steps: in order; each points at the office that handles it (a source key).
+#   checked: the date the rules were last compared with the ordinance.
+# Checked by src/lib/site/allows.ts and tests/allows.test.ts. See docs/CONTENT.md.
+heading: What the county allows
+intro: "Most land west of town is zoned for farms, forests and country homes. A single-family house is allowed by right in the three districts below, so on a lot that meets the minimums the path to building is a set of permits, not a rezoning."
+districts:
+  - code: C-1
+    name: Conservation
+    where: "Mountain land: mostly above 800 feet, steep or with poor soils."
+    min_lot: "10 acres"
+    per_home: "10 acres per house"
+    width: "300 ft"
+    yards: "Front 50 ft from the road, sides 25 ft, rear 50 ft"
+    subdivide: "No more than 4 lots from one parcel in 10 years"
+    section: "Art. 3 (3-1, 3-3 to 3-6, 3-11)"
+  - code: A-1
+    name: Agricultural
+    where: "Farm and forest land, most of the countryside."
+    min_lot: "3 acres"
+    per_home: "3 acres per house"
+    width: "250 ft"
+    yards: "Front 50 ft from the road, sides 25 ft, rear 50 ft"
+    subdivide: "No more than 4 lots from one parcel in 10 years"
+    section: "Art. 4 (4-1, 4-3 to 4-6, 4-11)"
+  - code: R-1
+    name: Residential, limited
+    where: "Around the town and villages."
+    min_lot: "1.5 acres (1 acre with public water and sewer)"
+    per_home: "1.5 acres per house (1 acre with public water and sewer)"
+    width: "150 ft"
+    yards: "Front 35 ft from the road, sides 15 ft, rear 35 ft"
+    subdivide: "Set by lot size"
+    section: "Art. 5 (5-1, 5-3 to 5-6)"
+steps:
+  - step: Find the parcel's zoning
+    detail: "The county GIS viewer shows the zoning district for each parcel. Check for conservation easements and flood zones at the same time."
+    source: gis
+  - step: Well and septic permit
+    detail: "Without public water and sewer, the health department must permit a septic system and well before the county issues a building permit. Applications need a licensed private soil consultant."
+    source: vdhDistrict
+  - step: Driveway entrance
+    detail: "VDOT approves a new entrance onto a state road. The county needs its approval letter."
+    source: vdot
+  - step: Zoning permit
+    detail: "The zoning office checks the site plan against lot size, setbacks and use."
+    source: planning
+  - step: Building permit
+    detail: "The building department reviews plans under the Virginia building code, along with a land-disturbance permit when more than 10,000 square feet is disturbed, then inspects the work."
+    source: building
+note: "A plain-language summary of the county zoning ordinance, not legal advice. Special rules apply to some uses, entrances on US 29 and parcels in flood zones. Confirm with the county's zoning office for any parcel."
+ordinance: code
+checked: 2026-11-30

@@ -1,0 +1,32 @@
+---
+// "What the county allows" on the homepage (issue #80): zoning minimums by district and the steps to build.
+import type { allowsBlock } from '../lib/pages/home';
+
+type Props = ReturnType<typeof allowsBlock>;
+const { heading, intro, note, checked, districts, steps, ordinance } = Astro.props;
+---
+<section class="pitch allows" aria-labelledby="allows-h">
+  <h2 id="allows-h">{heading}</h2>
+  <p>{intro}</p>
+  <ul class="build-list allows-list" aria-label="Zoning minimums for a house, by district">
+    {districts.map((d) => (
+      <li class="card">
+        <h3>{d.code} {d.name}</h3>
+        <p class="stat-label">{d.where}</p>
+        <dl>
+          <dt>Smallest lot</dt><dd>{d.min_lot}</dd>
+          <dt>Land per house</dt><dd>{d.per_home}</dd>
+          <dt>Lot width</dt><dd>{d.width}</dd>
+          <dt>Setbacks</dt><dd>{d.yards}</dd>
+          <dt>Dividing land</dt><dd>{d.subdivide}</dd>
+        </dl>
+        <p class="stat-label">Ordinance {d.section}</p>
+      </li>
+    ))}
+  </ul>
+  <h3>The steps to build a house</h3>
+  <ol class="allows-steps">
+    {steps.map((s) => <li><strong>{s.step}.</strong> {s.detail} <a href={s.source.url} rel="noopener">{s.source.label ?? s.source.name}</a></li>)}
+  </ol>
+  <p class="pitch-note">{note} Source: <a href={ordinance.url} rel="noopener">{ordinance.label ?? ordinance.name}</a>, checked {checked}.</p>
+</section>

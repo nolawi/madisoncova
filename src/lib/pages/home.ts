@@ -12,6 +12,7 @@ import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } fro
 import { totals } from '../figures/sales';
 import type { Fact } from '../site/facts';
 import { BUILD } from '../site/build';
+import { ALLOWS } from '../site/allows';
 import { PITCH } from '../site/pitch';
 import { LAYERS, placeHref, placePath, placesGeo, slugOf, TYPE_LABEL, type Place } from '../site/places';
 import { source } from '../site/sources';
@@ -199,7 +200,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
   };
 
-  return { pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**
@@ -239,5 +240,18 @@ export function buildBlock(places: Place[], base: string) {
   return {
     heading: BUILD.heading, intro: BUILD.intro, note: BUILD.note, checked: fmtDay(BUILD.checked), stats, examples,
     official: ['building', 'zoning', 'planning'].map((k) => source(k)),
+  };
+}
+
+/**
+ * "What the county allows": zoning minimums for the main rural districts and the steps to a building permit, from
+ * src/content/allows.yaml. Every step links to its office; throws on an unknown source key.
+ */
+export function allowsBlock() {
+  return {
+    heading: ALLOWS.heading, intro: ALLOWS.intro, note: ALLOWS.note, checked: fmtDay(ALLOWS.checked),
+    districts: ALLOWS.districts,
+    steps: ALLOWS.steps.map((s) => ({ ...s, source: source(s.source) })),
+    ordinance: source(ALLOWS.ordinance),
   };
 }
