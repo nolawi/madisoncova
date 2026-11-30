@@ -90,6 +90,15 @@ Zillow page, add it under `zillow`, keyed by its deed instrument as `YEAR-NUMBER
 table). Link only: never copy Zillow photos, descriptions or estimates. A high-value sale missing from the county's
 list goes under `extra`, with its public record as `source`; it joins the ranking and shows that source on its card.
 
+## What gets built here (`src/content/build.yaml`)
+
+The homepage section making the case for building and investing in the county. Its two figures (new homes
+permitted per year since 2018, and the declared construction cost per new home) are computed from the Census
+permits data (`src/lib/figures/build.ts`). The file holds the words and up to six example estates: address,
+`status` (`for-sale` or `sold`), price, date, acres, square feet, year built, a note in our own words, an optional
+`place` id it mentions and its Zillow property page. Restate those few facts and update `checked` when you re-check
+them. Never copy Zillow photos, descriptions or estimates.
+
 ## Buyer's checklist (`src/content/checklist.yaml`)
 
 The "Before you buy" list on `/parcels/`: one question per item (`check`, `detail`), each pointing at an official

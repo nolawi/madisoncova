@@ -1,0 +1,37 @@
+---
+// "What gets built here" on the homepage: new-home permits and example estates, each linking to Zillow (no photos).
+import type { buildBlock } from '../lib/pages/home';
+
+type Props = ReturnType<typeof buildBlock>;
+const { heading, intro, note, checked, stats, examples, official } = Astro.props;
+---
+<section class="pitch build" aria-labelledby="build-h">
+  <h2 id="build-h">{heading}</h2>
+  <p>{intro}</p>
+  {stats.length > 0 && (
+    <ul class="pitch-tiles">
+      {stats.map((t) => (
+        <li><span class="pitch-figure">{t.figure}</span><span class="pitch-label">{t.label}</span>
+          <span class="stat-label">{t.detail}</span>
+          <a href={t.href}>{t.link}</a></li>
+      ))}
+    </ul>
+  )}
+  {examples.length > 0 && (
+    <ul class="build-list">
+      {examples.map((e) => (
+        <li class="card">
+          <h3>{e.address}</h3>
+          <p class="top-price">{e.price}</p>
+          <p class="stat-label">{e.when} · {e.facts}</p>
+          <p class="stat-label">{e.perAcre}</p>
+          <p>{e.note}</p>
+          {e.place && <p><a href={e.place.href}>{e.place.name}</a></p>}
+          <p><a href={e.zillow} rel="noopener nofollow">{e.address} on Zillow</a></p>
+        </li>
+      ))}
+    </ul>
+  )}
+  <p class="stat-label">Planning to build? Start with the county: {official.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.label ?? s.name}</a></>)}.</p>
+  <p class="pitch-note">{note} Checked {checked}.</p>
+</section>
