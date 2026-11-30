@@ -1,5 +1,6 @@
 ---
 import { source } from '../lib/site/sources';
+import { PUBLISHER_URL } from '../lib/site/seo';
 
 interface Props { scope: 'county' | 'zip'; zip?: string }
 const { scope, zip } = Astro.props;
@@ -14,6 +15,7 @@ const links = scope === 'county'
       [`Homes for sale in ZIP ${zip} (Zillow)`, `https://www.zillow.com/homes/for_sale/${zip}_rb/`],
       [`Homes for sale in ZIP ${zip} (Realtor.com)`, `https://www.realtor.com/realestateandhomes-search/${zip}`],
       ['Land for sale in Madison County, VA (LandWatch)', 'https://www.landwatch.com/virginia-land-for-sale/madison-county'],
+      ['Log cabins for sale in Virginia and nearby (Log Cabin Scout, the publisher of this site)', PUBLISHER_URL],
     ];
 ---
 <section aria-labelledby="listings-h">

@@ -17,7 +17,7 @@ import { DOWNTOWN } from '../site/downtown';
 import { PITCH } from '../site/pitch';
 import { LAYERS, placeHref, placePath, placesGeo, slugOf, TYPE_LABEL, type Place } from '../site/places';
 import { source } from '../site/sources';
-import { HUB_SECTIONS } from '../site/seo';
+import { HUB_SECTIONS, PUBLISHER_URL } from '../site/seo';
 import { topSaleCards } from './sales';
 
 /** The county's FIPS key in the market data. */
@@ -252,6 +252,7 @@ export function buildBlock(places: Place[], base: string) {
   }
   return {
     heading: BUILD.heading, intro: BUILD.intro, note: BUILD.note, checked: fmtDay(BUILD.checked), stats, examples,
+    lcs: { text: BUILD.lcs, href: PUBLISHER_URL },
     official: ['building', 'zoning', 'planning'].map((k) => source(k)),
   };
 }

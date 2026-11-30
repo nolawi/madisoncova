@@ -116,7 +116,8 @@ permits data (`src/lib/figures/build.ts`). The file holds the words and up to si
 them. Never copy Zillow photos, descriptions or estimates. Give each example its county tax map ID in `parcel` (the
 listing's parcel number, "38 16B" written 38-16B): the card then says whether it is west of town, shows its estimated
 drive to town and links the parcel lookup, and west-of-town examples are listed first. The weekly refresh opens a
-"Re-check estate listings" issue once `checked` is more than 30 days old (`scripts/listing_check.py`).
+"Re-check estate listings" issue once `checked` is more than 30 days old (`scripts/listing_check.py`). `lcs` is
+the one line sending readers who want a log home to Log Cabin Scout.
 
 ## Downtown (`src/content/downtown.yaml`)
 

@@ -3,7 +3,7 @@
 import type { buildBlock } from '../lib/pages/home';
 
 type Props = ReturnType<typeof buildBlock>;
-const { heading, intro, note, checked, stats, examples, official } = Astro.props;
+const { heading, intro, note, checked, stats, examples, official, lcs } = Astro.props;
 ---
 <section class="pitch build" aria-labelledby="build-h">
   <h2 id="build-h">{heading}</h2>
@@ -34,5 +34,6 @@ const { heading, intro, note, checked, stats, examples, official } = Astro.props
     </ul>
   )}
   <p class="stat-label">Planning to build? Start with the county: {official.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.label ?? s.name}</a></>)}.</p>
+  <p>{lcs.text} <a href={lcs.href}>Log cabins for sale on Log Cabin Scout</a></p>
   <p class="pitch-note">{note} Checked {checked}.</p>
 </section>

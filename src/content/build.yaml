@@ -15,6 +15,8 @@ heading: What gets built here
 intro: "Estates on dozens or hundreds of acres and ordinary family homes are both being built in Madison County. Here is how many new homes the county permits each year, what they cost to build, and three recent estates."
 note: "Listing facts restated from Zillow and checked on the date shown; prices and status change. Photos and descriptions stay on Zillow. Permit figures are Census Building Permits Survey counts and declared construction costs, which leave out land."
 checked: 2026-11-30
+# lcs: one line pointing readers who want a log home to Log Cabin Scout, the publisher (#84).
+lcs: "Thinking of a log home west of town? Log Cabin Scout tracks log cabins for sale in Virginia and beyond."
 examples:
   - address: 1830 Thrift Rd
     status: for-sale
