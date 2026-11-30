@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import CompareBars from '../components/CompareBars.astro';
+import TopSales from '../components/TopSales.astro';
 import { getFacts, getPlaces } from '../lib/site/collections';
 import { homeData } from '../lib/pages/home';
 import { PUBLISHER_URL } from '../lib/site/seo';
@@ -26,6 +27,8 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
     <p class="pitch-cta"><a class="button" href={d.pitch.cta.url}>{d.pitch.cta.label}</a></p>
     <p class="pitch-note">{d.pitch.note}</p>
   </section>
+
+  <TopSales {...d.topSales} heading="Highest recorded sales" more={`${base}sales/#top-sales-h`} />
 
   <section class="hub-latest" aria-labelledby="latest-h">
     <h2 id="latest-h">Latest in Madison County</h2>

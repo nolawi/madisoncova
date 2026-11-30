@@ -12,6 +12,7 @@ import type { Fact } from '../site/facts';
 import { PITCH } from '../site/pitch';
 import { LAYERS, placeHref, placePath, placesGeo, TYPE_LABEL, type Place } from '../site/places';
 import { HUB_SECTIONS } from '../site/seo';
+import { topSaleCards } from './sales';
 
 /** The county's FIPS key in the market data. */
 const FOCUS = '51-113';
@@ -156,5 +157,5 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
   };
 
-  return { pitch: { ...PITCH, tiles }, latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { pitch: { ...PITCH, tiles }, topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }

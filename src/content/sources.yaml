@@ -40,6 +40,8 @@ sources:
   shen: { name: "Shenandoah National Park", url: "https://www.nps.gov/shen/index.htm", note: "National Park Service" }
 
   # Housing market
+  zillowHomes: { name: "Zillow: homes for sale in Madison County, VA", url: "https://www.zillow.com/madison-county-va/", note: "Active listings (link only)" }
+  zillowSold: { name: "Zillow: recently sold homes in Madison County, VA", url: "https://www.zillow.com/madison-county-va/sold/", note: "Sold listings with photos (link only)" }
   zillow: { name: "Zillow Research housing data", url: "https://www.zillow.com/research/data/", note: "Home Value Index used for the market figures" }
 
   # History

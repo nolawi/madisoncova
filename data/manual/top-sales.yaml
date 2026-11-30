@@ -1,0 +1,10 @@
+# The "Highest sales" cards on /sales/ and the homepage (issue #69). The sales themselves come from the
+# county's verified sales (data/published/sales.json); this file only sets how many to show and adds links.
+#
+# zillow: a Zillow page for a sale's property, keyed by its deed instrument ("YEAR-NUMBER", as shown in the
+#   sales table's Record column). Link only: never copy Zillow photos, descriptions or estimates here.
+#   A sale without a link points to Zillow's Madison County sold-homes search instead.
+# Checked by src/lib/data/manual.ts and tests/sales.test.ts. See docs/CONTENT.md.
+count: 5
+highlight: 4000000 # sales at or above this price are marked
+zillow: {}

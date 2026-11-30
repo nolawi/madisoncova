@@ -1,0 +1,23 @@
+---
+// "Highest sales": the top verified county sales as cards, each linking to Zillow (link only, no photos).
+import type { TopSaleCard } from '../lib/pages/sales';
+
+interface Props { cards: TopSaleCard[]; highlight: string; heading?: string; more?: string }
+const { cards, highlight, heading = 'Highest sales', more } = Astro.props;
+---
+{cards.length > 0 && (
+  <section class="top-sales" aria-labelledby="top-sales-h">
+    <h2 id="top-sales-h">{heading}</h2>
+    <ol class="top-sales-list">
+      {cards.map((c) => (
+        <li class="card">
+          <p class="top-price">{c.price}{c.marked && <span class="badge">{highlight}+</span>}</p>
+          <p class="stat-label">{c.date} · {c.acres} acres{c.instrument && <> · Instr. {c.instrument}</>}</p>
+          <p class="top-parcels">Parcel{c.parcels.length > 1 ? 's' : ''} {c.parcels.map((p, i) => <>{i > 0 && ', '}<a href={p.href}>{p.id}</a></>)}</p>
+          <p><a href={c.zillow.href} rel="noopener nofollow">{c.zillow.label}</a></p>
+        </li>
+      ))}
+    </ol>
+    <p class="stat-label">Recorded prices from the county's verified sales. Photos and listing details stay on Zillow: this site links to them rather than copying them.{more && <> <a href={more}>Every sale</a></>}</p>
+  </section>
+)}

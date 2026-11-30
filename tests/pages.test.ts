@@ -48,6 +48,13 @@ describe('sales page', () => {
     expect(d.description).toContain(`${d.totals.count} verified sales`);
     expect(d.rows[0].parcels[0].href).toMatch(/^\/parcels\/\?q=/);
   });
+  it('shows the highest sales as cards linking to Zillow, marking $4M and up', () => {
+    expect(d.top.cards).toHaveLength(5);
+    expect(d.top.cards[0]).toMatchObject({ price: '$5,700,000', marked: true });
+    expect(d.top.cards.filter((c) => c.marked)).toHaveLength(1);
+    expect(d.top.highlight).toBe('$4M');
+    for (const c of d.top.cards) expect(c.zillow.href).toMatch(/^https:\/\/www\.zillow\.com\//);
+  });
   it('maps only sold parcels, tagged with their sale', () => {
     const m = salesMapData();
     expect(m.geo).not.toBeNull();

@@ -82,6 +82,13 @@ Keep the words factual: no forecasts, guarantees or claims the figures don't sho
 `compare.yaml` holds the yearly real estate tax rates per county (update once a year from Virginia Tax) and the
 points used for straight-line distances.
 
+## Highest sales (`data/manual/top-sales.yaml`)
+
+The "Highest sales" cards on `/sales/` and the homepage show the top verified county sales by price (`count`) and mark
+those at or above `highlight`. Each card links to Zillow's sold-homes search for the county. To link a sale to its own
+Zillow page, add it under `zillow`, keyed by its deed instrument as `YEAR-NUMBER` (the Record column in the sales
+table). Link only: never copy Zillow photos, descriptions or estimates.
+
 ## Facts (`src/content/facts.yaml`)
 
 One sentence per fact, in our own words. Cite it with `place:` (the id of a verified place record, which supplies

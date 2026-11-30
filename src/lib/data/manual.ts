@@ -1,4 +1,5 @@
-// Hand-kept data in data/manual (besides places, which the pipeline publishes): tax rates and distance points.
+// Hand-kept data in data/manual (besides places, which the pipeline publishes): tax rates, distance points and
+// the links for the highest-sales cards.
 import { z } from 'astro/zod';
 import { checkYaml, readYaml } from './files';
 
@@ -12,3 +13,13 @@ export type CompareData = z.infer<typeof Compare>;
 
 export const parseCompare = (text: string): CompareData => checkYaml('data/manual/compare.yaml', Compare, text);
 export const COMPARE: CompareData = readYaml('data/manual/compare.yaml', Compare);
+
+const TopSales = z.object({
+  count: z.number().int().min(1).max(12),
+  highlight: z.number().int().positive(),
+  zillow: z.record(z.string().regex(/^\d{4}-\d+$/), z.string().regex(/^https:\/\/www\.zillow\.com\/\S+$/)),
+}).strict();
+type TopSalesData = z.infer<typeof TopSales>;
+
+export const parseTopSales = (text: string): TopSalesData => checkYaml('data/manual/top-sales.yaml', TopSales, text);
+export const TOP_SALES: TopSalesData = readYaml('data/manual/top-sales.yaml', TopSales);

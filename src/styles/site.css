@@ -170,6 +170,10 @@ ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
 .communities { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem 1rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 .communities li { padding: .15rem 0; }
 .hub-communities { margin: .5rem 0 0; }
+.top-sales-list { list-style: none; padding: 0; margin: .75rem 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.top-sales-list .card p { margin: 0 0 .3rem; }
+.top-price { font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.top-parcels { font-size: .9rem; }
 .pitch { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.5rem 0; }
 .pitch h2 { margin: 0 0 .4rem; font-size: 1.35rem; }
 .pitch > p { margin: 0 0 .8rem; max-width: 70ch; }

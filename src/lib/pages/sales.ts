@@ -1,7 +1,9 @@
 // The sales page and its map: every verified sale, the default table order, totals and the sold-parcel outlines.
 import { load, loadGeo } from '../data';
+import { TOP_SALES } from '../data/manual';
+import { source } from '../site/sources';
 import { acres, fmtDate, usd } from '../figures/format';
-import { apply, DEFAULT_FILTERS, totals } from '../figures/sales';
+import { apply, DEFAULT_FILTERS, instrumentKey, topSales, totals } from '../figures/sales';
 
 /** Plain-language notes for the data-quality flags the pipeline sets on a sale. */
 const FLAG_TEXT: Record<string, string> = {
@@ -26,6 +28,7 @@ export function salesData(base: string) {
   return {
     sales,
     span,
+    top: topSaleCards(base),
     totals: { count: t.count, parcels: t.parcels, total: usd(t.total), median: usd(t.median) },
     years: [...new Set(txs.map((x) => x.year).filter((y): y is number => !!y))].sort(),
     perYear: Object.entries(sales?.meta.summary.transactions_by_year ?? {}).map(([y, n]) => `${y}: ${n}`).join(', '),
@@ -39,6 +42,29 @@ export function salesData(base: string) {
       flags: x.flags.map((f) => ({ text: FLAG_TEXT[f] ?? f, warn: f !== 'acreage_incomplete' })),
     })),
   };
+}
+
+/** One "Highest sales" card: the sale, its parcels and a Zillow link (the property's page when known). */
+export interface TopSaleCard {
+  price: string; date: string; acres: string; marked: boolean; instrument: string | null;
+  parcels: { id: string; href: string }[]; zillow: { href: string; label: string };
+}
+
+/** The highest verified sales as cards, for /sales/ and the homepage. `n` defaults to data/manual/top-sales.yaml. */
+export function topSaleCards(base: string, n = TOP_SALES.count): { cards: TopSaleCard[]; highlight: string } {
+  const sales = load('sales');
+  const sold = source('zillowSold');
+  const cards = topSales(sales?.transactions ?? [], n).map((t) => {
+    const key = instrumentKey(t);
+    const own = key ? TOP_SALES.zillow[key] : undefined;
+    return {
+      price: usd(t.price), date: fmtDate(t.date), acres: acres(t.total_acreage, t.acreage_complete),
+      marked: (t.price ?? 0) >= TOP_SALES.highlight, instrument: t.instrument ? `${t.instrument.year} #${t.instrument.number}` : null,
+      parcels: t.parcels.map((p) => ({ id: p.map_id, href: `${base}parcels/?q=${encodeURIComponent(p.map_id)}` })),
+      zillow: own ? { href: own, label: 'This property on Zillow' } : { href: sold.url, label: 'Sold homes on Zillow' },
+    };
+  });
+  return { cards, highlight: `$${+(TOP_SALES.highlight / 1e6).toFixed(1)}M` };
 }
 
 /** Outlines of the sold parcels, each tagged with its sale, when enough sales match a parcel. */

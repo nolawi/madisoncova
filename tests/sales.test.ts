@@ -1,7 +1,7 @@
 import { fmtDate } from '../src/lib/figures/format';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { activeFilterCount, apply, DEFAULT_FILTERS, matches, parseFilters, serializeFilters, totals, type Transaction } from '../src/lib/figures/sales';
+import { activeFilterCount, apply, DEFAULT_FILTERS, instrumentKey, topSales, matches, parseFilters, serializeFilters, totals, type Transaction } from '../src/lib/figures/sales';
 
 const sales = JSON.parse(fs.readFileSync('data/published/sales.json', 'utf8')) as { meta: any; transactions: Transaction[] };
 const txs = sales.transactions;
@@ -76,5 +76,27 @@ describe('fmtDate', () => {
     expect(fmtDate('2026-10')).toBe('October 2026');
     expect(fmtDate('2025')).toBe('2025');
     expect(fmtDate(null)).toBe('Unknown');
+  });
+});
+
+describe('highest sales', () => {
+  it('lists the top sales by price, highest first, each once', () => {
+    const top = topSales(txs, 5);
+    expect(top).toHaveLength(5);
+    expect(top[0]!.price).toBe(5_700_000);
+    for (let i = 1; i < top.length; i++) expect(top[i - 1]!.price!).toBeGreaterThanOrEqual(top[i]!.price!);
+    expect(new Set(top.map((t) => t.id)).size).toBe(5);
+  });
+  it('keys a sale by its deed instrument', () => {
+    const big = txs.find((t) => t.price === 2_396_000)!;
+    expect(instrumentKey(big)).toBe(`${big.instrument!.year}-${big.instrument!.number}`);
+  });
+  it('accepts only zillow.com links keyed by instrument in data/manual/top-sales.yaml', async () => {
+    const { parseTopSales, TOP_SALES } = await import('../src/lib/data/manual');
+    expect(TOP_SALES.count).toBeGreaterThan(0);
+    const text = fs.readFileSync('data/manual/top-sales.yaml', 'utf8');
+    expect(parseTopSales(text.replace('zillow: {}', 'zillow: { "2022-909": "https://www.zillow.com/homedetails/x/1_zpid/" }')).zillow['2022-909']).toMatch(/zillow/);
+    expect(() => parseTopSales(text.replace('zillow: {}', 'zillow: { "2022-909": "https://example.com/photo.jpg" }'))).toThrow();
+    expect(() => parseTopSales(text.replace('zillow: {}', 'zillow: { "22-909": "https://www.zillow.com/x/" }'))).toThrow();
   });
 });

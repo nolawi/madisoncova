@@ -105,6 +105,16 @@ export function apply(txs: Transaction[], f: SalesFilters): Transaction[] {
 
 interface Totals { count: number; parcels: number; total: number; median: number | null }
 
+/** The n highest-priced sales, highest first; ties go to the later sale. */
+export function topSales(txs: Transaction[], n: number): Transaction[] {
+  return txs.filter((t) => t.price !== null)
+    .sort((a, b) => b.price! - a.price! || (b.date ?? '').localeCompare(a.date ?? ''))
+    .slice(0, n);
+}
+
+/** Deed instrument as "YEAR-NUMBER", the key used for hand-kept links; null without one. */
+export const instrumentKey = (t: Transaction): string | null => (t.instrument ? `${t.instrument.year}-${t.instrument.number}` : null);
+
 export function totals(txs: Transaction[]): Totals {
   const prices = txs.map((t) => t.price).filter((p): p is number => p !== null).sort((a, b) => a - b);
   const mid = prices.length >> 1;
