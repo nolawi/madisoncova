@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { geojsonText } from '../../lib/data';
 
 export function getStaticPaths() {
-  return ['parcels', 'flood', 'context'].filter((n) => geojsonText(n) !== null).map((name) => ({ params: { name } }));
+  return ['parcels', 'flood', 'context', 'areas'].filter((n) => geojsonText(n) !== null).map((name) => ({ params: { name } }));
 }
 
 export const GET: APIRoute = ({ params }) =>

@@ -21,6 +21,7 @@ Machine-readable configuration lives in `pipeline/sources.yaml` (what the pipeli
 | Metro home values | [Zillow ZHVI, metro](https://www.zillow.com/research/data/) | Pipeline source `zillow_zhvi_metro` (Washington DC, Charlottesville and Richmond metros) to `market_metro.json`. | Attribution required, same terms as the county ZHVI. |
 | Real estate tax rates | [Virginia Tax, TY 2025 local tax rates](https://tax.ur.virginia.gov/sites/default/files/inline-files/2025-local-tax-rates.pdf) | Hand-entered once a year in `data/manual/compare.yaml`. | Public government data; nominal rates only. |
 | Distances | [Census Gazetteer Files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html) | Place internal points in `data/manual/compare.yaml`; straight-line miles computed at build. | Public domain. Not driving routes. |
+| Focus area outlines | [Census 2020 ZCTA cartographic boundaries 1:500k](https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_zcta520_500k.zip), [TIGER/Line 2024 Virginia places](https://www2.census.gov/geo/tiger/TIGER2024/PLACE/tl_2024_51_place.zip) | Both download (checked 2026-11-30). ZCTA 22727 and Madison town (GEOID 5148488) found; kept in `data/published/areas.geojson`. TIGERweb REST is not reachable from the build environment. | Public domain. ZCTAs approximate postal ZIPs; the 1:500k outline is generalized, so parcels on the edge may land on the wrong side. |
 
 ## Reuse candidates (chosen)
 - **Astro** 7 static site (MIT). **MapLibre GL JS** 5 (BSD-3) with no commercial basemap. **yaml** (ISC).

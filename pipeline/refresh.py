@@ -17,6 +17,7 @@ import sys
 import traceback
 from typing import Any, Callable
 
+from . import areas
 from . import common as c
 from .datasets import REGISTRY, Context
 
@@ -65,9 +66,14 @@ def run(argv: list[str] | None = None) -> int:
             state[sid] = entry
             report["sources"][sid] = {**res, "last_success": entry.get("last_success"),
                                       "stale": entry.get("stale", False)}
+        # Derived from the published snapshots, not a source: which area and band each parcel and sale is in.
+        try:
+            report["derived"] = {"focus_areas": areas.tag()}
+        except Exception as exc:  # keep the last areas.json
+            report["derived"] = {"focus_areas": {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}}
         report["finished"] = c.now_iso()
         report["changed"] = sorted(s for s, r in report["sources"].items() if r["status"] == "updated")
-        report["failed"] = sorted(s for s, r in report["sources"].items() if r["status"] == "failed")
+        report["failed"] = sorted(s for s, r in [*report["sources"].items(), *report["derived"].items()] if r["status"] == "failed")
         c.STATE.mkdir(parents=True, exist_ok=True)
         c.REPORTS.mkdir(parents=True, exist_ok=True)
         status_path.write_text(c.stable_dumps(state), encoding="utf-8")
@@ -79,7 +85,7 @@ def run(argv: list[str] | None = None) -> int:
 
 def format_summary(report: dict[str, Any]) -> str:
     lines = [f"refresh {report['started']} changed={len(report['changed'])} failed={len(report['failed'])}"]
-    for sid, r in report["sources"].items():
+    for sid, r in [*report["sources"].items(), *report.get("derived", {}).items()]:
         bits = [f"{sid:24s} {r['status']:9s}"]
         for k in ("rows", "data_through", "changes", "error", "note"):
             if r.get(k) not in (None, "", []):

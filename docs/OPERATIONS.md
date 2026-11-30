@@ -31,6 +31,11 @@ line to `REGISTRY`, add a schema in `src/lib/data/schemas.ts`, and test it in `p
 Map context layers (county line, park, roads, streams, communities) are rebuilt by hand when Census publishes a
 new TIGER year: `python3 -m pipeline.context_layers --tiger-dir <dir> --gnis <DomesticNames_VA.txt>`.
 
+Every refresh ends by re-tagging the focus area (`pipeline/areas.py`, see `docs/CONTENT.md`), shown as
+`focus_areas` in the summary. The ZIP 22727 and town outlines are rebuilt by hand for a new Census vintage:
+`python3 -m pipeline.areas --zcta cb_2020_us_zcta520_500k.zip --place tl_2024_51_place.zip` (URLs in
+`data/manual/areas.yaml`).
+
 ## Previews
 Each CI run uploads a `site-preview` artifact (download, unzip, then `npx serve .` inside it). Locally:
 `npm ci && npm run build && npm run preview` → http://127.0.0.1:4321/

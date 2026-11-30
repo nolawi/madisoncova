@@ -48,6 +48,9 @@ const Transaction = z.object({
   instrument: z.object({ year: z.number().int(), number: z.string() }).nullable(),
 });
 
+const AreaTag = z.object({ ar: z.enum(['town', 'west', 'east', 'other']), b: z.string(), mi: num });
+const AreaCell = z.object({ parcels: z.number().int(), acres: num, parcels_100ac: z.number().int(), acres_100ac: num, sales: z.number().int() });
+
 const Cell = z.object({ e: num.nullable(), m: num.nullable().optional(), m_note: z.string().optional() });
 
 export const DATASETS = {
@@ -81,6 +84,22 @@ export const DATASETS = {
     parcels: z.record(z.string(), z.object({ a: num.optional(), c: z.tuple([num, num]).optional(), f: z.array(z.string()).optional(), fs: num.optional() }).loose()),
   }),
   flood: z.object({ meta: Meta }),
+  // Focus area (issue #76): which area (town, west, east, other) and distance band each parcel, sale and community is in.
+  areas: z.object({
+    meta: Meta.extend({
+      zip: z.string(),
+      center: z.object({ name: z.string(), lat: num, lon: num }),
+      areas: z.array(z.object({ id: z.enum(['town', 'west', 'east', 'other']), name: z.string(), note: z.string().optional() })).length(4),
+      bands: z.array(z.string()).min(2),
+      big_acres: num,
+      note: z.string().optional(),
+    }),
+    parcels: z.record(z.string(), AreaTag),
+    sales: z.record(z.string(), AreaTag.extend({ p: z.string() })),
+    communities: z.record(z.string(), AreaTag),
+    unplaced_sales: z.array(z.string()),
+    summary: z.record(z.enum(['town', 'west', 'east', 'other']), z.object({ all: AreaCell, bands: z.record(z.string(), AreaCell) })),
+  }),
   broadband: z.object({
     meta: Meta.extend({ focus: z.string(), state: z.string(), names: z.record(z.string(), z.string()), note: z.string() }),
     periods: z.array(z.object({
