@@ -3,15 +3,18 @@ import { load } from '../data';
 import { COMPARE } from '../data/manual';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../figures/compare';
 import { communityRows, mainCommunities } from '../figures/communities';
-import { fmtDate, fmtDay, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
+import { fmtDate, fmtDay, fmtN, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
+import { permitSummary } from '../figures/build';
 import { STATUS_LABEL } from '../figures/growth';
 import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from '../figures/hub';
 import { broadbandRows } from '../figures/broadband';
 import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
 import { totals } from '../figures/sales';
 import type { Fact } from '../site/facts';
+import { BUILD } from '../site/build';
 import { PITCH } from '../site/pitch';
-import { LAYERS, placeHref, placePath, placesGeo, TYPE_LABEL, type Place } from '../site/places';
+import { LAYERS, placeHref, placePath, placesGeo, slugOf, TYPE_LABEL, type Place } from '../site/places';
+import { source } from '../site/sources';
 import { HUB_SECTIONS } from '../site/seo';
 import { topSaleCards } from './sales';
 
@@ -22,6 +25,9 @@ const FOCUS = '51-113';
 interface Tile { figure: string; label: string; detail: string; href: string; link: string }
 /** One line of the "Latest" strip: a kicker, a linked lead and the rest of the sentence. */
 interface Latest { kicker: string; href: string; link: string; rest: string }
+
+/** First year of the "What gets built here" permit figures. */
+const BUILD_FROM = 2018;
 
 const county = (rs: { name: string }[]) => listNames(rs.map((r) => r.name.replace(' County', '')));
 const ORD = ['', 'fastest', 'second fastest', 'third fastest'];
@@ -167,5 +173,45 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
   };
 
-  return { pitch: { ...PITCH, tiles }, topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { pitch: { ...PITCH, tiles }, build: buildBlock(places, base), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+}
+
+/**
+ * "What gets built here": new homes permitted per year and their construction cost (Census permits), plus the
+ * example estates from src/content/build.yaml, each linking to Zillow. Throws on an unknown place id.
+ */
+export function buildBlock(places: Place[], base: string) {
+  const ps = permitSummary(load('permits')?.years ?? [], BUILD_FROM);
+  const stats: Tile[] = [];
+  const more = { href: `${base}history/construction/`, link: 'New homes since 2000' };
+  if (ps) {
+    stats.push({
+      figure: `${Math.round(ps.avg)} a year`, label: `new homes permitted, ${ps.first} to ${ps.last}`,
+      detail: `${fmtN(ps.units)} in all, from ${ps.low.units} in ${ps.low.year} to ${ps.high.units} in ${ps.high.year}. Nearly all are single-family houses.`, ...more,
+    });
+  }
+  if (ps?.costLast) {
+    stats.push({
+      figure: usdRound(ps.costLast), label: `declared construction cost per new home, ${ps.last}`,
+      detail: `${ps.costFirst ? `Up from ${usdRound(ps.costFirst)} in ${ps.first}. ` : ''}The cost of building the house, not the land.`, ...more,
+    });
+  }
+  const examples = BUILD.examples.map((e) => {
+    const place = e.place ? places.find((p) => p.id === e.place) : undefined;
+    if (e.place && !place) throw new Error(`src/content/build.yaml: unknown place ${e.place}`);
+    return {
+      address: e.address,
+      price: `${e.status === 'sold' ? 'Sold for' : 'Listed at'} ${usd(e.price)}`,
+      when: `${e.status === 'sold' ? 'Sold' : 'Listed'} ${fmtDate(e.date.slice(0, 7))}`,
+      facts: [`${e.acres.toLocaleString('en-US')} acres`, e.sqft ? `${fmtN(e.sqft)} sq ft` : '', e.built ? `built ${e.built}` : ''].filter(Boolean).join(' · '),
+      perAcre: `${usdRound(e.price / e.acres)} per acre, house included`,
+      note: e.note,
+      place: place ? { name: place.name, href: `${base}places/#${slugOf(place)}` } : null,
+      zillow: e.zillow,
+    };
+  });
+  return {
+    heading: BUILD.heading, intro: BUILD.intro, note: BUILD.note, checked: fmtDay(BUILD.checked), stats, examples,
+    official: ['building', 'zoning', 'planning'].map((k) => source(k)),
+  };
 }

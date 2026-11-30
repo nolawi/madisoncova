@@ -189,3 +189,7 @@ ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
 .button:hover { filter: brightness(1.1); }
 .pitch .pitch-note { font-size: .875rem; color: var(--muted); margin: 0; }
 tr.is-focus th, tr.is-focus td { font-weight: 700; }
+.build-list { list-style: none; padding: 0; margin: .75rem 0 1rem; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.build-list .card p { margin: 0 0 .3rem; }
+.build-list .card h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.build-list .top-price { font-size: 1.25rem; }

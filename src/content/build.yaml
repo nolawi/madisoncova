@@ -1,0 +1,43 @@
+# The homepage "What gets built here" section (issue #69): the case for building and investing in Madison County,
+# with recent estates as examples and the county's new-home permits. Words and examples only: the permit figures
+# are computed from data/published/permits.json (src/lib/figures/build.ts), so they update with every refresh.
+#
+# examples: estates that show what is being built and bought here. Each one links to its Zillow page.
+#   Restate a few facts (price, date, acres, square feet, year built) in our own words, with the date you checked
+#   them in `checked`. Never copy Zillow photos, descriptions or value estimates.
+#   status: for-sale (price = list price, date = listed) or sold (price = sale price, date = sold)
+#   place: optional id of a place record in data/manual/places/ that the note mentions (links to /places/)
+# Checked by src/lib/site/build.ts and tests/build.test.ts. See docs/CONTENT.md.
+heading: What gets built here
+intro: "Estates on dozens or hundreds of acres and ordinary family homes are both being built in Madison County. Here is how many new homes the county permits each year, what they cost to build, and three recent estates."
+note: "Listing facts restated from Zillow and checked on the date shown; prices and status change. Photos and descriptions stay on Zillow. Permit figures are Census Building Permits Survey counts and declared construction costs, which leave out land."
+checked: 2026-11-30
+examples:
+  - address: 1830 Thrift Rd
+    status: for-sale
+    price: 5850000
+    date: 2026-02-17
+    acres: 52.88
+    sqft: 3023
+    built: 1810
+    note: "A farm from 1810 near the town of Madison, listed together with Bald Top Brewing, its farm brewery."
+    place: mcva-bald-top-brewing
+    zillow: https://www.zillow.com/homedetails/1830-Thrift-Rd-Madison-VA-22727/335902060_zpid/
+  - address: 4578 Ruth Rd
+    status: for-sale
+    price: 4450000
+    date: 2026-05-20
+    acres: 17.32
+    sqft: 5153
+    built: 2012
+    note: "A large house built in 2012 near the Ruth community, west of the town of Madison."
+    zillow: https://www.zillow.com/homedetails/4578-Ruth-Rd-Madison-VA-22727/234754839_zpid/
+  - address: 3059 S Fort Valley Rd
+    status: sold
+    price: 2850000
+    date: 2025-06-02
+    acres: 192
+    sqft: 6147
+    built: 2003
+    note: "The largest of the three: a seven-bedroom house built in 2003 on 192 acres."
+    zillow: https://www.zillow.com/homedetails/3059-S-Fort-Valley-Rd-Madison-VA-22727/2062975700_zpid/
