@@ -38,3 +38,16 @@ describe('what gets built here', () => {
     expect(() => buildBlock([], '/')).toThrow(/unknown place mcva-bald-top-brewing/);
   });
 });
+
+describe('estates as evidence (#81)', () => {
+  it('places each estate by its parcel, west of town first, with a parcel map link', () => {
+    const ex = buildBlock(allPlaces(), '/').examples;
+    const firstNonWest = ex.findIndex((e) => !e.west);
+    if (firstNonWest >= 0) expect(ex.slice(firstNonWest).every((e) => !e.west)).toBe(true);
+    for (const e of ex) {
+      expect(e.parcelHref).toMatch(/^\/parcels\/\?q=/);
+      expect(e.where).toMatch(/min to town \(estimated drive\)/);
+    }
+    expect(ex.filter((e) => e.west).length).toBeGreaterThanOrEqual(2);
+  });
+});

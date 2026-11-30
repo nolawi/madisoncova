@@ -113,7 +113,10 @@ permitted per year since 2018, and the declared construction cost per new home) 
 permits data (`src/lib/figures/build.ts`). The file holds the words and up to six example estates: address,
 `status` (`for-sale` or `sold`), price, date, acres, square feet, year built, a note in our own words, an optional
 `place` id it mentions and its Zillow property page. Restate those few facts and update `checked` when you re-check
-them. Never copy Zillow photos, descriptions or estimates.
+them. Never copy Zillow photos, descriptions or estimates. Give each example its county tax map ID in `parcel` (the
+listing's parcel number, "38 16B" written 38-16B): the card then says whether it is west of town, shows its estimated
+drive to town and links the parcel lookup, and west-of-town examples are listed first. The weekly refresh opens a
+"Re-check estate listings" issue once `checked` is more than 30 days old (`scripts/listing_check.py`).
 
 ## What the county allows (`src/content/allows.yaml`)
 

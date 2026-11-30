@@ -7,6 +7,9 @@
 #   them in `checked`. Never copy Zillow photos, descriptions or value estimates.
 #   status: for-sale (price = list price, date = listed) or sold (price = sale price, date = sold)
 #   place: optional id of a place record in data/manual/places/ that the note mentions (links to /places/)
+#   parcel: the county tax map ID of the main parcel (as on the listing, e.g. "38 16B" -> 38-16B). The site places
+#     the estate west of town or not and shows its estimated drive to town from data/published/areas.json and
+#     drive.json, and links the parcel lookup. Examples west of town are listed first.
 # Checked by src/lib/site/build.ts and tests/build.test.ts. See docs/CONTENT.md.
 heading: What gets built here
 intro: "Estates on dozens or hundreds of acres and ordinary family homes are both being built in Madison County. Here is how many new homes the county permits each year, what they cost to build, and three recent estates."
@@ -22,6 +25,7 @@ examples:
     built: 1810
     note: "A farm from 1810 near the town of Madison, listed together with Bald Top Brewing, its farm brewery."
     place: mcva-bald-top-brewing
+    parcel: 39-33
     zillow: https://www.zillow.com/homedetails/1830-Thrift-Rd-Madison-VA-22727/335902060_zpid/
   - address: 4578 Ruth Rd
     status: for-sale
@@ -31,6 +35,7 @@ examples:
     sqft: 5153
     built: 2012
     note: "A large house built in 2012 near the Ruth community, west of the town of Madison."
+    parcel: 38-16B
     zillow: https://www.zillow.com/homedetails/4578-Ruth-Rd-Madison-VA-22727/234754839_zpid/
   - address: 3059 S Fort Valley Rd
     status: sold
@@ -40,4 +45,5 @@ examples:
     sqft: 6147
     built: 2003
     note: "The largest of the three: a seven-bedroom house built in 2003 on 192 acres."
+    parcel: 15-37
     zillow: https://www.zillow.com/homedetails/3059-S-Fort-Valley-Rd-Madison-VA-22727/2062975700_zpid/

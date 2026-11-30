@@ -223,6 +223,9 @@ export function buildBlock(places: Place[], base: string) {
       detail: `${ps.costFirst ? `Up from ${usdRound(ps.costFirst)} in ${ps.first}. ` : ''}The cost of building the house, not the land.`, ...more,
     });
   }
+  const areas = load('areas');
+  const drive = load('drive');
+  const AREA_LABEL: Record<string, string> = { west: 'West of town', town: 'In town', east: 'East of town, ZIP 22727', other: 'Elsewhere in the county' };
   const examples = BUILD.examples.map((e) => {
     const place = e.place ? places.find((p) => p.id === e.place) : undefined;
     if (e.place && !place) throw new Error(`src/content/build.yaml: unknown place ${e.place}`);
@@ -235,8 +238,17 @@ export function buildBlock(places: Place[], base: string) {
       note: e.note,
       place: place ? { name: place.name, href: `${base}places/#${slugOf(place)}` } : null,
       zillow: e.zillow,
+      ...whereIs(e.parcel),
     };
-  });
+  }).sort((a, b) => Number(b.west) - Number(a.west));
+  /** Where an estate sits: area, estimated drive to town and a parcel lookup link, from its tax map ID. */
+  function whereIs(parcel?: string) {
+    if (!parcel) return { west: false, where: null, parcelHref: null };
+    const ar = areas?.parcels[parcel]?.ar;
+    const min = drive?.parcels[parcel]?.min;
+    const bits = [ar ? AREA_LABEL[ar] : '', typeof min === 'number' ? `about ${Math.max(1, Math.round(min))} min to town (estimated drive)` : ''].filter(Boolean);
+    return { west: ar === 'west', where: bits.length ? bits.join(' · ') : null, parcelHref: `${base}parcels/?q=${encodeURIComponent(parcel)}` };
+  }
   return {
     heading: BUILD.heading, intro: BUILD.intro, note: BUILD.note, checked: fmtDay(BUILD.checked), stats, examples,
     official: ['building', 'zoning', 'planning'].map((k) => source(k)),

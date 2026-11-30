@@ -25,9 +25,10 @@ const { heading, intro, note, checked, stats, examples, official } = Astro.props
           <p class="top-price">{e.price}</p>
           <p class="stat-label">{e.when} · {e.facts}</p>
           <p class="stat-label">{e.perAcre}</p>
+          {e.where && <p class="stat-label">{e.where}</p>}
           <p>{e.note}</p>
           {e.place && <p><a href={e.place.href}>{e.place.name}</a></p>}
-          <p><a href={e.zillow} rel="noopener nofollow">{e.address} on Zillow</a></p>
+          <p><a href={e.zillow} rel="noopener nofollow">{e.address} on Zillow</a>{e.parcelHref && <> · <a href={e.parcelHref}>Parcel map</a></>}</p>
         </li>
       ))}
     </ul>

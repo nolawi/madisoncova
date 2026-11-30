@@ -14,6 +14,7 @@ const Example = z.object({
   built: z.number().int().min(1700).max(2100).optional(),
   note: z.string().min(10).max(200),
   place: z.string().regex(/^mcva-[a-z0-9-]+$/).optional(),
+  parcel: z.string().regex(/^[0-9]+[A-Z]?(-[0-9A-Z]+)+$/).optional(),
   zillow: z.string().regex(/^https:\/\/www\.zillow\.com\/homedetails\/\S+$/),
 }).strict();
 const Build = z.object({
