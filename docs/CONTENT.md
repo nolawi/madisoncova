@@ -118,6 +118,13 @@ listing's parcel number, "38 16B" written 38-16B): the card then says whether it
 drive to town and links the parcel lookup, and west-of-town examples are listed first. The weekly refresh opens a
 "Re-check estate listings" issue once `checked` is more than 30 days old (`scripts/listing_check.py`).
 
+## Downtown (`src/content/downtown.yaml`)
+
+"Downtown Madison is changing": the 2026 auction of three downtown parcels, public facts only, each keyed by its
+tax map ID (the card shows mapped acres and links the parcel lookup) and its auction listing in `sources.yaml`.
+Buyers are not named. Add their plans only when they are public, with the source. The weekly agenda watch flags any
+county agenda naming these parcels ("downtown auction parcels" in `pipeline/agenda_watch.py`).
+
 ## What the county allows (`src/content/allows.yaml`)
 
 The homepage section after "What gets built here": zoning minimums for a house in the C-1, A-1 and R-1 districts

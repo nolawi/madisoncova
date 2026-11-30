@@ -16,3 +16,9 @@ def test_state_file_is_valid():
     import json
     s = json.loads(W.STATE.read_text())
     assert s["seen"] and all(v["url"].startswith("https://www.madisonco.virginia.gov/") for v in s["seen"].values())
+
+
+def test_scan_flags_the_downtown_auction_parcels():
+    assert "downtown auction parcels" in W.scan("Site plan for Tax Map 39A-16, 210 Washington St")["keywords"]
+    assert "downtown auction parcels" in W.scan("Parcel 39A 15 at 150 N. Main St")["keywords"]
+    assert "downtown auction parcels" not in W.scan("Tax Map 39A-160 on Washington Ave")["keywords"]

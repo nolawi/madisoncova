@@ -1,0 +1,27 @@
+# The homepage "Downtown Madison is changing" section (issue #79): the 2026 auction of three adjoining parcels in
+# the town center, as public facts only. Each parcel is keyed by its county tax map ID so the site can show its
+# acreage and link the parcel lookup. Add the buyers' plans only once they are public (a county application or the
+# buyers' own announcement), with that source. The weekly agenda watch flags these tax maps (pipeline/agenda_watch.py).
+#   parcels: in display order. result: the outcome as the auction listing shows it, or omit when none is published.
+#   source: a key in src/content/sources.yaml.
+# Checked by src/lib/site/downtown.ts and tests/downtown.test.ts. See docs/CONTENT.md.
+heading: Downtown Madison is changing
+intro: "In September 2026 three adjoining parcels in the middle of town, about 4.6 acres between Washington Street and Main Street, went to an online auction. The listings show the commercial building and the lot next to it as sold."
+parcels:
+  - parcel: 39A-16
+    address: 210 Washington St
+    what: "An 18,660 sq ft brick commercial building from 1962 with parking and a loading dock, zoned business."
+    result: "Shown as sold for $517,000"
+    source: auctionBuilding
+  - parcel: 39A-13
+    address: Washington St lot
+    what: "A vacant lot with about 140 feet on Washington Street, zoned business and residential."
+    result: "Shown as sold for $137,500"
+    source: auctionLot
+  - parcel: 39A-15
+    address: 150 N Main St
+    what: "A house from about 1820, now two apartments, with a cottage and a shop building."
+    source: auctionPackage
+plans: "We have not found a public plan for the site yet. When the buyers file with the county or announce their plans, they will appear here with their source."
+note: "Prices as shown on the auctioneer's listings; they may not include the 10% buyer's premium. Buyers are not named here."
+checked: 2026-11-30
