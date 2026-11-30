@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { load } from '../src/lib/data';
-import { pricePerAcre } from '../src/lib/figures/invest';
+import { westFigures } from '../src/lib/figures/areas';
 import { usdRound } from '../src/lib/figures/format';
 import { totals } from '../src/lib/figures/sales';
 import { homeData } from '../src/lib/pages/home';
@@ -23,14 +23,23 @@ const sales = load('sales')!;
 
 describe('homepage', () => {
   const d = homeData({ places, facts, base, origin, today: '2026-11-29' });
-  it('builds every pitch tile from the data, each with a link', () => {
-    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['Every sale', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'Broadband by county', 'County map']);
+  it('builds every pitch tile from the data, each with a link, focus area first', () => {
+    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['ZIP 22727', 'Look up a parcel', 'Every sale', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'County map']);
     for (const t of d.pitch.tiles) expect(t.href.startsWith(base)).toBe(true);
-    const big = pricePerAcre(sales.transactions).find((b) => b.min === 25)!;
-    expect(d.pitch.tiles[0].figure).toBe(usdRound(big.median!));
-    expect(d.pitch.tiles[4].figure).toMatch(/^\$0\.\d\d$/);
-    expect(d.pitch.tiles[5].figure).toMatch(/^\d+%$/);
-    expect(d.pitch.tiles[6].figure).toMatch(/^\d+ miles$/);
+    const areas = load('areas')!;
+    const w = westFigures(areas, sales.transactions)!;
+    expect(d.pitch.tiles[0].figure).toBe(`${w.acres.toLocaleString('en-US')} acres`);
+    expect(d.pitch.tiles[1].figure).toBe(`${w.big.share}%`);
+    expect(d.pitch.tiles[2].figure).toBe(usdRound(w.perAcre!.west));
+    expect(d.pitch.tiles[2].label).toMatch(/west of town/);
+    expect(d.pitch.tiles[6].figure).toMatch(/^\$0\.\d\d$/);
+    expect(d.pitch.tiles[7].figure).toMatch(/^\d+ miles$/);
+  });
+  it('lists the communities west of town, each linking to the map', () => {
+    const names = d.pitch.westCommunities.map((c) => c.name);
+    expect(names).toEqual(expect.arrayContaining(['Ruth', 'Criglersville', 'Syria']));
+    expect(names).not.toContain('Madison');
+    for (const c of d.pitch.westCommunities) expect(c.href).toMatch(/map\/\?community=/);
   });
   it('fills the latest strip, sales block and facts', () => {
     expect(d.latest.map((l) => l.kicker)).toContain('Latest recorded sale');

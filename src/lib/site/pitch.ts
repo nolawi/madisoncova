@@ -1,10 +1,15 @@
-// Words for the homepage "Why Madison County" section, from src/content/pitch.yaml. Figures come from figures/invest.ts.
+// Words for the homepage title, opening and "Why build west of Madison" pitch, from src/content/pitch.yaml. Figures come from figures/invest.ts.
 import { z } from 'astro/zod';
 import { checkYaml, readYaml } from '../data/files';
 
 const Pitch = z.object({
+  title: z.string().min(20).max(90),
+  description: z.string().min(70).max(160),
+  h1: z.string().min(20).max(100),
+  lede: z.string().min(40).max(320),
+  communities: z.string().min(1).max(40),
   heading: z.string().min(1).max(60),
-  intro: z.string().min(40).max(320),
+  intro: z.string().min(40).max(400),
   cta: z.object({ label: z.string().min(1).max(40), url: z.string().regex(/^https:\/\/\S+$/) }).strict(),
   note: z.string().min(20).max(240),
 }).strict();

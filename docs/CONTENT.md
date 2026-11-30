@@ -75,8 +75,11 @@ licence), add it with sources and `status: verified` only after checking, run
 
 ## Homepage pitch (`src/content/pitch.yaml`) and comparisons (`data/manual/compare.yaml`)
 
-The "Why Madison County" block: heading, intro, button (label and https link) and the not-financial-advice note.
-Its figures are computed from published data (`src/lib/figures/invest.ts`), so they update with every refresh.
+The homepage's words: its `title` and `description` (search results), `h1` and `lede`, then the "Why build west of
+Madison" block: heading, intro, the label for the west-of-town communities list, button (label and https link) and the
+not-financial-advice note. Its figures are computed from published data, so they update with every refresh: the
+focus-area tiles from `src/lib/figures/areas.ts` (acres and large tracts west of town, price per acre west of town,
+shown only with at least 5 sales), then the county comparisons from `src/lib/figures/invest.ts`.
 Keep the words factual: no forecasts, guarantees or claims the figures don't show.
 
 `compare.yaml` holds the yearly real estate tax rates per county (update once a year from Virginia Tax) and the

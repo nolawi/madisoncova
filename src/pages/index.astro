@@ -11,9 +11,9 @@ const base = import.meta.env.BASE_URL;
 const places = await getPlaces();
 const d = homeData({ places, facts: await getFacts(places), base, origin: new URL(base, Astro.site).toString(), today: new Date().toISOString().slice(0, 10) });
 ---
-<Base title="Buying land or a home in Madison County, Virginia: prices, growth, history and map" description="Land prices per acre, home values against nearby counties, growth and history for Madison County, Virginia, each figure from a public record." schema={[d.hubList]}>
-  <h1>Madison County, Virginia: what sold, what's changing, and what makes it distinct</h1>
-  <p class="lede">A real estate guide for buyers, landowners, residents and anyone considering a move to Madison County in Virginia's Piedmont, at the edge of Shenandoah National Park. Every figure links to its public source and shows how current it is.</p>
+<Base title={d.pitch.title} description={d.pitch.description} schema={[d.hubList]}>
+  <h1>{d.pitch.h1}</h1>
+  <p class="lede">{d.pitch.lede}</p>
 
   <section class="pitch" aria-labelledby="pitch-h">
     <h2 id="pitch-h">{d.pitch.heading}</h2>
@@ -25,6 +25,9 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
           <a href={t.href}>{t.link}</a></li>
       ))}
     </ul>
+    {d.pitch.westCommunities.length > 0 && (
+      <p class="hub-communities">{d.pitch.communities}: {d.pitch.westCommunities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)}</p>
+    )}
     <p class="pitch-cta"><a class="button" href={d.pitch.cta.url}>{d.pitch.cta.label}</a></p>
     <p class="pitch-note">{d.pitch.note}</p>
   </section>
@@ -53,6 +56,10 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
   )}
 
   <div class="hub-grid">
+    <section class="hub-block" aria-labelledby="zip-h">
+      <h2 id="zip-h"><a href={`${base}zip/22727/`}>ZIP 22727</a></h2>
+      <p>The Madison ZIP and this site's focus: home values and Census figures for 22727, which reaches from the town west toward the Blue Ridge.</p>
+    </section>
     <section class="hub-block hub-wide" aria-labelledby="map-h">
       <h2 id="map-h"><a href={`${base}map/`}>County map</a></h2>
       <ul class="hub-legend">
@@ -114,10 +121,6 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
         ))}
       </ul>
     </section>
-    <section class="hub-block" aria-labelledby="zip-h">
-      <h2 id="zip-h"><a href={`${base}zip/22727/`}>ZIP 22727</a></h2>
-      <p>The Madison postal ZIP, which is not the same as the county or the Town of Madison.</p>
-    </section>
     <section class="hub-block hub-full" aria-labelledby="lcs-h">
       <h2 id="lcs-h"><a href={PUBLISHER_URL}>Log cabins for sale</a></h2>
       <p>Log cabins are one part of the county's market. Log Cabin Scout tracks log cabins for sale and past listings.</p>
@@ -130,6 +133,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
     <li><strong>ZIP 22727</strong>: a U.S. Postal Service delivery area. It covers much of the county but not all of it, and it crosses no exact county line.</li>
     <li><strong>ZCTA 22727</strong>: the Census Bureau's area approximating ZIP 22727, used for Census statistics.</li>
     <li><strong>Town of Madison</strong>: the small incorporated town and county seat, a separate and much smaller area.</li>
+    <li><strong>West of town</strong>: the part of ZCTA 22727 outside the town limits and west of the town's center, toward the Blue Ridge. Parcels are placed by their center point; distances are straight-line miles from the town.</li>
   </ul>
 </Base>
 <script>
