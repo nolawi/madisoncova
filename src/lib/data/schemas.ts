@@ -48,6 +48,7 @@ const Transaction = z.object({
   instrument: z.object({ year: z.number().int(), number: z.string() }).nullable(),
 });
 
+const Route = z.object({ min: num, mi: num });
 const AreaTag = z.object({ ar: z.enum(['town', 'west', 'east', 'other']), b: z.string(), mi: num });
 const AreaCell = z.object({ parcels: z.number().int(), acres: num, parcels_100ac: z.number().int(), acres_100ac: num, sales: z.number().int() });
 
@@ -84,6 +85,18 @@ export const DATASETS = {
     parcels: z.record(z.string(), z.object({ a: num.optional(), c: z.tuple([num, num]).optional(), f: z.array(z.string()).optional(), fs: num.optional() }).loose()),
   }),
   flood: z.object({ meta: Meta }),
+  // Estimated drive time to the town (issue #78), built by hand by pipeline/drive_times.py.
+  drive: z.object({
+    meta: Meta.extend({
+      center: z.object({ name: z.string(), lat: num, lon: num }),
+      source: z.object({ name: z.string(), url: z.string() }),
+      bands: z.array(z.string()).min(2),
+      method: z.string(),
+    }),
+    communities: z.record(z.string(), Route),
+    parcels: z.record(z.string(), Route),
+    summary: z.record(z.enum(['town', 'west', 'east', 'other']), z.record(z.string(), z.object({ parcels: z.number().int(), acres: num }))),
+  }),
   // Focus area (issue #76): which area (town, west, east, other) and distance band each parcel, sale and community is in.
   areas: z.object({
     meta: Meta.extend({

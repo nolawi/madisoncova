@@ -7,7 +7,7 @@ import { fmtDate, fmtDay, fmtN, listNames, monthYear, pct, usd, usdRound } from 
 import { permitSummary } from '../figures/build';
 import { STATUS_LABEL } from '../figures/growth';
 import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from '../figures/hub';
-import { bandMax, westFigures } from '../figures/areas';
+import { bandMax, driveFigures, westFigures } from '../figures/areas';
 import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
 import { totals } from '../figures/sales';
 import type { Fact } from '../site/facts';
@@ -46,15 +46,20 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const tiles: Tile[] = [];
   const areas = load('areas');
   const west = areas && sales ? westFigures(areas, sales.transactions) : null;
+  const driveData = load('drive');
+  const drive = driveData && areas ? driveFigures(driveData, areas) : null;
+  const minutesOf = new Map(drive?.communities.map((c) => [c.name, c.minutes]) ?? []);
+  // Communities west of town, nearest first by estimated drive (or straight-line distance without drive data).
+  const order = drive ? drive.communities.map((c) => c.name) : west?.communities ?? [];
   const westCommunities = west ? communityRows(load('communities')?.communities ?? [], places)
     .filter((c) => west.communities.includes(c.name))
-    .sort((a, b) => west.communities.indexOf(a.name) - west.communities.indexOf(b.name))
-    .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })) : [];
+    .sort((a, b) => (order.indexOf(a.name) + 1 || 999) - (order.indexOf(b.name) + 1 || 999))
+    .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}`, minutes: minutesOf.get(c.name) ?? null })) : [];
   if (west) {
     const max = bandMax(west.farthest);
     tiles.push({
       figure: `${fmtN(west.acres)} acres`, label: `west of town in ZIP 22727${max ? `, all within ${max} miles of Madison` : ''}`,
-      detail: `${fmtN(west.parcels)} parcels. ${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`,
+      detail: `${fmtN(west.parcels)} parcels. ${drive?.share != null ? `${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : `${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`}`,
       href: `${base}zip/22727/`, link: 'ZIP 22727',
     });
     if (west.big.parcels) {
@@ -194,7 +199,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
   };
 
-  return { pitch: { ...PITCH, tiles, westCommunities }, build: buildBlock(places, base), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**

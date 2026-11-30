@@ -1,0 +1,165 @@
+"""Estimated drive time to the Town of Madison (issue #78), over the Census TIGER road network.
+
+There is no reusable routing service reachable from the build, so this is an estimate: the shortest time over
+TIGER/Line roads in the county at a fixed typical speed per road class (SPEEDS), from the town center. Every
+parcel center and community is joined to its nearest road point; the walk from that point is ignored.
+Roads change rarely, so this is built by hand, after a new TIGER year or a parcel refresh:
+
+    python3 -m pipeline.drive_times --roads tl_2024_51113_roads.zip
+
+Inputs:  the roads file (public domain), data/manual/areas.yaml (center), data/published/parcels.json,
+         communities.json and areas.json (to total the west-of-town acres by drive time).
+Output:  data/published/drive.json: minutes and road miles per community and per parcel, and totals of parcels
+         and acres per area and drive-time band.
+"""
+from __future__ import annotations
+
+import argparse
+import heapq
+import io
+import math
+import sys
+import zipfile
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from shapely.geometry import MultiPoint, Point
+from shapely.strtree import STRtree
+
+from . import areas as A
+from . import common as c
+
+ROADS_URL = "https://www2.census.gov/geo/tiger/TIGER2024/ROADS/tl_2024_51113_roads.zip"
+# Typical speeds (mph) by TIGER road class, set below posted limits on purpose (curves, stops, slow traffic). S1200 secondary highways (US 29, VA 231), S1400 local roads (most
+# state routes in the county), S1740 private and driveway roads. 4WD trails, ramps and walkways are left out.
+SPEEDS = {"S1100": 50, "S1200": 45, "S1400": 30, "S1730": 15, "S1740": 15}
+# Upper edges of the drive-time bands, minutes.
+MINUTE_BANDS = [10, 15, 20]
+PARSER = "drive-v1"
+
+
+def minute_band(m: float, edges: list[int] = MINUTE_BANDS) -> str:
+    lows = [0, *edges]
+    for lo, hi in zip(lows, edges):
+        if m < hi:
+            return f"{lo}-{hi}"
+    return f"{edges[-1]}+"
+
+
+def build_graph(lines: list[tuple[list[tuple[float, float]], float]]) -> dict[tuple[float, float], list[tuple[tuple[float, float], float, float]]]:
+    """Undirected graph keyed by rounded vertex: neighbor, minutes, miles."""
+    g: dict = defaultdict(list)
+    for pts, mph in lines:
+        prev = None
+        for lon, lat in pts:
+            node = (round(lon, 6), round(lat, 6))
+            if prev is not None and prev != node:
+                mi = A.miles(node[0], node[1], prev[0], prev[1])
+                minutes = mi / mph * 60
+                g[prev].append((node, minutes, mi))
+                g[node].append((prev, minutes, mi))
+            prev = node
+    return g
+
+
+def dijkstra(g, start) -> dict[tuple[float, float], tuple[float, float]]:
+    """Shortest minutes (and the road miles on that route) from start to every reachable node."""
+    best = {start: (0.0, 0.0)}
+    heap = [(0.0, 0.0, start)]
+    while heap:
+        t, d, n = heapq.heappop(heap)
+        if t > best[n][0]:
+            continue
+        for m, dt, dd in g[n]:
+            nt = t + dt
+            if m not in best or nt < best[m][0]:
+                best[m] = (nt, d + dd)
+                heapq.heappush(heap, (nt, d + dd, m))
+    return best
+
+
+class Router:
+    def __init__(self, g, center: tuple[float, float]):
+        self.nodes = list(g)
+        self.tree = STRtree([Point(n) for n in self.nodes])
+        start = self.nearest(*center)
+        self.times = dijkstra(g, start)
+
+    def nearest(self, lon: float, lat: float) -> tuple[float, float]:
+        return self.nodes[int(self.tree.nearest(Point(lon, lat)))]
+
+    def route(self, lon: float, lat: float) -> dict[str, float] | None:
+        r = self.times.get(self.nearest(lon, lat))
+        return {"min": round(r[0], 1), "mi": round(r[1], 1)} if r else None
+
+
+def read_roads(zpath: Path) -> list[tuple[list[tuple[float, float]], float]]:
+    import shapefile  # pyshp
+
+    zf = zipfile.ZipFile(zpath)
+    stem = [n[:-4] for n in zf.namelist() if n.endswith(".shp")][0]
+    r = shapefile.Reader(shp=io.BytesIO(zf.read(stem + ".shp")), dbf=io.BytesIO(zf.read(stem + ".dbf")),
+                         shx=io.BytesIO(zf.read(stem + ".shx")))
+    out = []
+    for sr in r.iterShapeRecords():
+        mph = SPEEDS.get(sr.record["MTFCC"])
+        if mph:
+            out.append(([tuple(p) for p in sr.shape.points], mph))
+    return out
+
+
+def summarize(parcels: dict[str, dict], tags: dict[str, dict], times: dict[str, dict]) -> dict[str, Any]:
+    labels = [minute_band(0), *[minute_band(e) for e in MINUTE_BANDS]]
+    out = {a: {b: {"parcels": 0, "acres": 0.0} for b in labels} for a in ("town", "west", "east", "other")}
+    for pid, t in times.items():
+        ar = tags.get(pid, {}).get("ar")
+        if not ar:
+            continue
+        cell = out[ar][minute_band(t["min"])]
+        cell["parcels"] += 1
+        cell["acres"] += parcels[pid].get("a") or 0.0
+    for a in out.values():
+        for cell in a.values():
+            cell["acres"] = round(cell["acres"])
+    return out
+
+
+def build(roads_zip: Path) -> dict[str, Any]:
+    defs = A.load_definitions()
+    center = (defs["center"]["lon"], defs["center"]["lat"])
+    lines = read_roads(roads_zip)
+    router = Router(build_graph(lines), center)
+    parcels = c.read_json(c.PUBLISHED / "parcels.json")["parcels"]
+    areas = c.read_json(c.PUBLISHED / "areas.json") or {"parcels": {}}
+    communities = (c.read_json(c.PUBLISHED / "communities.json") or {}).get("communities", [])
+    ptimes = {pid: r for pid, p in sorted(parcels.items()) if p.get("c") and (r := router.route(*p["c"]))}
+    ctimes = {x["name"]: r for x in communities if (r := router.route(x["lon"], x["lat"]))}
+    meta = {
+        "dataset": "drive", "parser_version": PARSER, "center": defs["center"],
+        "source": {"name": "U.S. Census Bureau, TIGER/Line 2024 roads, Madison County", "url": ROADS_URL},
+        "speeds_mph": SPEEDS, "bands": [minute_band(0), *[minute_band(e) for e in MINUTE_BANDS]],
+        "method": "Estimated: shortest time over TIGER roads in the county at a typical speed per road class, from the town center to the nearest road point. Not live traffic or a routing service.",
+        "rows": len(ptimes), "parcels_without_route": len(parcels) - len(ptimes),
+    }
+    return {"meta": meta, "communities": ctimes, "parcels": ptimes,
+            "summary": summarize(parcels, areas["parcels"], ptimes)}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="pipeline.drive_times")
+    ap.add_argument("--roads", type=Path, required=True, help="TIGER roads shapefile zip for county 51113")
+    args = ap.parse_args(argv)
+    out = build(args.roads)
+    path = c.PUBLISHED / "drive.json"
+    prev = c.read_json(path)
+    out["meta"]["imported_at"] = (prev or {}).get("meta", {}).get("imported_at")
+    if prev is None or c.stable_dumps(out) != c.stable_dumps(prev):
+        out["meta"]["imported_at"] = c.now_iso()
+        c.write_if_changed(path, out)
+    print(f"drive rows={out['meta']['rows']} unrouted={out['meta']['parcels_without_route']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

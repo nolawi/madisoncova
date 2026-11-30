@@ -36,6 +36,10 @@ Every refresh ends by re-tagging the focus area (`pipeline/areas.py`, see `docs/
 `python3 -m pipeline.areas --zcta cb_2020_us_zcta520_500k.zip --place tl_2024_51_place.zip` (URLs in
 `data/manual/areas.yaml`).
 
+Estimated drive times to the town (`data/published/drive.json`, #78) are built by hand over TIGER roads, after a
+new TIGER year or when many parcels change: `python3 -m pipeline.drive_times --roads tl_2024_51113_roads.zip`
+(URL and road speeds in `pipeline/drive_times.py`). Parcels added since the last build show no drive time.
+
 ## Previews
 Each CI run uploads a `site-preview` artifact (download, unzip, then `npx serve .` inside it). Locally:
 `npm ci && npm run build && npm run preview` → http://127.0.0.1:4321/

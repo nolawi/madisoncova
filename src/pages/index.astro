@@ -26,7 +26,8 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
       ))}
     </ul>
     {d.pitch.westCommunities.length > 0 && (
-      <p class="hub-communities">{d.pitch.communities}: {d.pitch.westCommunities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)}</p>
+      <p class="hub-communities">{d.pitch.communities}: {d.pitch.westCommunities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a>{c.minutes !== null && <> ({c.minutes} min)</>}</>)}
+        {d.pitch.driveNote && <span class="stat-label"> {d.pitch.driveNote} <a href={`${base}zip/22727/#drive-h`}>How far is each</a></span>}</p>
     )}
     <p class="pitch-cta"><a class="button" href={d.pitch.cta.url}>{d.pitch.cta.label}</a></p>
     <p class="pitch-note">{d.pitch.note}</p>
