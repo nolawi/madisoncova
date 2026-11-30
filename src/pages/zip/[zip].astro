@@ -9,7 +9,8 @@ import { sources } from '../../lib/site/sources';
 
 export const getStaticPaths = zipPaths;
 const { zip } = Astro.params as { zip: string };
-const { market, census, zcta, county, series, popShare, minutes } = zipData(zip);
+const { market, census, zcta, county, series, popShare, minutes, byArea } = zipData(zip);
+const money = (v: number | null) => (v === null ? 'too few' : `$${Math.round(v).toLocaleString('en-US')}`);
 const base = import.meta.env.BASE_URL;
 ---
 <Base title={`ZIP ${zip} Madison, Virginia: home values and Census data`} description={`Home value trend and Census estimates for ZIP ${zip} (Madison, Virginia), with how the ZIP differs from Madison County and the Town of Madison.`}
@@ -51,7 +52,24 @@ const base = import.meta.env.BASE_URL;
   <MarketPanel id="zhvi-zip" series={series} meta={market?.meta} sourceId="zillow_zhvi_zip" place={`ZIP ${zip} (Madison, Virginia)`} />
   <section aria-labelledby="sales-zip-h">
     <h2 id="sales-zip-h">Recorded sales in this ZIP</h2>
-    <p class="notice"><span class="badge warn">Coverage: not available</span> The county's verified sales file lists parcel IDs but no ZIP or address, so sales are not split by ZIP. See <a href={`${base}sales/`}>all county sales</a>.</p>
+    {byArea ? (
+      <>
+        <p>{byArea.zip.count} county-verified sales in ZIP {zip}, {byArea.span}, split by where the parcel sits. Price per acre includes any buildings on the land.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="zip-sales-cap"><table>
+          <caption id="zip-sales-cap">Verified sales by area, medians</caption>
+          <thead><tr><th scope="col">Area</th><th scope="col">Sales</th><th scope="col">Median price</th><th scope="col">Per acre, under 5 acres</th><th scope="col">Per acre, 5 to 25 acres</th><th scope="col">Per acre, 25+ acres</th></tr></thead>
+          <tbody>
+            {[...byArea.rows, { id: 'zip', ...byArea.zip }].map((r) => (
+              <tr><th scope="row">{r.name}</th><td>{r.count}</td><td>{money(r.median)}</td>
+                <td>{money(r.small.median)} <span class="stat-label">({r.small.n})</span></td>
+                <td>{money(r.mid.median)} <span class="stat-label">({r.mid.n})</span></td>
+                <td>{money(r.big.median)} <span class="stat-label">({r.big.n})</span></td></tr>
+            ))}
+          </tbody>
+        </table></div>
+        <p class="stat-label">Sales counts in brackets. Medians from fewer than {byArea.minSales} sales show as "too few". The county's list is a screened subset of deeds with thin coverage before August 2024, and the area comes from each parcel's center on the Census ZIP outline. Every sale is on <a href={`${base}sales/`}>What sold</a>.</p>
+      </>
+    ) : <p class="notice"><span class="badge warn">Coverage: not available</span> Sales are not split by this ZIP. See <a href={`${base}sales/`}>all county sales</a>.</p>}
   </section>
   <section aria-labelledby="census-zip-h">
     <h2 id="census-zip-h">Population and housing (Census estimates)</h2>

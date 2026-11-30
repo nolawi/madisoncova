@@ -75,7 +75,7 @@ county agendas, historic places and wineries, the county map with communities, a
 population, landmarks, construction). Search Console covers the site through the logcabinscout.com domain property.
 
 Known gaps:
-- County sales come from one PDF: a screened subset with uneven coverage (2022: 30, 2023: 33, 2024: 107 sales). No feed.
+- County sales come from one PDF: a screened subset with uneven coverage (2022: 30, 2023: 33, 2024: 107 sales). No feed. Nothing newer is posted (checked 2026-11-30, #83).
 - Redfin downloads return 403. Decennial counts before 2010 need an NHGIS account.
 - Zoning is only in the county's own viewer; there is no reusable feed.
 - Black history stories need the Madison County African American Historical Association's sourcing and permission;

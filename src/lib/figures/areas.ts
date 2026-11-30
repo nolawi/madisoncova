@@ -1,6 +1,7 @@
 // Figures for the focus area (ZIP 22727, west of the Town of Madison) from data/published/areas.json (issue #76).
 // Pure: takes the snapshot and the sales, returns numbers. Wording lives in src/content/pitch.yaml and the loader.
 import { pricePerAcre, type Sale } from './invest';
+import { totals, type Transaction } from './sales';
 
 type AreaId = 'town' | 'west' | 'east' | 'other';
 interface Cell { parcels: number; acres: number; parcels_100ac: number; acres_100ac: number; sales: number }
@@ -71,4 +72,26 @@ export function driveFigures(drive: DriveSnapshot, areas: Pick<AreasSnapshot, 'c
     .map(([name, c]) => ({ name, minutes: Math.round(drive.communities[name].min), roadMiles: drive.communities[name].mi, miles: c.mi }))
     .sort((a, b) => a.minutes - b.minutes || a.name.localeCompare(b.name));
   return { within, share: total ? Math.round((near / total) * 100) : null, acres: near, total, communities };
+}
+
+/** Minimum sales behind a per-area median before it is shown (fewer show as "too few"). */
+const MIN_AREA_SALES = 5;
+
+/**
+ * Verified sales by area inside the focus ZIP (issue #82): count, median price, and median price per acre by
+ * acreage band, for the town, west of town and the rest of the ZIP, plus the ZIP as a whole. Medians from fewer
+ * than MIN_AREA_SALES sales are null.
+ */
+export function zipSalesByArea(areas: Pick<AreasSnapshot, 'sales'> & { meta: { areas: { id: AreaId; name: string }[] } }, txs: Transaction[]) {
+  const ids: AreaId[] = ['west', 'town', 'east'];
+  const row = (name: string, ts: Transaction[]) => {
+    const t = totals(ts);
+    const acre = pricePerAcre(ts);
+    const band = (min: number) => { const b = acre.find((x) => x.min === min); return b && b.n >= MIN_AREA_SALES ? { median: b.median, n: b.n } : { median: null, n: b?.n ?? 0 }; };
+    return { name, count: t.count, median: t.count >= MIN_AREA_SALES ? t.median : null, small: band(0), mid: band(5), big: band(25) };
+  };
+  const inArea = (id: AreaId) => txs.filter((t) => areas.sales[t.id]?.ar === id);
+  const rows = ids.map((id) => ({ id, ...row(areas.meta.areas.find((a) => a.id === id)?.name ?? id, inArea(id)) }));
+  const zip = row('All of ZIP 22727', txs.filter((t) => ids.includes(areas.sales[t.id]?.ar)));
+  return { rows, zip, minSales: MIN_AREA_SALES };
 }

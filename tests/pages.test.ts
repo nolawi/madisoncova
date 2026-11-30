@@ -83,6 +83,7 @@ describe('market and ZIP pages', () => {
   it('builds one page per ZIP', () => {
     expect(zipPaths().map((p) => p.params.zip)).toContain('22727');
     expect(zipData('22727').popShare?.pct).toBeGreaterThan(0);
+    expect(zipData('22727').byArea?.zip.count).toBeGreaterThan(0);
     const m = zipData('22727').minutes!;
     expect(m.bands.reduce((n, b) => n + b.acres, 0)).toBe(m.total);
     for (const c of m.communities) expect(c.slug).toMatch(/^[a-z0-9-]+$/);

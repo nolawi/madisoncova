@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { load } from '../src/lib/data';
-import { bandMax, driveFigures, westFigures } from '../src/lib/figures/areas';
+import { bandMax, driveFigures, westFigures, zipSalesByArea } from '../src/lib/figures/areas';
 
 // The focus-area snapshot (issue #76) is read through its schema, so a malformed refresh fails here first.
 describe('published focus areas', () => {
@@ -70,5 +70,20 @@ describe('drive figures', () => {
     const f = driveFigures(load('drive')!, load('areas')!);
     expect(f.share).toBeGreaterThan(0);
     expect(f.communities.map((c) => c.name)).toContain('Criglersville');
+  });
+});
+
+describe('22727 sales by area', () => {
+  it('splits the published sales by area and hides medians from small samples', () => {
+    const areas = load('areas')!;
+    const sales = load('sales')!;
+    const r = zipSalesByArea(areas, sales.transactions);
+    expect(r.rows.map((x) => x.id)).toEqual(['west', 'town', 'east']);
+    expect(r.rows.reduce((n, x) => n + x.count, 0)).toBe(r.zip.count);
+    expect(r.rows[0].count).toBe(areas.summary.west.all.sales);
+    for (const x of [...r.rows, r.zip]) {
+      if (x.count < r.minSales) expect(x.median).toBeNull();
+      for (const b of [x.small, x.mid, x.big]) if (b.n < r.minSales) expect(b.median).toBeNull();
+    }
   });
 });
