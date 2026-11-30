@@ -22,6 +22,7 @@ const Build = z.object({
   intro: z.string().min(40).max(320),
   note: z.string().min(20).max(320),
   checked: Day,
+  lcs: z.string().min(20).max(160),
   examples: z.array(Example).max(6),
 }).strict();
 type BuildCopy = z.infer<typeof Build>;
