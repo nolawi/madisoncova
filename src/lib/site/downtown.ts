@@ -13,7 +13,19 @@ const Downtown = z.object({
   heading: z.string().min(1).max(60),
   intro: z.string().min(40).max(360),
   parcels: z.array(Parcel).min(1).max(6),
-  plans: z.string().min(20).max(300),
+  market: z.object({
+    name: z.string().min(1).max(40),
+    tagline: z.string().min(1).max(80),
+    source: z.string().regex(/^[a-zA-Z][a-zA-Z0-9]*$/),
+    summary: z.string().min(40).max(300),
+    uses: z.array(z.string().min(5).max(100)).min(1).max(8),
+    status: z.string().min(20).max(300),
+  }).strict(),
+  land: z.object({
+    heading: z.string().min(1).max(60),
+    intro: z.string().min(40).max(300),
+    note: z.string().min(20).max(300),
+  }).strict(),
   note: z.string().min(20).max(240),
   checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 }).strict();

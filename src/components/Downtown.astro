@@ -1,9 +1,10 @@
 ---
-// "Downtown Madison is changing" on the homepage (issue #79): the 2026 downtown auction, public facts only.
+// "Downtown Madison is changing" on the homepage (issue #79): the 2026 downtown auction, public facts only, the
+// published Madison Market concept for the building, and what land near town sells for per acre.
 import type { downtownBlock } from '../lib/pages/home';
 
 type Props = ReturnType<typeof downtownBlock>;
-const { heading, intro, plans, note, checked, rows, near } = Astro.props;
+const { heading, intro, note, checked, rows, near, market, land } = Astro.props;
 ---
 <section class="pitch downtown" aria-labelledby="downtown-h">
   <h2 id="downtown-h">{heading}</h2>
@@ -19,6 +20,28 @@ const { heading, intro, plans, note, checked, rows, near } = Astro.props;
       </li>
     ))}
   </ul>
-  <p>{plans}</p>
+  <h3 id="market-h">The plan: {market.name}</h3>
+  <p><em>“{market.tagline}”</em> {market.summary}</p>
+  <ul>{market.uses.map((u) => <li>{u}</li>)}</ul>
+  <p>{market.status} <a href={market.source.url} rel="noopener nofollow">{market.source.label ?? market.source.name}</a>.</p>
+  {land && (
+    <>
+      <h3 id="land-h">{land.heading}</h3>
+      <p>{land.intro}</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="land-cap">
+        <table>
+          <caption id="land-cap">Median price per acre, verified sales in ZIP 22727, {land.span}</caption>
+          <thead><tr><th scope="col">Where</th><th scope="col" class="num">Under 5 acres</th><th scope="col" class="num">5 to 25 acres</th></tr></thead>
+          <tbody>{land.rows.map((r, i) => (
+            <tr class={i === land.bands ? 'group-start' : undefined}><th scope="row">{r.label}</th>
+              {[r.small, r.mid].map((c) => <td class="num">{c.value ?? '—'} <span class="stat-label">({c.n} sales)</span></td>)}
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p>{land.note}</p>
+      <p class="pitch-note">Distances are straight-line from the town center. Medians from fewer than {land.minSales} sales are not shown. <a href={land.salesHref}>Browse every sale</a>.</p>
+    </>
+  )}
   <p class="pitch-note">{note} Checked {checked}.</p>
 </section>
