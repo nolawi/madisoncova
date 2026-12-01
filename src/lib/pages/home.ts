@@ -4,7 +4,9 @@ import { COMPARE } from '../data/manual';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../figures/compare';
 import { communityRows, mainCommunities } from '../figures/communities';
 import { fmtDate, fmtDay, fmtN, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
-import { permitSummary } from '../figures/build';
+import { costPoints, costTrend, homesByDecade, newerShare, permitSummary, yearSpan } from '../figures/build';
+import type { Point } from '../figures/charts';
+import { chartWords } from '../site/charts';
 import { STATUS_LABEL } from '../figures/growth';
 import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from '../figures/hub';
 import { bandMax, driveFigures, nearTownPerAcre, westFigures } from '../figures/areas';
@@ -25,7 +27,7 @@ import { topSaleCards } from './sales';
 const FOCUS = '51-113';
 
 /** One "Why Madison County" tile: a headline figure, what it measures, the detail behind it and a link. */
-interface Tile { figure: string; label: string; detail: string; href: string; link: string }
+interface Tile { figure: string; label: string; detail: string; href: string; link: string; spark?: { points: Point[]; label: string } }
 /** One line of the "Latest" strip: a kicker, a linked lead and the rest of the sentence. */
 interface Latest { kicker: string; href: string; link: string; rest: string }
 
@@ -98,6 +100,8 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       href: `${base}sales/`, link: 'Every sale',
     });
   }
+  const cost = costTile(base);
+  if (cost) tiles.push(cost);
   const gap = valueGap(rows, FOCUS);
   if (gap) {
     const parts = [gap.higher.length ? `Below ${county(gap.higher)}` : '', gap.lower.length ? `above ${county(gap.lower)}` : ''].filter(Boolean);
@@ -215,11 +219,37 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
 }
 
 /**
+ * The pitch tile for what people spend building here (#97): declared construction cost per new home pooled over the
+ * latest three reported years, the latest single year beside it, and the rise from the three years ending 2018. Its
+ * sparkline is the yearly cost per home since 2000 with imputed years flagged and outlier years left out.
+ */
+function costTile(base: string): Tile | null {
+  const years = load('permits')?.years ?? [];
+  const t = costTrend(years, 3, BUILD_FROM);
+  if (!t) return null;
+  const pts = costPoints(years, 2000);
+  const shown = pts.filter((p) => p.v !== null);
+  const latest = t.latest.cost !== null && !t.latest.imputed ? `${usdRound(t.latest.cost)} in ${t.latest.year} alone (${t.latest.units} homes)` : '';
+  const rise = t.base && t.change !== null ? `${t.change >= 0 ? 'up' : 'down'} ${Math.abs(t.change)}% from ${usdRound(t.base.cost)} in ${yearSpan(t.base)}` : '';
+  const lead = [latest, rise].filter(Boolean).join('; ');
+  return {
+    figure: usdRound(t.recent.cost), label: `declared construction cost per new home, ${yearSpan(t.recent)} average`,
+    detail: `${lead ? `${lead[0].toUpperCase()}${lead.slice(1)}. ` : ''}The house as builders declare it on the permit, not the land; usually below the final cost.`,
+    href: `${base}history/construction/#cost-h`, link: 'Cost per home by year',
+    spark: shown.length > 1 ? {
+      points: pts,
+      label: `Cost per new home by year, from ${usdRound(shown[0].v!)} in ${shown[0].x} to ${usdRound(shown.at(-1)!.v!)} in ${shown.at(-1)!.x}`,
+    } : undefined,
+  };
+}
+
+/**
  * "What gets built here": new homes permitted per year and their construction cost (Census permits), plus the
  * example estates from src/content/build.yaml, each linking to Zillow. Throws on an unknown place id.
  */
 export function buildBlock(places: Place[], base: string) {
-  const ps = permitSummary(load('permits')?.years ?? [], BUILD_FROM);
+  const years = load('permits')?.years ?? [];
+  const ps = permitSummary(years, BUILD_FROM);
   const stats: Tile[] = [];
   const more = { href: `${base}history/construction/`, link: 'New homes since 2000' };
   if (ps) {
@@ -228,12 +258,28 @@ export function buildBlock(places: Place[], base: string) {
       detail: `${fmtN(ps.units)} in all, from ${ps.low.units} in ${ps.low.year} to ${ps.high.units} in ${ps.high.year}. Nearly all are single-family houses.`, ...more,
     });
   }
-  if (ps?.costLast) {
+  // ZIP 22727 against the county: the share of today's homes built in 2000 or later (ACS, #99).
+  const census = load('census');
+  const zip = census?.geos['zcta-22727'] ? newerShare(census.geos['zcta-22727']) : null;
+  const cty = census?.geos.county ? newerShare(census.geos.county) : null;
+  if (zip && cty) {
     stats.push({
-      figure: usdRound(ps.costLast), label: `declared construction cost per new home, ${ps.last}`,
-      detail: `${ps.costFirst ? `Up from ${usdRound(ps.costFirst)} in ${ps.first}. ` : ''}The cost of building the house, not the land.`, ...more,
+      figure: `${zip.pct}%`, label: `of homes in ZIP 22727 were built in 2000 or later`,
+      detail: `About ${fmtN(zip.newer)} of ${fmtN(zip.total)} (± ${fmtN(zip.moe)}): ${fmtN(zip.d2000)} from the 2000s, ${fmtN(zip.d2010)} from the 2010s, ${fmtN(zip.d2020)} since 2020. County-wide: ${cty.pct}%. Census ACS ${census!.meta.period} estimates.`,
+      href: `${base}zip/22727/`, link: 'ZIP 22727',
     });
   }
+  // New homes per year since 2000 as a compact bar row, with decade totals (#99).
+  const since = years.filter((y) => y.year >= 2000);
+  const homes = since.length ? {
+    ...chartWords('homes-since-2000'), id: 'homes-since-2000',
+    label: `Bar chart of new homes authorized per year in Madison County, ${since[0].year} to ${since.at(-1)!.year}.`,
+    points: since.map((y) => ({ x: y.year, v: y.units_total, flag: y.imputed ? ('imputed' as const) : undefined })),
+    source: { name: source('bps').name, url: source('bps').url },
+    decades: homesByDecade(since).map((d) => ({ label: d.label, units: fmtN(d.units) })),
+    peak: since.reduce((a, y) => (y.units_total > a.units_total ? y : a)),
+    ...more,
+  } : null;
   const areas = load('areas');
   const drive = load('drive');
   const AREA_LABEL: Record<string, string> = { west: 'West of town', town: 'In town', east: 'East of town, ZIP 22727', other: 'Elsewhere in the county' };
@@ -261,7 +307,7 @@ export function buildBlock(places: Place[], base: string) {
     return { west: ar === 'west', where: bits.length ? bits.join(' · ') : null, parcelHref: `${base}parcels/?q=${encodeURIComponent(parcel)}` };
   }
   return {
-    heading: BUILD.heading, intro: BUILD.intro, note: BUILD.note, checked: fmtDay(BUILD.checked), stats, examples,
+    heading: BUILD.heading, intro: BUILD.intro, note: BUILD.note, checked: fmtDay(BUILD.checked), stats, homes, examples,
     lcs: { text: BUILD.lcs, href: PUBLISHER_URL },
     official: ['building', 'zoning', 'planning'].map((k) => source(k)),
   };

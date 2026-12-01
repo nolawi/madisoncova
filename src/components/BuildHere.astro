@@ -1,9 +1,10 @@
 ---
 // "What gets built here" on the homepage: new-home permits and example estates, each linking to Zillow (no photos).
 import type { buildBlock } from '../lib/pages/home';
+import Bars from './charts/Bars.astro';
 
 type Props = ReturnType<typeof buildBlock>;
-const { heading, intro, note, checked, stats, examples, official, lcs } = Astro.props;
+const { heading, intro, note, checked, stats, homes, examples, official, lcs } = Astro.props;
 ---
 <section class="pitch build" aria-labelledby="build-h">
   <h2 id="build-h">{heading}</h2>
@@ -16,6 +17,12 @@ const { heading, intro, note, checked, stats, examples, official, lcs } = Astro.
           <a href={t.href}>{t.link}</a></li>
       ))}
     </ul>
+  )}
+  {homes && (
+    <div class="build-homes">
+      <Bars id={homes.id} points={homes.points} label={homes.label} title={homes.title} caption={homes.caption} source={homes.source} valueName="New homes" height={180} />
+      <p class="build-decades"><span class="pitch-label">By decade:</span> {homes.decades.map((d, i) => <>{i > 0 && ' · '}{d.label}: <strong>{d.units}</strong></>)}. Peak: {homes.peak.units_total} in {homes.peak.year}. <a href={homes.href}>{homes.link}</a></p>
+    </div>
   )}
   {examples.length > 0 && (
     <ul class="build-list">

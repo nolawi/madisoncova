@@ -22,13 +22,21 @@ const page = await getPage('history/construction');
       </p>
       <Bars {...d.chart} table={false} />
 
+      <h2 id="cost-h">Cost per new home</h2>
+      <p>
+        What builders declare on the permit for the house itself, not the land: {d.cost.recent && <>{d.cost.recent.cost} a home on average in {d.cost.recent.span} ({d.cost.recent.units} homes). </>}
+        Declared values are usually below the final cost, and single years swing with a few dozen homes, so the averages below pool whole years.
+        {d.cost.outliers.length > 0 && <> {d.cost.outliers.join(' and ')} {d.cost.outliers.length > 1 ? 'look' : 'looks'} like value booked in the wrong year and {d.cost.outliers.length > 1 ? 'are' : 'is'} left out of the chart and the averages.</>}
+      </p>
+      <Bars {...d.cost} format="usd" table={false} />
+
       <h2>By decade</h2>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dec-cap">
         <table class="stack">
-          <caption id="dec-cap">New housing units authorized, totals and yearly average by decade</caption>
-          <thead><tr><th scope="col">Decade</th><th scope="col" class="num">Years in data</th><th scope="col" class="num">Units</th><th scope="col" class="num">Average per year</th></tr></thead>
+          <caption id="dec-cap">New housing units authorized, totals and yearly average by decade, and declared construction cost per home (reported years only, outliers left out)</caption>
+          <thead><tr><th scope="col">Decade</th><th scope="col" class="num">Years in data</th><th scope="col" class="num">Units</th><th scope="col" class="num">Average per year</th><th scope="col" class="num">Cost per home</th></tr></thead>
           <tbody>{d.decades.map((x) => (
-            <tr><th scope="row">{x.decade}</th><td class="num" data-label="Years">{x.yearsText}</td><td class="num" data-label="Units">{x.unitsText}</td><td class="num" data-label="Average">{x.avg}</td></tr>
+            <tr><th scope="row">{x.decade}</th><td class="num" data-label="Years">{x.yearsText}</td><td class="num" data-label="Units">{x.unitsText}</td><td class="num" data-label="Average">{x.avg}</td><td class="num" data-label="Cost per home">{x.costText}{x.costNote && <span class="stat-label"> ({x.costNote})</span>}</td></tr>
           ))}</tbody>
         </table>
       </div>
@@ -37,9 +45,9 @@ const page = await getPage('history/construction');
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="yr-cap">
         <table class="stack">
           <caption id="yr-cap">New privately owned housing units authorized by building permits</caption>
-          <thead><tr><th scope="col">Year</th><th scope="col" class="num">All units</th><th scope="col" class="num">Single-family</th><th scope="col">Reporting</th></tr></thead>
+          <thead><tr><th scope="col">Year</th><th scope="col" class="num">All units</th><th scope="col" class="num">Single-family</th><th scope="col" class="num">Cost per home</th><th scope="col">Reporting</th></tr></thead>
           <tbody>{d.newestFirst.map((y) => (
-            <tr><th scope="row">{y.year}</th><td class="num" data-label="All units">{y.units_total}</td><td class="num" data-label="Single-family">{y.units_1}</td><td data-label="Reporting">{y.imputed ? <span class="badge warn">imputed</span> : 'reported'}</td></tr>
+            <tr><th scope="row">{y.year}</th><td class="num" data-label="All units">{y.units_total}</td><td class="num" data-label="Single-family">{y.units_1}</td><td class="num" data-label="Cost per home">{y.costText}{y.costFlag === 'outlier' && <span class="badge warn"> outlier</span>}</td><td data-label="Reporting">{y.imputed ? <span class="badge warn">imputed</span> : 'reported'}</td></tr>
           ))}</tbody>
         </table>
       </div>

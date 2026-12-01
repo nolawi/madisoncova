@@ -5,3 +5,9 @@ permits-by-year:
   caption: Housing units authorized by building permits per year, whole county including the Town of Madison.
 compare-zhvi:
   caption: Change in the Zillow Home Value Index, by county. Madison County is the highlighted bar.
+homes-since-2000:
+  title: New homes authorized each year since 2000
+  caption: Housing units authorized by building permits, whole county including the Town of Madison. Nearly all are single-family houses.
+cost-per-home:
+  title: Declared construction cost per new home, by year
+  caption: Total declared construction value divided by new homes authorized, whole county. The cost of the house as builders declare it on the permit, not the land; usually below the final cost.

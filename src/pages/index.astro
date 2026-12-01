@@ -5,6 +5,7 @@ import BuildHere from '../components/BuildHere.astro';
 import CountyAllows from '../components/CountyAllows.astro';
 import Downtown from '../components/Downtown.astro';
 import TopSales from '../components/TopSales.astro';
+import Sparkline from '../components/charts/Sparkline.astro';
 import { getFacts, getPlaces } from '../lib/site/collections';
 import { homeData } from '../lib/pages/home';
 import { PUBLISHER_URL } from '../lib/site/seo';
@@ -23,6 +24,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
     <ul class="pitch-tiles">
       {d.pitch.tiles.map((t) => (
         <li><span class="pitch-figure">{t.figure}</span><span class="pitch-label">{t.label}</span>
+          {t.spark && <Sparkline points={t.spark.points} label={t.spark.label} format="usd" width={180} height={40} />}
           <span class="stat-label">{t.detail}</span>
           <a href={t.href}>{t.link}</a></li>
       ))}
