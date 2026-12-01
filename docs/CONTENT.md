@@ -123,7 +123,10 @@ the one line sending readers who want a log home to Log Cabin Scout.
 
 "Downtown Madison is changing": the 2026 auction of three downtown parcels, public facts only, each keyed by its
 tax map ID (the card shows mapped acres and links the parcel lookup) and its auction listing in `sources.yaml`.
-Buyers are not named. Add their plans only when they are public, with the source. The weekly agenda watch flags any
+Buyers are not named. `market` is the published Madison Market concept for the building (madisonmarket.co,
+which names tax maps 39A-16 and 39A-13), restated with its source; update it when the concept changes or opens.
+`land` holds the words around a price-per-acre table (under 5 and 5 to 25 acres, ZIP 22727) by distance from town
+and by side of town, computed by `nearTownPerAcre` in `src/lib/figures/areas.ts`; medians need 5 sales. The weekly agenda watch flags any
 county agenda naming these parcels ("downtown auction parcels" in `pipeline/agenda_watch.py`).
 
 ## What the county allows (`src/content/allows.yaml`)

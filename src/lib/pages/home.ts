@@ -7,7 +7,7 @@ import { fmtDate, fmtDay, fmtN, listNames, monthYear, pct, usd, usdRound } from 
 import { permitSummary } from '../figures/build';
 import { STATUS_LABEL } from '../figures/growth';
 import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from '../figures/hub';
-import { bandMax, driveFigures, westFigures } from '../figures/areas';
+import { bandMax, driveFigures, nearTownPerAcre, westFigures } from '../figures/areas';
 import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
 import { totals } from '../figures/sales';
 import type { Fact } from '../site/facts';
@@ -211,7 +211,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
   };
 
-  return { pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? []), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales ? nearTownPerAcre(areas, sales.transactions) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**
@@ -282,9 +282,10 @@ export function allowsBlock() {
 
 /**
  * "Downtown Madison is changing": the 2026 auction of three downtown parcels from src/content/downtown.yaml, with
- * each parcel's mapped acres and a parcel lookup link, and how far the west-of-town communities are from it.
+ * each parcel's mapped acres and a parcel lookup link, how far the west-of-town communities are from it, the
+ * published Madison Market concept, and the price per acre near town by distance and side (when sales are loaded).
  */
-export function downtownBlock(base: string, westMinutes: { name: string; minutes: number }[]) {
+export function downtownBlock(base: string, westMinutes: { name: string; minutes: number }[], acre: ReturnType<typeof nearTownPerAcre> | null = null, span = '') {
   const parcels = load('parcels')?.parcels ?? {};
   const rows = DOWNTOWN.parcels.map((p) => {
     const acres = parcels[p.parcel]?.a;
@@ -294,8 +295,14 @@ export function downtownBlock(base: string, westMinutes: { name: string; minutes
     };
   });
   const near = westMinutes.length ? `${westMinutes[0].minutes} to ${westMinutes[westMinutes.length - 1].minutes} minutes` : null;
+  const cell = (c: { median: number | null; n: number }) => ({ value: c.median === null ? null : usdRound(c.median), n: c.n });
+  const landRows = acre ? [...acre.bands, ...acre.sides].map((r) => ({ label: r.label, small: cell(r.small), mid: cell(r.mid) })) : [];
   return {
-    heading: DOWNTOWN.heading, intro: DOWNTOWN.intro, plans: DOWNTOWN.plans, note: DOWNTOWN.note, checked: fmtDay(DOWNTOWN.checked), rows,
+    heading: DOWNTOWN.heading, intro: DOWNTOWN.intro, note: DOWNTOWN.note, checked: fmtDay(DOWNTOWN.checked), rows,
     near: near ? `The communities west of town are an estimated ${near} from here by car.` : null,
+    market: { ...DOWNTOWN.market, source: source(DOWNTOWN.market.source) },
+    land: landRows.some((r) => r.small.value || r.mid.value)
+      ? { ...DOWNTOWN.land, rows: landRows, bands: acre!.bands.length, minSales: acre!.minSales, span, salesHref: `${base}sales/` }
+      : null,
   };
 }

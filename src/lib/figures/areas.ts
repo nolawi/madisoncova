@@ -7,7 +7,7 @@ type AreaId = 'town' | 'west' | 'east' | 'other';
 interface Cell { parcels: number; acres: number; parcels_100ac: number; acres_100ac: number; sales: number }
 interface AreasSnapshot {
   meta: { bands: string[]; big_acres: number };
-  sales: Record<string, { ar: AreaId }>;
+  sales: Record<string, { ar: AreaId; b?: string }>;
   communities: Record<string, { ar: AreaId; mi: number }>;
   summary: Record<AreaId, { all: Cell; bands: Record<string, Cell> }>;
 }
@@ -94,4 +94,23 @@ export function zipSalesByArea(areas: Pick<AreasSnapshot, 'sales'> & { meta: { a
   const rows = ids.map((id) => ({ id, ...row(areas.meta.areas.find((a) => a.id === id)?.name ?? id, inArea(id)) }));
   const zip = row('All of ZIP 22727', txs.filter((t) => ids.includes(areas.sales[t.id]?.ar)));
   return { rows, zip, minSales: MIN_AREA_SALES };
+}
+
+/**
+ * "What being near town is worth" in the downtown section: median price per acre inside the focus ZIP for lots
+ * under 5 acres and 5 to 25 acres, by straight-line distance band from the town center (0-5 and 5-10 miles) and by
+ * side of town (west, east). Medians from fewer than MIN_AREA_SALES sales are null.
+ */
+export function nearTownPerAcre(areas: Pick<AreasSnapshot, 'sales'> & { meta: { bands: string[] } }, txs: (Sale & { id: string })[]) {
+  const zip: AreaId[] = ['town', 'west', 'east'];
+  const inZip = txs.filter((t) => zip.includes(areas.sales[t.id]?.ar));
+  const row = (label: string, ts: Sale[]) => {
+    const acre = pricePerAcre(ts);
+    const band = (min: number) => { const b = acre.find((x) => x.min === min); return { median: b && b.n >= MIN_AREA_SALES ? b.median : null, n: b?.n ?? 0 }; };
+    return { label, small: band(0), mid: band(5) };
+  };
+  const bands = areas.meta.bands.filter((b) => bandMax(b) !== null)
+    .map((b) => row(b.startsWith('0-') ? `Within ${bandMax(b)} miles of town` : `${b.replace('-', ' to ')} miles from town`, inZip.filter((t) => areas.sales[t.id]?.b === b)));
+  const sides = (['west', 'east'] as const).map((ar) => row(ar === 'west' ? 'West of town' : 'East of town', inZip.filter((t) => areas.sales[t.id]?.ar === ar)));
+  return { bands, sides, minSales: MIN_AREA_SALES };
 }

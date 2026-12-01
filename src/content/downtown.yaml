@@ -1,7 +1,8 @@
 # The homepage "Downtown Madison is changing" section (issue #79): the 2026 auction of three adjoining parcels in
 # the town center, as public facts only. Each parcel is keyed by its county tax map ID so the site can show its
 # acreage and link the parcel lookup. Add the buyers' plans only once they are public (a county application or the
-# buyers' own announcement), with that source. The weekly agenda watch flags these tax maps (pipeline/agenda_watch.py).
+# buyers' own announcement), with that source. market: a published plan for the building, with its source.
+# land: words around the price-per-acre table (figures from nearTownPerAcre in src/lib/figures/areas.ts). The weekly agenda watch flags these tax maps (pipeline/agenda_watch.py).
 #   parcels: in display order. result: the outcome as the auction listing shows it, or omit when none is published.
 #   source: a key in src/content/sources.yaml.
 # Checked by src/lib/site/downtown.ts and tests/downtown.test.ts. See docs/CONTENT.md.
@@ -22,6 +23,22 @@ parcels:
     address: 150 N Main St
     what: "A house from about 1820, now two apartments, with a cottage and a shop building."
     source: auctionPackage
-plans: "We have not found a public plan for the site yet. When the buyers file with the county or announce their plans, they will appear here with their source."
+market:
+  name: Madison Market
+  tagline: "Refined hospitality, for everyday Madison"
+  source: madisonMarket
+  summary: "A concept published as Madison Market names tax map parcels 39A-16 and 39A-13 and would turn the 18,000+ sq ft former Food World and Madison General Store into a gathering place where local operators run their own shops under one roof."
+  uses:
+    - "Madison Press, a coffee and biscuit café at the main entrance"
+    - "The Butcher, a butcher shop and deli rooted in local farms"
+    - "The Dessert House, desserts with coffee and dessert wines"
+    - "Rag & Bones, a steakhouse with a private dining room upstairs"
+    - "Madison General Bar & Kitchen, opening onto a lawn and patio with a fire pit"
+    - "Seasonal events, live music and private functions"
+  status: "Its site calls this a conceptual vision: community input is under way, design and planning have started with the Town of Madison planning commission and council, and no opening date is given."
+land:
+  heading: What being near town is worth
+  intro: "Every one of these verified county sales came before the auction, so they show what being close to town was already worth, not a forecast of what Madison Market will do. Median price per acre, buildings included:"
+  note: "Land west of town sells for less per acre than land east of town at the same size, yet it is still a short drive to Washington Street. If a busier downtown lifts prices near town, the west side starts lower."
 note: "Prices as shown on the auctioneer's listings; they may not include the 10% buyer's premium. Buyers are not named here."
-checked: 2026-11-30
+checked: 2026-12-01

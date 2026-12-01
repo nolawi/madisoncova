@@ -200,3 +200,4 @@ tr.is-focus th, tr.is-focus td { font-weight: 700; }
 .allows h3 { margin: 1rem 0 .25rem; font-size: 1.05rem; }
 .build-list .card h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
 .build-list .top-price { font-size: 1.25rem; }
+.downtown tr.group-start th, .downtown tr.group-start td { border-top: 2px solid var(--line); }

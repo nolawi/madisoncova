@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { nearTownPerAcre } from '../src/lib/figures/areas';
 import { downtownBlock } from '../src/lib/pages/home';
 import { DOWNTOWN, parseDowntown } from '../src/lib/site/downtown';
 
@@ -13,6 +14,30 @@ describe('downtown Madison is changing (#79)', () => {
       expect(r.href).toBe(`/parcels/?q=${r.parcel}`);
     }
     expect(b.near).toMatch(/7 to 19 minutes/);
+    expect(b.market.source.url).toBe('https://madisonmarket.co/');
+    expect(b.land).toBeNull();
+  });
+  it('shows price per acre near town by distance band and side, hiding thin medians', () => {
+    const sale = (id: string, price: number, acres: number) => ({ id, date: '2024-01-01', price, total_acreage: acres, acreage_complete: true, uncertain: false, flags: [] });
+    const txs = [
+      ...[1, 2, 3, 4, 5].map((i) => sale(`w${i}`, 200_000, 2)),
+      ...[1, 2, 3, 4, 5].map((i) => sale(`e${i}`, 300_000, 2)),
+      sale('x1', 1_000_000, 10),
+      sale('o1', 50_000, 1),
+    ];
+    const tags: Record<string, { ar: 'west' | 'east' | 'town' | 'other'; b: string }> = {
+      ...Object.fromEntries([1, 2, 3, 4, 5].map((i) => [`w${i}`, { ar: 'west' as const, b: '5-10' }])),
+      ...Object.fromEntries([1, 2, 3, 4, 5].map((i) => [`e${i}`, { ar: 'east' as const, b: '0-5' }])),
+      x1: { ar: 'east', b: '0-5' }, o1: { ar: 'other', b: '0-5' },
+    };
+    const f = nearTownPerAcre({ sales: tags, meta: { bands: ['0-5', '5-10', '10+'] } }, txs);
+    expect(f.bands.map((r) => r.label)).toEqual(['Within 5 miles of town', '5 to 10 miles from town']);
+    expect(f.bands[0].small).toEqual({ median: 150_000, n: 5 });
+    expect(f.bands[0].mid).toEqual({ median: null, n: 1 });
+    expect(f.sides.map((r) => [r.label, r.small.median])).toEqual([['West of town', 100_000], ['East of town', 150_000]]);
+    const b = downtownBlock('/', [], f, 'Jan 2022 to Dec 2024');
+    expect(b.land?.rows).toHaveLength(4);
+    expect(b.land?.rows[0].small.value).toBe('$150,000');
   });
   it('rejects a malformed tax map ID', () => {
     const text = fs.readFileSync('src/content/downtown.yaml', 'utf8');

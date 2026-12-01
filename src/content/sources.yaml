@@ -25,6 +25,7 @@ sources:
   auctionBuilding: { name: "Nicholls Auction: 210 Washington St, Madison", label: "Auction listing: downtown Madison commercial building", url: "https://www.nichollsauction.com/auctions/detail/bw166506", note: "September 2026 online auction of the downtown parcels, with the result" }
   auctionLot: { name: "Nicholls Auction: Washington St lot, Madison", label: "Auction listing: downtown Madison lot", url: "https://www.nichollsauction.com/auctions/detail/bw166507", note: "September 2026 online auction of the vacant downtown lot, with the result" }
   auctionPackage: { name: "Nicholls Auction: downtown Madison property information package", label: "Auction property package (all three parcels)", url: "https://assets.bwwsplatform.com/nichollsauction/assets/content/auctions/2061/2026-00-14_madison_propinfopkg_x3.pdf", note: "Details of the three downtown parcels offered in September 2026" }
+  madisonMarket: { name: "Madison Market", label: "Madison Market: the published concept", url: "https://madisonmarket.co/", note: "Concept for the former Food World and Madison General Store at 210 Washington St (tax maps 39A-16, 39A-13)" }
   countyHistoric: { name: "County historic sites and landmarks", url: "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks", note: "The county's own landmarks page" }
 
   # Census Bureau
