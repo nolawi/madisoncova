@@ -17,6 +17,8 @@ export function roomToBuild(base: string) {
   return {
     note: west?.note ?? '',
     span,
+    /** Tracts of 25 acres or more west of town, for the homepage tile. */
+    large: big, zip: areas.meta.zip,
     lead: `West of town in ZIP ${areas.meta.zip}, ${fmtN(big.parcels)} tracts of ${big.min} acres or more hold ${fmtN(big.acres)} acres, ${big.share}% of the land there.`
       + ` The county verified ${big.sales} sale${big.sales === 1 ? '' : 's'} of that size there${span ? ` from ${span}` : ''}.`,
     rows: land.bands.map((b) => ({ label: b.label, parcels: fmtN(b.parcels), acres: fmtN(b.acres), share: `${b.share}%`, sales: String(b.sales) })),
