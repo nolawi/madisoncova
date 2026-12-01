@@ -18,6 +18,7 @@ import { PITCH } from '../site/pitch';
 import { LAYERS, placeHref, placePath, placesGeo, slugOf, TYPE_LABEL, type Place } from '../site/places';
 import { source } from '../site/sources';
 import { HUB_SECTIONS, PUBLISHER_URL } from '../site/seo';
+import { roomToBuild } from './land';
 import { topSaleCards } from './sales';
 
 /** The county's FIPS key in the market data. */
@@ -64,7 +65,16 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       detail: `${fmtN(west.parcels)} parcels. ${drive?.share != null ? `${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : `${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`}`,
       href: `${base}zip/22727/`, link: 'ZIP 22727',
     });
-    if (west.big.parcels) {
+    // Room to build (#71): large tracts beside how few of them sold, linking to the market page table.
+    const room = roomToBuild(base);
+    if (room?.large.parcels) {
+      const l = room.large;
+      tiles.push({
+        figure: `${l.share}%`, label: `of the land west of town is in tracts of ${l.min} acres or more`,
+        detail: `${fmtN(l.parcels)} tracts hold ${fmtN(l.acres)} acres: room for estates and farms. The county verified only ${l.sales} sale${l.sales === 1 ? '' : 's'} that size there${room.span ? `, ${room.span}` : ''}, a screened subset of deeds.`,
+        href: `${base}market/#room-h`, link: 'Room to build',
+      });
+    } else if (west.big.parcels) {
       tiles.push({
         figure: `${west.big.share}%`, label: `of that land is in tracts of ${west.big.min} acres or more`,
         detail: `${fmtN(west.big.parcels)} parcels hold ${fmtN(west.big.acres)} acres: room for estates and farms. VGIN parcel outlines.`,
