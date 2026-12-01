@@ -10,7 +10,7 @@ import { marketData } from '../../lib/pages/market';
 import { sources } from '../../lib/site/sources';
 
 const base = import.meta.env.BASE_URL;
-const { market, series, census, month, metros, tax, broadband, broadbandMeta } = marketData();
+const { market, series, census, month, metros, tax, broadband, broadbandMeta, land } = marketData(base);
 const pctx = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)}%`);
 const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v} pts`);
 ---
@@ -21,6 +21,20 @@ const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v}
   <p class="lede">County-wide figures for Madison County (Census FIPS 51113). For the Madison postal ZIP see <a href={`${base}zip/22727/`}>ZIP 22727</a>, which covers only part of the county.</p>
   <MarketPanel id="zhvi-county" series={series} meta={market?.meta} sourceId="zillow_zhvi_county" place="Madison County, Virginia" />
   <RegionalCompare market={market} focus="51-113" />
+  {land && (
+    <section aria-labelledby="room-h">
+      <h2 id="room-h">Room to build west of town</h2>
+      <p>{land.lead}</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Land west of town by tract size table"><table>
+        <thead><tr><th scope="col">Tract size</th><th scope="col" class="num">Parcels</th><th scope="col" class="num">Acres</th><th scope="col" class="num">Share of the land</th><th scope="col" class="num">Verified sales, {land.span}</th></tr></thead>
+        <tbody>
+          {land.rows.map((r) => <tr><th scope="row">{r.label}</th><td class="num">{r.parcels}</td><td class="num">{r.acres}</td><td class="num">{r.share}</td><td class="num">{r.sales}</td></tr>)}
+          <tr class="is-focus"><th scope="row">All land west of town</th><td class="num">{land.total.parcels}</td><td class="num">{land.total.acres}</td><td class="num">100%</td><td class="num">{land.total.sales}</td></tr>
+        </tbody>
+      </table></div>
+      <p class="provenance">{land.note} {land.caveat} <a href={land.salesHref}>Every verified sale</a></p>
+    </section>
+  )}
   <section aria-labelledby="metro-h">
     <h2 id="metro-h">Compared with nearby metro areas</h2>
     {metros?.rows.length ? (
