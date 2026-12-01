@@ -60,7 +60,7 @@ pipeline/
   sources.yaml    every source: URL, owner, schedule, reuse status
   datasets/       one runner per dataset, registered in __init__.py
   parsers/        file parsers the runners use (PDF, CSV, ArcGIS, Census)
-  places.py, agenda_watch.py, context_layers.py, areas.py, drive_times.py   place records, agenda watcher, map layers, focus-area tags, drive times
+  places.py, agenda_watch.py, sales_watch.py, context_layers.py, areas.py, drive_times.py   place records, agenda and sales watchers, map layers, focus-area tags, drive times
 tests/            vitest unit tests, smoke.mjs and a11y.mjs (Playwright)
 scripts/          check-seo.mjs, render-og.mjs, open_refresh_pr.sh
 ```
@@ -75,7 +75,7 @@ county agendas, historic places and wineries, the county map with communities, a
 population, landmarks, construction). Search Console covers the site through the logcabinscout.com domain property.
 
 Known gaps:
-- County sales come from one PDF: a screened subset with uneven coverage (2022: 30, 2023: 33, 2024: 107 sales). No feed. Nothing newer is posted (checked 2026-11-30, #83).
+- County sales come from one PDF: a screened subset with uneven coverage (2022: 30, 2023: 33, 2024: 107 sales). No feed. Nothing newer is posted (checked 2026-11-30, #83); a monthly check (`pipeline/sales_watch.py`) watches for one.
 - Redfin downloads return 403. Decennial counts before 2010 need an NHGIS account.
 - Zoning is only in the county's own viewer; there is no reusable feed.
 - Black history stories need the Madison County African American Historical Association's sourcing and permission;

@@ -1,5 +1,7 @@
 # Deterministic data refresh. Plain scripts, no model calls. Opens or updates one PR
 # (branch refresh/auto) only when data/published changed, then requests auto-merge.
+# The first run each month also looks for newer county sales (pipeline/sales_watch.py); when it switches the
+# sales source, the PR also carries pipeline/sources.yaml and is left for a person to review.
 name: Data refresh
 on:
   schedule:
@@ -30,6 +32,18 @@ jobs:
           path: .cache
           key: source-raw-${{ github.run_id }}
           restore-keys: source-raw-
+      - name: Monthly check for newer county sales (first run of the month, or Run workflow)
+        id: sales
+        run: |
+          set +e
+          if [ "$(date -u +%-d)" -gt 7 ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "sales watch: runs in the first week of the month"; echo "rc=skip" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          python -m pipeline.sales_watch
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+      - name: Switch the sales source to the newer county list
+        if: steps.sales.outputs.rc == '4'
+        run: python -m pipeline.sales_watch --apply
       - name: Refresh
         id: refresh
         run: |
@@ -49,6 +63,15 @@ jobs:
         run: |
           printf '\n---\n_Opened by the weekly data refresh (pipeline/agenda_watch.py)._\n' >> .cache/reports/agenda-watch.md
           gh issue create --title "Agenda watch: new land-use items to review ($(date -u +%Y-%m-%d))" --label data --body-file .cache/reports/agenda-watch.md
+      - name: Open a review issue for new county sales documents
+        if: steps.sales.outputs.rc == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(gh issue list --state open --search 'Sales watch in:title' --json number --jq '.[].number')" ]; then
+            printf '\n---\n_Opened by the monthly sales check (pipeline/sales_watch.py)._\n' >> .cache/reports/sales-watch.md
+            gh issue create --title "Sales watch: newer county sales to review ($(date -u +%Y-%m-%d))" --label data --body-file .cache/reports/sales-watch.md
+          fi
       - name: Check whether the estate listings need a re-check
         id: listings
         run: |
