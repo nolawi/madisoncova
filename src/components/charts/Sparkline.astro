@@ -1,0 +1,15 @@
+---
+// A tiny trend line for a stat tile. Decorative next to the number it sits beside, so its label says the trend in words.
+import { sparkGeometry, xLabel, fmtFull, type Point, type ValueFormat } from '../../lib/figures/charts';
+interface Props { points: Point[]; label?: string; format?: ValueFormat; width?: number; height?: number }
+const { points, label, format = 'num', width, height } = Astro.props;
+const g = sparkGeometry(points, { width, height });
+const said = label ?? (g ? `Trend from ${xLabel(g.first.x)} (${fmtFull(g.first.v, format)}) to ${xLabel(g.last.x)} (${fmtFull(g.last.v, format)})` : '');
+---
+{g && (
+  <svg class="vz-spark" viewBox={g.viewBox} width={g.W} height={g.H} role="img" aria-label={said}>
+    <title>{said}</title>
+    <path class="vz-line" d={g.d} />
+    <circle class="vz-pt" cx={g.end.x} cy={g.end.y} r="2.5" />
+  </svg>
+)}

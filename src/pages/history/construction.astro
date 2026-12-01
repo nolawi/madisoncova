@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
+import Bars from '../../components/charts/Bars.astro';
 import { constructionData } from '../../lib/pages/history';
 import { getPage } from '../../lib/site/collections';
 import { sources } from '../../lib/site/sources';
@@ -19,19 +20,7 @@ const page = await getPage('history/construction');
         Building permits authorized {d.total} new homes from {d.first} to {d.last}.
         The peak was {d.peak.units_total} in {d.peak.year}; the low was {d.low.units_total} in {d.low.year}, after the 2008 housing crash. Nearly all are single-family houses.
       </p>
-      <figure>
-        <svg viewBox={d.chart.viewBox} role="img" aria-labelledby="bps-title" class="chart">
-          <title id="bps-title">Bar chart of new housing units authorized per year, {d.first} to {d.last}. The table below lists every value.</title>
-          {d.chart.grid.map((g) => <g><line x1={g.x1} x2={g.x2} y1={g.y} y2={g.y} stroke="currentColor" stroke-opacity="0.15" /><text x={g.labelX} y={g.y + 4} text-anchor="end" font-size="12" fill="currentColor">{g.label}</text></g>)}
-          {d.chart.bars.map((b) => (
-            <g>
-              <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.imputed ? 'none' : '#2f6f4e'} stroke="#2f6f4e" stroke-dasharray={b.imputed ? '3 2' : undefined}><title>{b.title}</title></rect>
-              {b.tick && <text x={b.tick.x} y={b.tick.y} text-anchor="middle" font-size="12" fill="currentColor">{b.tick.label}</text>}
-            </g>
-          ))}
-        </svg>
-        <figcaption class="stat-label">Units authorized per year. Dashed outline = year imputed by the Census Bureau because the county did not report.</figcaption>
-      </figure>
+      <Bars {...d.chart} table={false} />
 
       <h2>By decade</h2>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dec-cap">

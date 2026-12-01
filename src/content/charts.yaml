@@ -1,0 +1,7 @@
+# Words for the shared secondary charts (src/components/charts/), keyed by chart id. Figures come from loaders;
+# only titles and captions live here. See docs/CONTENT.md "Charts".
+permits-by-year:
+  title: New homes authorized each year
+  caption: Housing units authorized by building permits per year, whole county including the Town of Madison.
+compare-zhvi:
+  caption: Change in the Zillow Home Value Index, by county. Madison County is the highlighted bar.

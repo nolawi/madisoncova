@@ -141,6 +141,22 @@ against Municode and update `checked`. Keep it a summary that sends readers to t
 The "Before you buy" list on `/parcels/`: one question per item (`check`, `detail`), each pointing at an official
 source by its key in `sources.yaml`. An unknown key fails the build.
 
+## Charts (`src/components/charts/`, words in `src/content/charts.yaml`)
+
+Every chart except the main home value chart (`LineChart` in `MarketPanel`) uses one shared set: `Bars` (one bar per
+year or month), `Lines` (one to four series over years or months), `HBars` (labelled comparisons, one row can be
+highlighted) and `Sparkline` (a small trend for a stat tile). Each wraps its SVG in `ChartFrame`: an optional title,
+a caption with source and date, and a "show the data as a table" alternative (`table={false}` when the page already
+has the table). The geometry, number formats (`num`, `usd`, `usdk`, `pct`, `spct`) and axis ticks are pure functions
+in `src/lib/figures/charts.ts`, tested in `tests/charts.test.ts`; the components only draw.
+
+To add a chart: have the page's loader return plain points (`{ x: 2024, v: 51, flag?: 'imputed' }`) or rows
+(`{ label, v, highlight? }`), put its title and caption in `src/content/charts.yaml` under a new id, read them with
+`chartWords(id)`, and render the component. A flagged point (`imputed`, `estimated`, `outlier`, `partial`) gets a
+dashed outline or a hollow point and a caption note, the same everywhere. Colors are the `--s1`..`--s4` tokens in
+`src/styles/site.css`, in that fixed order, with their own light and dark values checked for color-blind separation
+and 3:1 contrast; never pick a chart color by hand.
+
 ## Facts (`src/content/facts.yaml`)
 
 One sentence per fact, in our own words. Cite it with `place:` (the id of a verified place record, which supplies
@@ -167,7 +183,8 @@ No page code is needed. Use relative links (`../../places/`).
 | show a figure on a page | the page's loader in `src/lib/pages/`; the page only renders what the loader returns |
 | add a data source | a runner in `pipeline/datasets/`, one line in its `REGISTRY`, an entry in `pipeline/sources.yaml` |
 
-Reusable blocks in `src/components/`: `CompareBars` and `RegionalCompare` (county comparison), `LineChart`,
+Reusable blocks in `src/components/`: the shared charts in `charts/` (see Charts above), `CompareBars` and
+`RegionalCompare` (county comparison), `LineChart` (the main home value chart only),
 `CensusTable`, `MarketPanel` and `ClosedCounts`, `SalesMap`, `Provenance` (source, last checked, data through),
 `PlaceSources` and `ListingLinks`.
 

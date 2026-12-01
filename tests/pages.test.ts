@@ -97,7 +97,8 @@ describe('history pages', () => {
     const d = constructionData()!;
     const years = load('permits')!.years;
     expect(d.total).toBe(years.reduce((s, y) => s + y.units_total, 0).toLocaleString('en-US'));
-    expect(d.chart.bars).toHaveLength(years.length);
+    expect(d.chart.points).toHaveLength(years.length);
+    expect(d.chart.points.filter((p) => p.flag === 'imputed').length).toBe(years.filter((y) => y.imputed).length);
     expect(d.peak.units_total).toBe(Math.max(...years.map((y) => y.units_total)));
   });
   it('states the census counts and survey estimates', () => {

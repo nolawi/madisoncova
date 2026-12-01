@@ -18,7 +18,7 @@ const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
     <h2 id="region-h">{focusName} compared with nearby counties</h2>
     <p>Typical home value from the same Zillow index for each county, so the figures are comparable. They are modeled values, not sale prices, and county averages hide large differences between towns and rural land.</p>
     {summary && <p class="callout"><strong>{summary}</strong></p>}
-    <CompareBars market={market} focus={focus}>The table below has the same figures.</CompareBars>
+    <CompareBars market={market} focus={focus} table={false}>The table below has the same figures.</CompareBars>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="region-cap">
       <table class="stack compare">
         <caption id="region-cap">Zillow Home Value Index, {latest}, and change over 1, 5 and 10 years</caption>

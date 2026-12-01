@@ -1,0 +1,26 @@
+---
+// Vertical bars, one per year (or month). Flagged values get a dashed outline and a caption note.
+import ChartFrame, { type Source } from './ChartFrame.astro';
+import { barGeometry, flagNote, fmtFull, xLabel, type Point, type ValueFormat } from '../../lib/figures/charts';
+interface Props {
+  id: string; points: Point[]; label: string; title?: string; caption?: string; source?: Source; asOf?: string;
+  format?: ValueFormat; valueName?: string; table?: boolean; height?: number;
+}
+const { id, points, label, title, caption, source, asOf, format = 'num', valueName = 'Value', table = true, height } = Astro.props;
+const g = barGeometry(points, format, { height });
+const zeroY = g.grid.find((t) => t.zero)?.y;
+---
+<ChartFrame id={id} title={title} caption={caption} flags={flagNote(points.map((p) => p.flag))} source={source} asOf={asOf}
+  table={table ? { head: ['', valueName], rows: points.map((p) => [xLabel(p.x), `${fmtFull(p.v, format)}${p.flag ? ` (${p.flag})` : ''}`]) } : null}>
+  <svg class="chart vz-svg" viewBox={g.viewBox} role="img" aria-label={label}>
+    {g.grid.map((t) => <g><line class="vz-grid" x1={g.L} x2={g.W - g.R} y1={t.y} y2={t.y} /><text x={g.L - 6} y={t.y + 4} text-anchor="end">{t.label}</text></g>)}
+    {g.bars.map((b) => (
+      <g class="vz-hit">
+        <title>{b.title}</title>
+        {!b.missing && <rect class={b.flag ? 'vz-bar vz-flag' : 'vz-bar'} x={b.x} y={b.y} width={b.w} height={b.h} rx={Math.min(3, b.w / 3)} />}
+        {b.tick && <text x={b.tick.x} y={g.tickY} text-anchor="middle">{b.tick.label}</text>}
+      </g>
+    ))}
+    {zeroY !== undefined && <line class="vz-axis" x1={g.L} x2={g.W - g.R} y1={zeroY} y2={zeroY} />}
+  </svg>
+</ChartFrame>
