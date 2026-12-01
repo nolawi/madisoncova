@@ -1,4 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignoreBinaries": ["python3"]
+  "ignoreBinaries": [
+    "python3"
+  ],
+  "entry": [
+    "src/components/charts/*.astro"
+  ]
 }

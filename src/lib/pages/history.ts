@@ -3,16 +3,13 @@ import { load } from '../data';
 import { moe, reliability, share } from '../figures/census';
 import { fmtN } from '../figures/format';
 import { byDecade, change, decennialRows } from '../figures/history';
-
-/** Chart geometry for the permits bar chart (SVG units). */
-const W = 900, H = 260, L = 44, B = 28, T = 10;
+import { chartWords } from '../site/charts';
+import { source } from '../site/sources';
 
 export function constructionData() {
   const permits = load('permits');
   const years = permits?.years ?? [];
   if (!permits || !years.length) return null;
-  const max = Math.max(1, ...years.map((y) => y.units_total));
-  const bw = (W - L) / years.length;
   const by = (pick: (a: number, b: number) => boolean) => years.reduce((a, y) => (pick(y.units_total, a.units_total) ? y : a));
   const imputed = years.filter((y) => y.imputed).map((y) => y.year);
   return {
@@ -21,16 +18,12 @@ export function constructionData() {
     total: years.reduce((s, y) => s + y.units_total, 0).toLocaleString('en-US'),
     peak: by((a, b) => a > b), low: by((a, b) => a < b),
     chart: {
-      viewBox: `0 0 ${W} ${H}`,
-      grid: [0, 0.5, 1].map((f) => ({ x1: L, x2: W, y: T + (1 - f) * (H - T - B), labelX: L - 6, label: Math.round(max * f) })),
-      bars: years.map((y, i) => {
-        const h = (y.units_total / max) * (H - T - B);
-        return {
-          x: L + i * bw + 2, y: H - B - h, w: bw - 4, h, imputed: y.imputed,
-          title: `${y.year}: ${y.units_total} units${y.imputed ? ' (imputed)' : ''}`,
-          tick: y.year % 5 === 0 ? { x: L + i * bw + bw / 2, y: H - 8, label: y.year } : null,
-        };
-      }),
+      ...chartWords('permits-by-year'),
+      id: 'permits-by-year',
+      label: `Bar chart of new housing units authorized per year, ${years[0].year} to ${years.at(-1)!.year}. The tables below list every value.`,
+      points: years.map((y) => ({ x: y.year, v: y.units_total, flag: y.imputed ? ('imputed' as const) : undefined })),
+      source: { name: source('bps').name, url: source('bps').url },
+      valueName: 'Units',
     },
     decades: byDecade(years).map((d) => ({ ...d, yearsText: `${d.years}${d.imputed ? ` (${d.imputed} imputed)` : ''}`, unitsText: d.units.toLocaleString('en-US') })),
     newestFirst: [...years].reverse(),

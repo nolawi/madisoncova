@@ -40,3 +40,20 @@ export function rankSummary(rows: CompareRow[], focus: string): string | null {
   if (!parts.length) return null;
   return `Of these ${rows.length} counties, ${me.name}'s typical home value rose ${parts.join(', and ')}.`;
 }
+
+type Period = 'change_10y' | 'change_5y' | 'change_1y';
+const PERIOD_LABEL: Record<Period, string> = { change_10y: '10 years', change_5y: '5 years', change_1y: '1 year' };
+
+/**
+ * Rows for the comparison bar panels (components/CompareBars.astro): one panel per period, counties sorted by percent
+ * change, highest first, the focus county highlighted and first among ties. Counties without a figure are left out.
+ */
+export function comparePanels(rows: CompareRow[], focus: string, periods: Period[]) {
+  return periods.map((key) => ({
+    key, label: PERIOD_LABEL[key],
+    rows: rows
+      .filter((r) => typeof r.t[key]?.pct === 'number')
+      .sort((a, b) => b.t[key].pct - a.t[key].pct || (a.k === focus ? -1 : b.k === focus ? 1 : 0))
+      .map((r) => ({ label: r.name.replace(' County', ''), v: r.t[key].pct as number, highlight: r.k === focus, note: `since ${r.t[key].from}` })),
+  }));
+}

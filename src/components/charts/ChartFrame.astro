@@ -1,0 +1,37 @@
+---
+// The frame every secondary chart shares: title, the SVG (slot), a caption with flags, source and date, and a
+// "show the data as a table" alternative. Charts pass in plain rows; no calculations here.
+import { fmtDate } from '../../lib/figures/format';
+export interface Source { name: string; url?: string }
+interface Props {
+  id: string; title?: string; caption?: string; flags?: string; source?: Source; asOf?: string;
+  table?: { head: string[]; rows: string[][] } | null; legend?: { name: string; slot: number }[];
+}
+const { id, title, caption, flags, source, asOf, table, legend } = Astro.props;
+---
+<figure class="vz" id={id}>
+  {title && <p class="vz-title" id={`${id}-title`}>{title}</p>}
+  {legend && legend.length > 1 && (
+    <ul class="vz-legend" aria-hidden="true">{legend.map((l) => <li><span class={`vz-key s${l.slot}`}></span>{l.name}</li>)}</ul>
+  )}
+  <slot />
+  {(caption || flags || source || asOf || Astro.slots.has('note')) && (
+    <figcaption id={`${id}-cap`}>
+      {[caption, flags].filter(Boolean).join(' ')}{' '}
+      {source && <span class="vz-src">Source: {source.url ? <a href={source.url}>{source.name}</a> : source.name}{asOf ? `, ${fmtDate(asOf)}` : ''}.</span>}
+      {!source && asOf && <span class="vz-src">As of {fmtDate(asOf)}.</span>}
+      {' '}<slot name="note" />
+    </figcaption>
+  )}
+  {table && table.rows.length > 0 && (
+    <details class="vz-table">
+      <summary>Show the data as a table</summary>
+      <div class="table-wrap" tabindex="0" role="region" aria-label={`${title ?? caption ?? 'Chart'}: data table`}>
+        <table>
+          <thead><tr>{table.head.map((h, i) => <th scope="col" class={i ? 'num' : undefined}>{h}</th>)}</tr></thead>
+          <tbody>{table.rows.map((r) => <tr>{r.map((c, i) => (i ? <td class="num">{c}</td> : <th scope="row">{c}</th>))}</tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  )}
+</figure>
