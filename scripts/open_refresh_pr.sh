@@ -1,7 +1,7 @@
 #!/bin/sh
-# Called by .github/workflows/refresh.yml. No data change -> nothing is pushed.
+# Called by .github/workflows/refresh.yml. No data or sales-source change -> nothing is pushed.
 set -eu
-if git diff --quiet -- data/published; then
+if git diff --quiet -- data/published pipeline/sources.yaml; then
   echo "refresh: no data change; repository untouched"
   exit 0
 fi
@@ -9,13 +9,25 @@ BR=refresh/auto
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git checkout -B "$BR"
-git add data/published
+git add data/published pipeline/sources.yaml
 git commit -q -m "data: scheduled refresh $(date -u +%Y-%m-%d)" -m "$(python -m pipeline.report_summary)"
 git push -q -f origin "$BR"
 python -m pipeline.report_summary > /tmp/refresh-body.md
+# The monthly sales check switched the county sales source: put its notes first and leave the merge to a person.
+SWITCHED=0
+if ! git diff --quiet HEAD~1 HEAD -- pipeline/sources.yaml; then
+  SWITCHED=1
+  { cat .cache/reports/sales-watch.md; echo; cat /tmp/refresh-body.md; } > /tmp/refresh-body2.md
+  mv /tmp/refresh-body2.md /tmp/refresh-body.md
+fi
 if ! gh pr view "$BR" --json number >/dev/null 2>&1; then
   gh pr create --base main --head "$BR" --title "Data refresh $(date -u +%Y-%m-%d)" --body-file /tmp/refresh-body.md
 fi
 # PRs opened with GITHUB_TOKEN do not trigger CI by themselves; dispatch it on the branch head.
 gh workflow run ci.yml --ref "$BR"
+if [ "$SWITCHED" = 1 ]; then
+  gh pr edit "$BR" --body-file /tmp/refresh-body.md || true
+  echo "refresh: county sales source switched; PR left for review"
+  exit 0
+fi
 gh pr merge "$BR" --auto --squash || echo "auto-merge not available (enable it in repo settings); PR left open"

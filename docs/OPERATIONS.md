@@ -17,6 +17,14 @@ Polling is weekly; runners skip unchanged payloads using HTTP validators and SHA
 end with "no data change; repository untouched" and push nothing. The county sales file has no feed:
 re-import manually with `python -m pipeline.refresh --manual county_verified_sales=<file>` on a branch.
 
+Monthly sales check (#83): the first refresh of each month (days 1 to 7, or any "Run workflow") also runs
+`python -m pipeline.sales_watch`. It lists sales-like documents (sales, transfers, land book) on the county General
+Reassessment, Real Estate and Commissioner of the Revenue pages, plus the yearly Virginia Tax Assessment/Sales Ratio
+Study, and remembers them in `data/published/sales_watch.json`. A new document that parses with the county sales
+parser and has later sales switches `county_verified_sales` in `pipeline/sources.yaml` to it (`--apply`); the refresh
+then rebuilds every price figure from it and the refresh PR carries the source change, its notes first, without
+auto-merge so a person reviews it. Anything else new opens one "Sales watch" issue.
+
 ## Data pipeline
 
 `pipeline/sources.yaml` lists every source. `python -m pipeline.refresh` walks it in order and calls the runner

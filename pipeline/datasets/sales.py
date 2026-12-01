@@ -58,7 +58,7 @@ def run(ctx: Context) -> dict[str, Any]:
         "data_through": summary["date_max"],
         "summary": summary,
         "coverage_note": (
-            "Sales the county reassessor verified for the 2025 general reassessment. This is a "
+            f"Sales the county reassessor verified ({ctx.cfg['title']}). This is a "
             "screened subset of recorded deeds, not every transfer, and coverage is uneven by month."),
     }
     changed, prev_meta = publish("sales", {"meta": meta, "transactions": txs},
