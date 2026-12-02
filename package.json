@@ -12,6 +12,7 @@
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "check": "astro check && tsc --noEmit",
     "test": "vitest run",
+    "coverage": "vitest run --coverage",
     "refresh": "python3 -m pipeline.refresh",
     "smoke": "node tests/smoke.mjs",
     "a11y": "node tests/a11y.mjs",
@@ -30,6 +31,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.3",

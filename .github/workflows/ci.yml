@@ -47,7 +47,8 @@ jobs:
         run: npm run lint
       - name: Type check (astro check and tsc)
         run: npm run check
-      - run: npm test
+      - name: Unit tests with a src/lib coverage floor (vitest.config.ts)
+        run: npm run coverage
       - name: Unused files, exports and dependencies (knip)
         run: npm run knip
 

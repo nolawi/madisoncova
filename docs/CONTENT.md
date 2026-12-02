@@ -210,5 +210,9 @@ past 25 lines. Adding a page needs the owner's agreement; almost everything belo
 
 ## Checks
 
+Every module in `src/lib/figures` and `src/lib/site` has its own test in `tests/`. CI runs the unit tests with
+`npm run coverage`, which fails if `src/lib` coverage drops below the floors in `vitest.config.ts`; raise them when
+coverage goes up.
+
 `npm run lint && npm run check && npm test && npm run knip`, then
 `npm run build && npm run check:seo && npm run check:dist && npm run smoke && npm run a11y`, and `python3 -m pytest -q pipeline/tests`.
