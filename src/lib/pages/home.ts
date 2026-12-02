@@ -4,7 +4,7 @@ import { COMPARE } from '../data/manual';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../figures/compare';
 import { communityRows, mainCommunities } from '../figures/communities';
 import { fmtDate, fmtDay, fmtN, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
-import { cleanYears, compareCost, costPoints, costTrend, deflator, homesByDecade, newerShare, permitSummary, realPooledCost, yearSpan } from '../figures/build';
+import { cleanYears, compareCost, costPoints, costTrend, deflator, newerShare, paceWords, permitSummary, realPooledCost, recentPace, yearSpan } from '../figures/build';
 import type { Point } from '../figures/charts';
 import { chartWords } from '../site/charts';
 import { STATUS_LABEL } from '../figures/growth';
@@ -283,16 +283,17 @@ export function buildBlock(places: Place[], base: string) {
       href: `${base}zip/22727/`, link: 'ZIP 22727',
     });
   }
-  // New homes per year since 2000 as a compact bar row, with decade totals (#99).
-  const since = years.filter((y) => y.year >= 2000);
-  const homes = since.length ? {
-    ...chartWords('homes-since-2000'), id: 'homes-since-2000',
-    label: `Bar chart of new homes authorized per year in Madison County, ${since[0].year} to ${since.at(-1)!.year}.`,
-    points: since.map((y) => ({ x: y.year, v: y.units_total, flag: y.imputed ? ('imputed' as const) : undefined })),
+  // New homes per year from the slowest stretch to now, headlined by the recent pace against that low; the full
+  // run since 2000 stays on the construction history page.
+  const pace = recentPace(years.filter((y) => y.year >= 2000));
+  const recent = pace ? years.filter((y) => y.year >= Math.min(pace.low.from, pace.recent.to - 9)) : [];
+  const homes = pace && recent.length ? {
+    ...chartWords('homes-recent'), id: 'homes-recent',
+    title: `${Math.round(pace.recent.avg)} new homes a year in ${pace.recent.from}–${pace.recent.to}${pace.ratio ? `, ${paceWords(pace.ratio)} the ${pace.low.from}–${pace.low.to} low` : ''}`,
+    label: `Bar chart of new homes authorized per year in Madison County, ${recent[0].year} to ${recent.at(-1)!.year}, rising from ${Math.round(pace.low.avg)} a year in ${pace.low.from}–${pace.low.to} to ${Math.round(pace.recent.avg)} a year in ${pace.recent.from}–${pace.recent.to}.`,
+    points: recent.map((y) => ({ x: y.year, v: y.units_total, flag: y.imputed ? ('imputed' as const) : undefined })),
     source: { name: source('bps').name, url: source('bps').url },
-    decades: homesByDecade(since).map((d) => ({ label: d.label, units: fmtN(d.units) })),
-    peak: since.reduce((a, y) => (y.units_total > a.units_total ? y : a)),
-    ...more,
+    href: more.href, link: 'Every year since 2000',
   } : null;
   const areas = load('areas');
   const drive = load('drive');
