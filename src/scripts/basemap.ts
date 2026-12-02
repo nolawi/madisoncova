@@ -99,7 +99,7 @@ function writePref(v: BaseKind) { try { localStorage.setItem(PREF_KEY, v); } cat
 
 /** Creates a map with a base-map switcher. Resolves once the first style has loaded. */
 export async function createMap(opts: MapOptions): Promise<any> {
-  const maplibregl = (await import('maplibre-gl')).default;
+  const maplibregl = await import('maplibre-gl');
   await import('maplibre-gl/dist/maplibre-gl.css');
   const dark = isDark();
   let kind: BaseKind = readPref() ?? 'streets';
