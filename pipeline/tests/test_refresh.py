@@ -101,3 +101,20 @@ def test_listing_check_flags_stale_listings(monkeypatch):
     import yaml
     checked = yaml.safe_load((ROOT / "src/content/build.yaml").read_text())["checked"]
     assert main([str(checked)]) == 0
+
+
+def test_checked_dates_lists_stale_facts(monkeypatch):
+    """scripts/checked_dates.py: nothing today, every dated fact once they are all old, listings sooner."""
+    import runpy
+    monkeypatch.chdir(ROOT)
+    main = runpy.run_path(str(ROOT / "scripts" / "checked_dates.py"))["main"]
+    report = ROOT / ".cache" / "reports" / "checked-dates.md"
+    import yaml
+    checked = yaml.safe_load((ROOT / "src/content/build.yaml").read_text())["checked"]
+    assert main([str(checked)]) == 0 and not report.exists()
+    later = (checked + __import__("datetime").timedelta(days=46)).isoformat()
+    assert main([later]) == 0
+    text = report.read_text()
+    assert "`src/content/build.yaml`: `checked`" in text and "allows.yaml" not in text
+    assert main(["2099-01-01"]) == 0 and "last_checked" in report.read_text()
+    report.unlink()
