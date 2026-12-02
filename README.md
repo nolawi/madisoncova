@@ -42,17 +42,18 @@ pip install -r requirements.lock        # Python 3.12+
 ```
 src/
   content/        words and registries: sections.yaml (site map), sources.yaml (every outside link),
-                  pitch.yaml, facts.yaml, pages/*.md
+                  pitch.yaml, facts.yaml, build.yaml (estates, checked date), downtown.yaml, allows.yaml,
+                  checklist.yaml, charts.yaml (chart titles and captions), pages/*.md
   pages/          route templates only; each calls one loader (no new pages: tests/pages-guard.test.ts)
-  components/     reusable blocks (charts, tables, provenance notes)
+  components/     reusable blocks (tables, provenance notes); charts/ holds the shared chart set
   layouts/        Base.astro: menu, breadcrumbs, structured data, Official sources, footer
   lib/
     data/         the only code that reads files: load(name) with a schema per dataset
-    figures/      pure calculations and formatting (format.ts)
-    site/         site structure and words: sections, sources, seo, places, facts, pitch
+    figures/      pure calculations and formatting (format.ts; chart geometry in charts.ts)
+    site/         site structure and words: sections, sources, seo, places, facts, pitch, build, downtown, charts
     pages/        one loader per page: everything a page shows, unit-tested
   scripts/        browser code: maps, sales table, parcel lookup
-  styles/         site.css (the one stylesheet)
+  styles/         site.css (the one stylesheet; light and dark tokens)
 data/
   published/      validated snapshots the site renders, written by the pipeline (committed)
   manual/         hand-kept data: places/*.yaml, compare.yaml (tax rates, distance points), areas.yaml (focus area)
@@ -62,7 +63,7 @@ pipeline/
   parsers/        file parsers the runners use (PDF, CSV, ArcGIS, Census)
   places.py, agenda_watch.py, sales_watch.py, context_layers.py, areas.py, drive_times.py   place records, agenda and sales watchers, map layers, focus-area tags, drive times
 tests/            vitest unit tests, smoke.mjs and a11y.mjs (Playwright)
-scripts/          check-seo.mjs, render-og.mjs, open_refresh_pr.sh
+scripts/          check-seo.mjs, render-og.mjs, open_refresh_pr.sh, listing_check.py (monthly estate re-check)
 ```
 
 The pipeline never imports site code, and the site never fetches sources: it only reads `data/`.

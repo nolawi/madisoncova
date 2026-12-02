@@ -68,7 +68,20 @@ jobs:
       - run: grep -q "What sold in Madison County, Virginia" dist/sales/index.html
       - name: SEO check (titles, descriptions, canonicals, social tags, JSON-LD, sitemap, robots)
         run: npm run check:seo
-      - run: npx playwright install --with-deps chromium
+      # Cache the browser download per Playwright version; system libraries still install each run.
+      - name: Playwright version
+        id: pw
+        run: echo "v=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.v }}
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - run: npm run smoke
       - name: Accessibility check (axe-core WCAG 2.2 AA on every page, light and dark, desktop and phone; keyboard)
         run: npm run a11y

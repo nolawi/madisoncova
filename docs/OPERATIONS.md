@@ -12,6 +12,11 @@ everything in this repo is public.
 | `CI / build` | every PR, push to main | production build, SEO check, Playwright smoke (desktop + mobile), axe accessibility check, uploads `site-preview` artifact |
 | `Deploy public site` | push to main | builds and force-pushes `dist/` to `gh-pages` (see Public site) |
 | `Data refresh` | Mondays 11:17 UTC (06:17 EST / 07:17 EDT), or "Run workflow" | `python -m pipeline.refresh`; if `data/published` changed, force-pushes `refresh/auto`, opens/updates one PR, dispatches CI on it and requests auto-merge |
+| `Dependabot` | monthly | grouped minor/patch PRs for npm and GitHub Actions, one PR per major (`.github/dependabot.yml`); each runs CI like any PR |
+
+Python dependencies are not on Dependabot, because it would bump `requirements.txt` without `requirements.lock`.
+Check them by hand now and then: bump the pins in `requirements.txt`, install them into a fresh venv, write
+`pip freeze > requirements.lock`, and run the Python tests.
 
 Polling is weekly; runners skip unchanged payloads using HTTP validators and SHA-256, so most runs
 end with "no data change; repository untouched" and push nothing. The county sales file has no feed:
