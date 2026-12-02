@@ -157,6 +157,16 @@ dashed outline or a hollow point and a caption note, the same everywhere. Colors
 `src/styles/site.css`, in that fixed order, with their own light and dark values checked for color-blind separation
 and 3:1 contrast; never pick a chart color by hand.
 
+## Light and dark
+
+The site follows the device's light or dark setting until a visitor uses the header toggle. The choice is saved in
+`localStorage` as `mc-theme` and set as `data-theme` on `<html>` by an inline script at the top of
+`src/layouts/Base.astro`, before the page paints. Colors are tokens on `:root` in `src/styles/site.css`; each dark value
+is written twice, under `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` and under
+`:root[data-theme="dark"]`. A new token or dark override needs both, or the toggle and the device setting disagree.
+Maps draw their colors once, so switching theme on a page with a map reloads it. `npm run a11y` checks every page in
+both themes.
+
 ## Facts (`src/content/facts.yaml`)
 
 One sentence per fact, in our own words. Cite it with `place:` (the id of a verified place record, which supplies
