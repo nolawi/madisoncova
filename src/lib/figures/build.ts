@@ -132,3 +132,54 @@ export function newerShare(b: Record<string, Est | undefined>) {
     moe: Math.round(Math.sqrt(moes.reduce((s, m) => s + m * m, 0))),
   };
 }
+
+interface IndexYear { year: number; fisher: number }
+
+/**
+ * Restates dollars from one year in the dollars of `to` with the Census construction price index (Fisher, yearly
+ * average). Null when either year has no index.
+ */
+export function deflator(index: IndexYear[], to?: number) {
+  const by = new Map(index.map((i) => [i.year, i.fisher]));
+  const target = to ?? Math.max(...index.map((i) => i.year));
+  const base = by.get(target);
+  return {
+    year: target,
+    adjust: (v: number, year: number) => {
+      const f = by.get(year);
+      return base && f ? (v * base) / f : null;
+    },
+  };
+}
+
+/** Cost per home pooled over some years, in today's (the deflator's) dollars: each year's value restated first. */
+export function realPooledCost(ys: PermitYear[], d: ReturnType<typeof deflator>) {
+  const units = ys.reduce((s, y) => s + y.units_total, 0);
+  let value = 0;
+  for (const y of ys) {
+    const v = d.adjust(y.value_total ?? 0, y.year);
+    if (v === null) return null;
+    value += v;
+  }
+  return units ? value / units : null;
+}
+
+interface CompareYear { year: number; units_1: number; value_1: number; reported_1: number }
+
+/**
+ * Cost per new single-family house for each place over the latest `n` years: a county's years that the Census
+ * imputed are skipped (Virginia always mixes both, so it keeps every year and says how much was reported).
+ */
+export function compareCost(places: Record<string, { name: string; years: CompareYear[] }>, state: string, n = 3) {
+  const all = Object.values(places).flatMap((p) => p.years.map((y) => y.year));
+  if (!all.length) return null;
+  const last = Math.max(...all), from = last - n + 1;
+  const rows = Object.entries(places).map(([k, p]) => {
+    const ys = p.years.filter((y) => y.year >= from && (k === state || y.reported_1 >= y.units_1) && y.units_1 > 0);
+    const units = ys.reduce((s, y) => s + y.units_1, 0);
+    const value = ys.reduce((s, y) => s + y.value_1, 0);
+    const reported = ys.reduce((s, y) => s + Math.min(y.reported_1, y.units_1), 0);
+    return { k, name: p.name, units, years: ys.length, cost: units ? value / units : null, reportedPct: units ? Math.round((reported / units) * 100) : null };
+  });
+  return { from, to: last, rows: rows.sort((a, b) => (b.cost ?? -1) - (a.cost ?? -1)) };
+}

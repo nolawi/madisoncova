@@ -70,6 +70,15 @@ export const DATASETS = {
   permits: z.object({
     meta: Meta.extend({ data_from: z.string().optional() }),
     years: z.array(z.object({ year: z.number().int(), units_total: num, units_1: num, imputed: z.boolean(), value_total: num.optional() }).loose()),
+    // Single-family houses per year for neighboring counties and Virginia, keyed by FIPS (#98).
+    compare: z.record(z.string(), z.object({
+      name: z.string(),
+      years: z.array(z.object({ year: z.number().int(), units_1: num, value_1: num, reported_1: num })),
+    })).optional(),
+  }),
+  build_prices: z.object({
+    meta: Meta.extend({ base: z.string() }),
+    years: z.array(z.object({ year: z.number().int(), fisher: num, laspeyres: num })).min(1),
   }),
   communities: z.object({
     meta: Meta,

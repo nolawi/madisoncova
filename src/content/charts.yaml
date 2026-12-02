@@ -11,3 +11,9 @@ homes-since-2000:
 cost-per-home:
   title: Declared construction cost per new home, by year
   caption: Total declared construction value divided by new homes authorized, whole county. The cost of the house as builders declare it on the permit, not the land; usually below the final cost.
+cost-per-home-real:
+  title: Cost per new home, as declared and in today's building costs
+  caption: Each year's declared cost per home, and the same restated with the Census price index of new single-family houses under construction (national, yearly average). Outlier years are left out.
+cost-per-home-compare:
+  title: Cost per new single-family house, Madison and its neighbors
+  caption: Declared construction value of new single-family houses divided by their number, pooled over the latest three years. Counties' imputed years are left out; Virginia is the sum of all its counties and cities.

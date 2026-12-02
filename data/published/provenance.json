@@ -171,6 +171,26 @@
    "sources": [
     "acs5_broadband"
    ]
+  },
+  {
+   "data_through": "2025-12-31",
+   "dataset": "permits",
+   "imported_at": "2026-12-01T23:58:37Z",
+   "rows": 26,
+   "source_sha256": "2bb5ec36efce4794157c5f5a8fec5dfea0de92dc8516d2c9e7a97afc02b0b290",
+   "sources": [
+    "census_bps"
+   ]
+  },
+  {
+   "data_through": "2025-12-31",
+   "dataset": "build_prices",
+   "imported_at": "2026-12-01T23:58:59Z",
+   "rows": 62,
+   "source_sha256": "a685ff6e5b5b4a3f3e5a1ff0aab3555488e4c2d9d28f37ba3d7c283b988bfcd4",
+   "sources": [
+    "census_price_uc"
+   ]
   }
  ]
 }

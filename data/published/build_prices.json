@@ -1,0 +1,328 @@
+{
+ "meta": {
+  "base": "2005 = 100",
+  "data_from": "1964",
+  "data_through": "2025-12-31",
+  "dataset": "build_prices",
+  "imported_at": "2026-12-01T23:58:59Z",
+  "note": "Yearly average of the monthly constant-quality price index of new single-family houses under construction, United States. Fisher is the index the Census Bureau uses as a deflator for construction spending. Full calendar years only; recent months may be revised.",
+  "parser_version": "price-uc-v1",
+  "rows": 62,
+  "source_id": "census_price_uc",
+  "source_sha256": "a685ff6e5b5b4a3f3e5a1ff0aab3555488e4c2d9d28f37ba3d7c283b988bfcd4",
+  "source_title": "Census price index of new single-family houses under construction",
+  "source_url": "https://www.census.gov/construction/cpi/index.html"
+ },
+ "years": [
+  {
+   "fisher": 11.96,
+   "laspeyres": 12.36,
+   "year": 1964
+  },
+  {
+   "fisher": 12.34,
+   "laspeyres": 12.77,
+   "year": 1965
+  },
+  {
+   "fisher": 12.92,
+   "laspeyres": 13.37,
+   "year": 1966
+  },
+  {
+   "fisher": 13.34,
+   "laspeyres": 13.79,
+   "year": 1967
+  },
+  {
+   "fisher": 14.09,
+   "laspeyres": 14.57,
+   "year": 1968
+  },
+  {
+   "fisher": 14.96,
+   "laspeyres": 15.47,
+   "year": 1969
+  },
+  {
+   "fisher": 15.36,
+   "laspeyres": 15.88,
+   "year": 1970
+  },
+  {
+   "fisher": 16.21,
+   "laspeyres": 16.81,
+   "year": 1971
+  },
+  {
+   "fisher": 17.4,
+   "laspeyres": 17.99,
+   "year": 1972
+  },
+  {
+   "fisher": 19.1,
+   "laspeyres": 19.79,
+   "year": 1973
+  },
+  {
+   "fisher": 20.98,
+   "laspeyres": 21.77,
+   "year": 1974
+  },
+  {
+   "fisher": 22.9,
+   "laspeyres": 23.68,
+   "year": 1975
+  },
+  {
+   "fisher": 24.32,
+   "laspeyres": 25.17,
+   "year": 1976
+  },
+  {
+   "fisher": 26.97,
+   "laspeyres": 28.05,
+   "year": 1977
+  },
+  {
+   "fisher": 30.66,
+   "laspeyres": 31.67,
+   "year": 1978
+  },
+  {
+   "fisher": 34.33,
+   "laspeyres": 35.8,
+   "year": 1979
+  },
+  {
+   "fisher": 37.91,
+   "laspeyres": 39.73,
+   "year": 1980
+  },
+  {
+   "fisher": 40.53,
+   "laspeyres": 42.65,
+   "year": 1981
+  },
+  {
+   "fisher": 41.78,
+   "laspeyres": 43.49,
+   "year": 1982
+  },
+  {
+   "fisher": 42.84,
+   "laspeyres": 44.6,
+   "year": 1983
+  },
+  {
+   "fisher": 44.48,
+   "laspeyres": 46.67,
+   "year": 1984
+  },
+  {
+   "fisher": 45.38,
+   "laspeyres": 47.83,
+   "year": 1985
+  },
+  {
+   "fisher": 47.46,
+   "laspeyres": 50.27,
+   "year": 1986
+  },
+  {
+   "fisher": 49.66,
+   "laspeyres": 52.68,
+   "year": 1987
+  },
+  {
+   "fisher": 51.61,
+   "laspeyres": 54.51,
+   "year": 1988
+  },
+  {
+   "fisher": 53.64,
+   "laspeyres": 56.33,
+   "year": 1989
+  },
+  {
+   "fisher": 55.43,
+   "laspeyres": 57.91,
+   "year": 1990
+  },
+  {
+   "fisher": 55.88,
+   "laspeyres": 58.27,
+   "year": 1991
+  },
+  {
+   "fisher": 57.02,
+   "laspeyres": 58.82,
+   "year": 1992
+  },
+  {
+   "fisher": 59.79,
+   "laspeyres": 61.65,
+   "year": 1993
+  },
+  {
+   "fisher": 62.44,
+   "laspeyres": 64.52,
+   "year": 1994
+  },
+  {
+   "fisher": 65.18,
+   "laspeyres": 67.3,
+   "year": 1995
+  },
+  {
+   "fisher": 66.36,
+   "laspeyres": 68.53,
+   "year": 1996
+  },
+  {
+   "fisher": 68.36,
+   "laspeyres": 70.58,
+   "year": 1997
+  },
+  {
+   "fisher": 70.12,
+   "laspeyres": 72.41,
+   "year": 1998
+  },
+  {
+   "fisher": 73.26,
+   "laspeyres": 72.63,
+   "year": 1999
+  },
+  {
+   "fisher": 76.64,
+   "laspeyres": 75.87,
+   "year": 2000
+  },
+  {
+   "fisher": 80.35,
+   "laspeyres": 79.77,
+   "year": 2001
+  },
+  {
+   "fisher": 82.11,
+   "laspeyres": 81.62,
+   "year": 2002
+  },
+  {
+   "fisher": 86.01,
+   "laspeyres": 85.82,
+   "year": 2003
+  },
+  {
+   "fisher": 92.78,
+   "laspeyres": 92.93,
+   "year": 2004
+  },
+  {
+   "fisher": 99.67,
+   "laspeyres": 99.67,
+   "year": 2005
+  },
+  {
+   "fisher": 106.18,
+   "laspeyres": 106.08,
+   "year": 2006
+  },
+  {
+   "fisher": 107.2,
+   "laspeyres": 106.99,
+   "year": 2007
+  },
+  {
+   "fisher": 103.97,
+   "laspeyres": 103.18,
+   "year": 2008
+  },
+  {
+   "fisher": 99.65,
+   "laspeyres": 98.3,
+   "year": 2009
+  },
+  {
+   "fisher": 98.03,
+   "laspeyres": 96.48,
+   "year": 2010
+  },
+  {
+   "fisher": 98.73,
+   "laspeyres": 97.38,
+   "year": 2011
+  },
+  {
+   "fisher": 99.52,
+   "laspeyres": 98.18,
+   "year": 2012
+  },
+  {
+   "fisher": 105.05,
+   "laspeyres": 104.66,
+   "year": 2013
+  },
+  {
+   "fisher": 112.23,
+   "laspeyres": 111.13,
+   "year": 2014
+  },
+  {
+   "fisher": 115.07,
+   "laspeyres": 113.98,
+   "year": 2015
+  },
+  {
+   "fisher": 119.99,
+   "laspeyres": 119.58,
+   "year": 2016
+  },
+  {
+   "fisher": 125.32,
+   "laspeyres": 125.81,
+   "year": 2017
+  },
+  {
+   "fisher": 130.72,
+   "laspeyres": 130.29,
+   "year": 2018
+  },
+  {
+   "fisher": 134.89,
+   "laspeyres": 134.34,
+   "year": 2019
+  },
+  {
+   "fisher": 140.32,
+   "laspeyres": 139.57,
+   "year": 2020
+  },
+  {
+   "fisher": 157.03,
+   "laspeyres": 155.54,
+   "year": 2021
+  },
+  {
+   "fisher": 183.48,
+   "laspeyres": 181.93,
+   "year": 2022
+  },
+  {
+   "fisher": 188.35,
+   "laspeyres": 186.22,
+   "year": 2023
+  },
+  {
+   "fisher": 191.71,
+   "laspeyres": 190.24,
+   "year": 2024
+  },
+  {
+   "fisher": 195.88,
+   "laspeyres": 196.87,
+   "year": 2025
+  }
+ ]
+}

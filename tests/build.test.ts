@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cleanYears, costOutliers, costPoints, costTrend, homesByDecade, newerShare, permitSummary, yearSpan } from '../src/lib/figures/build';
+import { cleanYears, compareCost, costOutliers, deflator, realPooledCost, costPoints, costTrend, homesByDecade, newerShare, permitSummary, yearSpan } from '../src/lib/figures/build';
 import { buildBlock } from '../src/lib/pages/home';
 import { BUILD, parseBuild } from '../src/lib/site/build';
 import { allPlaces } from '../src/lib/site/places';
@@ -86,5 +86,26 @@ describe('construction cost per new home (#97, #98)', () => {
     const s = newerShare({ B25034_001: { e: 2501, m: 233 }, B25034_002: { e: 22, m: 33 }, B25034_003: { e: 191, m: 101 }, B25034_004: { e: 463, m: 152 } })!;
     expect([s.newer, s.pct, s.moe]).toEqual([676, 27, 185]);
     expect(newerShare({ B25034_001: { e: 10 } })).toBeNull();
+  });
+});
+
+describe('cost in today\'s building costs and against neighbors (#98)', () => {
+  it('restates each year with the price index before pooling', () => {
+    const d = deflator([{ year: 2020, fisher: 100 }, { year: 2025, fisher: 150 }]);
+    expect(d.year).toBe(2025);
+    expect(d.adjust(200, 2020)).toBe(300);
+    expect(d.adjust(200, 2019)).toBeNull();
+    expect(realPooledCost([{ year: 2020, units_total: 2, value_total: 400 }, { year: 2025, units_total: 1, value_total: 300 }], d)).toBe(300);
+  });
+  it('pools the latest three years per place, skipping a county\'s imputed years but not the state\'s', () => {
+    const y = (year: number, units_1: number, value_1: number, reported_1 = units_1) => ({ year, units_1, value_1, reported_1 });
+    const c = compareCost({
+      '51113': { name: 'Madison', years: [y(2022, 9, 9), y(2023, 1, 300), y(2024, 2, 600), y(2025, 1, 300)] },
+      '51079': { name: 'Greene', years: [y(2023, 1, 100), y(2024, 4, 9999, 0), y(2025, 1, 100)] },
+      '51': { name: 'Virginia', years: [y(2023, 10, 2000, 5), y(2025, 10, 2000, 10)] },
+    }, '51')!;
+    expect([c.from, c.to]).toEqual([2023, 2025]);
+    expect(c.rows.map((r) => [r.name, r.cost, r.years])).toEqual([['Madison', 300, 3], ['Virginia', 200, 2], ['Greene', 100, 2]]);
+    expect(c.rows.find((r) => r.k === '51')?.reportedPct).toBe(75);
   });
 });

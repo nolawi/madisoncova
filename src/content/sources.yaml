@@ -35,6 +35,7 @@ sources:
   acs: { name: "U.S. Census Bureau, American Community Survey 5-year estimates", url: "https://www.census.gov/programs-surveys/acs", note: "Survey estimates with margins of error" }
   decennial: { name: "U.S. Census Bureau, decennial census redistricting data (P.L. 94-171)", url: "https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html", note: "Census counts by race, 2010 and 2020" }
   bps: { name: "Census Building Permits Survey", url: "https://www.census.gov/construction/bps/", note: "New homes authorized each year" }
+  cpiuc: { name: "Census construction price index", label: "Census price index of new single-family houses under construction", url: "https://www.census.gov/construction/cpi/index.html", note: "Building costs over time, used to restate permit values" }
   tiger: { name: "Census TIGER/Line shapefiles", url: "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html", note: "County line, roads, streams and park boundary" }
 
   # Maps, flood and parcels
