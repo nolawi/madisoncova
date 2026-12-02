@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { permitSummary } from '../src/lib/figures/build';
+import { cleanYears, costOutliers, costPoints, costTrend, homesByDecade, newerShare, permitSummary, yearSpan } from '../src/lib/figures/build';
 import { buildBlock } from '../src/lib/pages/home';
 import { BUILD, parseBuild } from '../src/lib/site/build';
 import { allPlaces } from '../src/lib/site/places';
@@ -32,6 +32,8 @@ describe('what gets built here', () => {
     expect([fort.price, fort.when, fort.perAcre]).toEqual(['Sold for $2,850,000', 'Sold June 2025', '$14,800 per acre, house included']);
     expect(b.examples.find((e) => e.place)?.place?.href).toBe('/places/#bald-top-brewing');
     expect(b.stats[0]?.label).toMatch(/^new homes permitted, 2018 to \d{4}$/);
+    expect(b.stats[1]?.label).toMatch(/ZIP 22727/);
+    expect(b.homes?.decades[0]).toEqual({ label: '2000s', units: '950' });
     expect(b.official.every((s) => s.url.startsWith('https://'))).toBe(true);
   });
   it('fails on an unknown place id', () => {
@@ -49,5 +51,40 @@ describe('estates as evidence (#81)', () => {
       expect(e.where).toMatch(/min to town \(estimated drive\)/);
     }
     expect(ex.filter((e) => e.west).length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('construction cost per new home (#97, #98)', () => {
+  // Shaped like the Madison series: 2011 and 2012 booked in the wrong year, 2017 and 2019 imputed (repeat a figure).
+  const ys = [
+    [2009, 42, 6_976_765], [2010, 27, 5_580_000], [2011, 31, 507_500], [2012, 28, 20_588_500], [2013, 31, 7_137_100],
+    [2014, 31, 7_410_000], [2015, 41, 10_274_713], [2016, 44, 12_615_719], [2017, 49, 14_049_323, true], [2018, 60, 13_704_419],
+    [2019, 61, 13_932_826, true], [2023, 53, 20_971_053], [2024, 67, 22_337_367], [2025, 48, 22_152_686],
+  ].map(([year, units_total, value_total, imputed]) => ({ year: year as number, units_total: units_total as number, value_total: value_total as number, imputed: !!imputed }));
+
+  it('finds values booked in the wrong year and never charts them', () => {
+    expect([...costOutliers(ys)]).toEqual([2011, 2012]);
+    const pts = costPoints(ys);
+    expect(pts.find((p) => p.x === 2011)).toMatchObject({ v: null, note: expect.stringMatching(/wrong year/) });
+    expect(pts.find((p) => p.x === 2017)?.flag).toBe('imputed');
+    expect(pts.find((p) => p.x === 2025)?.v).toBe(461_514);
+  });
+  it('pools the latest three reported years against the three ending 2018, skipping imputed years', () => {
+    expect(cleanYears(ys).map((y) => y.year)).not.toContain(2017);
+    const t = costTrend(ys, 3, 2018)!;
+    expect([t.recent.from, t.recent.to, t.recent.units, Math.round(t.recent.cost)]).toEqual([2023, 2025, 168, 389_649]);
+    expect(t.base?.years).toEqual([2015, 2016, 2018]);
+    expect(yearSpan(t.base!)).toBe('2015–2018 except 2017');
+    expect(t.change).toBe(54);
+    expect(t.latest).toEqual({ year: 2025, cost: 22_152_686 / 48, units: 48, imputed: false });
+  });
+  it('totals homes by decade, marking an unfinished decade by its years', () => {
+    const d = homesByDecade([{ year: 2009, units_total: 5 }, { year: 2010, units_total: 1 }, { year: 2019, units_total: 2 }, { year: 2020, units_total: 3 }, { year: 2025, units_total: 4 }]);
+    expect(d).toEqual([{ label: '2000s', units: 5, years: 1 }, { label: '2010s', units: 3, years: 2 }, { label: '2020–2025', units: 7, years: 2 }]);
+  });
+  it('shares homes built since 2000 from ACS year built (#99)', () => {
+    const s = newerShare({ B25034_001: { e: 2501, m: 233 }, B25034_002: { e: 22, m: 33 }, B25034_003: { e: 191, m: 101 }, B25034_004: { e: 463, m: 152 } })!;
+    expect([s.newer, s.pct, s.moe]).toEqual([676, 27, 185]);
+    expect(newerShare({ B25034_001: { e: 10 } })).toBeNull();
   });
 });

@@ -1,7 +1,8 @@
 // The data-backed history pages: new construction (building permits) and the Black population (census and ACS).
 import { load } from '../data';
 import { moe, reliability, share } from '../figures/census';
-import { fmtN } from '../figures/format';
+import { costPerHome, costOutliers, costPoints, cleanYears, pooledCost, yearSpan } from '../figures/build';
+import { fmtN, usd, usdRound } from '../figures/format';
 import { byDecade, change, decennialRows } from '../figures/history';
 import { chartWords } from '../site/charts';
 import { source } from '../site/sources';
@@ -12,6 +13,9 @@ export function constructionData() {
   if (!permits || !years.length) return null;
   const by = (pick: (a: number, b: number) => boolean) => years.reduce((a, y) => (pick(y.units_total, a.units_total) ? y : a));
   const imputed = years.filter((y) => y.imputed).map((y) => y.year);
+  const outliers = costOutliers(years);
+  const clean = cleanYears(years);
+  const recent = pooledCost(clean.slice(-3));
   return {
     meta: permits.meta,
     first: years[0].year, last: years.at(-1)!.year,
@@ -25,8 +29,26 @@ export function constructionData() {
       source: { name: source('bps').name, url: source('bps').url },
       valueName: 'Units',
     },
-    decades: byDecade(years).map((d) => ({ ...d, yearsText: `${d.years}${d.imputed ? ` (${d.imputed} imputed)` : ''}`, unitsText: d.units.toLocaleString('en-US') })),
-    newestFirst: [...years].reverse(),
+    decades: byDecade(years).map((d) => {
+      // Cost per home for the decade from its reported, non-outlier years only (#98).
+      const start = Number(d.decade.slice(0, 4));
+      const p = pooledCost(clean.filter((y) => y.year >= start && y.year < start + 10));
+      return { ...d, yearsText: `${d.years}${d.imputed ? ` (${d.imputed} imputed)` : ''}`, unitsText: d.units.toLocaleString('en-US'),
+        costText: p ? usdRound(p.cost) : '—', costNote: p && p.years.length < d.years ? `${p.years.length} of ${d.years} years` : '' };
+    }),
+    cost: {
+      ...chartWords('cost-per-home'), id: 'cost-per-home',
+      label: `Bar chart of declared construction cost per new home by year, ${years[0].year} to ${years.at(-1)!.year}. The table below lists every value.`,
+      points: costPoints(years),
+      source: { name: source('bps').name, url: source('bps').url },
+      valueName: 'Cost per home',
+      outliers: [...outliers].sort(),
+      recent: recent ? { cost: usdRound(recent.cost), span: yearSpan(recent), units: fmtN(recent.units) } : null,
+    },
+    newestFirst: [...years].reverse().map((y) => {
+      const c = costPerHome(y);
+      return { ...y, costText: c === null ? '—' : usd(c), costFlag: outliers.has(y.year) ? 'outlier' : y.imputed ? 'imputed' : null };
+    }),
     coverage: `the county reported in ${years.length - imputed.length} of ${years.length} years${imputed.length ? `; ${imputed.join(' and ')} were imputed by the Census Bureau` : ''}`,
   };
 }
