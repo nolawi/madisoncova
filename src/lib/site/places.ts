@@ -3,9 +3,9 @@ import { load } from '../data';
 import { source } from './sources';
 
 export interface Source { title: string; url: string; accessed: string; reuse: string }
-export interface Location { precision: 'exact' | 'approximate' | 'community' | 'withheld'; lat?: number; lon?: number; community?: string; note?: string; source?: string }
+interface Location { precision: 'exact' | 'approximate' | 'community' | 'withheld'; lat?: number; lon?: number; community?: string; note?: string; source?: string }
 interface Step { date: string; event: string; body?: string; url?: string }
-export interface Development {
+interface Development {
   status: string; kind: string; case?: string; acres?: number; units?: number; megawatts?: number; applicant?: string;
   tax_map?: string[]; last_checked: string; timeline?: Step[]; scope?: 'site' | 'countywide';
 }

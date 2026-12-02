@@ -87,6 +87,10 @@ jobs:
             printf '\n---\n_Opened by the weekly data refresh (scripts/listing_check.py)._\n' >> .cache/reports/listing-check.md
             gh issue create --title "Re-check estate listings ($(date -u +%Y-%m-%d))" --label data --body-file .cache/reports/listing-check.md
           fi
+      - name: List hand-entered facts due for a re-check (added to the refresh PR)
+        run: |
+          python scripts/checked_dates.py
+          if [ -f .cache/reports/checked-dates.md ]; then cat .cache/reports/checked-dates.md >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/cache/save@v4
         if: always()
         with:

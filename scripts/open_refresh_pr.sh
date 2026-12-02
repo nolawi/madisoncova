@@ -13,6 +13,10 @@ git add data/published pipeline/sources.yaml
 git commit -q -m "data: scheduled refresh $(date -u +%Y-%m-%d)" -m "$(python -m pipeline.report_summary)"
 git push -q -f origin "$BR"
 python -m pipeline.report_summary > /tmp/refresh-body.md
+# Hand-entered facts due for a re-check (scripts/checked_dates.py, run earlier in the workflow).
+if [ -f .cache/reports/checked-dates.md ]; then
+  { echo; cat .cache/reports/checked-dates.md; } >> /tmp/refresh-body.md
+fi
 # The monthly sales check switched the county sales source: put its notes first and leave the merge to a person.
 SWITCHED=0
 if ! git diff --quiet HEAD~1 HEAD -- pipeline/sources.yaml; then

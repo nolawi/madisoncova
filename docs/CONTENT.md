@@ -6,6 +6,10 @@ the checks, open a pull request. Do not add files under `src/pages/` (see "No ne
 Every file below is checked against a schema at build or test time. A mistake fails CI with the file and field
 named in the error.
 
+Hand-entered facts say when they were last compared with their source: `checked: YYYY-MM-DD` (a development's
+`last_checked`). CI fails on a missing, unreadable or future date (`tests/checked.test.ts`), and the weekly refresh
+PR lists any older than 45 days for listing facts (`build.yaml`) or 180 days for the rest (`scripts/checked_dates.py`).
+
 ## Sections (`src/content/sections.yaml`)
 
 One entry per section. It drives the top menu, breadcrumbs, the homepage hub, the footer, the sharing image, the
@@ -156,6 +160,16 @@ To add a chart: have the page's loader return plain points (`{ x: 2024, v: 51, f
 dashed outline or a hollow point and a caption note, the same everywhere. Colors are the `--s1`..`--s4` tokens in
 `src/styles/site.css`, in that fixed order, with their own light and dark values checked for color-blind separation
 and 3:1 contrast; never pick a chart color by hand.
+
+## Light and dark
+
+The site follows the device's light or dark setting until a visitor uses the header toggle. The choice is saved in
+`localStorage` as `mc-theme` and set as `data-theme` on `<html>` by an inline script at the top of
+`src/layouts/Base.astro`, before the page paints. Colors are tokens on `:root` in `src/styles/site.css`; each dark value
+is written twice, under `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` and under
+`:root[data-theme="dark"]`. A new token or dark override needs both, or the toggle and the device setting disagree.
+Maps draw their colors once, so switching theme on a page with a map reloads it. `npm run a11y` checks every page in
+both themes.
 
 ## Facts (`src/content/facts.yaml`)
 
