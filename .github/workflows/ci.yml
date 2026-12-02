@@ -65,6 +65,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+      - name: Built pages (internal links and anchors resolve; no NaN, undefined, $0 or share over 100% in the text)
+        run: npm run check:dist
       - run: grep -q "What sold in Madison County, Virginia" dist/sales/index.html
       - name: SEO check (titles, descriptions, canonicals, social tags, JSON-LD, sitemap, robots)
         run: npm run check:seo
