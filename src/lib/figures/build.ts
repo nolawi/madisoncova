@@ -100,19 +100,29 @@ export function yearSpan(p: { from: number; to: number; years: number[] }): stri
   return `${p.from}–${p.to}${skipped.length ? ` except ${skipped.join(' and ')}` : ''}`;
 }
 
-interface DecadeYear extends PermitYear { year: number }
+/**
+ * Recent pace of new homes against the slowest stretch before it: the average per year over the latest `n` years,
+ * and the lowest `n`-year average among the earlier runs. Null without two full runs.
+ */
+export function recentPace(years: PermitYear[], n = 5) {
+  const ys = [...years].sort((a, b) => a.year - b.year);
+  if (ys.length < 2 * n) return null;
+  const run = (i: number) => {
+    const r = ys.slice(i, i + n);
+    return { from: r[0].year, to: r.at(-1)!.year, avg: r.reduce((s, y) => s + y.units_total, 0) / n };
+  };
+  const recent = run(ys.length - n);
+  let low = run(0);
+  for (let i = 1; i + n <= ys.length - n; i++) if (run(i).avg < low.avg) low = run(i);
+  return { recent, low, ratio: low.avg ? recent.avg / low.avg : null };
+}
 
-/** New homes by decade from `from` on (the last decade may be partial), with the label "2020–2025" when it is. */
-export function homesByDecade(years: DecadeYear[], from = 2000) {
-  const g = new Map<number, DecadeYear[]>();
-  for (const y of years.filter((x) => x.year >= from)) {
-    const d = Math.floor(y.year / 10) * 10;
-    g.set(d, [...(g.get(d) ?? []), y]);
-  }
-  return [...g.entries()].sort((a, b) => a[0] - b[0]).map(([d, ys]) => {
-    const last = Math.max(...ys.map((y) => y.year));
-    return { label: last < d + 9 ? `${d}–${last}` : `${d}s`, units: ys.reduce((s, y) => s + y.units_total, 0), years: ys.length };
-  });
+/** "about double", "about triple" or "52% above" for a ratio of two paces. */
+export function paceWords(ratio: number): string {
+  const near = Math.round(ratio);
+  if (near >= 2 && near <= 3 && Math.abs(ratio - near) <= 0.15) return `about ${near === 2 ? 'double' : 'triple'}`;
+  const pct = Math.round((ratio - 1) * 100);
+  return pct >= 0 ? `${pct}% above` : `${-pct}% below`;
 }
 
 interface Est { e: number | null; m?: number | null }

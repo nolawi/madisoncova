@@ -20,8 +20,8 @@ const { heading, intro, note, checked, stats, homes, examples, official, lcs } =
   )}
   {homes && (
     <div class="build-homes">
-      <Bars id={homes.id} points={homes.points} label={homes.label} title={homes.title} caption={homes.caption} source={homes.source} valueName="New homes" height={180} />
-      <p class="build-decades"><span class="pitch-label">By decade:</span> {homes.decades.map((d, i) => <>{i > 0 && ' · '}{d.label}: <strong>{d.units}</strong></>)}. Peak: {homes.peak.units_total} in {homes.peak.year}. <a href={homes.href}>{homes.link}</a></p>
+      <Bars id={homes.id} points={homes.points} label={homes.label} title={homes.title} caption={homes.caption} source={homes.source} valueName="New homes" height={160} />
+      <p class="build-decades"><a href={homes.href}>{homes.link}</a></p>
     </div>
   )}
   {examples.length > 0 && (

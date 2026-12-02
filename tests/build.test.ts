@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cleanYears, compareCost, costOutliers, deflator, realPooledCost, costPoints, costTrend, homesByDecade, newerShare, permitSummary, yearSpan } from '../src/lib/figures/build';
+import { cleanYears, compareCost, costOutliers, deflator, realPooledCost, costPoints, costTrend, newerShare, paceWords, permitSummary, recentPace, yearSpan } from '../src/lib/figures/build';
 import { buildBlock } from '../src/lib/pages/home';
 import { BUILD, parseBuild } from '../src/lib/site/build';
 import { allPlaces } from '../src/lib/site/places';
@@ -33,7 +33,8 @@ describe('what gets built here', () => {
     expect(b.examples.find((e) => e.place)?.place?.href).toBe('/places/#bald-top-brewing');
     expect(b.stats[0]?.label).toMatch(/^new homes permitted, 2018 to \d{4}$/);
     expect(b.stats[1]?.label).toMatch(/ZIP 22727/);
-    expect(b.homes?.decades[0]).toEqual({ label: '2000s', units: '950' });
+    expect(b.homes?.title).toMatch(/^\d+ new homes a year in \d{4}–\d{4}, .+ the \d{4}–\d{4} low$/);
+    expect(b.homes?.points[0].x).toBeGreaterThanOrEqual(2000);
     expect(b.official.every((s) => s.url.startsWith('https://'))).toBe(true);
   });
   it('fails on an unknown place id', () => {
@@ -78,9 +79,14 @@ describe('construction cost per new home (#97, #98)', () => {
     expect(t.change).toBe(54);
     expect(t.latest).toEqual({ year: 2025, cost: 22_152_686 / 48, units: 48, imputed: false });
   });
-  it('totals homes by decade, marking an unfinished decade by its years', () => {
-    const d = homesByDecade([{ year: 2009, units_total: 5 }, { year: 2010, units_total: 1 }, { year: 2019, units_total: 2 }, { year: 2020, units_total: 3 }, { year: 2025, units_total: 4 }]);
-    expect(d).toEqual([{ label: '2000s', units: 5, years: 1 }, { label: '2010s', units: 3, years: 2 }, { label: '2020–2025', units: 7, years: 2 }]);
+  it('compares the latest five years with the slowest five before them', () => {
+    const ys = [10, 9, 8, 2, 2, 2, 2, 2, 5, 4, 4, 4, 4].map((u, i) => ({ year: 2000 + i, units_total: u }));
+    const p = recentPace(ys)!;
+    expect(p.recent).toEqual({ from: 2008, to: 2012, avg: 4.2 });
+    expect(p.low).toEqual({ from: 2003, to: 2007, avg: 2 });
+    expect(p.ratio).toBeCloseTo(2.1);
+    expect(recentPace(ys.slice(0, 9))).toBeNull();
+    expect([paceWords(2.06), paceWords(2.9), paceWords(1.52), paceWords(0.8)]).toEqual(['about double', 'about triple', '52% above', '20% below']);
   });
   it('shares homes built since 2000 from ACS year built (#99)', () => {
     const s = newerShare({ B25034_001: { e: 2501, m: 233 }, B25034_002: { e: 22, m: 33 }, B25034_003: { e: 191, m: 101 }, B25034_004: { e: 463, m: 152 } })!;
