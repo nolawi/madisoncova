@@ -123,6 +123,32 @@ def bps_county(text: str, state: str, county: str) -> dict[str, Any] | None:
     return None
 
 
+def bps_single_family(text: str, state: str, counties: list[str]) -> dict[str, Any]:
+    """Single-family houses and their declared value from a BPS annual county file, for comparing places.
+
+    Returns {county_fips: row} for each listed county found, plus "state": the sum of every county row in the
+    state. Each row: units_1, value_1 and reported_1 (single-family units the place itself reported; the Census
+    Bureau imputes the rest).
+    """
+    out: dict[str, Any] = {}
+    tot = {"units_1": 0, "value_1": 0, "reported_1": 0}
+    seen = False
+    for line in text.splitlines()[3:]:
+        f = [x.strip() for x in line.split(",")]
+        if len(f) < 18 or f[1] != state:
+            continue
+        n = lambda i: int(float(f[i] or 0))  # noqa: E731
+        seen = True
+        row = {"units_1": n(7), "value_1": n(8), "reported_1": n(19) if len(f) >= 29 else n(7)}
+        for k in tot:
+            tot[k] += row[k]
+        if f[2] in counties:
+            out[f[2]] = row
+    if seen:
+        out["state"] = tot
+    return out
+
+
 # ---------------------------------------------------------------- Decennial PL 94-171 (no API key)
 PL_FIELDS = {  # positions in segment 1 after FILEID,STUSAB,CHARITER,CIFSN,LOGRECNO (index 5 = P0010001)
     "P1_001": 5, "P1_002": 6, "P1_003": 7, "P1_004": 8, "P1_005": 9, "P1_006": 10, "P1_007": 11, "P1_008": 12,

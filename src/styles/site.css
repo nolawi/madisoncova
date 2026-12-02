@@ -115,6 +115,7 @@ table.compact .unit { display: none; }
 .chart .grid { stroke: var(--line); }
 /* Shared secondary charts (src/components/charts/). */
 .vz { margin: .75rem 0; min-width: 0; }
+.vz > .vz-hbars { display: block; max-width: 560px; }
 .vz-title { font-weight: 700; margin: 0 0 .35rem; }
 .vz figcaption { color: var(--muted); font-size: .9rem; margin-top: .35rem; }
 .vz-src { display: inline-block; }

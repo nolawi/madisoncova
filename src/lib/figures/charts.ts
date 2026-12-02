@@ -102,7 +102,7 @@ export function barGeometry(points: Point[], fmt: ValueFormat = 'num', opts: { w
 
 /** One or more lines over shared x positions (years or months). Null values break the line. */
 export function lineGeometry(series: Series[], fmt: ValueFormat = 'num', opts: { width?: number; height?: number; maxLabels?: number; zero?: boolean } = {}) {
-  const f: Frame = { W: opts.width ?? 640, H: opts.height ?? 240, L: 52, R: 8, T: 10, B: 26 };
+  const f: Frame = { W: opts.width ?? 640, H: opts.height ?? 240, L: 52, R: 18, T: 10, B: 26 };
   const xs = [...new Set(series.flatMap((s) => s.points.map((p) => String(p.x))))].sort();
   const vals = series.flatMap((s) => s.points.map((p) => p.v)).filter((v): v is number => v !== null);
   const lo = Math.min(...vals), hi = Math.max(...vals);

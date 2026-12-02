@@ -1,15 +1,983 @@
 {
+ "compare": {
+  "51": {
+   "name": "Virginia",
+   "years": [
+    {
+     "reported_1": 38176,
+     "units_1": 39756,
+     "value_1": 4621957205,
+     "year": 2000
+    },
+    {
+     "reported_1": 39861,
+     "units_1": 41681,
+     "value_1": 5048242958,
+     "year": 2001
+    },
+    {
+     "reported_1": 42588,
+     "units_1": 45711,
+     "value_1": 5893176810,
+     "year": 2002
+    },
+    {
+     "reported_1": 46263,
+     "units_1": 46263,
+     "value_1": 6403219067,
+     "year": 2003
+    },
+    {
+     "reported_1": 46186,
+     "units_1": 48990,
+     "value_1": 7217853150,
+     "year": 2004
+    },
+    {
+     "reported_1": 46097,
+     "units_1": 49959,
+     "value_1": 8074403750,
+     "year": 2005
+    },
+    {
+     "reported_1": 35487,
+     "units_1": 38977,
+     "value_1": 6845089878,
+     "year": 2006
+    },
+    {
+     "reported_1": 29579,
+     "units_1": 30944,
+     "value_1": 5622561177,
+     "year": 2007
+    },
+    {
+     "reported_1": 19182,
+     "units_1": 19939,
+     "value_1": 3460498347,
+     "year": 2008
+    },
+    {
+     "reported_1": 15721,
+     "units_1": 16268,
+     "value_1": 2818294285,
+     "year": 2009
+    },
+    {
+     "reported_1": 15770,
+     "units_1": 16149,
+     "value_1": 2901273022,
+     "year": 2010
+    },
+    {
+     "reported_1": 15069,
+     "units_1": 15625,
+     "value_1": 2870127733,
+     "year": 2011
+    },
+    {
+     "reported_1": 16837,
+     "units_1": 17496,
+     "value_1": 3446100390,
+     "year": 2012
+    },
+    {
+     "reported_1": 19826,
+     "units_1": 20895,
+     "value_1": 4005708715,
+     "year": 2013
+    },
+    {
+     "reported_1": 17991,
+     "units_1": 18834,
+     "value_1": 3823922174,
+     "year": 2014
+    },
+    {
+     "reported_1": 19114,
+     "units_1": 19865,
+     "value_1": 4089211046,
+     "year": 2015
+    },
+    {
+     "reported_1": 20456,
+     "units_1": 21614,
+     "value_1": 4512320666,
+     "year": 2016
+    },
+    {
+     "reported_1": 20984,
+     "units_1": 22497,
+     "value_1": 4935702735,
+     "year": 2017
+    },
+    {
+     "reported_1": 20397,
+     "units_1": 21427,
+     "value_1": 4798351898,
+     "year": 2018
+    },
+    {
+     "reported_1": 20122,
+     "units_1": 21056,
+     "value_1": 4668695167,
+     "year": 2019
+    },
+    {
+     "reported_1": 21286,
+     "units_1": 24238,
+     "value_1": 5295871626,
+     "year": 2020
+    },
+    {
+     "reported_1": 22974,
+     "units_1": 25118,
+     "value_1": 6210451550,
+     "year": 2021
+    },
+    {
+     "reported_1": 19734,
+     "units_1": 21130,
+     "value_1": 5772969476,
+     "year": 2022
+    },
+    {
+     "reported_1": 20063,
+     "units_1": 21321,
+     "value_1": 5805965156,
+     "year": 2023
+    },
+    {
+     "reported_1": 21357,
+     "units_1": 22796,
+     "value_1": 6334455616,
+     "year": 2024
+    },
+    {
+     "reported_1": 19305,
+     "units_1": 20458,
+     "value_1": 5954421062,
+     "year": 2025
+    }
+   ]
+  },
+  "51047": {
+   "name": "Culpeper",
+   "years": [
+    {
+     "reported_1": 12,
+     "units_1": 301,
+     "value_1": 34309452,
+     "year": 2000
+    },
+    {
+     "reported_1": 422,
+     "units_1": 422,
+     "value_1": 59703225,
+     "year": 2001
+    },
+    {
+     "reported_1": 30,
+     "units_1": 432,
+     "value_1": 59134645,
+     "year": 2002
+    },
+    {
+     "reported_1": 707,
+     "units_1": 707,
+     "value_1": 100433394,
+     "year": 2003
+    },
+    {
+     "reported_1": 1236,
+     "units_1": 1236,
+     "value_1": 193212437,
+     "year": 2004
+    },
+    {
+     "reported_1": 859,
+     "units_1": 1482,
+     "value_1": 244381781,
+     "year": 2005
+    },
+    {
+     "reported_1": 503,
+     "units_1": 1184,
+     "value_1": 215764094,
+     "year": 2006
+    },
+    {
+     "reported_1": 326,
+     "units_1": 726,
+     "value_1": 138288688,
+     "year": 2007
+    },
+    {
+     "reported_1": 113,
+     "units_1": 113,
+     "value_1": 20185400,
+     "year": 2008
+    },
+    {
+     "reported_1": 46,
+     "units_1": 57,
+     "value_1": 10870090,
+     "year": 2009
+    },
+    {
+     "reported_1": 93,
+     "units_1": 93,
+     "value_1": 19869336,
+     "year": 2010
+    },
+    {
+     "reported_1": 137,
+     "units_1": 137,
+     "value_1": 30251060,
+     "year": 2011
+    },
+    {
+     "reported_1": 126,
+     "units_1": 147,
+     "value_1": 34213675,
+     "year": 2012
+    },
+    {
+     "reported_1": 192,
+     "units_1": 192,
+     "value_1": 42711190,
+     "year": 2013
+    },
+    {
+     "reported_1": 215,
+     "units_1": 215,
+     "value_1": 51124130,
+     "year": 2014
+    },
+    {
+     "reported_1": 216,
+     "units_1": 216,
+     "value_1": 51271378,
+     "year": 2015
+    },
+    {
+     "reported_1": 213,
+     "units_1": 213,
+     "value_1": 54847049,
+     "year": 2016
+    },
+    {
+     "reported_1": 197,
+     "units_1": 197,
+     "value_1": 70341816,
+     "year": 2017
+    },
+    {
+     "reported_1": 0,
+     "units_1": 222,
+     "value_1": 79268444,
+     "year": 2018
+    },
+    {
+     "reported_1": 264,
+     "units_1": 264,
+     "value_1": 40314901,
+     "year": 2019
+    },
+    {
+     "reported_1": 0,
+     "units_1": 333,
+     "value_1": 50851748,
+     "year": 2020
+    },
+    {
+     "reported_1": 237,
+     "units_1": 237,
+     "value_1": 77248853,
+     "year": 2021
+    },
+    {
+     "reported_1": 306,
+     "units_1": 306,
+     "value_1": 103274571,
+     "year": 2022
+    },
+    {
+     "reported_1": 225,
+     "units_1": 225,
+     "value_1": 68092672,
+     "year": 2023
+    },
+    {
+     "reported_1": 365,
+     "units_1": 365,
+     "value_1": 133855655,
+     "year": 2024
+    },
+    {
+     "reported_1": 366,
+     "units_1": 366,
+     "value_1": 152730600,
+     "year": 2025
+    }
+   ]
+  },
+  "51079": {
+   "name": "Greene",
+   "years": [
+    {
+     "reported_1": 0,
+     "units_1": 201,
+     "value_1": 16968646,
+     "year": 2000
+    },
+    {
+     "reported_1": 0,
+     "units_1": 211,
+     "value_1": 17812893,
+     "year": 2001
+    },
+    {
+     "reported_1": 0,
+     "units_1": 227,
+     "value_1": 19163624,
+     "year": 2002
+    },
+    {
+     "reported_1": 160,
+     "units_1": 160,
+     "value_1": 23772651,
+     "year": 2003
+    },
+    {
+     "reported_1": 166,
+     "units_1": 166,
+     "value_1": 31122305,
+     "year": 2004
+    },
+    {
+     "reported_1": 207,
+     "units_1": 207,
+     "value_1": 42475290,
+     "year": 2005
+    },
+    {
+     "reported_1": 196,
+     "units_1": 196,
+     "value_1": 48528355,
+     "year": 2006
+    },
+    {
+     "reported_1": 174,
+     "units_1": 174,
+     "value_1": 46524655,
+     "year": 2007
+    },
+    {
+     "reported_1": 101,
+     "units_1": 101,
+     "value_1": 23435892,
+     "year": 2008
+    },
+    {
+     "reported_1": 107,
+     "units_1": 107,
+     "value_1": 22932445,
+     "year": 2009
+    },
+    {
+     "reported_1": 99,
+     "units_1": 99,
+     "value_1": 18207950,
+     "year": 2010
+    },
+    {
+     "reported_1": 84,
+     "units_1": 84,
+     "value_1": 14365741,
+     "year": 2011
+    },
+    {
+     "reported_1": 76,
+     "units_1": 76,
+     "value_1": 11661321,
+     "year": 2012
+    },
+    {
+     "reported_1": 59,
+     "units_1": 59,
+     "value_1": 8862003,
+     "year": 2013
+    },
+    {
+     "reported_1": 68,
+     "units_1": 68,
+     "value_1": 12654977,
+     "year": 2014
+    },
+    {
+     "reported_1": 56,
+     "units_1": 56,
+     "value_1": 8984303,
+     "year": 2015
+    },
+    {
+     "reported_1": 98,
+     "units_1": 98,
+     "value_1": 14812511,
+     "year": 2016
+    },
+    {
+     "reported_1": 67,
+     "units_1": 67,
+     "value_1": 12450093,
+     "year": 2017
+    },
+    {
+     "reported_1": 139,
+     "units_1": 139,
+     "value_1": 23673247,
+     "year": 2018
+    },
+    {
+     "reported_1": 117,
+     "units_1": 117,
+     "value_1": 21747329,
+     "year": 2019
+    },
+    {
+     "reported_1": 75,
+     "units_1": 75,
+     "value_1": 1826412,
+     "year": 2020
+    },
+    {
+     "reported_1": 108,
+     "units_1": 108,
+     "value_1": 33064778,
+     "year": 2021
+    },
+    {
+     "reported_1": 113,
+     "units_1": 113,
+     "value_1": 37498492,
+     "year": 2022
+    },
+    {
+     "reported_1": 143,
+     "units_1": 143,
+     "value_1": 59724386,
+     "year": 2023
+    },
+    {
+     "reported_1": 162,
+     "units_1": 162,
+     "value_1": 61811520,
+     "year": 2024
+    },
+    {
+     "reported_1": 216,
+     "units_1": 216,
+     "value_1": 52524811,
+     "year": 2025
+    }
+   ]
+  },
+  "51113": {
+   "name": "Madison",
+   "years": [
+    {
+     "reported_1": 106,
+     "units_1": 106,
+     "value_1": 11727502,
+     "year": 2000
+    },
+    {
+     "reported_1": 106,
+     "units_1": 106,
+     "value_1": 13098465,
+     "year": 2001
+    },
+    {
+     "reported_1": 105,
+     "units_1": 105,
+     "value_1": 13819353,
+     "year": 2002
+    },
+    {
+     "reported_1": 120,
+     "units_1": 120,
+     "value_1": 20625957,
+     "year": 2003
+    },
+    {
+     "reported_1": 112,
+     "units_1": 112,
+     "value_1": 20393998,
+     "year": 2004
+    },
+    {
+     "reported_1": 123,
+     "units_1": 123,
+     "value_1": 26224258,
+     "year": 2005
+    },
+    {
+     "reported_1": 96,
+     "units_1": 96,
+     "value_1": 20617888,
+     "year": 2006
+    },
+    {
+     "reported_1": 71,
+     "units_1": 71,
+     "value_1": 15024594,
+     "year": 2007
+    },
+    {
+     "reported_1": 45,
+     "units_1": 45,
+     "value_1": 10636480,
+     "year": 2008
+    },
+    {
+     "reported_1": 42,
+     "units_1": 42,
+     "value_1": 6976765,
+     "year": 2009
+    },
+    {
+     "reported_1": 27,
+     "units_1": 27,
+     "value_1": 5580000,
+     "year": 2010
+    },
+    {
+     "reported_1": 31,
+     "units_1": 31,
+     "value_1": 507500,
+     "year": 2011
+    },
+    {
+     "reported_1": 28,
+     "units_1": 28,
+     "value_1": 20588500,
+     "year": 2012
+    },
+    {
+     "reported_1": 31,
+     "units_1": 31,
+     "value_1": 7137100,
+     "year": 2013
+    },
+    {
+     "reported_1": 31,
+     "units_1": 31,
+     "value_1": 7410000,
+     "year": 2014
+    },
+    {
+     "reported_1": 41,
+     "units_1": 41,
+     "value_1": 10274713,
+     "year": 2015
+    },
+    {
+     "reported_1": 44,
+     "units_1": 44,
+     "value_1": 12615719,
+     "year": 2016
+    },
+    {
+     "reported_1": 0,
+     "units_1": 49,
+     "value_1": 14049323,
+     "year": 2017
+    },
+    {
+     "reported_1": 60,
+     "units_1": 60,
+     "value_1": 13704419,
+     "year": 2018
+    },
+    {
+     "reported_1": 0,
+     "units_1": 61,
+     "value_1": 13932826,
+     "year": 2019
+    },
+    {
+     "reported_1": 42,
+     "units_1": 42,
+     "value_1": 10939636,
+     "year": 2020
+    },
+    {
+     "reported_1": 76,
+     "units_1": 76,
+     "value_1": 28486200,
+     "year": 2021
+    },
+    {
+     "reported_1": 61,
+     "units_1": 61,
+     "value_1": 17868862,
+     "year": 2022
+    },
+    {
+     "reported_1": 53,
+     "units_1": 53,
+     "value_1": 20971053,
+     "year": 2023
+    },
+    {
+     "reported_1": 67,
+     "units_1": 67,
+     "value_1": 22337367,
+     "year": 2024
+    },
+    {
+     "reported_1": 48,
+     "units_1": 48,
+     "value_1": 22152686,
+     "year": 2025
+    }
+   ]
+  },
+  "51137": {
+   "name": "Orange",
+   "years": [
+    {
+     "reported_1": 217,
+     "units_1": 217,
+     "value_1": 30306090,
+     "year": 2000
+    },
+    {
+     "reported_1": 283,
+     "units_1": 283,
+     "value_1": 42116797,
+     "year": 2001
+    },
+    {
+     "reported_1": 382,
+     "units_1": 382,
+     "value_1": 54554509,
+     "year": 2002
+    },
+    {
+     "reported_1": 384,
+     "units_1": 384,
+     "value_1": 63256465,
+     "year": 2003
+    },
+    {
+     "reported_1": 524,
+     "units_1": 524,
+     "value_1": 94363220,
+     "year": 2004
+    },
+    {
+     "reported_1": 652,
+     "units_1": 652,
+     "value_1": 146626576,
+     "year": 2005
+    },
+    {
+     "reported_1": 412,
+     "units_1": 412,
+     "value_1": 95098445,
+     "year": 2006
+    },
+    {
+     "reported_1": 329,
+     "units_1": 329,
+     "value_1": 70299410,
+     "year": 2007
+    },
+    {
+     "reported_1": 104,
+     "units_1": 104,
+     "value_1": 20782433,
+     "year": 2008
+    },
+    {
+     "reported_1": 61,
+     "units_1": 61,
+     "value_1": 12811156,
+     "year": 2009
+    },
+    {
+     "reported_1": 54,
+     "units_1": 54,
+     "value_1": 8743900,
+     "year": 2010
+    },
+    {
+     "reported_1": 71,
+     "units_1": 71,
+     "value_1": 13714093,
+     "year": 2011
+    },
+    {
+     "reported_1": 67,
+     "units_1": 67,
+     "value_1": 11984337,
+     "year": 2012
+    },
+    {
+     "reported_1": 94,
+     "units_1": 94,
+     "value_1": 17508340,
+     "year": 2013
+    },
+    {
+     "reported_1": 86,
+     "units_1": 86,
+     "value_1": 18824746,
+     "year": 2014
+    },
+    {
+     "reported_1": 9,
+     "units_1": 9,
+     "value_1": 1650000,
+     "year": 2015
+    },
+    {
+     "reported_1": 132,
+     "units_1": 132,
+     "value_1": 29845865,
+     "year": 2016
+    },
+    {
+     "reported_1": 167,
+     "units_1": 167,
+     "value_1": 33855448,
+     "year": 2017
+    },
+    {
+     "reported_1": 187,
+     "units_1": 187,
+     "value_1": 40993616,
+     "year": 2018
+    },
+    {
+     "reported_1": 229,
+     "units_1": 229,
+     "value_1": 51594137,
+     "year": 2019
+    },
+    {
+     "reported_1": 202,
+     "units_1": 202,
+     "value_1": 44878782,
+     "year": 2020
+    },
+    {
+     "reported_1": 261,
+     "units_1": 261,
+     "value_1": 50839671,
+     "year": 2021
+    },
+    {
+     "reported_1": 241,
+     "units_1": 241,
+     "value_1": 71641164,
+     "year": 2022
+    },
+    {
+     "reported_1": 422,
+     "units_1": 422,
+     "value_1": 74612403,
+     "year": 2023
+    },
+    {
+     "reported_1": 410,
+     "units_1": 410,
+     "value_1": 103620811,
+     "year": 2024
+    },
+    {
+     "reported_1": 339,
+     "units_1": 339,
+     "value_1": 87848888,
+     "year": 2025
+    }
+   ]
+  },
+  "51157": {
+   "name": "Rappahannock",
+   "years": [
+    {
+     "reported_1": 0,
+     "units_1": 44,
+     "value_1": 4690715,
+     "year": 2000
+    },
+    {
+     "reported_1": 69,
+     "units_1": 69,
+     "value_1": 11421011,
+     "year": 2001
+    },
+    {
+     "reported_1": 61,
+     "units_1": 61,
+     "value_1": 11801126,
+     "year": 2002
+    },
+    {
+     "reported_1": 60,
+     "units_1": 60,
+     "value_1": 14168301,
+     "year": 2003
+    },
+    {
+     "reported_1": 58,
+     "units_1": 58,
+     "value_1": 13352447,
+     "year": 2004
+    },
+    {
+     "reported_1": 60,
+     "units_1": 60,
+     "value_1": 13387000,
+     "year": 2005
+    },
+    {
+     "reported_1": 67,
+     "units_1": 67,
+     "value_1": 17872646,
+     "year": 2006
+    },
+    {
+     "reported_1": 43,
+     "units_1": 43,
+     "value_1": 14558371,
+     "year": 2007
+    },
+    {
+     "reported_1": 27,
+     "units_1": 32,
+     "value_1": 9456835,
+     "year": 2008
+    },
+    {
+     "reported_1": 4,
+     "units_1": 21,
+     "value_1": 6098065,
+     "year": 2009
+    },
+    {
+     "reported_1": 9,
+     "units_1": 16,
+     "value_1": 3834488,
+     "year": 2010
+    },
+    {
+     "reported_1": 14,
+     "units_1": 14,
+     "value_1": 5999697,
+     "year": 2011
+    },
+    {
+     "reported_1": 15,
+     "units_1": 18,
+     "value_1": 7938005,
+     "year": 2012
+    },
+    {
+     "reported_1": 32,
+     "units_1": 32,
+     "value_1": 8955922,
+     "year": 2013
+    },
+    {
+     "reported_1": 20,
+     "units_1": 22,
+     "value_1": 10451745,
+     "year": 2014
+    },
+    {
+     "reported_1": 0,
+     "units_1": 26,
+     "value_1": 12352062,
+     "year": 2015
+    },
+    {
+     "reported_1": 18,
+     "units_1": 18,
+     "value_1": 4121220,
+     "year": 2016
+    },
+    {
+     "reported_1": 0,
+     "units_1": 21,
+     "value_1": 4808090,
+     "year": 2017
+    },
+    {
+     "reported_1": 0,
+     "units_1": 24,
+     "value_1": 5494960,
+     "year": 2018
+    },
+    {
+     "reported_1": 22,
+     "units_1": 22,
+     "value_1": 5291092,
+     "year": 2019
+    },
+    {
+     "reported_1": 22,
+     "units_1": 22,
+     "value_1": 9640000,
+     "year": 2020
+    },
+    {
+     "reported_1": 28,
+     "units_1": 28,
+     "value_1": 14344293,
+     "year": 2021
+    },
+    {
+     "reported_1": 40,
+     "units_1": 40,
+     "value_1": 24525163,
+     "year": 2022
+    },
+    {
+     "reported_1": 27,
+     "units_1": 27,
+     "value_1": 16113945,
+     "year": 2023
+    },
+    {
+     "reported_1": 34,
+     "units_1": 34,
+     "value_1": 20714528,
+     "year": 2024
+    },
+    {
+     "reported_1": 39,
+     "units_1": 39,
+     "value_1": 28281000,
+     "year": 2025
+    }
+   ]
+  }
+ },
  "meta": {
   "data_from": "2000",
   "data_through": "2025-12-31",
   "dataset": "permits",
   "geography": "Madison County, Virginia (permit-issuing places in the county)",
-  "imported_at": "2026-11-29T16:34:39Z",
-  "note": "New privately owned housing units authorized by building permits. Counts are permits, not completions. When a jurisdiction does not report, the Census Bureau imputes; those years are flagged.",
-  "parser_version": "bps-v1",
+  "imported_at": "2026-12-01T23:58:37Z",
+  "note": "New privately owned housing units authorized by building permits. Counts are permits, not completions. When a jurisdiction does not report, the Census Bureau imputes; those years are flagged. `compare` holds single-family houses (units_1), their declared value (value_1) and the units the place itself reported (reported_1) for neighboring counties and Virginia (sum of all localities).",
+  "parser_version": "bps-v2",
   "rows": 26,
   "source_id": "census_bps",
-  "source_sha256": "065ff086359f2cdbe2aebcac7e11d501c84eeeefca4ca0a0f631e4a81b45e5a2",
+  "source_sha256": "2bb5ec36efce4794157c5f5a8fec5dfea0de92dc8516d2c9e7a97afc02b0b290",
   "source_title": "Census Building Permits Survey, county annual",
   "source_url": "https://www.census.gov/construction/bps/"
  },

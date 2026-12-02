@@ -4,7 +4,7 @@ import { COMPARE } from '../data/manual';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../figures/compare';
 import { communityRows, mainCommunities } from '../figures/communities';
 import { fmtDate, fmtDay, fmtN, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
-import { costPoints, costTrend, homesByDecade, newerShare, permitSummary, yearSpan } from '../figures/build';
+import { cleanYears, compareCost, costPoints, costTrend, deflator, homesByDecade, newerShare, permitSummary, realPooledCost, yearSpan } from '../figures/build';
 import type { Point } from '../figures/charts';
 import { chartWords } from '../site/charts';
 import { STATUS_LABEL } from '../figures/growth';
@@ -224,17 +224,31 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
  * sparkline is the yearly cost per home since 2000 with imputed years flagged and outlier years left out.
  */
 function costTile(base: string): Tile | null {
-  const years = load('permits')?.years ?? [];
+  const permits = load('permits');
+  const years = permits?.years ?? [];
   const t = costTrend(years, 3, BUILD_FROM);
   if (!t) return null;
   const pts = costPoints(years, 2000);
   const shown = pts.filter((p) => p.v !== null);
   const latest = t.latest.cost !== null && !t.latest.imputed ? `${usdRound(t.latest.cost)} in ${t.latest.year} alone (${t.latest.units} homes)` : '';
-  const rise = t.base && t.change !== null ? `${t.change >= 0 ? 'up' : 'down'} ${Math.abs(t.change)}% from ${usdRound(t.base.cost)} in ${yearSpan(t.base)}` : '';
-  const lead = [latest, rise].filter(Boolean).join('; ');
+  // Against Virginia over the same years, and the rise before and after building-cost inflation (#98).
+  const cmp = permits?.compare ? compareCost(permits.compare, '51') : null;
+  const va = cmp?.rows.find((r) => r.k === '51');
+  const vs = va?.cost ? `Virginia: ${usdRound(va.cost)} a house, ${cmp!.from}–${cmp!.to}` : '';
+  const prices = load('build_prices');
+  const defl = prices ? deflator(prices.years) : null;
+  let rise = '';
+  if (t.base && t.change !== null) {
+    const clean = cleanYears(years);
+    const a = defl ? realPooledCost(clean.filter((y) => t.base!.years.includes(y.year)), defl) : null;
+    const b = defl ? realPooledCost(clean.filter((y) => t.recent.years.includes(y.year)), defl) : null;
+    const real = a && b ? Math.round((b / a - 1) * 100) : null;
+    rise = `${t.change >= 0 ? 'up' : 'down'} ${Math.abs(t.change)}% since ${yearSpan(t.base)}${real === null ? '' : Math.abs(real) <= 5 ? ', about level after building-cost inflation' : `, ${real > 0 ? 'up' : 'down'} ${Math.abs(real)}% after building-cost inflation`}`;
+  }
+  const lead = [latest, vs, rise].filter(Boolean).map((x) => `${x[0].toUpperCase()}${x.slice(1)}`).join('. ');
   return {
     figure: usdRound(t.recent.cost), label: `declared construction cost per new home, ${yearSpan(t.recent)} average`,
-    detail: `${lead ? `${lead[0].toUpperCase()}${lead.slice(1)}. ` : ''}The house as builders declare it on the permit, not the land; usually below the final cost.`,
+    detail: `${lead ? `${lead}. ` : ''}The house as declared on the permit, not the land.`,
     href: `${base}history/construction/#cost-h`, link: 'Cost per home by year',
     spark: shown.length > 1 ? {
       points: pts,

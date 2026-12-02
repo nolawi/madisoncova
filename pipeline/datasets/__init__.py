@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from . import acs, broadband, decennial, flood, parcels, permits, sales, zillow
+from . import acs, broadband, build_prices, decennial, flood, parcels, permits, sales, zillow
 from .base import Context
 
 REGISTRY: dict[str, Callable[[Context], dict[str, Any]]] = {
@@ -21,6 +21,7 @@ REGISTRY: dict[str, Callable[[Context], dict[str, Any]]] = {
     "acs5": acs.run,
     "decennial": decennial.run,
     "census_bps": permits.run,
+    "census_price_uc": build_prices.run,
     "acs5_broadband": broadband.run,
 }
 

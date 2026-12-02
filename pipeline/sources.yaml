@@ -164,6 +164,21 @@ sources:
     reuse_status: public-domain
     geography: county
     dataset: permits
+    neighbors: ["047", "079", "137", "157"]   # Culpeper, Greene, Orange, Rappahannock (issue #98)
+    names: {"51": Virginia, "51113": Madison, "51047": Culpeper, "51079": Greene, "51137": Orange, "51157": Rappahannock}
+
+  census_price_uc:
+    title: Census price index of new single-family houses under construction
+    owner: U.S. Census Bureau
+    url: https://www.census.gov/construction/nrs/xls/price_uc_cust.xlsx
+    landing_page: https://www.census.gov/construction/cpi/index.html
+    format: xlsx (monthly index, 2005 = 100)
+    cadence: monthly
+    poll_every: monthly
+    reuse_status: public-domain
+    geography: nation
+    dataset: build_prices
+    notes: Used only to put declared permit values in today's dollars (#98). BLS and FRED CPI are not reachable from the build environment.
 
   dhr_registers:
     title: Virginia Landmarks Register / National Register listings, Madison County

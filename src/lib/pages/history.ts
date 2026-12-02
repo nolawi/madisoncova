@@ -1,7 +1,7 @@
 // The data-backed history pages: new construction (building permits) and the Black population (census and ACS).
 import { load } from '../data';
 import { moe, reliability, share } from '../figures/census';
-import { costPerHome, costOutliers, costPoints, cleanYears, pooledCost, yearSpan } from '../figures/build';
+import { compareCost, costPerHome, costOutliers, costPoints, cleanYears, deflator, pooledCost, realPooledCost, yearSpan } from '../figures/build';
 import { fmtN, usd, usdRound } from '../figures/format';
 import { byDecade, change, decennialRows } from '../figures/history';
 import { chartWords } from '../site/charts';
@@ -16,6 +16,10 @@ export function constructionData() {
   const outliers = costOutliers(years);
   const clean = cleanYears(years);
   const recent = pooledCost(clean.slice(-3));
+  // Today's dollars (#98): the Census construction price index, restated to its latest full year.
+  const prices = load('build_prices');
+  const defl = prices ? deflator(prices.years) : null;
+  const cmp = permits.compare ? compareCost(permits.compare, '51') : null;
   return {
     meta: permits.meta,
     first: years[0].year, last: years.at(-1)!.year,
@@ -33,8 +37,11 @@ export function constructionData() {
       // Cost per home for the decade from its reported, non-outlier years only (#98).
       const start = Number(d.decade.slice(0, 4));
       const p = pooledCost(clean.filter((y) => y.year >= start && y.year < start + 10));
+      const pys = clean.filter((y) => y.year >= start && y.year < start + 10);
+      const real = defl ? realPooledCost(pys, defl) : null;
       return { ...d, yearsText: `${d.years}${d.imputed ? ` (${d.imputed} imputed)` : ''}`, unitsText: d.units.toLocaleString('en-US'),
-        costText: p ? usdRound(p.cost) : '—', costNote: p && p.years.length < d.years ? `${p.years.length} of ${d.years} years` : '' };
+        costText: p ? usdRound(p.cost) : '—', costNote: p && p.years.length < d.years ? `${p.years.length} of ${d.years} years` : '',
+        realText: real ? usdRound(real) : '—' };
     }),
     cost: {
       ...chartWords('cost-per-home'), id: 'cost-per-home',
@@ -45,12 +52,56 @@ export function constructionData() {
       outliers: [...outliers].sort(),
       recent: recent ? { cost: usdRound(recent.cost), span: yearSpan(recent), units: fmtN(recent.units) } : null,
     },
+    real: defl ? {
+      ...chartWords('cost-per-home-real'), id: 'cost-per-home-real', year: defl.year,
+      label: `Line chart of declared construction cost per new home by year, as declared and in ${defl.year} building costs.`,
+      series: [
+        { name: 'As declared', points: costPoints(years) },
+        { name: `In ${defl.year} building costs`, highlight: true, points: costPoints(years).map((p) => ({ ...p, v: p.v === null ? null : Math.round(defl.adjust(p.v, Number(p.x)) ?? NaN) || null })) },
+      ],
+      source: { name: source('cpiuc').name, url: source('cpiuc').url },
+      lead: realLead(clean, defl),
+    } : null,
+    compare: cmp ? {
+      ...chartWords('cost-per-home-compare'), id: 'cost-per-home-compare',
+      span: `${cmp.from}–${cmp.to}`,
+      label: `Bar chart of declared construction cost per new single-family house, ${cmp.from} to ${cmp.to}, Madison against neighboring counties and Virginia.`,
+      rows: cmp.rows.map((r) => ({ label: r.name, v: r.cost === null ? null : Math.round(r.cost / 100) * 100, highlight: r.k === '51113',
+        note: `${fmtN(r.units)} houses${r.years < 3 ? ` in ${r.years} reported year${r.years === 1 ? '' : 's'}` : ''}${r.k === '51' ? `, ${r.reportedPct}% reported by the localities` : ''}` })),
+      table: cmp.rows.map((r) => ({ name: r.name, cost: r.cost === null ? '—' : usd(r.cost), units: fmtN(r.units), years: r.years, focus: r.k === '51113' })),
+      lead: compareLead(cmp),
+      source: { name: source('bps').name, url: source('bps').url },
+    } : null,
     newestFirst: [...years].reverse().map((y) => {
       const c = costPerHome(y);
       return { ...y, costText: c === null ? '—' : usd(c), costFlag: outliers.has(y.year) ? 'outlier' : y.imputed ? 'imputed' : null };
     }),
     coverage: `the county reported in ${years.length - imputed.length} of ${years.length} years${imputed.length ? `; ${imputed.join(' and ')} were imputed by the Census Bureau` : ''}`,
   };
+}
+
+const signed = (n: number) => `${n > 0 ? '+' : ''}${n}%`;
+
+/** The sentence on cost per home before and after building-cost inflation: three reported years ending 2018 against the latest three. */
+function realLead(clean: Parameters<typeof cleanYears>[0], defl: ReturnType<typeof deflator>): string | null {
+  const base = clean.filter((y) => y.year <= 2018).slice(-3), now = clean.slice(-3);
+  const a = realPooledCost(base, defl), b = realPooledCost(now, defl), na = pooledCost(base), nb = pooledCost(now);
+  if (!a || !b || !na || !nb || na.to >= nb.from) return null;
+  const nominal = Math.round((nb.cost / na.cost - 1) * 100), real = Math.round((b / a - 1) * 100);
+  const reading = Math.abs(real) <= 5
+    ? 'about level: the rise tracks what building a house costs nationally'
+    : real > 0 ? 'so homes declared here grew costlier faster than building costs did' : 'so building costs rose faster than the values declared here';
+  return `Declared cost per home ${nominal >= 0 ? 'rose' : 'fell'} ${Math.abs(nominal)}% from ${yearSpan(na)} to ${yearSpan(nb)}. In ${defl.year} building costs (the Census price index of new single-family houses under construction), it went from ${usdRound(a)} to ${usdRound(b)}, ${signed(real)}, ${reading}.`;
+}
+
+/** The sentence comparing Madison's cost per new house with Virginia's and its rank among the places shown. */
+function compareLead(cmp: NonNullable<ReturnType<typeof compareCost>>): string | null {
+  const m = cmp.rows.find((r) => r.k === '51113'), va = cmp.rows.find((r) => r.k === '51');
+  if (!m?.cost || !va?.cost) return null;
+  const counties = cmp.rows.filter((r) => r.k !== '51' && r.cost !== null);
+  const rank = counties.findIndex((r) => r.k === '51113') + 1;
+  const diff = Math.round((m.cost / va.cost - 1) * 100);
+  return `From ${cmp.from} to ${cmp.to}, a new single-family house in Madison County was declared at ${usdRound(m.cost)}, ${Math.abs(diff)}% ${diff >= 0 ? 'above' : 'below'} the Virginia average of ${usdRound(va.cost)}, the ${['', 'highest', 'second highest', 'third highest'][rank] ?? `number ${rank}`} of the ${counties.length} counties shown.`;
 }
 
 const pct1 = (n: number) => `${n.toFixed(1)}%`;

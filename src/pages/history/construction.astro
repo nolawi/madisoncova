@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import Bars from '../../components/charts/Bars.astro';
+import Lines from '../../components/charts/Lines.astro';
+import HBars from '../../components/charts/HBars.astro';
 import { constructionData } from '../../lib/pages/history';
 import { getPage } from '../../lib/site/collections';
 import { sources } from '../../lib/site/sources';
@@ -11,7 +13,7 @@ const d = constructionData();
 const page = await getPage('history/construction');
 ---
 <Base title={page.data.title} description={page.data.description}
-  datasets={[{ name: 'New housing units authorized by building permits, Madison County, Virginia, 2000 onward', description: 'Annual housing units authorized by building permits, by structure type, with imputed years flagged.', basedOn: sources('bps') }]}
+  datasets={[{ name: 'New housing units authorized by building permits, Madison County, Virginia, 2000 onward', description: 'Annual housing units authorized by building permits, by structure type, with imputed years flagged.', basedOn: sources('bps') }, { name: 'Construction cost per new home, Madison County, Virginia, with neighbors and in today\'s building costs', description: 'Declared construction value per new home by year and decade, restated with the Census construction price index, against neighboring counties and Virginia.', basedOn: sources('bps', 'cpiuc') }]}
   related={page.related}>
   <h1>{page.data.heading}</h1>
   {d ? (
@@ -30,13 +32,29 @@ const page = await getPage('history/construction');
       </p>
       <Bars {...d.cost} format="usd" table={false} />
 
+      {d.real && (
+        <>
+          <h3 id="cost-real-h">In today's building costs</h3>
+          {d.real.lead && <p>{d.real.lead}</p>}
+          <Lines id={d.real.id} series={d.real.series} label={d.real.label} title={d.real.title} caption={d.real.caption} source={d.real.source} format="usd" />
+        </>
+      )}
+
+      {d.compare && (
+        <>
+          <h3 id="cost-compare-h">Against the neighbors</h3>
+          {d.compare.lead && <p>{d.compare.lead}</p>}
+          <HBars id={d.compare.id} rows={d.compare.rows} label={d.compare.label} title={d.compare.title} caption={d.compare.caption} source={d.compare.source} format="usd" valueName="Cost per house" width={420} labelWidth={110} />
+        </>
+      )}
+
       <h2>By decade</h2>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dec-cap">
         <table class="stack">
           <caption id="dec-cap">New housing units authorized, totals and yearly average by decade, and declared construction cost per home (reported years only, outliers left out)</caption>
-          <thead><tr><th scope="col">Decade</th><th scope="col" class="num">Years in data</th><th scope="col" class="num">Units</th><th scope="col" class="num">Average per year</th><th scope="col" class="num">Cost per home</th></tr></thead>
+          <thead><tr><th scope="col">Decade</th><th scope="col" class="num">Years in data</th><th scope="col" class="num">Units</th><th scope="col" class="num">Average per year</th><th scope="col" class="num">Cost per home</th><th scope="col" class="num">In today's building costs</th></tr></thead>
           <tbody>{d.decades.map((x) => (
-            <tr><th scope="row">{x.decade}</th><td class="num" data-label="Years">{x.yearsText}</td><td class="num" data-label="Units">{x.unitsText}</td><td class="num" data-label="Average">{x.avg}</td><td class="num" data-label="Cost per home">{x.costText}{x.costNote && <span class="stat-label"> ({x.costNote})</span>}</td></tr>
+            <tr><th scope="row">{x.decade}</th><td class="num" data-label="Years">{x.yearsText}</td><td class="num" data-label="Units">{x.unitsText}</td><td class="num" data-label="Average">{x.avg}</td><td class="num" data-label="Cost per home">{x.costText}{x.costNote && <span class="stat-label"> ({x.costNote})</span>}</td><td class="num" data-label="Today's costs">{x.realText}</td></tr>
           ))}</tbody>
         </table>
       </div>
@@ -56,7 +74,7 @@ const page = await getPage('history/construction');
         <li>Coverage: {d.coverage}.</li>
         <li>Counts cover the whole county, including the Town of Madison. Manufactured (mobile) homes are not counted by this survey.</li>
       </ul>
-      <Provenance meta={d.meta} sourceIds={['census_bps']} />
+      <Provenance meta={d.meta} sourceIds={['census_bps', 'census_price_uc']} />
     </>
   ) : <p class="notice">Building permit data has not been imported yet.</p>}
   <p><a href={`${base}history/`}>More on Madison County history and growth</a></p>
