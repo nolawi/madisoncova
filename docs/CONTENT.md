@@ -6,6 +6,10 @@ the checks, open a pull request. Do not add files under `src/pages/` (see "No ne
 Every file below is checked against a schema at build or test time. A mistake fails CI with the file and field
 named in the error.
 
+Hand-entered facts say when they were last compared with their source: `checked: YYYY-MM-DD` (a development's
+`last_checked`). CI fails on a missing, unreadable or future date (`tests/checked.test.ts`), and the weekly refresh
+PR lists any older than 45 days for listing facts (`build.yaml`) or 180 days for the rest (`scripts/checked_dates.py`).
+
 ## Sections (`src/content/sections.yaml`)
 
 One entry per section. It drives the top menu, breadcrumbs, the homepage hub, the footer, the sharing image, the
