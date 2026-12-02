@@ -211,4 +211,4 @@ past 25 lines. Adding a page needs the owner's agreement; almost everything belo
 ## Checks
 
 `npm run lint && npm run check && npm test && npm run knip`, then
-`npm run build && npm run check:seo && npm run smoke && npm run a11y`, and `python3 -m pytest -q pipeline/tests`.
+`npm run build && npm run check:seo && npm run check:dist && npm run smoke && npm run a11y`, and `python3 -m pytest -q pipeline/tests`.
