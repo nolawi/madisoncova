@@ -40,6 +40,8 @@ if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    {/* Applies the saved light/dark choice before first paint, so a reader who picked light never sees a dark flash. */}
+    <script is:inline>try { var t = localStorage.getItem('mc-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -73,6 +75,9 @@ if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every
         <img src={`${base}favicon.svg`} alt="" width="32" height="32" />
         <span><span class="brand-name">{SITE_NAME}</span><span class="brand-sub">{TAGLINE}</span></span>
       </a>
+      <button type="button" class="theme-toggle" id="theme-toggle" title="Switch between light and dark">
+        <span class="tt-to-light">☀ Light<span class="tt-long"> mode</span></span><span class="tt-to-dark">☾ Dark<span class="tt-long"> mode</span></span>
+      </button>
       <nav aria-label="Main">
         <ul>
           {MENU.map(([href, label]) => {
@@ -113,5 +118,20 @@ if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every
       <p>This is an independent information site about Madison County, Virginia (FIPS 51113). It is not affiliated with Madison County government. Figures come from the public sources named on each page. Nothing here is an appraisal, survey, legal or permit determination.</p>
       <p><a href={`${base}about/data/`}>Data sources, refresh status and methodology</a> · <a href={PUBLISHER_URL}>Log cabins for sale on Log Cabin Scout</a></p>
     </footer>
+    <script is:inline>
+      (function () {
+        var b = document.getElementById('theme-toggle');
+        if (!b) return;
+        var root = document.documentElement;
+        function current() { return root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+        b.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try { localStorage.setItem('mc-theme', next); } catch (e) {}
+          // Maps draw their colors once, so a page with a map reloads to redraw it in the new theme.
+          if (document.querySelector('.maplibregl-map')) location.reload();
+        });
+      })();
+    </script>
   </body>
 </html>

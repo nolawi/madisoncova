@@ -23,7 +23,12 @@ const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 const PREF_KEY = 'mc-basemap';
 const COUNTY_BOUNDS: [number, number, number, number] = [-78.441, 38.231, -78.096, 38.582];
 
-export const isDark = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
+/** Dark when the header toggle chose dark, or when no choice is saved and the device prefers dark. */
+export const isDark = () => {
+  const chosen = typeof document !== 'undefined' ? document.documentElement.dataset.theme : undefined;
+  if (chosen === 'light' || chosen === 'dark') return chosen === 'dark';
+  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
+};
 
 function palette(dark: boolean) {
   return dark

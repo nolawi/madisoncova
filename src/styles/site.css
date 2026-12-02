@@ -7,12 +7,18 @@
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
 }
+/* Dark theme: follows the device unless the header toggle chose a theme (data-theme on <html>, saved in localStorage). */
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #131715; --fg: #e8ebe7; --muted: #a5aea8; --line: #2e3531; --panel: #1b201d;
+  :root:not([data-theme="light"]) { --bg: #131715; --fg: #e8ebe7; --muted: #a5aea8; --line: #2e3531; --panel: #1b201d;
     --accent: #8cc79a; --accent-fg: #0e140f; --warn-bg: #3a2f10; --warn-fg: #f5d88a;
     --stale-bg: #3d1614; --stale-fg: #f6b8b2; --focus: #fb923c;
     --s1: #2fae66; --s2: #338ced; --s3: #e76624; --s4: #9887ef; --s-lo: #5f6963; }
 }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #131715; --fg: #e8ebe7; --muted: #a5aea8; --line: #2e3531; --panel: #1b201d;
+    --accent: #8cc79a; --accent-fg: #0e140f; --warn-bg: #3a2f10; --warn-fg: #f5d88a;
+    --stale-bg: #3d1614; --stale-fg: #f6b8b2; --focus: #fb923c;
+    --s1: #2fae66; --s2: #338ced; --s3: #e76624; --s4: #9887ef; --s-lo: #5f6963; }
+:root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.55; }
 a { color: var(--accent); }
@@ -25,7 +31,19 @@ a { color: var(--accent); }
 .brand img { border-radius: 6px; flex: none; }
 .brand-name { display: block; font-weight: 700; font-size: 1.1rem; line-height: 1.2; }
 .brand-sub { display: block; font-size: .8rem; color: var(--muted); line-height: 1.2; }
+/* Wide screens: name, menu and toggle share one row; the menu wraps inside its own space. */
+@media (min-width: 721px) { .site-header { flex-wrap: nowrap; } .brand { flex: none; } .site-header nav { order: 1; flex: 1 1 0; min-width: 0; } }
 .site-header nav a { display: inline-block; padding: .35rem 0; }
+.theme-toggle { flex: none; order: 2; margin-left: auto; min-height: 44px; padding: .35rem .9rem; font: inherit; font-size: .9rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--accent); }
+/* The toggle names the theme it switches to. */
+.tt-to-light { display: none; }
+/* Phones: the toggle sits beside the site name, the menu wraps below. */
+@media (max-width: 720px) { .brand { flex: 1 1 0; min-width: 0; } .theme-toggle { order: 1; } .site-header nav { order: 2; flex-basis: 100%; } }
+@media (max-width: 480px) { .tt-long { display: none; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tt-to-light { display: inline; } :root:not([data-theme="light"]) .tt-to-dark { display: none; } }
+:root[data-theme="dark"] .tt-to-light { display: inline; }
+:root[data-theme="dark"] .tt-to-dark { display: none; }
 .crumbs { max-width: 1100px; margin: 0 auto; padding: .75rem 16px 0; font-size: .9rem; }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; }
 .crumbs li + li::before { content: "›"; color: var(--muted); margin: 0 .35rem 0 .1rem; }
@@ -152,7 +170,8 @@ a.card h2 { color: var(--accent); text-decoration: underline; }
 .layer-toggles { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; border: 1px solid var(--line); border-radius: 6px; padding: .5rem .8rem; margin: 0 0 .8rem; }
 .layer-toggles label { display: inline-flex; align-items: center; gap: .35rem; }
 .swatch { display: inline-block; width: .85rem; height: .85rem; border-radius: 50%; background: var(--c); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
-@media (prefers-color-scheme: dark) { .swatch { background: var(--cd); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .swatch { background: var(--cd); } }
+:root[data-theme="dark"] .swatch { background: var(--cd); }
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
 dl.facts dt { font-weight: 600; }
 @media (max-width: 560px) { dl.facts { grid-template-columns: 1fr; } dl.facts dd { margin: 0 0 .4rem; } }
