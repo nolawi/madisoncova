@@ -35,7 +35,7 @@ pip install -r requirements.lock        # Python 3.12+
 | Python tests | `python3 -m pytest -q pipeline/tests` |
 | Lint, types, unit tests, unused code | `npm run lint && npm run check && npm test && npm run knip` |
 | Build and preview | `npm run build && npm run preview` (http://127.0.0.1:4321/) |
-| Browser checks after a build | `npm run check:seo && npm run smoke && npm run a11y` |
+| Browser checks after a build | `npm run check:seo && npm run check:dist && npm run smoke && npm run a11y` |
 
 ## Where everything lives
 

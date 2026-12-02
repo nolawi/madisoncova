@@ -215,4 +215,4 @@ Every module in `src/lib/figures` and `src/lib/site` has its own test in `tests/
 coverage goes up.
 
 `npm run lint && npm run check && npm test && npm run knip`, then
-`npm run build && npm run check:seo && npm run smoke && npm run a11y`, and `python3 -m pytest -q pipeline/tests`.
+`npm run build && npm run check:seo && npm run check:dist && npm run smoke && npm run a11y`, and `python3 -m pytest -q pipeline/tests`.
