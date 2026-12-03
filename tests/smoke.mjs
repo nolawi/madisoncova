@@ -108,6 +108,17 @@ try {
       await mp.close();
     }
     ok(`${label}: maps open on ZIP 22727 with its outline and the town in view`);
+
+    // The homepage map sits right under the headline, before the pitch (#171).
+    {
+      const hp = await ctx.newPage();
+      await hp.goto(`${BASE}/`);
+      const [mapTop, pitchTop, vh] = await hp.evaluate(() => [document.getElementById('places-map').getBoundingClientRect().top, document.getElementById('pitch-h').getBoundingClientRect().top, innerHeight]);
+      if (!(mapTop < pitchTop)) fail(`${label}: homepage map is not above the pitch`);
+      if (mapTop > vh * 1.5) fail(`${label}: homepage map starts ${Math.round(mapTop)}px down, more than 1.5 screens`);
+      await hp.close();
+    }
+    ok(`${label}: homepage map is above the pitch, within 1.5 screens`);
     if (shots) await page.screenshot({ path: `${shots}/sales-${label}.png`, fullPage: false });
 
     // Parcel lookup (Release 3): known parcel, sale link, flood text; unknown parcel suggestions.
