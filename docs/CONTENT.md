@@ -110,6 +110,14 @@ Zillow page, add it under `zillow`, keyed by its deed instrument as `YEAR-NUMBER
 table). Link only: never copy Zillow photos, descriptions or estimates. A high-value sale missing from the county's
 list goes under `extra`, with its public record as `source`; it joins the ranking and shows that source on its card.
 
+## Land west of town (`src/content/land.yaml`)
+
+The homepage section right after the pitch: acres west of town in ZIP 22727, the share in tracts of 25 and 100
+acres or more, the median price per acre for 25 acres or more, and the land by tract size beside the county's
+verified sales of each size. Every figure is computed by `landBlock()` in `src/lib/pages/land.ts` from
+`landBySize()` in `src/lib/figures/land.ts`; the YAML holds only the words, the source keys and `checked`. The market
+page links here instead of repeating the table.
+
 ## What gets built here (`src/content/build.yaml`)
 
 The homepage section making the case for building and investing in the county. Its two figures (new homes

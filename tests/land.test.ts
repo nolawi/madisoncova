@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { landBySize } from '../src/lib/figures/land';
-import { roomToBuild } from '../src/lib/pages/land';
+import { landBlock, roomToBuild } from '../src/lib/pages/land';
+import { parseLand } from '../src/lib/site/land';
 
 const areas = JSON.parse(fs.readFileSync('data/published/areas.json', 'utf8'));
 const parcels = JSON.parse(fs.readFileSync('data/published/parcels.json', 'utf8')).parcels;
@@ -19,10 +20,11 @@ describe('land by tract size', () => {
     ] })!;
     expect(out.parcels).toBe(3);
     expect(out.acres).toBe(200);
-    expect(out.bands.map((b) => b.parcels)).toEqual([1, 0, 1, 1]);
-    expect(out.bands.map((b) => b.share)).toEqual([1, 0, 15, 84]);
-    expect(out.bands.map((b) => b.sales)).toEqual([1, 0, 1, 0]);
+    expect(out.bands.map((b) => b.parcels)).toEqual([1, 0, 0, 1, 1]);
+    expect(out.bands.map((b) => b.share)).toEqual([1, 0, 0, 15, 84]);
+    expect(out.bands.map((b) => b.sales)).toEqual([1, 0, 0, 1, 0]);
     expect(out.large).toEqual({ min: 25, parcels: 2, acres: 198, share: 99, sales: 1 });
+    expect(out.huge).toEqual({ min: 100, parcels: 1, acres: 168, share: 84 });
     expect(out.years).toEqual([2023, 2024]);
   });
   it('returns null for an area with no parcels', () => {
@@ -41,7 +43,29 @@ describe('room to build block', () => {
   it('leads with the large-tract figures and keeps the coverage caveat', () => {
     const d = roomToBuild('/')!;
     expect(d.lead).toMatch(/tracts of 25 acres or more hold [\d,]+ acres, \d+% of the land there/);
-    expect(d.rows).toHaveLength(4);
+    expect(d.rows).toHaveLength(5);
     expect(d.caveat).toMatch(/subset/);
+  });
+});
+
+describe('land west of town on the homepage', () => {
+  it('leads with three sourced figures and the full tract-size table', () => {
+    const d = landBlock('/')!;
+    expect(d.heading).toBe('Land west of town');
+    expect(d.figures).toHaveLength(3);
+    expect(d.figures[0].figure).toMatch(/^[\d,]+$/);
+    expect(d.figures[1].figure).toMatch(/^\d+%$/);
+    expect(d.figures[1].detail).toMatch(/tracts of 100 acres or more/);
+    expect(d.figures[2].figure).toMatch(/^\$[\d,]+$/);
+    expect(d.figures[2].detail).toMatch(/\d+ county-verified sales/);
+    expect(d.rows.map((r) => r.label)).toEqual(['Under 5 acres', '5 to 10 acres', '10 to 25 acres', '25 to 100 acres', '100 acres or more']);
+    expect(d.rows.reduce((s, r) => s + Number(r.parcels.replace(/,/g, '')), 0)).toBe(Number(d.total.parcels.replace(/,/g, '')));
+    expect(d.caveat).toMatch(/subset/);
+    expect(d.official.map((s) => s.url)).toEqual(expect.arrayContaining([expect.stringMatching(/webgis/), expect.stringMatching(/vgin/)]));
+  });
+  it('rejects broken copy', () => {
+    const text = fs.readFileSync('src/content/land.yaml', 'utf8');
+    expect(() => parseLand(text.replace('checked: 2026-12-03', 'checked: soon'))).toThrow(/checked/);
+    expect(() => parseLand(text.replace('sources: [gis, vgin, salesData]', 'sources: ["not a key"]'))).toThrow(/sources/);
   });
 });

@@ -1,0 +1,17 @@
+# The homepage "Land west of town" section (issues #138, #141): how the countryside west of the Town of Madison in
+# ZIP 22727 is split by tract size, beside the county's verified sales of each size. Every figure is computed from
+# data/published (areas.json, parcels.json, sales.json) by src/lib/pages/land.ts; this file holds only the words.
+#   figures: labels for the three headline figures, in order: acres, large-tract share, price per acre.
+#   sources: keys in src/content/sources.yaml, linked under the table.
+#   checked: the date the words were last read against the figures.
+# Checked by src/lib/site/land.ts and tests/land.test.ts. See docs/CONTENT.md.
+heading: Land west of town
+intro: "West of the Town of Madison, ZIP 22727 runs toward the Blue Ridge through farms, woods and hollows. Most of that land sits in large tracts: room for an estate, a farm or a few homes, a short drive from town."
+figures:
+  acres: "acres west of town in ZIP 22727"
+  large: "of that land is in tracts of 25 acres or more"
+  perAcre: "median price per acre west of town, 25 acres or more"
+table: "Land west of town by tract size"
+caveat: "Verified sales are the subset of recorded deeds the county reassessor screened, so more land changed hands than this shows, and prices include any buildings. No public list of land for sale covers the county. Acreage is mapped from VGIN parcel outlines and each parcel is placed by its center point."
+sources: [gis, vgin, salesData]
+checked: 2026-12-03

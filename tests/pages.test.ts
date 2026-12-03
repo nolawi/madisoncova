@@ -24,13 +24,13 @@ const sales = load('sales')!;
 describe('homepage', () => {
   const d = homeData({ places, facts, base, origin, today: '2026-11-29' });
   it('builds every pitch tile from the data, each with a link, focus area first', () => {
-    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['ZIP 22727', 'Room to build', 'Every sale', 'Cost per home by year', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'County map']);
+    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['ZIP 22727', 'Land west of town', 'Every sale', 'Cost per home by year', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'County map']);
     for (const t of d.pitch.tiles) expect(t.href.startsWith(base)).toBe(true);
     const areas = load('areas')!;
     const w = westFigures(areas, sales.transactions)!;
     expect(d.pitch.tiles[0].figure).toBe(`${w.acres.toLocaleString('en-US')} acres`);
     expect(d.pitch.tiles[1].figure).toMatch(/^\d+%$/);
-    expect(d.pitch.tiles[1].href).toBe(`${base}market/#room-h`);
+    expect(d.pitch.tiles[1].href).toBe(`${base}#land-h`);
     expect(d.pitch.tiles[1].detail).toMatch(/tracts hold [\d,]+ acres: room for estates and farms\. The county verified only \d+ sales? that size there/);
     expect(d.pitch.tiles[2].figure).toBe(usdRound(w.perAcre!.west));
     expect(d.pitch.tiles[2].label).toMatch(/west of town/);
