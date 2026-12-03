@@ -4,6 +4,7 @@ import CompareBars from '../components/CompareBars.astro';
 import BuildHere from '../components/BuildHere.astro';
 import CountyAllows from '../components/CountyAllows.astro';
 import Downtown from '../components/Downtown.astro';
+import LandWest from '../components/LandWest.astro';
 import TopSales from '../components/TopSales.astro';
 import Sparkline from '../components/charts/Sparkline.astro';
 import { getFacts, getPlaces } from '../lib/site/collections';
@@ -36,6 +37,8 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
     <p class="pitch-cta"><a class="button" href={d.pitch.cta.url}>{d.pitch.cta.label}</a></p>
     <p class="pitch-note">{d.pitch.note}</p>
   </section>
+
+  {d.land && <LandWest {...d.land} />}
 
   <BuildHere {...d.build} />
 

@@ -1,0 +1,25 @@
+---
+// "Land west of town" on the homepage (issue #138): headline figures and land west of town by tract size.
+import type { landBlock } from '../lib/pages/land';
+
+type Props = NonNullable<ReturnType<typeof landBlock>>;
+const { heading, intro, table, caveat, checked, lead, note, span, rows, total, salesHref, figures, official } = Astro.props;
+const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
+---
+<section class="pitch land" aria-labelledby="land-h">
+  <h2 id="land-h">{heading}</h2>
+  <p>{intro}</p>
+  <ul class="pitch-tiles land-figures">
+    {figures.map((f) => <li><span class="pitch-figure">{f.figure}</span><span class="pitch-label">{f.label}</span><span class="stat-label">{f.detail}</span></li>)}
+  </ul>
+  <h3 id="land-table-h">{table}</h3>
+  <p>{lead}</p>
+  <div class="table-wrap" role="region" aria-labelledby="land-table-h"><table class="stack land-table">
+    <thead><tr><th scope="col">Tract size</th><th scope="col" class="num">Parcels</th><th scope="col" class="num">Acres</th><th scope="col" class="num">Share of the land</th><th scope="col" class="num">{salesCol}</th></tr></thead>
+    <tbody>
+      {rows.map((r) => <tr><th scope="row">{r.label}</th><td class="num" data-label="Parcels">{r.parcels}</td><td class="num" data-label="Acres">{r.acres}</td><td class="num" data-label="Share of the land">{r.share}</td><td class="num" data-label="Verified sales">{r.sales}</td></tr>)}
+      <tr class="is-focus"><th scope="row">All land west of town</th><td class="num" data-label="Parcels">{total.parcels}</td><td class="num" data-label="Acres">{total.acres}</td><td class="num" data-label="Share of the land">100%</td><td class="num" data-label="Verified sales">{total.sales}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="pitch-note">{note} {caveat} <a href={salesHref}>Every verified sale</a>. Sources: {official.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.label ?? s.name}</a></>)}. Checked {checked}.</p>
+</section>

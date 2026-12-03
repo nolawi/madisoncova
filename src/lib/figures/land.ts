@@ -6,7 +6,8 @@ type AreaId = 'town' | 'west' | 'east' | 'other';
 /** Tract-size bands, in acres: [min, max). */
 const SIZE_BANDS: { label: string; min: number; max: number }[] = [
   { label: 'Under 5 acres', min: 0, max: 5 },
-  { label: '5 to 25 acres', min: 5, max: 25 },
+  { label: '5 to 10 acres', min: 5, max: 10 },
+  { label: '10 to 25 acres', min: 10, max: 25 },
   { label: '25 to 100 acres', min: 25, max: 100 },
   { label: '100 acres or more', min: 100, max: Infinity },
 ];
@@ -21,6 +22,8 @@ interface LandBySize {
   parcels: number; acres: number;
   /** Tracts of `largeMin` acres or more, together. */
   large: { min: number; parcels: number; acres: number; share: number; sales: number };
+  /** Tracts of 100 acres or more, together. */
+  huge: { min: number; parcels: number; acres: number; share: number };
   /** First and last year with a verified sale in the area. */
   years: [number, number] | null;
 }
@@ -52,10 +55,13 @@ export function landBySize(opts: {
   });
   const big = sizes.filter((a) => a >= largeMin);
   const bigAcres = big.reduce((s, a) => s + a, 0);
+  const huge = sizes.filter((a) => a >= 100);
+  const hugeAcres = huge.reduce((s, a) => s + a, 0);
   const years = sold.map((t) => t.year).filter((y): y is number => y !== null).sort();
   return {
     bands, parcels: sizes.length, acres: Math.round(total),
     large: { min: largeMin, parcels: big.length, acres: Math.round(bigAcres), share: pct(bigAcres), sales: sold.filter((t) => t.total_acreage! >= largeMin).length },
+    huge: { min: 100, parcels: huge.length, acres: Math.round(hugeAcres), share: pct(hugeAcres) },
     years: years.length ? [years[0], years[years.length - 1]] : null,
   };
 }

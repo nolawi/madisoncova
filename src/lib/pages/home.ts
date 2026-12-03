@@ -20,7 +20,7 @@ import { PITCH } from '../site/pitch';
 import { LAYERS, placeHref, placePath, placesGeo, slugOf, TYPE_LABEL, type Place } from '../site/places';
 import { source } from '../site/sources';
 import { HUB_SECTIONS, PUBLISHER_URL } from '../site/seo';
-import { roomToBuild } from './land';
+import { landBlock, roomToBuild } from './land';
 import { topSaleCards } from './sales';
 
 /** The county's FIPS key in the market data. */
@@ -67,14 +67,14 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       detail: `${fmtN(west.parcels)} parcels. ${drive?.share != null ? `${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : `${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`}`,
       href: `${base}zip/22727/`, link: 'ZIP 22727',
     });
-    // Room to build (#71): large tracts beside how few of them sold, linking to the market page table.
+    // Room to build (#71): large tracts beside how few of them sold, linking to the land section below (#138).
     const room = roomToBuild(base);
     if (room?.large.parcels) {
       const l = room.large;
       tiles.push({
         figure: `${l.share}%`, label: `of the land west of town is in tracts of ${l.min} acres or more`,
         detail: `${fmtN(l.parcels)} tracts hold ${fmtN(l.acres)} acres: room for estates and farms. The county verified only ${l.sales} sale${l.sales === 1 ? '' : 's'} that size there${room.span ? `, ${room.span}` : ''}, a screened subset of deeds.`,
-        href: `${base}market/#room-h`, link: 'Room to build',
+        href: `${base}#land-h`, link: 'Land west of town',
       });
     } else if (west.big.parcels) {
       tiles.push({
@@ -215,7 +215,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
   };
 
-  return { pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales ? nearTownPerAcre(areas, sales.transactions) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { land: landBlock(base), pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales ? nearTownPerAcre(areas, sales.transactions) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**

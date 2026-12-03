@@ -160,7 +160,9 @@ table.compact .unit { display: none; }
   table.stack.compact .c-record { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); }
   table.stack.compact .c-record .stat-label { font-size: inherit; }
   table.stack.compact .c-record:empty { display: none; }
+  table.stack.land-table tbody th { display: block; border: 0; padding: .2rem .5rem; }
 }
+.land-figures .pitch-figure { color: var(--accent); }
 a.card { text-decoration: none; color: inherit; }
 a.card h2 { color: var(--accent); text-decoration: underline; }
 .basemap-switch { display: flex; align-items: center; gap: .35rem; padding: .2rem .4rem; background: var(--panel); color: var(--fg); font-size: .8rem; }

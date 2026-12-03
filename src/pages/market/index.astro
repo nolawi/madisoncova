@@ -24,15 +24,7 @@ const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v}
   {land && (
     <section aria-labelledby="room-h">
       <h2 id="room-h">Room to build west of town</h2>
-      <p>{land.lead}</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Land west of town by tract size table"><table>
-        <thead><tr><th scope="col">Tract size</th><th scope="col" class="num">Parcels</th><th scope="col" class="num">Acres</th><th scope="col" class="num">Share of the land</th><th scope="col" class="num">Verified sales, {land.span}</th></tr></thead>
-        <tbody>
-          {land.rows.map((r) => <tr><th scope="row">{r.label}</th><td class="num">{r.parcels}</td><td class="num">{r.acres}</td><td class="num">{r.share}</td><td class="num">{r.sales}</td></tr>)}
-          <tr class="is-focus"><th scope="row">All land west of town</th><td class="num">{land.total.parcels}</td><td class="num">{land.total.acres}</td><td class="num">100%</td><td class="num">{land.total.sales}</td></tr>
-        </tbody>
-      </table></div>
-      <p class="provenance">{land.note} {land.caveat} <a href={land.salesHref}>Every verified sale</a></p>
+      <p>{land.lead} <a href={`${base}#land-h`}>Land west of town by tract size</a>, on the homepage.</p>
     </section>
   )}
   <section aria-labelledby="metro-h">

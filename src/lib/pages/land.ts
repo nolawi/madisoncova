@@ -1,8 +1,11 @@
 // "Room to build west of town" (issue #71): land west of the Town of Madison by tract size, beside the county's
-// verified sales of each size. Shown on the market page; ready for any other page that wants the block.
+// verified sales of each size. Shown on the homepage as "Land west of town" (#138); the market page links to it.
 import { load } from '../data';
-import { fmtN } from '../figures/format';
+import { westFigures } from '../figures/areas';
+import { fmtDate, fmtDay, fmtN, usdRound } from '../figures/format';
 import { landBySize } from '../figures/land';
+import { LAND } from '../site/land';
+import { source } from '../site/sources';
 
 export function roomToBuild(base: string) {
   const areas = load('areas');
@@ -27,5 +30,32 @@ export function roomToBuild(base: string) {
     caveat: 'Verified sales are the subset of recorded deeds the county reassessor screened, with uneven coverage before August 2024, '
       + 'so more land changed hands than this shows. No public list of land for sale covers the county. Parcel acreage is mapped from VGIN outlines; '
       + 'a sale is sized by its total acreage and placed by its largest parcel.',
+  };
+}
+
+/**
+ * The homepage "Land west of town" section (issue #138): three headline figures (acres west of town, the share in
+ * large tracts, the median price per acre for 25 acres or more), the tract-size table and the sources, with the
+ * words from src/content/land.yaml. Null when the area data is missing. Throws on an unknown source key.
+ */
+export function landBlock(base: string) {
+  const room = roomToBuild(base);
+  const areas = load('areas');
+  const sales = load('sales');
+  if (!room || !areas || !sales) return null;
+  const land = landBySize({ area: 'west', tags: areas, acres: load('parcels')!.parcels, sales: sales.transactions })!;
+  const per = westFigures(areas, sales.transactions)?.perAcre ?? null;
+  const span = `${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}`;
+  const figures = [
+    { figure: fmtN(land.acres), label: LAND.figures.acres, detail: `${fmtN(land.parcels)} parcels with mapped acreage.` },
+    { figure: `${land.large.share}%`, label: LAND.figures.large,
+      detail: `${fmtN(land.large.parcels)} tracts hold ${fmtN(land.large.acres)} acres. ${land.huge.share}% of the land is in ${fmtN(land.huge.parcels)} tracts of ${land.huge.min} acres or more.` },
+    ...(per ? [{ figure: usdRound(per.west), label: LAND.figures.perAcre,
+      detail: `${per.westN} county-verified sales, ${span}${per.rest ? `. Rest of the county: ${usdRound(per.rest)} (${per.restN} sales)` : ''}.` }] : []),
+  ];
+  return {
+    heading: LAND.heading, intro: LAND.intro, table: LAND.table, caveat: LAND.caveat, checked: fmtDay(LAND.checked),
+    lead: room.lead, note: room.note, span: room.span, rows: room.rows, total: room.total, salesHref: room.salesHref,
+    figures, official: LAND.sources.map((k) => source(k)),
   };
 }
