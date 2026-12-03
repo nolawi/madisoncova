@@ -12,6 +12,7 @@ import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from 
 import { bandMax, driveFigures, nearTownPerAcre, westFigures } from '../figures/areas';
 import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
 import { totals } from '../figures/sales';
+import { mapFocus, tagPoints } from './maps';
 import type { Fact } from '../site/facts';
 import { BUILD } from '../site/build';
 import { ALLOWS } from '../site/allows';
@@ -21,7 +22,6 @@ import { LAYERS, placeHref, placePath, placesGeo, slugOf, TYPE_LABEL, type Place
 import { source } from '../site/sources';
 import { HUB_SECTIONS, PUBLISHER_URL } from '../site/seo';
 import { roomToBuild } from './land';
-import { mapFocus, tagPoints } from './maps';
 import { topSaleCards } from './sales';
 
 /** The county's FIPS key in the market data. */
