@@ -28,7 +28,7 @@ export function initSalesTable(): void {
       const el = form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | null;
       if (el) el.value = v === null || v === undefined ? '' : String(v);
     };
-    set('parcel', state.parcel); set('year', state.year); set('minPrice', state.minPrice);
+    set('parcel', state.parcel); set('area', state.area); set('year', state.year); set('minPrice', state.minPrice);
     set('maxPrice', state.maxPrice); set('minAcres', state.minAcres); set('maxAcres', state.maxAcres);
     const order = form.elements.namedItem('order') as HTMLSelectElement | null;
     if (order) {

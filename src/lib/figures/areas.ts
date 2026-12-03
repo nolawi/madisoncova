@@ -114,3 +114,40 @@ export function nearTownPerAcre(areas: Pick<AreasSnapshot, 'sales'> & { meta: { 
   const sides = (['west', 'east'] as const).map((ar) => row(ar === 'west' ? 'West of town' : 'East of town', inZip.filter((t) => areas.sales[t.id]?.ar === ar)));
   return { bands, sides, minSales: MIN_AREA_SALES };
 }
+
+type Ring = [number, number][];
+type Geometry = { type: 'Polygon'; coordinates: Ring[] } | { type: 'MultiPolygon'; coordinates: Ring[][] };
+
+const polygons = (g: Geometry): Ring[][] => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+
+/** Bounding box [west, south, east, north] of a polygon or multipolygon, rounded out to 3 decimals. */
+export function bbox(g: Geometry): [number, number, number, number] {
+  let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+  for (const poly of polygons(g)) for (const [x, y] of poly[0]) { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }
+  const lo = (v: number) => Math.floor(v * 1000) / 1000, hi = (v: number) => Math.ceil(v * 1000) / 1000;
+  return [lo(w), lo(s), hi(e), hi(n)];
+}
+
+function inRing(ring: Ring, x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/** Whether a point is inside a polygon or multipolygon (holes respected). */
+function contains(g: Geometry, lon: number, lat: number): boolean {
+  return polygons(g).some((poly) => inRing(poly[0], lon, lat) && !poly.slice(1).some((h) => inRing(h, lon, lat)));
+}
+
+/**
+ * The area of a point, by the same rule the pipeline uses for parcels (pipeline/areas.py): inside the town limits is
+ * "town"; inside ZIP 22727 and west of the town's center is "west"; the rest of the ZIP is "east"; anything else "other".
+ */
+export function areaOf(outlines: { zip: Geometry; town: Geometry; centerLon: number }, lon: number, lat: number): AreaId {
+  if (contains(outlines.town, lon, lat)) return 'town';
+  if (!contains(outlines.zip, lon, lat)) return 'other';
+  return lon < outlines.centerLon ? 'west' : 'east';
+}

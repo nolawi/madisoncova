@@ -91,6 +91,23 @@ try {
       await page.waitForSelector('#sales-map canvas', { timeout: 15000 });
       ok('desktop: map canvas rendered');
     }
+
+    // Maps open on ZIP 22727 with its outline drawn and the town in view (#143, part of #142).
+    const TOWN = [-78.2586, 38.3794];
+    for (const [path, sel] of [['/', '#places-map'], ['/map/', '#places-map'], ['/sales/', '#sales-map']]) {
+      if (path === '/sales/' && label !== 'desktop') continue;
+      const mp = await ctx.newPage();
+      await mp.goto(`${BASE}${path}`);
+      await mp.locator(sel).scrollIntoViewIfNeeded();
+      await mp.waitForSelector(`${sel}[data-view]`, { timeout: 20000 });
+      const [w, s, e, n] = (await mp.getAttribute(sel, 'data-view')).split(',').map(Number);
+      if (!(w < TOWN[0] && TOWN[0] < e && s < TOWN[1] && TOWN[1] < n)) fail(`${label} ${path}: map does not show the town (${w},${s},${e},${n})`);
+      // Framed on the ZIP: one side fits it closely (the ZIP is about 0.30 by 0.24 degrees; the county 0.35 by 0.35).
+      if (e - w > 0.34 && n - s > 0.28) fail(`${label} ${path}: map does not open framed on ZIP 22727 (${(e - w).toFixed(2)} by ${(n - s).toFixed(2)} degrees)`);
+      if ((await mp.getAttribute(sel, 'data-focus')) !== '1') fail(`${label} ${path}: ZIP 22727 outline not drawn`);
+      await mp.close();
+    }
+    ok(`${label}: maps open on ZIP 22727 with its outline and the town in view`);
     if (shots) await page.screenshot({ path: `${shots}/sales-${label}.png`, fullPage: false });
 
     // Parcel lookup (Release 3): known parcel, sale link, flood text; unknown parcel suggestions.

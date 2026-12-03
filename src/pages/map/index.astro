@@ -18,8 +18,8 @@ const d = mapData(await getPlaces(), base, new URL(base, Astro.site).toString())
       <label><input type="checkbox" value={g.id} checked /> <span class="swatch" style={`--c:${g.color};--cd:${g.darkColor}`} aria-hidden="true"></span> {g.label} ({g.mapped})</label>
     ))}
   </fieldset>
-  <div id="places-map" class="map map-tall" data-base={base} role="region" aria-label="Map of Madison County places" aria-describedby="places-map-help"></div>
-  <p id="places-map-help" class="stat-label">Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Select a dot to open its page link. Use the "Base map" menu for streets, USGS topographic or a simple map. Every place on the map is also in the list below.</p>
+  <div id="places-map" class="map map-tall" data-base={base} data-bounds={d.focus?.bounds} role="region" aria-label="Map of Madison County places, centered on ZIP 22727" aria-describedby="places-map-help"></div>
+  <p id="places-map-help" class="stat-label">{d.focus && <>{d.focus.legend} </>}Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Select a dot to open its page link. Use the "Base map" menu for streets, USGS topographic or a simple map. Every place on the map is also in the list below.</p>
   <script type="application/json" id="places-geo" set:html={JSON.stringify(d.geo)} />
   <script type="application/json" id="places-layers" set:html={JSON.stringify(d.layers)} />
   <section aria-labelledby="communities-h">
