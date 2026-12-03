@@ -2,6 +2,7 @@
 import { load, loadGeo } from '../data';
 import { TOP_SALES } from '../data/manual';
 import { source } from '../site/sources';
+import { mapFocus } from './maps';
 import { acres, fmtDate, usd } from '../figures/format';
 import { apply, DEFAULT_FILTERS, instrumentKey, topSales, totals } from '../figures/sales';
 
@@ -25,9 +26,14 @@ export function salesData(base: string) {
   const txs = sales ? apply(sales.transactions, DEFAULT_FILTERS) : [];
   const t = totals(txs);
   const span = sales ? `${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}` : '';
+  const tags = load('areas');
+  const focus = mapFocus();
   return {
     sales,
     span,
+    /** Every sale with its area tag, for the table script's area filter (#143). */
+    tagged: (sales?.transactions ?? []).map((x) => ({ ...x, ar: tags?.sales[x.id]?.ar ?? null })),
+    areaNames: focus && tags ? { zip: focus.zip, west: focus.names.west } : null,
     top: topSaleCards(base),
     totals: { count: t.count, parcels: t.parcels, total: usd(t.total), median: usd(t.median) },
     years: [...new Set(txs.map((x) => x.year).filter((y): y is number => !!y))].sort(),
@@ -89,10 +95,22 @@ export function salesMapData() {
   const join = parcels?.meta.sales_join;
   const unmatched = parcels?.meta.sales_unmatched ?? [];
   const attribution = parcels?.meta.attribution ?? '';
-  if (!sales || !join || join.rate < MAP_MIN_JOIN_RATE) return { geo: null, join, unmatched, attribution };
+  if (!sales || !join || join.rate < MAP_MIN_JOIN_RATE) return { geo: null, join, unmatched, attribution, focus: null };
   const owner = new Map<string, string>();
   for (const t of sales.transactions) for (const p of t.parcels) owner.set(p.map_id, t.id);
+  // Each sold parcel carries its sale's area (#143) so the map colors west of town, the rest of 22727 and outside.
+  const tags = load('areas')?.sales ?? {};
   const features = (loadGeo('parcels')?.features ?? []).filter((f) => owner.has(f.properties.id))
-    .map((f) => ({ ...f, properties: { ...f.properties, tx: owner.get(f.properties.id) } }));
-  return { geo: { type: 'FeatureCollection' as const, features }, join, unmatched, attribution };
+    .map((f) => { const tx = owner.get(f.properties.id)!; return { ...f, properties: { ...f.properties, tx, ar: tags[tx]?.ar ?? 'other' } }; });
+  const focus = mapFocus();
+  const count = (ids: string[]) => new Set(features.filter((f) => ids.includes(f.properties.ar)).map((f) => f.properties.tx)).size;
+  const legend = focus ? [
+    { id: 'west', label: `${focus.names.west}, ZIP ${focus.zip}`, n: count(['west']) },
+    { id: 'zip', label: `${focus.names.town} and the ${focus.names.east.toLowerCase()}`, n: count(['town', 'east']) },
+    { id: 'other', label: `Outside ZIP ${focus.zip}`, n: count(['other']) },
+  ] : [];
+  return {
+    geo: { type: 'FeatureCollection' as const, features }, join, unmatched, attribution,
+    focus: focus ? { bounds: focus.bounds.join(','), legend: focus.legend, areas: legend } : null,
+  };
 }

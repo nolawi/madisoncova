@@ -12,6 +12,7 @@ import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from 
 import { bandMax, driveFigures, nearTownPerAcre, westFigures } from '../figures/areas';
 import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
 import { totals } from '../figures/sales';
+import { mapFocus, tagPoints } from './maps';
 import type { Fact } from '../site/facts';
 import { BUILD } from '../site/build';
 import { ALLOWS } from '../site/allows';
@@ -173,13 +174,26 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   ];
 
   // Map block: layer counts for the legend, the mini map's points and the better-known communities.
-  const geo = placesGeo(places, base);
+  // The mini map shows ZIP 22727 only (#143): places inside it, west of town first and drawn larger by the script.
+  const focus = mapFocus();
+  const AREA_RANK: Record<string, number> = { west: 0, town: 1, east: 2, other: 3 };
+  const tagged = tagPoints(focus, placesGeo(places, base).features)
+    .filter((f) => !focus || f.properties.ar !== 'other')
+    .sort((a, b) => AREA_RANK[a.properties.ar] - AREA_RANK[b.properties.ar]);
+  const geo = { type: 'FeatureCollection' as const, features: tagged };
   const communities = communityRows(comm, places);
+  const commArea = (name: string) => areas?.communities[name]?.ar ?? 'other';
   const map = {
     geo, layers: LAYERS,
     legend: LAYERS.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n),
-    communities: mainCommunities(communities).map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })),
+    communities: mainCommunities(communities).filter((c) => !focus || commArea(c.name) !== 'other')
+      .sort((a, b) => AREA_RANK[commArea(a.name)] - AREA_RANK[commArea(b.name)])
+      .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })),
     communityCount: communities.length,
+    focus: focus ? {
+      bounds: focus.bounds.join(','),
+      legend: `${focus.legend} Only places inside ZIP ${focus.zip} are shown here; places ${focus.names.west.toLowerCase()} are drawn larger.`,
+    } : null,
   };
 
   const t = sales ? totals(sales.transactions) : null;

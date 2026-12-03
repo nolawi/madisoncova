@@ -6,7 +6,7 @@ import TopSales from '../../components/TopSales.astro';
 import { salesData } from '../../lib/pages/sales';
 import { sources } from '../../lib/site/sources';
 
-const { sales, span, top, totals: t, years, perYear, description, rows } = salesData(import.meta.env.BASE_URL);
+const { sales, span, top, totals: t, years, perYear, description, rows, tagged, areaNames } = salesData(import.meta.env.BASE_URL);
 ---
 <Base title="What sold in Madison County, Virginia? Verified home and land sales" description={description}
   datasets={[{ name: 'Verified home and land sales, Madison County, Virginia', description: 'Arm\'s-length sales verified by the county for reassessment, grouped by deed instrument, with price, date, acreage and parcel IDs.', basedOn: sources('salesData', 'vgin'), temporalCoverage: sales ? `${sales.meta.data_from}/${sales.meta.data_through}` : undefined }]}
@@ -32,6 +32,9 @@ const { sales, span, top, totals: t, years, perYear, description, rows } = sales
       <form class="filters" id="sales-filters" role="search" aria-label="Filter sales" method="get">
         <div class="filters-main">
           <label>Parcel ID contains<input name="parcel" autocomplete="off" placeholder="e.g. 21-75A" /></label>
+          {areaNames && <label>Area<select name="area">
+            <option value="">All of Madison County</option><option value="zip">ZIP {areaNames.zip}</option><option value="west">{areaNames.west}, ZIP {areaNames.zip}</option>
+          </select></label>}
           <label>Sort by<select name="order">
             <option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option>
             <option value="price-desc">Highest price</option><option value="price-asc">Lowest price</option>
@@ -86,7 +89,7 @@ const { sales, span, top, totals: t, years, perYear, description, rows } = sales
         <p class="show-all" id="sales-show-all" hidden><button type="button" class="secondary">Show all <span data-k="all"></span> sales</button></p>
         <p class="empty" id="sales-empty" hidden>No sales match these filters. Try widening the price or acreage range, or clear the filters.</p>
       </div>
-      <script type="application/json" id="sales-data" set:html={JSON.stringify(sales.transactions)} />
+      <script type="application/json" id="sales-data" set:html={JSON.stringify(tagged)} />
       <SalesMap />
       <p class="provenance">Sale prices are as listed by the county. Instrument numbers refer to the recording year and instrument number in the Madison County Circuit Court land records.</p>
     </>

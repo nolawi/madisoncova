@@ -77,7 +77,7 @@ ul.cards { list-style: none; padding: 0; }
 .provenance dd { display: inline; margin: 0 1rem 0 .25rem; }
 form.filters { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .75rem 1rem; margin: 1rem 0; }
 form.filters .filters-main, form.filters .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem 1rem; }
-form.filters .filters-main { grid-template-columns: minmax(160px, 2fr) minmax(150px, 1fr) auto; }
+form.filters .filters-main { grid-template-columns: minmax(150px, 1.6fr) minmax(150px, 1.3fr) minmax(140px, 1fr) auto; }
 form.filters details { margin-top: .5rem; }
 form.filters summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--accent); min-height: 24px; padding: .25rem 0; }
 form.filters details[open] summary { margin-bottom: .5rem; }

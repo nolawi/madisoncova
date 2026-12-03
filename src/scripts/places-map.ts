@@ -25,16 +25,22 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
   const map = await createMap({
     container: el,
     base: el.dataset.base || '/',
+    focus: true,
     mapOptions: opts.mapOptions,
     overlays: (m) => {
       ensureSource(m, 'mc-places', { type: 'geojson', data: geo });
-      ensureLayer(m, { id: 'mc-places', type: 'circle', source: 'mc-places', paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 5, 14, 8],
+      // ZIP 22727 first (#143): places west of town are drawn larger and on top; places outside the ZIP are faded.
+      const west = ['==', ['get', 'ar'], 'west'], outside = ['==', ['get', 'ar'], 'other'];
+      ensureLayer(m, { id: 'mc-places', type: 'circle', source: 'mc-places', layout: {
+        'circle-sort-key': ['match', ['get', 'ar'], 'west', 3, 'town', 2, 'east', 1, 0],
+      }, paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['case', west, 6.5, 5], 14, ['case', west, 10, 8]],
         'circle-color': color,
         'circle-stroke-color': dark ? '#1b201d' : '#ffffff',
         'circle-stroke-width': 2,
         // Community-level points are drawn hollow so they do not read as a building location.
-        'circle-opacity': ['case', ['==', ['get', 'precision'], 'community'], 0.35, 1],
+        'circle-opacity': ['*', ['case', ['==', ['get', 'precision'], 'community'], 0.35, 1], ['case', outside, 0.4, 1]],
+        'circle-stroke-opacity': ['case', outside, 0.4, 1],
       } });
       ensureLayer(m, { id: 'mc-places-label', type: 'symbol', source: 'mc-places', minzoom: 11.5, layout: {
         'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true,

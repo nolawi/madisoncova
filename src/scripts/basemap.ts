@@ -1,7 +1,9 @@
 // Shared MapLibre setup: a base map (OpenFreeMap streets, USGS topo, or a simple offline map built from
 // this site's own public-domain context layers), plus county line, park boundary, roads, streams and
 // community names. Page scripts add their own data layers through `overlays`, which runs again after
-// every base-map switch because MapLibre drops custom layers when the style changes.
+// every base-map switch because MapLibre drops custom layers when the style changes. With `focus`, the map opens
+// on ZIP 22727 (the container's data-bounds, set at build time from data/published/areas.geojson) and draws the
+// ZIP outline and the Town of Madison limits under the page's own layers (issue #143).
 
 type BaseKind = 'streets' | 'topo' | 'simple';
 
@@ -13,6 +15,8 @@ interface MapOptions {
   overlays?: (map: any) => void;
   /** Hide community labels (pages that only need the outline). */
   quiet?: boolean;
+  /** Open on the container's data-bounds and draw the ZIP 22727 and town outlines (issue #143). */
+  focus?: boolean;
   /** Extra MapLibre Map options (for example cooperativeGestures on the homepage). */
   mapOptions?: Record<string, unknown>;
 }
@@ -63,6 +67,24 @@ function contextLayers(dark: boolean, full: boolean, quiet = false): any[] {
   return L;
 }
 
+/** The ZIP 22727 outline (dashed) and the town limits (shaded), with labels; added once per style. */
+function focusOverlay(map: any, base: string, dark: boolean) {
+  const c = dark ? { zip: '#9fd4ab', town: '#e2b86b', text: '#e8ebe7', halo: '#1b201d' } : { zip: '#2f6b3f', town: '#9a5b00', text: '#1d2421', halo: '#ffffff' };
+  ensureSource(map, 'mc-areas', { type: 'geojson', data: `${base}data/areas.geojson`, attribution: 'Census ZCTA and TIGER/Line' });
+  const zip = ['==', ['get', 'layer'], 'zip'], town = ['==', ['get', 'layer'], 'town'];
+  ensureLayer(map, { id: 'mc-town-fill', type: 'fill', source: 'mc-areas', filter: town, paint: { 'fill-color': c.town, 'fill-opacity': 0.14 } });
+  ensureLayer(map, { id: 'mc-town-line', type: 'line', source: 'mc-areas', filter: town, paint: { 'line-color': c.town, 'line-width': 1.6 } });
+  ensureLayer(map, { id: 'mc-zip-line', type: 'line', source: 'mc-areas', filter: zip, paint: { 'line-color': c.zip, 'line-width': 2.4, 'line-dasharray': [4, 2] } });
+  ensureLayer(map, { id: 'mc-zip-label', type: 'symbol', source: 'mc-areas', filter: zip, layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, -0.8] }, paint: { 'text-color': c.zip, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } });
+  ensureLayer(map, { id: 'mc-town-label', type: 'symbol', source: 'mc-areas', filter: town, minzoom: 11, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11 }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } });
+}
+
+/** [west, south, east, north] from a container's data-bounds ("w,s,e,n"), or null. */
+function dataBounds(el: HTMLElement): [number, number, number, number] | null {
+  const b = (el.dataset.bounds ?? '').split(',').map(Number);
+  return b.length === 4 && b.every(Number.isFinite) ? (b as [number, number, number, number]) : null;
+}
+
 async function fetchJson(url: string, ms = 6000): Promise<any> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
@@ -101,6 +123,9 @@ function writePref(v: BaseKind) { try { localStorage.setItem(PREF_KEY, v); } cat
 export async function createMap(opts: MapOptions): Promise<any> {
   const maplibregl = await import('maplibre-gl');
   await import('maplibre-gl/dist/maplibre-gl.css');
+  // MapLibre 6 loads its worker from a file next to its own bundle, which the build does not emit on its own; without
+  // it no GeoJSON or vector tile ever draws. Point it at the worker the build ships as an asset.
+  maplibregl.setWorkerUrl((await import('maplibre-gl/dist/maplibre-gl-worker.mjs?url')).default);
   const dark = isDark();
   let kind: BaseKind = readPref() ?? 'streets';
   let style: any;
@@ -108,7 +133,7 @@ export async function createMap(opts: MapOptions): Promise<any> {
   const map = new maplibregl.Map({
     container: opts.container,
     style,
-    bounds: opts.bounds ?? COUNTY_BOUNDS,
+    bounds: opts.bounds ?? (opts.focus ? dataBounds(opts.container) : null) ?? COUNTY_BOUNDS,
     fitBoundsOptions: { padding: 12 },
     attributionControl: { compact: true, customAttribution: opts.attribution },
     ...opts.mapOptions,
@@ -129,12 +154,18 @@ export async function createMap(opts: MapOptions): Promise<any> {
     }
   });
   // Overlays must be added again after every style change; they check for their own sources first.
-  map.on('style.load', () => opts.overlays?.(map));
+  const overlays = (m: any) => { if (opts.focus) focusOverlay(m, opts.base, dark); opts.overlays?.(m); };
+  map.on('style.load', () => overlays(map));
   await new Promise<void>((resolve) => {
     if (map.loaded()) resolve();
     else void map.once('load', () => resolve());
   });
-  opts.overlays?.(map);
+  overlays(map);
+  // For the smoke test (#142): the view the map settled on and whether the ZIP outline is drawn, as attributes.
+  map.on('idle', () => {
+    opts.container.dataset.view = map.getBounds().toArray().flat().map((n: number) => n.toFixed(3)).join(',');
+    opts.container.dataset.focus = map.getLayer('mc-zip-line') ? '1' : '0';
+  });
   return map;
 }
 
