@@ -105,6 +105,17 @@ try {
       // Framed on the ZIP: one side fits it closely (the ZIP is about 0.30 by 0.24 degrees; the county 0.35 by 0.35).
       if (e - w > 0.34 && n - s > 0.28) fail(`${label} ${path}: map does not open framed on ZIP 22727 (${(e - w).toFixed(2)} by ${(n - s).toFixed(2)} degrees)`);
       if ((await mp.getAttribute(sel, 'data-focus')) !== '1') fail(`${label} ${path}: ZIP 22727 outline not drawn`);
+      // Zooming all the way out stops at about Virginia, never the whole US.
+      if (path === '/') {
+        await mp.evaluate((s) => { const el = document.querySelector(s); el.dataset.view = ''; }, sel);
+        const out = mp.locator(`${sel} .maplibregl-ctrl-zoom-out`);
+        // The button turns disabled at the cap, so a click that cannot land just ends the loop.
+        for (let i = 0; i < 20; i++) { if (!(await out.click({ timeout: 2000 }).then(() => true, () => false))) break; await mp.waitForTimeout(300); }
+        await mp.waitForFunction((s) => document.querySelector(s).dataset.view, sel, { timeout: 15000 });
+        await mp.waitForTimeout(800);
+        const [w2, , e2] = (await mp.getAttribute(sel, 'data-view')).split(',').map(Number);
+        if (e2 - w2 > 20) fail(`${label} ${path}: map zooms out past Virginia (${(e2 - w2).toFixed(1)} degrees wide)`);
+      }
       await mp.close();
     }
     ok(`${label}: maps open on ZIP 22727 with its outline and the town in view`);
