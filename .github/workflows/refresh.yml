@@ -1,5 +1,5 @@
 # Deterministic data refresh. Plain scripts, no model calls. Opens or updates one PR
-# (branch refresh/auto) only when data/published changed, then requests auto-merge.
+# (branch refresh/auto) only when data/published or the README code-size block changed, then requests auto-merge.
 # The first run each month also looks for newer county sales (pipeline/sales_watch.py); when it switches the
 # sales source, the PR also carries pipeline/sources.yaml and is left for a person to review.
 name: Data refresh
@@ -24,6 +24,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # full history for the README code-size chart
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.13", cache: pip, cache-dependency-path: requirements.lock }
       - run: pip install -r requirements.lock
@@ -104,6 +107,8 @@ jobs:
             .cache/reports/last-run.json
             .cache/state/status.json
           retention-days: 90
+      - name: Update the README code size table and chart (scripts/code-size.mjs, added to the refresh PR)
+        run: node scripts/code-size.mjs
       - name: Open or update refresh PR
         env:
           GH_TOKEN: ${{ github.token }}
