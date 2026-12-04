@@ -1,5 +1,6 @@
 ---
 // Accessible SVG line chart with a data-table text alternative.
+import { homeValue } from '../lib/figures/format';
 interface Props { points: [string, number][]; label: string; yFormat?: 'usd' | 'num'; id: string }
 const { points, label, yFormat = 'usd', id } = Astro.props;
 const W = 900, H = 300, L = 70, R = 16, T = 16, B = 36;
@@ -13,7 +14,8 @@ const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[1]).toF
 const fmt = (v: number) => (yFormat === 'usd' ? `$${Math.round(v / 1000)}k` : Math.round(v).toLocaleString('en-US'));
 const ticks = Array.from({ length: 5 }, (_, i) => y0 + ((y1 - y0) * i) / 4);
 const years = points.map((p, i) => [p[0], i] as const).filter(([m]) => m.endsWith('-01') && Number(m.slice(0, 4)) % 5 === 0);
-const full = (v: number) => (yFormat === 'usd' ? v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }) : v.toLocaleString('en-US'));
+// Dollars are Zillow home values, rounded to $100 like everywhere else on the site (#158).
+const full = (v: number) => (yFormat === 'usd' ? homeValue(v) : v.toLocaleString('en-US'));
 const last = points.at(-1);
 const yearly = points.filter((p) => p[0].endsWith('-12') || p === last);
 ---

@@ -39,9 +39,16 @@ describe('homepage facts', () => {
     ]);
     expect(hubFacts({ places: [] })).toEqual([]);
   });
+  it('links the population count to a Census page, not the Black population history (#159)', () => {
+    const decennial = { counts: { '2010': { P1_001: 100 }, '2020': { P1_001: 110 } } };
+    const [pop] = hubFacts({ decennial, census: { url: 'https://www.census.gov/quickfacts/x', label: 'Census QuickFacts' } });
+    expect(pop).toMatchObject({ href: 'https://www.census.gov/quickfacts/x', link: 'Census QuickFacts' });
+    expect(hubFacts({ decennial })[0].href).not.toMatch(/black-population/);
+  });
   it('links every fact to a shipped page', () => {
     for (const f of hubFacts({ places: allPlaces(), communities: 1, decennial: { counts: { '2010': { P1_001: 1 }, '2020': { P1_001: 2 } } }, permits: { years: [{ year: 2000, units_total: 1 }] } })) {
-      expect(f.href).toMatch(/^(history|places|map)\//);
+      expect(f.href).toMatch(/^(history|places|map)\/|^https:\/\//);
+      expect(f.href).not.toMatch(/black-population/);
     }
   });
 });

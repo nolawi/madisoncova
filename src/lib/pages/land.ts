@@ -50,8 +50,8 @@ export function landBlock(base: string) {
     { figure: fmtN(land.acres), label: LAND.figures.acres, detail: `${fmtN(land.parcels)} parcels with mapped acreage.` },
     { figure: `${land.large.share}%`, label: LAND.figures.large,
       detail: `${fmtN(land.large.parcels)} tracts hold ${fmtN(land.large.acres)} acres. ${land.huge.share}% of the land is in ${fmtN(land.huge.parcels)} tracts of ${land.huge.min} acres or more.` },
-    ...(per ? [{ figure: usdRound(per.west), label: LAND.figures.perAcre,
-      detail: `${per.westN} county-verified sales, ${span}${per.rest ? `. Rest of the county: ${usdRound(per.rest)} (${per.restN} sales)` : ''}.` }] : []),
+    ...(per ? [{ figure: usdRound(per.west), label: `${LAND.figures.perAcre}: only ${per.westN} sales, buildings included`,
+      detail: `County-verified sales, ${span}${per.rest ? `. Rest of the county: ${usdRound(per.rest)} (${per.restN} sales)` : ''}.` }] : []),
   ];
   return {
     heading: LAND.heading, intro: LAND.intro, table: LAND.table, caveat: LAND.caveat, checked: fmtDay(LAND.checked),

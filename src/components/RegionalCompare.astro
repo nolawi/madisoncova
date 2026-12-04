@@ -2,12 +2,12 @@
 // Same-index comparison of Madison County with nearby Piedmont counties (Zillow ZHVI, mid-tier, all home types).
 // Page County is left out of the comparison (Shenandoah Valley side of the Blue Ridge); a note says so.
 import { compareRows, rankSummary, EXCLUDED_FROM_COMPARE } from '../lib/figures/compare';
+import { homeValue } from '../lib/figures/format';
 import CompareBars from './CompareBars.astro';
 interface Props { market: any; focus: string }
 const { market, focus } = Astro.props;
 const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
 const excluded = EXCLUDED_FROM_COMPARE.map((k) => market?.series?.[k]).filter((s: any) => s?.trailing?.latest_value);
-const usd = (v: number) => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const pc = (c: any) => (c?.pct === null || c?.pct === undefined ? '—' : `${c.pct > 0 ? '+' : ''}${c.pct}%`);
 const latest = rows[0]?.t.latest_month;
 const summary = rankSummary(rows, focus);
@@ -27,7 +27,7 @@ const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
           {rows.map((r) => (
             <tr aria-current={r.k === focus ? 'true' : undefined} class={r.k === focus ? 'focus-row' : undefined}>
               <th scope="row">{r.k === focus ? <strong>{r.name}</strong> : r.name}</th>
-              <td class="num" data-label="Typical value">{usd(r.t.latest_value)}</td>
+              <td class="num" data-label="Typical value">{homeValue(r.t.latest_value)}</td>
               <td class="num" data-label="1 year">{pc(r.t.change_1y)}</td>
               <td class="num" data-label="5 years">{pc(r.t.change_5y)}</td>
               <td class="num" data-label="10 years">{pc(r.t.change_10y)}</td>
@@ -37,7 +37,7 @@ const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
       </table>
     </div>
     <p class="provenance">{market.meta.attribution} All counties are in Virginia.
-      {excluded.length > 0 && <> {excluded.map((s: any) => s.region).join(', ')} {excluded.length > 1 ? 'are' : 'is'} not in this comparison: it lies across the Blue Ridge in the Shenandoah Valley, a lower-priced market ({excluded.map((s: any) => `typical value ${usd(s.trailing.latest_value)}, ${pc(s.trailing.change_10y)} over 10 years`).join('; ')}), so percentage changes there start from a lower base.</>}
+      {excluded.length > 0 && <> {excluded.map((s: any) => s.region).join(', ')} {excluded.length > 1 ? 'are' : 'is'} not in this comparison: it lies across the Blue Ridge in the Shenandoah Valley, a lower-priced market ({excluded.map((s: any) => `typical value ${homeValue(s.trailing.latest_value)}, ${pc(s.trailing.change_10y)} over 10 years`).join('; ')}), so percentage changes there start from a lower base.</>}
     </p>
   </section>
 )}
