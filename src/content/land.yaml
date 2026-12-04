@@ -1,7 +1,8 @@
 # The homepage "Land west of town" section (issues #138, #141): how the countryside west of the Town of Madison in
 # ZIP 22727 is split by tract size, beside the county's verified sales of each size. Every figure is computed from
 # data/published (areas.json, parcels.json, sales.json) by src/lib/pages/land.ts; this file holds only the words.
-#   figures: labels for the three headline figures, in order: acres, large-tract share, price per acre.
+#   figures: labels for the three headline figures, in order: acres, large-tract share, price per acre. The price per
+#     acre comes last and its label gets the sale count and "buildings included" added beside it (#154).
 #   sources: keys in src/content/sources.yaml, linked under the table.
 #   checked: the date the words were last read against the figures.
 # Checked by src/lib/site/land.ts and tests/land.test.ts. See docs/CONTENT.md.

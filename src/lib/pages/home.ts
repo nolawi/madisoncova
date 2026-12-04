@@ -87,19 +87,22 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   }
   const acre = sales ? pricePerAcre(sales.transactions) : [];
   const big = acre.find((b) => b.min === 25), mid = acre.find((b) => b.min === 5);
+  // Price per acre rests on few verified sales that include buildings, so it never leads (#154): it goes after the
+  // county comparisons, with the sample size and "buildings included" in its label.
+  let acreTile: Tile | null = null;
   if (west?.perAcre) {
     const p = west.perAcre;
-    tiles.push({
-      figure: usdRound(p.west), label: 'median price per acre west of town, 25 acres or more',
-      detail: `${p.rest ? `Rest of the county: ${usdRound(p.rest)} (${p.restN} sales). ` : ''}${p.westN} county-verified sales west of town, ${salesSpan}; a small sample, and prices include any buildings.`,
+    acreTile = {
+      figure: usdRound(p.west), label: `median price per acre west of town, 25 acres or more: only ${p.westN} sales, buildings included`,
+      detail: `${p.rest ? `Rest of the county: ${usdRound(p.rest)} (${p.restN} sales). ` : ''}County-verified sales, ${salesSpan}.`,
       href: `${base}sales/`, link: 'Every sale',
-    });
+    };
   } else if (big?.median) {
-    tiles.push({
-      figure: usdRound(big.median), label: 'median price per acre, 25 acres or more',
-      detail: `${mid?.median ? `5 to 25 acres: ${usdRound(mid.median)} per acre. ` : ''}${big.n + (mid?.n ?? 0)} county-verified sales, ${salesSpan}; prices include any buildings.`,
+    acreTile = {
+      figure: usdRound(big.median), label: `median price per acre, 25 acres or more: ${big.n} sales, buildings included`,
+      detail: `${mid?.median ? `5 to 25 acres: ${usdRound(mid.median)} per acre. ` : ''}County-verified sales, ${salesSpan}.`,
       href: `${base}sales/`, link: 'Every sale',
-    });
+    };
   }
   const cost = costTile(base);
   if (cost) tiles.push(cost);
@@ -137,6 +140,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       href: `${base}market/#tax-h`, link: 'Tax by county',
     });
   }
+  if (acreTile) tiles.push(acreTile);
   // Broadband stays on /market/ (#77: the homepage leads with the focus area and keeps eight tiles).
   const dists = distances(COMPARE.distances);
   const crow = dists.find((d) => d.name === 'Charlottesville') ?? dists[0];

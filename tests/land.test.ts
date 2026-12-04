@@ -57,7 +57,7 @@ describe('land west of town on the homepage', () => {
     expect(d.figures[1].figure).toMatch(/^\d+%$/);
     expect(d.figures[1].detail).toMatch(/tracts of 100 acres or more/);
     expect(d.figures[2].figure).toMatch(/^\$[\d,]+$/);
-    expect(d.figures[2].detail).toMatch(/\d+ county-verified sales/);
+    expect(d.figures[2].label).toMatch(/: only \d+ sales, buildings included$/);
     expect(d.rows.map((r) => r.label)).toEqual(['Under 5 acres', '5 to 10 acres', '10 to 25 acres', '25 to 100 acres', '100 acres or more']);
     expect(d.rows.reduce((s, r) => s + Number(r.parcels.replace(/,/g, '')), 0)).toBe(Number(d.total.parcels.replace(/,/g, '')));
     expect(d.caveat).toMatch(/subset/);
