@@ -3,7 +3,7 @@
 import type { allowsBlock } from '../lib/pages/home';
 
 type Props = ReturnType<typeof allowsBlock>;
-const { heading, intro, note, checked, districts, steps, ordinance } = Astro.props;
+const { heading, intro, note, checked, districts, steps, ordinance, cta } = Astro.props;
 ---
 <section class="pitch allows" aria-labelledby="allows-h">
   <h2 id="allows-h">{heading}</h2>
@@ -26,7 +26,9 @@ const { heading, intro, note, checked, districts, steps, ordinance } = Astro.pro
   </ul>
   <h3>The steps to build a house</h3>
   <ol class="allows-steps">
-    {steps.map((s) => <li><strong>{s.step}.</strong> {s.detail} <a href={s.source.url} rel="noopener">{s.source.label ?? s.source.name}</a></li>)}
+    {steps.map((s) => <li><strong>{s.step}.</strong> {s.detail} <a href={s.source.url} rel="noopener">{s.source.label ?? s.source.name}</a>{s.also.map((a) => <> · <a href={a.url} rel="noopener">{a.label ?? a.name}</a></>)}</li>)}
   </ol>
+  <p>{cta.text}</p>
+  <p class="pitch-cta"><a class="button" href={cta.source.url} rel="noopener">{cta.label}</a></p>
   <p class="pitch-note">{note} Source: <a href={ordinance.url} rel="noopener">{ordinance.label ?? ordinance.name}</a>, checked {checked}.</p>
 </section>

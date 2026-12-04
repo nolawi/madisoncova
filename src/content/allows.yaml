@@ -3,7 +3,8 @@
 # zoning ordinance (Appendix A of the Madison County Code) with the section numbers, so readers can check them.
 # This is a summary, not legal advice: the zoning office decides for a specific parcel.
 #   districts: one row per district, in the order shown. source: a key in src/content/sources.yaml.
-#   steps: in order; each points at the office that handles it (a source key).
+#   steps: in order; each points at the office that handles it (a source key). also: more source keys to link.
+#   cta: the button after the section to the county planning office (#163); official contacts only, no forms.
 #   checked: the date the rules were last compared with the ordinance.
 # Checked by src/lib/site/allows.ts and tests/allows.test.ts. See docs/CONTENT.md.
 heading: What the county allows
@@ -38,8 +39,9 @@ districts:
     section: "Art. 5 (5-1, 5-3 to 5-6)"
 steps:
   - step: Find the parcel's zoning
-    detail: "The county GIS viewer shows the zoning district for each parcel. Check for conservation easements and flood zones at the same time."
+    detail: "The county GIS viewer shows the zoning district for each parcel. Check flood zones and conservation easements at the same time: an easement limits how far land can be divided or built on, as its deed sets out."
     source: gis
+    also: [vofMap]
   - step: Well and septic permit
     detail: "Without public water and sewer, the health department must permit a septic system and well before the county issues a building permit. Applications need a licensed private soil consultant."
     source: vdhDistrict
@@ -54,4 +56,8 @@ steps:
     source: building
 note: "A plain-language summary of the county zoning ordinance, not legal advice. Special rules apply to some uses, entrances on US 29 and parcels in flood zones. Confirm with the county's zoning office for any parcel."
 ordinance: code
+cta:
+  label: Talk to planning
+  text: "Before you buy or build, ask the county's zoning and planning office about a specific parcel."
+  source: planning
 checked: 2026-11-30

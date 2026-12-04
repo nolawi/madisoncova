@@ -343,8 +343,9 @@ export function allowsBlock() {
   return {
     heading: ALLOWS.heading, intro: ALLOWS.intro, note: ALLOWS.note, checked: fmtDay(ALLOWS.checked),
     districts: ALLOWS.districts,
-    steps: ALLOWS.steps.map((s) => ({ ...s, source: source(s.source) })),
+    steps: ALLOWS.steps.map((s) => ({ ...s, source: source(s.source), also: (s.also ?? []).map((k) => source(k)) })),
     ordinance: source(ALLOWS.ordinance),
+    cta: { ...ALLOWS.cta, source: source(ALLOWS.cta.source) },
   };
 }
 

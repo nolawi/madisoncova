@@ -47,6 +47,7 @@ sources:
 
   # Buyer's checklist (state agencies)
   vof: { name: "Virginia Outdoors Foundation", label: "Virginia Outdoors Foundation (conservation easements)", url: "https://www.vof.org/", note: "Land under a conservation easement can't be subdivided or built on beyond its terms" }
+  vofMap: { name: "Virginia Outdoors Foundation Map Room", label: "VOF Map Room (conserved land and easements)", url: "https://vof.maps.arcgis.com/", note: "Map of land under a VOF conservation easement, by parcel" }
   dcrLands: { name: "Virginia DCR Conservation Lands Database", url: "https://www.dcr.virginia.gov/natural-heritage/clinfo", note: "Protected and conserved land across Virginia, with maps" }
   vdhWells: { name: "Virginia Department of Health: wells and septic", url: "https://www.vdh.virginia.gov/environmental-health/onsite-sewage-water-services-updated/", note: "Permits and rules for private wells and septic systems" }
   vdhDistrict: { name: "Rappahannock-Rapidan Health District", label: "Rappahannock-Rapidan Health District (Madison County's health department)", url: "https://www.vdh.virginia.gov/rappahannock-rapidan/", note: "Local office for well and septic permits and records" }
@@ -66,5 +67,5 @@ sources:
   historicalSociety: { name: "Madison County Historical Society", url: "https://madisonvahistoricalsociety.org/", note: "Local history society" }
 
 lists:
-  parcels: [gis, zoning, code, planning, building, revenue, reassessment, clerk, fema]
+  parcels: [gis, zoning, code, planning, building, revenue, reassessment, clerk, fema, vofMap]
   historyMore: [dhrMadison, mcaaha, historicalSociety]

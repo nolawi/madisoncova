@@ -10,6 +10,13 @@ describe('what the county allows', () => {
     for (const s of b.steps) expect(s.source.url).toMatch(/^https:\/\//);
     expect(b.ordinance.url).toMatch(/municode/);
   });
+  it('links the conservation easement map in step 1 (#161) and ends with a button to the planning office (#163)', () => {
+    const b = allowsBlock();
+    expect(b.steps[0].also.map((x) => x.url)).toContain('https://vof.maps.arcgis.com/');
+    expect(b.steps[0].detail).toMatch(/easement/);
+    expect(b.cta.label).toBe('Talk to planning');
+    expect(b.cta.source.url).toMatch(/^https:\/\/www\.madisonco\.virginia\.gov\//);
+  });
   it('rejects a bad district code and an unknown source', () => {
     const text = fs.readFileSync('src/content/allows.yaml', 'utf8');
     expect(() => parseAllows(text.replace('code: A-1', 'code: farm'))).toThrow(/districts\.1\.code/);
