@@ -1,15 +1,16 @@
-# The homepage: its title, opening and pitch ("Why build west of Madison"). Words only. The figures are computed
+# The homepage: its title, opening and pitch ("Why build in Madison"). Say "toward the Blue Ridge", not "west of
+# town" (#180). Words only. The figures are computed
 # from the published data (src/lib/pages/home.ts, src/lib/figures/areas.ts and invest.ts) so they stay current with
 # every refresh. The focus is ZIP 22727, weighted west of the Town of Madison (#48, data/manual/areas.yaml).
 # Keep claims factual: no forecasts or guarantees. Checked by src/lib/site/pitch.ts and tests/pitch.test.ts.
 # See docs/CONTENT.md.
-title: "Build west of Madison, Virginia (22727): land, prices and what gets built"
-description: "Why build or invest in Madison, Virginia 22727, west of town toward the Blue Ridge: land, price per acre, estates and new homes, each from a public record."
-h1: "Build in Madison, Virginia: the countryside west of town, minutes from Main Street"
-lede: "The case for building a home, an estate or an investment in ZIP 22727, especially west of the Town of Madison toward the Blue Ridge and Shenandoah National Park. Every figure links to its public source and shows how current it is."
-heading: Why build west of Madison
-intro: "West of the Town of Madison, ZIP 22727 runs from the county seat into the Blue Ridge foothills toward Shenandoah National Park: big tracts and mountain views, with the courthouse, shops and schools a short drive away. These are the numbers, each from a public record."
-communities: "Communities west of town"
+title: "Build in Madison, Virginia (22727): land, prices and what gets built"
+description: "Why build or invest in Madison, Virginia 22727, from the town toward the Blue Ridge: land, price per acre, estates and new homes, each from a public record."
+h1: "Build in Madison, Virginia: Blue Ridge countryside, minutes from Main Street"
+lede: "The case for building a home, an estate or an investment in ZIP 22727, especially the countryside between the Town of Madison and Shenandoah National Park. Every figure links to its public source and shows how current it is."
+heading: Why build in Madison
+intro: "From the Town of Madison, ZIP 22727 runs from the county seat into the Blue Ridge foothills toward Shenandoah National Park: big tracts and mountain views, with the courthouse, shops and schools a short drive away. These are the numbers, each from a public record."
+communities: "Communities toward the Blue Ridge"
 cta:
   label: See land and cabins for sale
   url: https://logcabinscout.com/

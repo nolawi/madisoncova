@@ -18,7 +18,7 @@ const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
     <thead><tr><th scope="col">Tract size</th><th scope="col" class="num">Parcels</th><th scope="col" class="num">Acres</th><th scope="col" class="num">Share of the land</th><th scope="col" class="num">{salesCol}</th></tr></thead>
     <tbody>
       {rows.map((r) => <tr><th scope="row">{r.label}</th><td class="num" data-label="Parcels">{r.parcels}</td><td class="num" data-label="Acres">{r.acres}</td><td class="num" data-label="Share of the land">{r.share}</td><td class="num" data-label="Verified sales">{r.sales}</td></tr>)}
-      <tr class="is-focus"><th scope="row">All land west of town</th><td class="num" data-label="Parcels">{total.parcels}</td><td class="num" data-label="Acres">{total.acres}</td><td class="num" data-label="Share of the land">100%</td><td class="num" data-label="Verified sales">{total.sales}</td></tr>
+      <tr class="is-focus"><th scope="row">All land toward the Blue Ridge</th><td class="num" data-label="Parcels">{total.parcels}</td><td class="num" data-label="Acres">{total.acres}</td><td class="num" data-label="Share of the land">100%</td><td class="num" data-label="Verified sales">{total.sales}</td></tr>
     </tbody>
   </table></div>
   <p class="pitch-note">{note} {caveat} <a href={salesHref}>Every verified sale</a>. Sources: {official.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.label ?? s.name}</a></>)}. Checked {checked}.</p>

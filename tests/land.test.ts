@@ -51,7 +51,7 @@ describe('room to build block', () => {
 describe('land west of town on the homepage', () => {
   it('leads with three sourced figures and the full tract-size table', () => {
     const d = landBlock('/')!;
-    expect(d.heading).toBe('Land west of town');
+    expect(d.heading).toBe('Land toward the Blue Ridge');
     expect(d.figures).toHaveLength(3);
     expect(d.figures[0].figure).toMatch(/^[\d,]+$/);
     expect(d.figures[1].figure).toMatch(/^\d+%$/);

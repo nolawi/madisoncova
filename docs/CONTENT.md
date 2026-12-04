@@ -79,10 +79,10 @@ licence), add it with sources and `status: verified` only after checking, run
 
 ## Homepage pitch (`src/content/pitch.yaml`) and comparisons (`data/manual/compare.yaml`)
 
-The homepage's words: its `title` and `description` (search results), `h1` and `lede`, then the "Why build west of
-Madison" block: heading, intro, the label for the west-of-town communities list, button (label and https link) and the
+The homepage's words: its `title` and `description` (search results), `h1` and `lede`, then the "Why build in
+Madison" block: heading, intro, the label for the communities list, button (label and https link) and the
 not-financial-advice note. Its figures are computed from published data, so they update with every refresh: the
-focus-area tiles from `src/lib/figures/areas.ts` (acres and large tracts west of town, price per acre west of town,
+focus-area tiles from `src/lib/figures/areas.ts` (acres and large tracts toward the Blue Ridge, price per acre there,
 shown only with at least 5 sales), then the county comparisons from `src/lib/figures/invest.ts`.
 Keep the words factual: no forecasts, guarantees or claims the figures don't show.
 
@@ -91,11 +91,12 @@ points used for straight-line distances.
 
 ## Focus area (`data/manual/areas.yaml`)
 
-The site's focus is ZIP 22727, weighted to the countryside west of the Town of Madison (#48). `areas.yaml` defines
+The site's focus is ZIP 22727, weighted to the countryside west of the Town of Madison (#48). On the site that area is called "toward the
+Blue Ridge", never "west of town" (#180, kept by `tests/wording.test.ts`); the `west` id stays. `areas.yaml` defines
 the ZIP, the center point, four areas (`town`, `west`, `east`, `other`, in that order) and the distance bands in
 miles. `pipeline/areas.py` tags every parcel, verified sale and community with its area, band and miles from the
 center and writes `data/published/areas.json`, with totals per area and band in `summary`. Figures for
-"west of town" should come from that file, not from new geometry in site code. After editing the YAML, run
+the `west` area should come from that file, not from new geometry in site code. After editing the YAML, run
 `python3 -m pipeline.areas`; CI fails if the YAML and the JSON are out of step. The ZIP and town outlines are in
 `data/published/areas.geojson` (served at `/data/areas.geojson`) and are rebuilt only for a new Census vintage
 (`docs/OPERATIONS.md`). Estimated drive minutes to the town (`data/published/drive.json`, built by
@@ -110,7 +111,7 @@ Zillow page, add it under `zillow`, keyed by its deed instrument as `YEAR-NUMBER
 table). Link only: never copy Zillow photos, descriptions or estimates. A high-value sale missing from the county's
 list goes under `extra`, with its public record as `source`; it joins the ranking and shows that source on its card.
 
-## Land west of town (`src/content/land.yaml`)
+## Land toward the Blue Ridge (`src/content/land.yaml`)
 
 The homepage section right after the pitch: acres west of town in ZIP 22727, the share in tracts of 25 and 100
 acres or more, the median price per acre for 25 acres or more, and the land by tract size beside the county's

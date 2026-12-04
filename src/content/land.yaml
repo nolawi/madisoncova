@@ -6,13 +6,13 @@
 #   sources: keys in src/content/sources.yaml, linked under the table.
 #   checked: the date the words were last read against the figures.
 # Checked by src/lib/site/land.ts and tests/land.test.ts. See docs/CONTENT.md.
-heading: Land west of town
-intro: "West of the Town of Madison, ZIP 22727 runs toward the Blue Ridge through farms, woods and hollows. Most of that land sits in large tracts: room for an estate, a farm or a few homes, a short drive from town."
+heading: Land toward the Blue Ridge
+intro: "From the Town of Madison, ZIP 22727 runs toward the Blue Ridge through farms, woods and hollows, past Ruth, Criglersville and Syria. Most of that land sits in large tracts: room for an estate, a farm or a few homes, a short drive from town."
 figures:
-  acres: "acres west of town in ZIP 22727"
+  acres: "acres toward the Blue Ridge in ZIP 22727"
   large: "of that land is in tracts of 25 acres or more"
-  perAcre: "median price per acre west of town, 25 acres or more"
-table: "Land west of town by tract size"
+  perAcre: "median price per acre toward the Blue Ridge, 25 acres or more"
+table: "Land toward the Blue Ridge by tract size"
 caveat: "Verified sales are the subset of recorded deeds the county reassessor screened, so more land changed hands than this shows, and prices include any buildings. No public list of land for sale covers the county. Acreage is mapped from VGIN parcel outlines and each parcel is placed by its center point."
 sources: [gis, vgin, salesData]
 checked: 2026-12-03

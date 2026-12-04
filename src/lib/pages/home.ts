@@ -4,7 +4,7 @@ import { COMPARE } from '../data/manual';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../figures/compare';
 import { communityRows, mainCommunities } from '../figures/communities';
 import { fmtDate, fmtDay, fmtN, homeValue, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
-import { cleanYears, compareCost, costPoints, costTrend, deflator, newerShare, paceWords, permitSummary, realPooledCost, recentPace, yearSpan } from '../figures/build';
+import { compareCost, costPoints, costTrend, newerShare, paceWords, permitSummary, recentPace, yearSpan } from '../figures/build';
 import type { Point } from '../figures/charts';
 import { chartWords } from '../site/charts';
 import { STATUS_LABEL } from '../figures/growth';
@@ -64,7 +64,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   if (west) {
     const max = bandMax(west.farthest);
     tiles.push({
-      figure: `${fmtN(west.acres)} acres`, label: `west of town in ZIP 22727${max ? `, all within ${max} miles of Madison` : ''}`,
+      figure: `${fmtN(west.acres)} acres`, label: `toward the Blue Ridge in ZIP 22727${max ? `, all within ${max} miles of Madison` : ''}`,
       detail: `${fmtN(west.parcels)} parcels. ${drive?.share != null ? `${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : `${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`}`,
       href: `${base}zip/22727/`, link: 'ZIP 22727',
     });
@@ -73,9 +73,9 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     if (room?.large.parcels) {
       const l = room.large;
       tiles.push({
-        figure: `${l.share}%`, label: `of the land west of town is in tracts of ${l.min} acres or more`,
+        figure: `${l.share}%`, label: `of that land is in tracts of ${l.min} acres or more`,
         detail: `${fmtN(l.parcels)} tracts hold ${fmtN(l.acres)} acres: room for estates and farms. The county verified only ${l.sales} sale${l.sales === 1 ? '' : 's'} that size there${room.span ? `, ${room.span}` : ''}, a screened subset of deeds.`,
-        href: `${base}#land-h`, link: 'Land west of town',
+        href: `${base}#land-h`, link: 'Land toward the Blue Ridge',
       });
     } else if (west.big.parcels) {
       tiles.push({
@@ -93,7 +93,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   if (west?.perAcre) {
     const p = west.perAcre;
     acreTile = {
-      figure: usdRound(p.west), label: `median price per acre west of town, 25 acres or more: only ${p.westN} sales, buildings included`,
+      figure: usdRound(p.west), label: `median price per acre toward the Blue Ridge, 25 acres or more: only ${p.westN} sales, buildings included`,
       detail: `${p.rest ? `Rest of the county: ${usdRound(p.rest)} (${p.restN} sales). ` : ''}County-verified sales, ${salesSpan}.`,
       href: `${base}sales/`, link: 'Every sale',
     };
@@ -248,25 +248,14 @@ function costTile(base: string): Tile | null {
   if (!t) return null;
   const pts = costPoints(years, 2000);
   const shown = pts.filter((p) => p.v !== null);
-  const latest = t.latest.cost !== null && !t.latest.imputed ? `${usdRound(t.latest.cost)} in ${t.latest.year} alone (${t.latest.units} homes)` : '';
-  // Against Virginia over the same years, and the rise before and after building-cost inflation (#98).
+  // One figure and one short line (#157): the year-by-year detail, the rise since 2015 and the inflation-adjusted
+  // change stay on /history/construction/, where the tile links.
   const cmp = permits?.compare ? compareCost(permits.compare, '51') : null;
-  const va = cmp?.rows.find((r) => r.k === '51');
-  const vs = va?.cost ? `Virginia: ${usdRound(va.cost)} a house, ${cmp!.from}–${cmp!.to}` : '';
-  const prices = load('build_prices');
-  const defl = prices ? deflator(prices.years) : null;
-  let rise = '';
-  if (t.base && t.change !== null) {
-    const clean = cleanYears(years);
-    const a = defl ? realPooledCost(clean.filter((y) => t.base!.years.includes(y.year)), defl) : null;
-    const b = defl ? realPooledCost(clean.filter((y) => t.recent.years.includes(y.year)), defl) : null;
-    const real = a && b ? Math.round((b / a - 1) * 100) : null;
-    rise = `${t.change >= 0 ? 'up' : 'down'} ${Math.abs(t.change)}% since ${yearSpan(t.base)}${real === null ? '' : Math.abs(real) <= 5 ? ', about level after building-cost inflation' : `, ${real > 0 ? 'up' : 'down'} ${Math.abs(real)}% after building-cost inflation`}`;
-  }
-  const lead = [latest, vs, rise].filter(Boolean).map((x) => `${x[0].toUpperCase()}${x.slice(1)}`).join('. ');
+  const va = cmp?.rows.find((r) => r.k === '51')?.cost ?? null;
+  const vsVa = va ? Math.round((t.recent.cost / va - 1) * 100) : null;
   return {
-    figure: usdRound(t.recent.cost), label: `declared construction cost per new home, ${yearSpan(t.recent)} average`,
-    detail: `${lead ? `${lead}. ` : ''}The house as declared on the permit, not the land.`,
+    figure: usdRound(t.recent.cost), label: `to build a new home here, ${yearSpan(t.recent)} average`,
+    detail: `${vsVa !== null && vsVa !== 0 ? `${Math.abs(vsVa)}% ${vsVa > 0 ? 'above' : 'below'} the Virginia average. ` : ''}House only, as declared on building permits.`,
     href: `${base}history/construction/#cost-h`, link: 'Cost per home by year',
     spark: shown.length > 1 ? {
       points: pts,
@@ -315,7 +304,7 @@ export function buildBlock(places: Place[], base: string) {
   } : null;
   const areas = load('areas');
   const drive = load('drive');
-  const AREA_LABEL: Record<string, string> = { west: 'West of town', town: 'In town', east: 'East of town, ZIP 22727', other: 'Elsewhere in the county' };
+  const AREA_LABEL: Record<string, string> = { west: 'Toward the Blue Ridge', town: 'In town', east: 'East of town, ZIP 22727', other: 'Elsewhere in the county' };
   const examples = BUILD.examples.map((e) => {
     const place = e.place ? places.find((p) => p.id === e.place) : undefined;
     if (e.place && !place) throw new Error(`src/content/build.yaml: unknown place ${e.place}`);
@@ -354,8 +343,9 @@ export function allowsBlock() {
   return {
     heading: ALLOWS.heading, intro: ALLOWS.intro, note: ALLOWS.note, checked: fmtDay(ALLOWS.checked),
     districts: ALLOWS.districts,
-    steps: ALLOWS.steps.map((s) => ({ ...s, source: source(s.source) })),
+    steps: ALLOWS.steps.map((s) => ({ ...s, source: source(s.source), also: (s.also ?? []).map((k) => source(k)) })),
     ordinance: source(ALLOWS.ordinance),
+    cta: { ...ALLOWS.cta, source: source(ALLOWS.cta.source) },
   };
 }
 
@@ -378,7 +368,7 @@ export function downtownBlock(base: string, westMinutes: { name: string; minutes
   const landRows = acre ? [...acre.bands, ...acre.sides].map((r) => ({ label: r.label, small: cell(r.small), mid: cell(r.mid) })) : [];
   return {
     heading: DOWNTOWN.heading, intro: DOWNTOWN.intro, note: DOWNTOWN.note, checked: fmtDay(DOWNTOWN.checked), rows,
-    near: near ? `The communities west of town are an estimated ${near} from here by car.` : null,
+    near: near ? `The communities toward the Blue Ridge are an estimated ${near} from here by car.` : null,
     market: { ...DOWNTOWN.market, source: source(DOWNTOWN.market.source) },
     land: landRows.some((r) => r.small.value || r.mid.value)
       ? { ...DOWNTOWN.land, rows: landRows, bands: acre!.bands.length, minSales: acre!.minSales, span, salesHref: `${base}sales/` }

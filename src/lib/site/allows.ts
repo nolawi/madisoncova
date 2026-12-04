@@ -15,7 +15,8 @@ const District = z.object({
   subdivide: z.string().min(1).max(80),
   section: z.string().min(1).max(60),
 }).strict();
-const Step = z.object({ step: z.string().min(1).max(40), detail: z.string().min(20).max(260), source: Key }).strict();
+const Step = z.object({ step: z.string().min(1).max(40), detail: z.string().min(20).max(260), source: Key, also: z.array(Key).max(3).optional() }).strict();
+const Cta = z.object({ label: z.string().min(1).max(30), text: z.string().min(20).max(160), source: Key }).strict();
 const Allows = z.object({
   heading: z.string().min(1).max(60),
   intro: z.string().min(40).max(320),
@@ -23,6 +24,7 @@ const Allows = z.object({
   steps: z.array(Step).min(1).max(8),
   note: z.string().min(20).max(320),
   ordinance: Key,
+  cta: Cta,
   checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 }).strict();
 type AllowsCopy = z.infer<typeof Allows>;
