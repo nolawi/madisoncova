@@ -1,5 +1,5 @@
 ---
-import { usd } from '../lib/figures/format';
+import { homeValue } from '../lib/figures/format';
 import LineChart from './LineChart.astro';
 import Provenance from './Provenance.astro';
 
@@ -18,10 +18,10 @@ const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateStrin
   ) : (
     <>
       <div class="cards">
-        <div class="card"><div class="stat-label">Zillow Home Value Index, {monthName(tr.latest_month)}</div><div class="stat">{usd(tr.latest_value)}</div></div>
+        <div class="card"><div class="stat-label">Zillow Home Value Index, {monthName(tr.latest_month)}</div><div class="stat">{homeValue(tr.latest_value)}</div></div>
         {periods.filter(([k]) => tr[k]).map(([k, label]) => (
           <div class="card"><div class="stat-label">Change over {label} ({monthName(tr[k].from)} to {monthName(tr.latest_month)})</div>
-            <div class="stat">{tr[k].pct > 0 ? '+' : ''}{tr[k].pct}%</div><div class="stat-label">from {usd(tr[k].from_value)}</div></div>
+            <div class="stat">{tr[k].pct > 0 ? '+' : ''}{tr[k].pct}%</div><div class="stat-label">from {homeValue(tr[k].from_value)}</div></div>
         ))}
       </div>
       <LineChart id={id} points={series.points} label={`Zillow Home Value Index, ${place}, monthly, ${series.points[0][0]} to ${tr.latest_month}. Smoothed and seasonally adjusted.`} />

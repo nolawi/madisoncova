@@ -3,7 +3,7 @@ import { load } from '../data';
 import { COMPARE } from '../data/manual';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../figures/compare';
 import { communityRows, mainCommunities } from '../figures/communities';
-import { fmtDate, fmtDay, fmtN, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
+import { fmtDate, fmtDay, fmtN, homeValue, listNames, monthYear, pct, usd, usdRound } from '../figures/format';
 import { cleanYears, compareCost, costPoints, costTrend, deflator, newerShare, paceWords, permitSummary, realPooledCost, recentPace, yearSpan } from '../figures/build';
 import type { Point } from '../figures/charts';
 import { chartWords } from '../site/charts';
@@ -107,7 +107,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   if (gap) {
     const parts = [gap.higher.length ? `Below ${county(gap.higher)}` : '', gap.lower.length ? `above ${county(gap.lower)}` : ''].filter(Boolean);
     tiles.push({
-      figure: usdRound(gap.focus.t.latest_value), label: 'typical home value',
+      figure: homeValue(gap.focus.t.latest_value), label: 'typical home value',
       detail: `${parts.join('; ')}. Zillow, ${monthYear(madison?.latest_month)}.`,
       href: `${base}market/#region-h`, link: 'Compare counties',
     });
@@ -161,7 +161,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       rest: ` for ${last.total_acreage ? `${Math.round(last.total_acreage * 10) / 10} acres` : 'a property'}, recorded ${fmtDate(last.date)}.` });
   }
   if (madison) {
-    latest.push({ kicker: 'Typical home value', href: `${base}market/`, link: usd(madison.latest_value),
+    latest.push({ kicker: 'Typical home value', href: `${base}market/`, link: homeValue(madison.latest_value),
       rest: ` in ${monthYear(madison.latest_month)}, ${pct(madison.change_1y?.pct)} over the past year.` });
   }
   const agenda = lastAgenda(load('agenda_watch'));

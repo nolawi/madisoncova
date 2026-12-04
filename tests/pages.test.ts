@@ -24,7 +24,7 @@ const sales = load('sales')!;
 describe('homepage', () => {
   const d = homeData({ places, facts, base, origin, today: '2026-11-29' });
   it('builds every pitch tile from the data, each with a link, focus area first', () => {
-    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['ZIP 22727', 'Land west of town', 'Every sale', 'Cost per home by year', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'County map']);
+    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['ZIP 22727', 'Land west of town', 'Cost per home by year', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'Every sale', 'County map']);
     for (const t of d.pitch.tiles) expect(t.href.startsWith(base)).toBe(true);
     const areas = load('areas')!;
     const w = westFigures(areas, sales.transactions)!;
@@ -32,11 +32,12 @@ describe('homepage', () => {
     expect(d.pitch.tiles[1].figure).toMatch(/^\d+%$/);
     expect(d.pitch.tiles[1].href).toBe(`${base}#land-h`);
     expect(d.pitch.tiles[1].detail).toMatch(/tracts hold [\d,]+ acres: room for estates and farms\. The county verified only \d+ sales? that size there/);
-    expect(d.pitch.tiles[2].figure).toBe(usdRound(w.perAcre!.west));
-    expect(d.pitch.tiles[2].label).toMatch(/west of town/);
-    expect(d.pitch.tiles[3].figure).toMatch(/^\$\d{3},\d00$/);
-    expect(d.pitch.tiles[3].spark?.points.length).toBeGreaterThan(10);
-    expect(d.pitch.tiles[7].figure).toMatch(/^\$0\.\d\d$/);
+    // Price per acre never leads (#154): after the county comparisons, sample size and buildings beside it.
+    expect(d.pitch.tiles[7].figure).toBe(usdRound(w.perAcre!.west));
+    expect(d.pitch.tiles[7].label).toBe(`median price per acre west of town, 25 acres or more: only ${w.perAcre!.westN} sales, buildings included`);
+    expect(d.pitch.tiles[2].figure).toMatch(/^\$\d{3},\d00$/);
+    expect(d.pitch.tiles[2].spark?.points.length).toBeGreaterThan(10);
+    expect(d.pitch.tiles[6].figure).toMatch(/^\$0\.\d\d$/);
     expect(d.pitch.tiles[8].figure).toMatch(/^\d+ miles$/);
   });
   it('lists the communities west of town, each linking to the map', () => {
@@ -51,6 +52,17 @@ describe('homepage', () => {
     expect(d.facts.length).toBeGreaterThanOrEqual(3);
     expect(d.hubList.itemListElement.length).toBeGreaterThan(5);
     expect(d.map.legend.reduce((s, l) => s + l.n, 0)).toBe(d.map.geo.features.length);
+  });
+});
+
+describe('typical home value (#158)', () => {
+  it('shows one rounded value on the homepage and the market page', () => {
+    const v = load('market_county')!.series['51-113']!.trailing!.latest_value;
+    const want = usdRound(v);
+    const home = homeData({ places, facts, base, origin, today: '2026-11-29' });
+    expect(home.latest.find((l) => l.kicker === 'Typical home value')?.link).toBe(want);
+    expect(home.pitch.tiles.find((t) => t.label === 'typical home value')?.figure).toBe(want);
+    expect(marketData().metros?.county).toBe(want);
   });
 });
 
