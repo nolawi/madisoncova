@@ -1,0 +1,1 @@
+import{t as e}from"./places-map.DdZR6Z_j.js";var t=document.getElementById(`places-map`);if(t){let n=()=>e({mapOptions:{cooperativeGestures:!0}});if(`IntersectionObserver`in window){let e=new IntersectionObserver(t=>{t.some(e=>e.isIntersecting)&&(e.disconnect(),n())},{rootMargin:`200px`});e.observe(t)}else n()}
