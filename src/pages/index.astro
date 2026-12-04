@@ -75,7 +75,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
     <section class="hub-facts" aria-labelledby="facts-h">
       <h2 id="facts-h">Madison County facts</h2>
       <ul>
-        {d.facts.map((f) => <li><p>{f.text}</p><a href={`${base}${f.href}`}>{f.link}</a></li>)}
+        {d.facts.map((f) => <li><p>{f.text}</p>{/^https:/.test(f.href) ? <a href={f.href} rel="noopener">{f.link}</a> : <a href={`${base}${f.href}`}>{f.link}</a>}</li>)}
       </ul>
       <p class="hub-more"><a href={`${base}history/#facts-h`}>More Madison County facts, with sources</a></p>
     </section>
