@@ -114,7 +114,7 @@ try {
         await mp.waitForFunction((s) => document.querySelector(s).dataset.view, sel, { timeout: 15000 });
         await mp.waitForTimeout(800);
         const [w2, , e2] = (await mp.getAttribute(sel, 'data-view')).split(',').map(Number);
-        if (e2 - w2 > 20) fail(`${label} ${path}: map zooms out past Virginia (${(e2 - w2).toFixed(1)} degrees wide)`);
+        if (e2 - w2 > 12) fail(`${label} ${path}: map zooms out past Virginia (${(e2 - w2).toFixed(1)} degrees wide)`);
       }
       await mp.close();
     }
