@@ -90,7 +90,7 @@ home:
   official: [county, quickfacts, censusProfile, agenda, dhr]
   test: [/]
 
-menu: [sales/, market/, zip/22727/, parcels/, map/, growth/, history/, about/data/]
+menu: [sales/, market/, zip/22727/, parcels/, map/, growth/, history/]
 
 pages:
   history/black-population/: Black population

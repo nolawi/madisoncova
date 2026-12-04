@@ -28,6 +28,10 @@ describe('section registry', () => {
     expect(() => parseRegistry(base.replace('- path: sales/', '- path: /sales'))).toThrow(/path/);
     expect(() => parseRegistry(base.replace('menu: [sales/,', 'menu: [wineries/, sales/,'))).toThrow(/wineries\/ is not a section/);
   });
+  it('keeps Data & sources out of the header menu but still a section (#135)', () => {
+    expect(REGISTRY.menu).not.toContain('about/data/');
+    expect(SECTIONS.some((s) => s.path === 'about/data/')).toBe(true);
+  });
   it('lists test pages that start with a slash', () => {
     expect(TEST_PAGES[0]).toBe('/');
     for (const p of TEST_PAGES) expect(p.startsWith('/')).toBe(true);
