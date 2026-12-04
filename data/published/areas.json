@@ -229,7 +229,7 @@
    },
    {
     "id": "west",
-    "name": "West of town",
+    "name": "Toward the Blue Ridge",
     "note": "Toward the Blue Ridge: Ruth, Criglersville, Syria, Graves Mill, Banco and Wolftown."
    },
    {
@@ -253,7 +253,7 @@
    "name": "Town of Madison"
   },
   "dataset": "areas",
-  "imported_at": "2026-11-30T14:17:40Z",
+  "imported_at": "2026-12-04T02:35:40Z",
   "method": "Parcel center points from VGIN outlines; straight-line miles; a sale is placed by its largest mapped parcel.",
   "note": "ZIP Code Tabulation Areas approximate postal ZIP codes and the 1:500,000 outline is generalized, so a few parcels on the ZIP edge may be placed on the wrong side. Distances are straight-line, not driving.",
   "parcels_through": "2026-05-08",

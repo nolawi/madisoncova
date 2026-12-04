@@ -111,7 +111,7 @@ export function nearTownPerAcre(areas: Pick<AreasSnapshot, 'sales'> & { meta: { 
   };
   const bands = areas.meta.bands.filter((b) => bandMax(b) !== null)
     .map((b) => row(b.startsWith('0-') ? `Within ${bandMax(b)} miles of town` : `${b.replace('-', ' to ')} miles from town`, inZip.filter((t) => areas.sales[t.id]?.b === b)));
-  const sides = (['west', 'east'] as const).map((ar) => row(ar === 'west' ? 'West of town' : 'East of town', inZip.filter((t) => areas.sales[t.id]?.ar === ar)));
+  const sides = (['west', 'east'] as const).map((ar) => row(ar === 'west' ? 'Toward the Blue Ridge' : 'Rest of 22727', inZip.filter((t) => areas.sales[t.id]?.ar === ar)));
   return { bands, sides, minSales: MIN_AREA_SALES };
 }
 

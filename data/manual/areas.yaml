@@ -15,7 +15,7 @@ center: { name: "Town of Madison", lat: 38.379354, lon: -78.258598 }
 #   other the rest of Madison County (other ZIP codes)
 areas:
   - { id: town, name: "Town of Madison" }
-  - { id: west, name: "West of town", note: "Toward the Blue Ridge: Ruth, Criglersville, Syria, Graves Mill, Banco and Wolftown." }
+  - { id: west, name: "Toward the Blue Ridge", note: "Toward the Blue Ridge: Ruth, Criglersville, Syria, Graves Mill, Banco and Wolftown." }
   - { id: east, name: "Rest of 22727" }
   - { id: other, name: "Rest of Madison County" }
 

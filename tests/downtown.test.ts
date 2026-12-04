@@ -34,7 +34,7 @@ describe('downtown Madison is changing (#79)', () => {
     expect(f.bands.map((r) => r.label)).toEqual(['Within 5 miles of town', '5 to 10 miles from town']);
     expect(f.bands[0].small).toEqual({ median: 150_000, n: 5 });
     expect(f.bands[0].mid).toEqual({ median: null, n: 1 });
-    expect(f.sides.map((r) => [r.label, r.small.median])).toEqual([['West of town', 100_000], ['East of town', 150_000]]);
+    expect(f.sides.map((r) => [r.label, r.small.median])).toEqual([['Toward the Blue Ridge', 100_000], ['Rest of 22727', 150_000]]);
     const b = downtownBlock('/', [], f, 'Jan 2022 to Dec 2024');
     expect(b.land?.rows).toHaveLength(4);
     expect(b.land?.rows[0].small.value).toBe('$150,000');

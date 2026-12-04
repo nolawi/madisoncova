@@ -64,7 +64,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   if (west) {
     const max = bandMax(west.farthest);
     tiles.push({
-      figure: `${fmtN(west.acres)} acres`, label: `west of town in ZIP 22727${max ? `, all within ${max} miles of Madison` : ''}`,
+      figure: `${fmtN(west.acres)} acres`, label: `toward the Blue Ridge in ZIP 22727${max ? `, all within ${max} miles of Madison` : ''}`,
       detail: `${fmtN(west.parcels)} parcels. ${drive?.share != null ? `${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : `${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`}`,
       href: `${base}zip/22727/`, link: 'ZIP 22727',
     });
@@ -73,9 +73,9 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     if (room?.large.parcels) {
       const l = room.large;
       tiles.push({
-        figure: `${l.share}%`, label: `of the land west of town is in tracts of ${l.min} acres or more`,
+        figure: `${l.share}%`, label: `of that land is in tracts of ${l.min} acres or more`,
         detail: `${fmtN(l.parcels)} tracts hold ${fmtN(l.acres)} acres: room for estates and farms. The county verified only ${l.sales} sale${l.sales === 1 ? '' : 's'} that size there${room.span ? `, ${room.span}` : ''}, a screened subset of deeds.`,
-        href: `${base}#land-h`, link: 'Land west of town',
+        href: `${base}#land-h`, link: 'Land toward the Blue Ridge',
       });
     } else if (west.big.parcels) {
       tiles.push({
@@ -93,7 +93,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   if (west?.perAcre) {
     const p = west.perAcre;
     acreTile = {
-      figure: usdRound(p.west), label: `median price per acre west of town, 25 acres or more: only ${p.westN} sales, buildings included`,
+      figure: usdRound(p.west), label: `median price per acre toward the Blue Ridge, 25 acres or more: only ${p.westN} sales, buildings included`,
       detail: `${p.rest ? `Rest of the county: ${usdRound(p.rest)} (${p.restN} sales). ` : ''}County-verified sales, ${salesSpan}.`,
       href: `${base}sales/`, link: 'Every sale',
     };
@@ -304,7 +304,7 @@ export function buildBlock(places: Place[], base: string) {
   } : null;
   const areas = load('areas');
   const drive = load('drive');
-  const AREA_LABEL: Record<string, string> = { west: 'West of town', town: 'In town', east: 'East of town, ZIP 22727', other: 'Elsewhere in the county' };
+  const AREA_LABEL: Record<string, string> = { west: 'Toward the Blue Ridge', town: 'In town', east: 'East of town, ZIP 22727', other: 'Elsewhere in the county' };
   const examples = BUILD.examples.map((e) => {
     const place = e.place ? places.find((p) => p.id === e.place) : undefined;
     if (e.place && !place) throw new Error(`src/content/build.yaml: unknown place ${e.place}`);
@@ -368,7 +368,7 @@ export function downtownBlock(base: string, westMinutes: { name: string; minutes
   const landRows = acre ? [...acre.bands, ...acre.sides].map((r) => ({ label: r.label, small: cell(r.small), mid: cell(r.mid) })) : [];
   return {
     heading: DOWNTOWN.heading, intro: DOWNTOWN.intro, note: DOWNTOWN.note, checked: fmtDay(DOWNTOWN.checked), rows,
-    near: near ? `The communities west of town are an estimated ${near} from here by car.` : null,
+    near: near ? `The communities toward the Blue Ridge are an estimated ${near} from here by car.` : null,
     market: { ...DOWNTOWN.market, source: source(DOWNTOWN.market.source) },
     land: landRows.some((r) => r.small.value || r.mid.value)
       ? { ...DOWNTOWN.land, rows: landRows, bands: acre!.bands.length, minSales: acre!.minSales, span, salesHref: `${base}sales/` }
