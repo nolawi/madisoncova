@@ -26,8 +26,9 @@ const USGS_TOPO = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo
 const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 const PREF_KEY = 'mc-basemap';
 const COUNTY_BOUNDS: [number, number, number, number] = [-78.441, 38.231, -78.096, 38.582];
-// The farthest out any map may zoom: all of Virginia in view (neighboring states show at the edges), never the whole US.
+// The farthest out any map may zoom: about one level closer than the zoom that fits all of Virginia (#184).
 const VIRGINIA_BOUNDS: [number, number, number, number] = [-83.68, 36.54, -75.24, 39.47];
+const ZOOM_OUT_STEP_IN = 0.75;
 
 /** Dark when the header toggle chose dark, or when no choice is saved and the device prefers dark. */
 export const isDark = () => {
@@ -164,7 +165,7 @@ export async function createMap(opts: MapOptions): Promise<any> {
   });
   overlays(map);
   // Cap zooming out at Virginia; recomputed on resize because the zoom that fits depends on the map's size.
-  const capZoom = () => { const z = map.cameraForBounds(VIRGINIA_BOUNDS, { padding: 0 })?.zoom; if (typeof z === 'number') map.setMinZoom(Math.max(0, z - 0.25)); };
+  const capZoom = () => { const z = map.cameraForBounds(VIRGINIA_BOUNDS, { padding: 0 })?.zoom; if (typeof z === 'number') map.setMinZoom(Math.max(0, z + ZOOM_OUT_STEP_IN)); };
   capZoom();
   map.on('resize', capZoom);
   // For the smoke test (#142): the view the map settled on and whether the ZIP outline is drawn, as attributes.
