@@ -37,6 +37,11 @@ describe('homepage', () => {
     expect(d.pitch.tiles[7].label).toBe(`median price per acre west of town, 25 acres or more: only ${w.perAcre!.westN} sales, buildings included`);
     expect(d.pitch.tiles[2].figure).toMatch(/^\$\d{3},\d00$/);
     expect(d.pitch.tiles[2].spark?.points.length).toBeGreaterThan(10);
+    // The construction cost card reads at a glance (#157): short label and one short line.
+    const words = (x: string) => x.split(/\s+/).length;
+    expect(words(d.pitch.tiles[2].label)).toBeLessThanOrEqual(15);
+    expect(words(d.pitch.tiles[2].detail)).toBeLessThanOrEqual(15);
+    expect(d.pitch.tiles[2].detail).toMatch(/^\d+% (above|below) the Virginia average\. House only/);
     expect(d.pitch.tiles[6].figure).toMatch(/^\$0\.\d\d$/);
     expect(d.pitch.tiles[8].figure).toMatch(/^\d+ miles$/);
   });
