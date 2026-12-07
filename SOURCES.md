@@ -27,8 +27,3 @@ Machine-readable configuration lives in `pipeline/sources.yaml` (what the pipeli
 | Drive times | [TIGER/Line 2024 roads, Madison County](https://www2.census.gov/geo/tiger/TIGER2024/ROADS/tl_2024_51113_roads.zip) | Downloads (checked 2026-11-30). Shortest time over county roads at fixed typical speeds by road class (`pipeline/drive_times.py`); 9,301 of 9,602 parcels routed. OSRM and Valhalla public routers are not reachable from the build environment. | Public domain. An estimate, not a routing service or live traffic; labeled as such on the site. |
 | Sales after 2024 (#83) | [County reassessment page](https://www.madisonco.virginia.gov/575/General-Reassessment), [Real Estate page](https://www.madisonco.virginia.gov/574/Real-Estate), [Virginia Tax 2025 Assessment/Sales Ratio Study](https://tax.am.virginia.gov/sites/default/files/inline-files/2025%20ASRS%20Report.pdf) | Checked 2026-11-30: the county posts no sales list newer than the 2025 verified sales (latest sale 2024-12-27); reassessments run every six years, last in 2025. The state study counts 186 fair-market Madison sales in tax year 2025 (median assessment ratio 91.7%) but lists no individual sales. | Per-sale data after 2024 would need the clerk's land records or a paid feed; neither is reusable here. Checked monthly by `pipeline/sales_watch.py` (docs/OPERATIONS.md). |
 
-
-## Reuse candidates (chosen)
-- **Astro** 7 static site (MIT). **MapLibre GL JS** 5 (BSD-3) with no commercial basemap. **yaml** (ISC).
-- **pdfplumber** (MIT) for the county PDF; **openpyxl** (MIT) for a future county XLSX; **PyYAML** (MIT).
-- **Vitest** (MIT), **pytest** (MIT), **Playwright** (Apache-2.0) for smoke tests. TanStack Table not needed at ~200 rows.
