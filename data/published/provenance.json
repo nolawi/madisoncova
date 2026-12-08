@@ -191,6 +191,26 @@
    "sources": [
     "census_price_uc"
    ]
+  },
+  {
+   "data_through": "2025-12-31",
+   "dataset": "permits",
+   "imported_at": "2026-12-08T00:33:06Z",
+   "rows": 26,
+   "source_sha256": "ec6f4fd6409770235be0d919664442635c32e8fdf30bda59a5d5a077b29f353a",
+   "sources": [
+    "census_bps"
+   ]
+  },
+  {
+   "data_through": "2025-12-31",
+   "dataset": "build_prices",
+   "imported_at": "2026-12-08T00:33:06Z",
+   "rows": 62,
+   "source_sha256": "2ff83c4105b96715221578009ee032fe4357515d04fb357aaebe9a95e2b05b69",
+   "sources": [
+    "census_price_uc"
+   ]
   }
  ]
 }

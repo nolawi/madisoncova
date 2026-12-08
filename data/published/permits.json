@@ -972,12 +972,12 @@
   "data_through": "2025-12-31",
   "dataset": "permits",
   "geography": "Madison County, Virginia (permit-issuing places in the county)",
-  "imported_at": "2026-12-01T23:58:37Z",
+  "imported_at": "2026-12-08T00:33:06Z",
   "note": "New privately owned housing units authorized by building permits. Counts are permits, not completions. When a jurisdiction does not report, the Census Bureau imputes; those years are flagged. `compare` holds single-family houses (units_1), their declared value (value_1) and the units the place itself reported (reported_1) for neighboring counties and Virginia (sum of all localities).",
   "parser_version": "bps-v2",
   "rows": 26,
   "source_id": "census_bps",
-  "source_sha256": "2bb5ec36efce4794157c5f5a8fec5dfea0de92dc8516d2c9e7a97afc02b0b290",
+  "source_sha256": "ec6f4fd6409770235be0d919664442635c32e8fdf30bda59a5d5a077b29f353a",
   "source_title": "Census Building Permits Survey, county annual",
   "source_url": "https://www.census.gov/construction/bps/"
  },
@@ -1267,6 +1267,10 @@
    "units_total": 48,
    "value_total": 22152686,
    "year": 2025
+  },
+  {
+   "missing": true,
+   "year": 2026
   }
  ]
 }

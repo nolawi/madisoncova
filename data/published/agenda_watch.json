@@ -80,6 +80,21 @@
    ],
    "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_01132026-389"
   },
+  "01132026-495": {
+   "body": "Board of Supervisors",
+   "cases": [],
+   "date": "2026-01-13",
+   "keywords": [
+    "data center",
+    "rezoning",
+    "site plan",
+    "solar",
+    "special use permit",
+    "subdivision",
+    "zoning amendment"
+   ],
+   "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_01132026-495"
+  },
   "01212026-390": {
    "body": "Planning Commission",
    "cases": [
@@ -686,6 +701,21 @@
    ],
    "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-444"
   },
+  "06092026-496": {
+   "body": "Board of Supervisors",
+   "cases": [],
+   "date": "2026-06-09",
+   "keywords": [
+    "comprehensive plan",
+    "rezoning",
+    "site plan",
+    "solar",
+    "special use permit",
+    "subdivision",
+    "zoning amendment"
+   ],
+   "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-496"
+  },
   "06172026-445": {
    "body": "Planning Commission",
    "cases": [
@@ -718,6 +748,16 @@
     "zoning amendment"
    ],
    "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06232026-446"
+  },
+  "06232026-497": {
+   "body": "Board of Supervisors",
+   "cases": [],
+   "date": "2026-06-23",
+   "keywords": [
+    "subdivision",
+    "zoning amendment"
+   ],
+   "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06232026-497"
   },
   "07012026-448": {
    "body": "Planning Commission",
@@ -889,6 +929,17 @@
    ],
    "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08252026-468"
   },
+  "08252026-498": {
+   "body": "Board of Supervisors",
+   "cases": [],
+   "date": "2026-08-25",
+   "keywords": [
+    "rezoning",
+    "site plan",
+    "special use permit"
+   ],
+   "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08252026-498"
+  },
   "08272026-469": {
    "body": "Board of Supervisors",
    "cases": [],
@@ -964,6 +1015,15 @@
     "solar"
    ],
    "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09082026-474"
+  },
+  "09082026-499": {
+   "body": "Board of Supervisors",
+   "cases": [],
+   "date": "2026-09-08",
+   "keywords": [
+    "solar"
+   ],
+   "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09082026-499"
   },
   "09162026-475": {
    "body": "Planning Commission",
@@ -1197,6 +1257,30 @@
     "zoning amendment"
    ],
    "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12012026-489"
+  },
+  "12082026-492": {
+   "body": "Board of Supervisors",
+   "cases": [],
+   "date": "2026-12-08",
+   "keywords": [
+    "comprehensive plan",
+    "rezoning",
+    "site plan",
+    "solar",
+    "special use permit",
+    "subdivision",
+    "zoning amendment"
+   ],
+   "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492"
+  },
+  "12152026-494": {
+   "body": "Board of Zoning Appeals",
+   "cases": [],
+   "date": "2026-12-15",
+   "keywords": [
+    "subdivision"
+   ],
+   "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12152026-494"
   }
  }
 }
