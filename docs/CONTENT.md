@@ -36,6 +36,8 @@ agreement.
 | `data/manual/areas.yaml` | the focus area: ZIP, center point, areas (`town`, `west`, `east`, `other`) and distance bands. Run `python3 -m pipeline.areas` after editing. |
 | `data/manual/places/*.yaml` | places and growth cases (below). Run `python3 -m pipeline.places` after editing. |
 
+To reorder the homepage, edit `home.order` in `src/content/sections.yaml`. Include each block once and keep the map in the first two positions. Edit `home.jumps` to change the links under the homepage introduction.
+
 ## Places and growth cases
 
 One record per place: historic homes, churches, landmarks, wineries, communities and land-use cases. The validator

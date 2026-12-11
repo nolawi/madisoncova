@@ -15,6 +15,10 @@ Every figure links to its public source and says how current it is.
 - [SOURCES.md](SOURCES.md): data sources, what was verified, reuse terms
 - [CLAUDE.md](CLAUDE.md): rules for Claude Code sessions
 
+<!-- data-refresh:start -->
+Data last refreshed: December 2026
+<!-- data-refresh:end -->
+
 ## Run it
 
 Node 22+ and Python 3.12+.

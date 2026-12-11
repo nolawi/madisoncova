@@ -26,7 +26,7 @@ const { heading, intro, note, checked, rows, near, market, land } = Astro.props;
   <p>{market.status} <a href={market.source.url} rel="noopener nofollow">{market.source.label ?? market.source.name}</a>.</p>
   {land && (
     <>
-      <h3 id="land-h">{land.heading}</h3>
+      <h3 id="downtown-land-h">{land.heading}</h3>
       <p>{land.intro}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="land-cap">
         <table>

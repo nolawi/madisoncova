@@ -12,7 +12,9 @@ Exit codes: 0 all healthy, 2 partial failure (some sources stale), 1 fatal.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
+import re
 import sys
 import traceback
 from typing import Any, Callable
@@ -20,6 +22,21 @@ from typing import Any, Callable
 from . import areas
 from . import common as c
 from .datasets import REGISTRY, Context
+
+
+def update_readme_refresh_date(timestamp: str) -> None:
+    readme = c.ROOT / "README.md"
+    original = readme.read_bytes()
+    date = dt.date.fromisoformat(timestamp[:10])
+    updated, count = re.subn(
+        rb"(<!-- data-refresh:start -->\r?\n)Data last refreshed: [^\r\n]*(\r?\n<!-- data-refresh:end -->)",
+        lambda match: match[1] + f"Data last refreshed: {date:%B %Y}".encode("utf-8") + match[2],
+        original,
+    )
+    if count != 1:
+        raise ValueError("README.md needs exactly one data refresh marker block")
+    if updated != original:
+        readme.write_bytes(updated)
 
 
 def run(argv: list[str] | None = None) -> int:
@@ -78,6 +95,9 @@ def run(argv: list[str] | None = None) -> int:
         c.REPORTS.mkdir(parents=True, exist_ok=True)
         status_path.write_text(c.stable_dumps(state), encoding="utf-8")
         (c.REPORTS / "last-run.json").write_text(c.stable_dumps(report), encoding="utf-8")
+
+        if not (args.only or args.manual or args.offline or report["failed"]):
+            update_readme_refresh_date(report["finished"])
 
     print(format_summary(report))
     return 2 if report["failed"] else 0

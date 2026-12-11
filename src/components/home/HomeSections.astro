@@ -1,0 +1,4 @@
+---
+import { REGISTRY } from '../../lib/site/sections';
+---
+{REGISTRY.home.order.map(async (key) => <Fragment set:html={await Astro.slots.render(key)} />)}

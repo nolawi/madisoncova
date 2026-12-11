@@ -17,6 +17,7 @@
     "smoke": "node tests/smoke.mjs",
     "a11y": "node tests/a11y.mjs",
     "check:seo": "node scripts/check-seo.mjs",
+    "check:weight": "node scripts/check-weight.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "og": "node scripts/render-og.mjs",
     "lint": "eslint .",

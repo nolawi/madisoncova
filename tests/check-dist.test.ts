@@ -31,6 +31,13 @@ describe('built page check', () => {
     expect(r.out).toMatch(/3 pages|internal links/);
     expect(r.ok).toBe(true);
   });
+  it('rejects a homepage jump link to a missing section', () => {
+    const r = run(dist({
+      'index.html': '<nav aria-label="On this page"><a href="#land-h">Land</a></nav>',
+    }));
+    expect(r.ok).toBe(false);
+    expect(r.out).toContain('no id="land-h"');
+  });
   it('fails a missing page, a missing anchor, NaN, $0 and a share over 100', () => {
     const r = run(dist({
       'index.html': '<a href="/salez/">Sales</a> <a href="/sales/#gone">x</a> Median $NaN, undefined acres, $0 tax, 140% of parcels',
