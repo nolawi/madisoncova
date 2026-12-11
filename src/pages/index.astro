@@ -120,20 +120,24 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
           <h2 id="market-h"><a href={`${base}market/`}>Housing market</a></h2>
           {d.market.tenYear !== null && <p><span class="stat">{d.market.tenYear}</span> <span class="stat-label">typical home value over 10 years</span></p>}
           {d.market.rank && <p>{d.market.rank}</p>}
-          <CompareBars market={d.market.data} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
+          <HomeDetails kind="more">
+            <CompareBars market={d.market.data} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
+          </HomeDetails>
         </section>
         <section class="hub-block" aria-labelledby="growth-h">
           <h2 id="growth-h"><a href={`${base}growth/`}>Growth and new developments</a></h2>
           <p class="stat-label">{d.growth.cases} land-use cases and plans from county records, {d.growth.live} still being decided.</p>
-          <ul class="hub-tracker">
-            {d.growth.tracker.map((r) => (
-              <li>
-                <a href={r.href}>{r.name}</a>
-                <span class={`badge status-${r.status}`}>{r.statusLabel}</span>
-                <span class="stat-label">{r.when}: {r.text}</span>
-              </li>
-            ))}
-          </ul>
+          <HomeDetails kind="more">
+            <ul class="hub-tracker">
+              {d.growth.tracker.map((r) => (
+                <li>
+                  <a href={r.href}>{r.name}</a>
+                  <span class={`badge status-${r.status}`}>{r.statusLabel}</span>
+                  <span class="stat-label">{r.when}: {r.text}</span>
+                </li>
+              ))}
+            </ul>
+          </HomeDetails>
         </section>
         <section class="hub-block" aria-labelledby="parcels-h">
           <h2 id="parcels-h"><a href={`${base}parcels/`}>Parcels and flood zones</a></h2>
@@ -153,11 +157,13 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
         <section class="hub-block" aria-labelledby="places-h">
           <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
           <p class="stat-label">{d.historic.register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
-          <ul class="hub-places">
-            {d.historic.featured.map((p) => (
-              <li><a href={p.href} rel="noopener">{p.name}</a> <span class="stat-label">{p.kind}</span></li>
-            ))}
-          </ul>
+          <HomeDetails kind="more">
+            <ul class="hub-places">
+              {d.historic.featured.map((p) => (
+                <li><a href={p.href} rel="noopener">{p.name}</a> <span class="stat-label">{p.kind}</span></li>
+              ))}
+            </ul>
+          </HomeDetails>
         </section>
       </div>
       <section class="hub-block hub-cabins" aria-labelledby="lcs-h">
