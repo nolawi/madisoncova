@@ -1,0 +1,10 @@
+---
+import { REGISTRY } from '../../lib/site/sections';
+
+interface Props { kind: keyof typeof REGISTRY.home.disclosures }
+const { kind } = Astro.props;
+---
+<details class:list={['home-details', kind !== 'more' && 'home-details-muted']}>
+  <summary>{REGISTRY.home.disclosures[kind]}</summary>
+  <div><slot /></div>
+</details>

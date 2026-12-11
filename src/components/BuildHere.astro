@@ -1,4 +1,5 @@
 ---
+import HomeDetails from './home/HomeDetails.astro';
 // "What gets built here" on the homepage: new-home permits and example estates, each linking to Zillow (no photos).
 import type { buildBlock } from '../lib/pages/home';
 import Bars from './charts/Bars.astro';
@@ -13,34 +14,38 @@ const { heading, intro, note, checked, stats, homes, examples, official, lcs } =
     <ul class="pitch-tiles">
       {stats.map((t) => (
         <li><span class="pitch-figure">{t.figure}</span><span class="pitch-label">{t.label}</span>
-          <span class="stat-label">{t.detail}</span>
+          <HomeDetails kind="figures"><p>{t.detail}</p></HomeDetails>
           <a href={t.href}>{t.link}</a></li>
       ))}
     </ul>
   )}
-  {homes && (
-    <div class="build-homes">
-      <Bars id={homes.id} points={homes.points} label={homes.label} title={homes.title} caption={homes.caption} source={homes.source} valueName="New homes" height={160} />
-      <p class="build-decades"><a href={homes.href}>{homes.link}</a></p>
-    </div>
-  )}
-  {examples.length > 0 && (
-    <ul class="build-list">
-      {examples.map((e) => (
-        <li class="card">
-          <h3>{e.address}</h3>
-          <p class="top-price">{e.price}</p>
-          <p class="stat-label">{e.when} · {e.facts}</p>
-          <p class="stat-label">{e.perAcre}</p>
-          {e.where && <p class="stat-label">{e.where}</p>}
-          <p>{e.note}</p>
-          {e.place && <p><a href={e.place.href}>{e.place.name}</a></p>}
-          <p><a href={e.zillow} rel="noopener nofollow">{e.address} on Zillow</a>{e.parcelHref && <> · <a href={e.parcelHref}>Parcel map</a></>}</p>
-        </li>
-      ))}
-    </ul>
-  )}
-  <p class="stat-label">Planning to build? Start with the county: {official.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.label ?? s.name}</a></>)}.</p>
-  <p>{lcs.text} <a href={lcs.href}>Log cabins for sale on Log Cabin Scout</a></p>
-  <p class="pitch-note">{note} Checked {checked}.</p>
+  <HomeDetails kind="more">
+    {homes && (
+      <div class="build-homes">
+        <Bars id={homes.id} points={homes.points} label={homes.label} title={homes.title} caption={homes.caption} source={homes.source} valueName="New homes" height={160} />
+        <p class="build-decades"><a href={homes.href}>{homes.link}</a></p>
+      </div>
+    )}
+    {examples.length > 0 && (
+      <ul class="build-list">
+        {examples.map((e) => (
+          <li class="card">
+            <h3>{e.address}</h3>
+            <p class="top-price">{e.price}</p>
+            <p class="stat-label">{e.when} · {e.facts}</p>
+            <p class="stat-label">{e.perAcre}</p>
+            {e.where && <p class="stat-label">{e.where}</p>}
+            <p>{e.note}</p>
+            {e.place && <p><a href={e.place.href}>{e.place.name}</a></p>}
+            <p><a href={e.zillow} rel="noopener nofollow">{e.address} on Zillow</a>{e.parcelHref && <> · <a href={e.parcelHref}>Parcel map</a></>}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+    <p class="stat-label">Planning to build? Start with the county: {official.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.label ?? s.name}</a></>)}.</p>
+    <p>{lcs.text} <a href={lcs.href}>Log cabins for sale on Log Cabin Scout</a></p>
+  </HomeDetails>
+  <HomeDetails kind="figures">
+    <p class="pitch-note">{note} Checked {checked}.</p>
+  </HomeDetails>
 </section>

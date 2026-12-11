@@ -34,7 +34,8 @@ describe('homepage', () => {
     expect(d.pitch.tiles[1].detail).toMatch(/tracts hold [\d,]+ acres: room for estates and farms\. The county verified only \d+ sales? that size there/);
     // Price per acre never leads (#154): after the county comparisons, sample size and buildings beside it.
     expect(d.pitch.tiles[7].figure).toBe(usdRound(w.perAcre!.west));
-    expect(d.pitch.tiles[7].label).toBe(`median price per acre toward the Blue Ridge, 25 acres or more: only ${w.perAcre!.westN} sales, buildings included`);
+    expect(d.pitch.tiles[7].label).toBe(`per acre, 25+ acre tracts toward the Blue Ridge (${w.perAcre!.westN} sales)`);
+    expect(d.pitch.tiles[7].detail).toMatch(/Median price, buildings included/);
     expect(d.pitch.tiles[2].figure).toMatch(/^\$\d{3},\d00$/);
     expect(d.pitch.tiles[2].spark?.points.length).toBeGreaterThan(10);
     // The construction cost card reads at a glance (#157): short label and one short line.

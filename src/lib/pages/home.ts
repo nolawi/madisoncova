@@ -64,8 +64,8 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   if (west) {
     const max = bandMax(west.farthest);
     tiles.push({
-      figure: `${fmtN(west.acres)} acres`, label: `toward the Blue Ridge in ZIP 22727${max ? `, all within ${max} miles of Madison` : ''}`,
-      detail: `${fmtN(west.parcels)} parcels. ${drive?.share != null ? `${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : `${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`}`,
+      figure: `${fmtN(west.acres)} acres`, label: 'toward the Blue Ridge in ZIP 22727',
+      detail: `${fmtN(west.parcels)} parcels.${max ? ` All are within ${max} miles of Madison.` : ''} ${drive?.share != null ? `${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : `${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`}`,
       href: `${base}zip/22727/`, link: 'ZIP 22727',
     });
     // Room to build (#71): large tracts beside how few of them sold, linking to the land section below (#138).
@@ -93,14 +93,14 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   if (west?.perAcre) {
     const p = west.perAcre;
     acreTile = {
-      figure: usdRound(p.west), label: `median price per acre toward the Blue Ridge, 25 acres or more: only ${p.westN} sales, buildings included`,
-      detail: `${p.rest ? `Rest of the county: ${usdRound(p.rest)} (${p.restN} sales). ` : ''}County-verified sales, ${salesSpan}.`,
+      figure: usdRound(p.west), label: `per acre, 25+ acre tracts toward the Blue Ridge (${p.westN} sales)`,
+      detail: `Median price, buildings included. ${p.rest ? `Rest of the county: ${usdRound(p.rest)} (${p.restN} sales). ` : ''}County-verified sales, ${salesSpan}.`,
       href: `${base}sales/`, link: 'Every sale',
     };
   } else if (big?.median) {
     acreTile = {
-      figure: usdRound(big.median), label: `median price per acre, 25 acres or more: ${big.n} sales, buildings included`,
-      detail: `${mid?.median ? `5 to 25 acres: ${usdRound(mid.median)} per acre. ` : ''}County-verified sales, ${salesSpan}.`,
+      figure: usdRound(big.median), label: `median price per acre on tracts of 25+ acres (${big.n} sales)`,
+      detail: `Prices include buildings. ${mid?.median ? `5 to 25 acres: ${usdRound(mid.median)} per acre. ` : ''}County-verified sales, ${salesSpan}.`,
       href: `${base}sales/`, link: 'Every sale',
     };
   }

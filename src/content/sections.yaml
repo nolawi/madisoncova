@@ -87,7 +87,13 @@ sections:
     test: [/about/data/]
 
 home:
-  order: [map, pitch, land, build, downtown, allows, topSales, latest, facts, hub]
+  order: [map, pitch, land, build, downtown, allows, topSales, hub, latest, facts]
+  disclosures:
+    more: More on this section
+    figures: About these figures
+    geography: Geography used on this site
+    sources: Official sources
+  zipLink: Home values and Census figures for ZIP 22727
   jumps:
     - { anchor: map-h, label: Map }
     - { anchor: land-h, label: Land }

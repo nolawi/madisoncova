@@ -1,4 +1,5 @@
 ---
+import HomeDetails from '../components/home/HomeDetails.astro';
 import { isIndexable } from '../lib/site/seo';
 import {
   crumbsFor, fullTitle, graphFor, serializeJson, imageFor, HUB_SECTIONS, MENU, PUBLISHER, PUBLISHER_URL, SITE_NAME, TAGLINE,
@@ -99,12 +100,16 @@ if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every
     )}
     <main id="main" tabindex="-1">
       <slot />
-      {official.length > 0 && (
+      {official.length > 0 && (rel === '' ? (
+        <HomeDetails kind="sources">
+          <ul class="home-source-links">{official.map((o) => <li><a href={o.url} rel="noopener">{o.name}</a> <span class="stat-label">{o.note}</span></li>)}</ul>
+        </HomeDetails>
+      ) : (
         <aside class="official" aria-labelledby="official-h">
           <h2 id="official-h">Official sources</h2>
           <ul>{official.map((o) => <li><a href={o.url} rel="noopener">{o.name}</a> <span class="stat-label">{o.note}</span></li>)}</ul>
         </aside>
-      )}
+      ))}
       {relatedShown.length > 0 && (
         <aside class="related" aria-labelledby="related-h">
           <h2 id="related-h">Related pages</h2>

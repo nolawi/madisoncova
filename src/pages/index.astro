@@ -1,4 +1,5 @@
 ---
+import HomeDetails from '../components/home/HomeDetails.astro';
 import HomeSections from '../components/home/HomeSections.astro';
 import { REGISTRY } from '../lib/site/sections';
 import Base from '../layouts/Base.astro';
@@ -8,7 +9,7 @@ import CountyAllows from '../components/CountyAllows.astro';
 import Downtown from '../components/Downtown.astro';
 import LandWest from '../components/LandWest.astro';
 import TopSales from '../components/TopSales.astro';
-import Sparkline from '../components/charts/Sparkline.astro';
+import HomeTiles from '../components/home/HomeTiles.astro';
 import { getFacts, getPlaces } from '../lib/site/collections';
 import { homeData } from '../lib/pages/home';
 import { PUBLISHER_URL } from '../lib/site/seo';
@@ -42,6 +43,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
         {d.map.communities.length > 0 && (
           <p class="hub-communities">Communities: {d.map.communities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {d.map.communityCount}</a></p>
         )}
+        <p><a href={`${base}zip/22727/`}>{REGISTRY.home.zipLink}</a></p>
         <script type="application/json" id="places-geo" set:html={JSON.stringify(d.map.geo)} />
         <script type="application/json" id="places-layers" set:html={JSON.stringify(d.map.layers)} />
       </section>
@@ -51,20 +53,16 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
       <section class="pitch" aria-labelledby="pitch-h">
         <h2 id="pitch-h">{d.pitch.heading}</h2>
         <p>{d.pitch.intro}</p>
-        <ul class="pitch-tiles">
-          {d.pitch.tiles.map((t) => (
-            <li><span class="pitch-figure">{t.figure}</span><span class="pitch-label">{t.label}</span>
-              {t.spark && <Sparkline points={t.spark.points} label={t.spark.label} format="usd" width={180} height={40} />}
-              <span class="stat-label">{t.detail}</span>
-              <a href={t.href}>{t.link}</a></li>
-          ))}
-        </ul>
-        {d.pitch.westCommunities.length > 0 && (
-          <p class="hub-communities">{d.pitch.communities}: {d.pitch.westCommunities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a>{c.minutes !== null && <> ({c.minutes} min)</>}</>)}
-            {d.pitch.driveNote && <span class="stat-label"> {d.pitch.driveNote} <a href={`${base}zip/22727/#drive-h`}>How far is each</a></span>}</p>
-        )}
+        <HomeTiles tiles={d.pitch.tiles.slice(0, 3)} />
+        <HomeDetails kind="more">
+          <HomeTiles tiles={d.pitch.tiles.slice(3)} />
+          {d.pitch.westCommunities.length > 0 && (
+            <p class="hub-communities">{d.pitch.communities}: {d.pitch.westCommunities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a>{c.minutes !== null && <> ({c.minutes} min)</>}</>)}
+              {d.pitch.driveNote && <span class="stat-label"> {d.pitch.driveNote} <a href={`${base}zip/22727/#drive-h`}>How far is each</a></span>}</p>
+          )}
+        </HomeDetails>
         <p class="pitch-cta"><a class="button" href={d.pitch.cta.url}>{d.pitch.cta.label}</a></p>
-        <p class="pitch-note">{d.pitch.note}</p>
+        <HomeDetails kind="figures"><p>{d.pitch.note}</p></HomeDetails>
       </section>
     </Fragment>
 
@@ -85,7 +83,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
     </Fragment>
 
     <Fragment slot="topSales">
-      <TopSales {...d.topSales} heading="Highest recorded sales" more={`${base}sales/#top-sales-h`} />
+      <TopSales {...d.topSales} heading="Highest recorded sales" compact more={`${base}sales/#top-sales-h`} />
     </Fragment>
 
     <Fragment slot="latest">
@@ -95,7 +93,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
           {d.latest.map((l) => <li><span class="hub-kicker">{l.kicker}</span>
             <a href={l.href}>{l.link}</a>{l.rest}</li>)}
         </ul>
-        {d.agenda && <p class="stat-label">County agendas are checked weekly for new land-use items. Latest agenda read: {d.agenda}.</p>}
+        {d.agenda && <p class="stat-label">County agenda checked {d.agenda}.</p>}
       </section>
     </Fragment>
 
@@ -113,30 +111,18 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
 
     <Fragment slot="hub">
       <div class="hub-grid">
-        <section class="hub-block" aria-labelledby="zip-h">
-          <h2 id="zip-h"><a href={`${base}zip/22727/`}>ZIP 22727</a></h2>
-          <p>The Madison ZIP and this site's focus: home values and Census figures for 22727, which reaches from the town west toward the Blue Ridge.</p>
-        </section>
         <section class="hub-block" aria-labelledby="sold-h">
           <h2 id="sold-h"><a href={`${base}sales/`}>What sold</a></h2>
           {d.sold && <p><span class="stat">{d.sold.count}</span> <span class="stat-label">verified sales, {d.sold.span}</span></p>}
           {d.sold && <p>Median price {d.sold.median}. Filter by price, acreage and year, and see each sale on the map.</p>}
         </section>
-        <section class="hub-block hub-wide" aria-labelledby="market-h">
+        <section class="hub-block" aria-labelledby="market-h">
           <h2 id="market-h"><a href={`${base}market/`}>Housing market</a></h2>
           {d.market.tenYear !== null && <p><span class="stat">{d.market.tenYear}</span> <span class="stat-label">typical home value over 10 years</span></p>}
           {d.market.rank && <p>{d.market.rank}</p>}
           <CompareBars market={d.market.data} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
         </section>
-        <section class="hub-block" aria-labelledby="history-h">
-          <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
-          <ul>
-            <li><a href={`${base}history/landmarks/`}>Historic sites and landmarks</a></li>
-            <li><a href={`${base}history/black-population/`}>Black population of the county</a></li>
-            <li><a href={`${base}history/construction/`}>New homes built since 2000</a></li>
-          </ul>
-        </section>
-        <section class="hub-block hub-wide" aria-labelledby="growth-h">
+        <section class="hub-block" aria-labelledby="growth-h">
           <h2 id="growth-h"><a href={`${base}growth/`}>Growth and new developments</a></h2>
           <p class="stat-label">{d.growth.cases} land-use cases and plans from county records, {d.growth.live} still being decided.</p>
           <ul class="hub-tracker">
@@ -156,7 +142,15 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
             <span><input id="hub-q" name="q" autocomplete="off" placeholder="e.g. 21-75A" required /> <button type="submit">Look up</button></span>
           </form>
         </section>
-        <section class="hub-block hub-wide" aria-labelledby="places-h">
+        <section class="hub-block" aria-labelledby="history-h">
+          <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
+          <ul>
+            <li><a href={`${base}history/landmarks/`}>Historic sites and landmarks</a></li>
+            <li><a href={`${base}history/black-population/`}>Black population of the county</a></li>
+            <li><a href={`${base}history/construction/`}>New homes built since 2000</a></li>
+          </ul>
+        </section>
+        <section class="hub-block" aria-labelledby="places-h">
           <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
           <p class="stat-label">{d.historic.register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
           <ul class="hub-places">
@@ -165,22 +159,23 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
             ))}
           </ul>
         </section>
-        <section class="hub-block hub-full" aria-labelledby="lcs-h">
-          <h2 id="lcs-h"><a href={PUBLISHER_URL}>Log cabins for sale</a></h2>
-          <p>Log cabins are one part of the county's market. Log Cabin Scout tracks log cabins for sale and past listings.</p>
-        </section>
       </div>
+      <section class="hub-block hub-cabins" aria-labelledby="lcs-h">
+        <h2 id="lcs-h"><a href={PUBLISHER_URL}>Log cabins for sale</a></h2>
+        <p>Log cabins are one part of the county's market. Log Cabin Scout tracks log cabins for sale and past listings.</p>
+      </section>
     </Fragment>
   </HomeSections>
 
-  <h2>Geography used on this site</h2>
-  <ul>
-    <li><strong>Madison County</strong>: the county boundary (Census FIPS 51113). County figures cover the whole county.</li>
-    <li><strong>ZIP 22727</strong>: a U.S. Postal Service delivery area. It covers much of the county but not all of it, and it crosses no exact county line.</li>
-    <li><strong>ZCTA 22727</strong>: the Census Bureau's area approximating ZIP 22727, used for Census statistics.</li>
-    <li><strong>Town of Madison</strong>: the small incorporated town and county seat, a separate and much smaller area.</li>
-    <li><strong>Toward the Blue Ridge</strong>: the part of ZCTA 22727 outside the town limits, on the mountain side of a north-south line through the town's center (Ruth, Criglersville, Syria, Graves Mill, Banco and Wolftown). Parcels are placed by their center point; distances are straight-line miles from the town.</li>
-  </ul>
+  <HomeDetails kind="geography">
+    <ul>
+      <li><strong>Madison County</strong>: the county boundary (Census FIPS 51113). County figures cover the whole county.</li>
+      <li><strong>ZIP 22727</strong>: a U.S. Postal Service delivery area. It covers much of the county but not all of it, and it crosses no exact county line.</li>
+      <li><strong>ZCTA 22727</strong>: the Census Bureau's area approximating ZIP 22727, used for Census statistics.</li>
+      <li><strong>Town of Madison</strong>: the small incorporated town and county seat, a separate and much smaller area.</li>
+      <li><strong>Toward the Blue Ridge</strong>: the part of ZCTA 22727 outside the town limits, on the mountain side of a north-south line through the town's center (Ruth, Criglersville, Syria, Graves Mill, Banco and Wolftown). Parcels are placed by their center point; distances are straight-line miles from the town.</li>
+    </ul>
+  </HomeDetails>
 </Base>
 <script>
   import { initPlacesMap } from '../scripts/places-map';
