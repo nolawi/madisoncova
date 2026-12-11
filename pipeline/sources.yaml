@@ -155,6 +155,28 @@ sources:
     neighbors: ["047", "079", "137", "157", "139", "003"]   # same counties as the Zillow comparison
     names: {"51047": Culpeper, "51079": Greene, "51137": Orange, "51157": Rappahannock, "51139": Page, "51003": Albemarle}
 
+  fcc_wired_coverage:
+    title: FCC National Broadband Map, Virginia county wired availability
+    owner: US Internet Map (compilation of FCC provider-reported data)
+    url: https://usinternetmap.com/virginia/
+    format: html (one manually verified county figure)
+    cadence: semiannual
+    poll_every: manual
+    reuse_status: attribution-required
+    geography: county
+    notes: CC BY 4.0 compilation. Underlying FCC data as of 2026-06-30, revised 2026-11-10. No Fabric records used.
+
+  vdoe_school_quality:
+    title: Virginia School Quality Profile, Madison County Public Schools
+    owner: Virginia Department of Education
+    url: https://schoolquality.virginia.gov/divisions/madison-county-public-schools
+    format: html (manually verified public facts)
+    cadence: annual
+    poll_every: manual
+    reuse_status: unverified
+    geography: school division
+    notes: Link to profile and cite individual facts in original wording. The site's terms limit material downloads to noncommercial use.
+
   census_bps:
     title: Census Building Permits Survey, county annual
     owner: U.S. Census Bureau

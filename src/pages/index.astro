@@ -128,6 +128,18 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
           {d.market.rank && <p>{d.market.rank}</p>}
           <CompareBars market={d.market.data} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
         </section>
+        <section class="hub-block" aria-labelledby="broadband-h">
+          <h2 id="broadband-h">{d.services.broadband.heading}</h2>
+          <p><span class="stat">{d.services.broadband.figure}</span> {d.services.broadband.detail}</p>
+          <p class="stat-label">{d.services.asOfLabel} {d.services.broadband.asOf}. {d.services.revisedLabel} {d.services.broadband.revision}. {d.services.broadband.sourcePrefix} <a href={d.services.broadband.source.url}>{d.services.broadband.source.name}</a>.</p>
+          <p><a href={d.services.broadband.map.url}>{d.services.broadband.mapLabel}</a></p>
+        </section>
+        <section class="hub-block" aria-labelledby="schools-h">
+          <h2 id="schools-h">{d.services.schools.heading}</h2>
+          <p><span class="stat">{d.services.schools.figure}</span> {d.services.schools.detail}</p>
+          <p class="stat-label">{d.services.asOfLabel} {d.services.schools.asOf}.</p>
+          <p><a href={d.services.schools.source.url}>{d.services.schools.sourceLabel}</a></p>
+        </section>
         <section class="hub-block" aria-labelledby="history-h">
           <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
           <ul>
