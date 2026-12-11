@@ -20,6 +20,8 @@ import { DOWNTOWN } from '../site/downtown';
 import { PITCH } from '../site/pitch';
 import { LAYERS, placeHref, placePath, placesGeo, slugOf, TYPE_LABEL, type Place } from '../site/places';
 import { source } from '../site/sources';
+import { HOME_SERVICES } from '../site/home-services';
+import { SCHOOL_ENROLLMENT, WIRED_BROADBAND } from '../figures/home-services';
 import { HUB_SECTIONS, PUBLISHER_URL } from '../site/seo';
 import { landBlock, roomToBuild } from './land';
 import { topSaleCards } from './sales';
@@ -233,7 +235,26 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     itemListElement: HUB_SECTIONS.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, url: origin + p })),
   };
 
-  return { land: landBlock(base), pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales ? nearTownPerAcre(areas, sales.transactions) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  const services = {
+    broadband: {
+      ...HOME_SERVICES.broadband,
+      figure: `${WIRED_BROADBAND.share.toFixed(1)}%`,
+      asOf: fmtDay(WIRED_BROADBAND.asOf),
+      revision: fmtDay(WIRED_BROADBAND.revision),
+      source: source('fccWiredCoverage'),
+      map: source('fccBroadbandMap'),
+    },
+    schools: {
+      ...HOME_SERVICES.schools,
+      figure: fmtN(SCHOOL_ENROLLMENT),
+      asOf: fmtDay(HOME_SERVICES.checked),
+      source: source('schoolQuality'),
+    },
+    asOfLabel: HOME_SERVICES.asOf,
+    revisedLabel: HOME_SERVICES.revised,
+  };
+
+  return { services, land: landBlock(base), pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales ? nearTownPerAcre(areas, sales.transactions) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**

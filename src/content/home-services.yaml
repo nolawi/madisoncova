@@ -1,0 +1,12 @@
+broadband:
+  heading: Broadband availability
+  detail: "of serviceable homes and businesses in Madison County had a provider reporting wired service of at least 100 Mbps down and 20 Mbps up."
+  mapLabel: Check service at your address on the FCC map
+  sourcePrefix: FCC National Broadband Map data compiled by
+schools:
+  heading: Madison County Public Schools
+  detail: "students in fall 2025. Virginia's school profile lists all four schools as fully accredited."
+  sourceLabel: View enrollment and accreditation in the Virginia School Quality Profile
+asOf: As of
+revised: FCC data revision
+checked: "2026-12-11"

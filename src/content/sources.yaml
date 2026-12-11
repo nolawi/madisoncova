@@ -51,6 +51,8 @@ sources:
   dcrLands: { name: "Virginia DCR Conservation Lands Database", url: "https://www.dcr.virginia.gov/natural-heritage/clinfo", note: "Protected and conserved land across Virginia, with maps" }
   vdhWells: { name: "Virginia Department of Health: wells and septic", url: "https://www.vdh.virginia.gov/environmental-health/onsite-sewage-water-services-updated/", note: "Permits and rules for private wells and septic systems" }
   vdhDistrict: { name: "Rappahannock-Rapidan Health District", label: "Rappahannock-Rapidan Health District (Madison County's health department)", url: "https://www.vdh.virginia.gov/rappahannock-rapidan/", note: "Local office for well and septic permits and records" }
+  fccBroadbandMap: { name: "FCC National Broadband Map", url: "https://broadbandmap.fcc.gov/", note: "Provider-reported broadband availability by address" }
+  fccWiredCoverage: { name: "US Internet Map (CC BY 4.0)", url: "https://usinternetmap.com/virginia/", note: "County shares for wired broadband from the FCC National Broadband Map" }
   schoolQuality: { name: "Virginia School Quality Profile: Madison County Public Schools", url: "https://schoolquality.virginia.gov/divisions/madison-county-public-schools", note: "State test results, enrollment, attendance and spending" }
   schools: { name: "Madison County Public Schools", url: "https://www.madisonschools.k12.va.us/", note: "The school division's own site: schools, calendar and bus routes" }
 
