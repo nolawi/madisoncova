@@ -1,0 +1,18 @@
+---
+import type { homeData } from '../../lib/pages/home';
+import Sparkline from '../charts/Sparkline.astro';
+import HomeDetails from './HomeDetails.astro';
+
+interface Props { tiles: ReturnType<typeof homeData>['pitch']['tiles'] }
+const { tiles } = Astro.props;
+---
+{tiles.length > 0 && (
+  <ul class="pitch-tiles">
+    {tiles.map((t) => (
+      <li><span class="pitch-figure">{t.figure}</span><span class="pitch-label">{t.label}</span>
+        {t.spark && <Sparkline points={t.spark.points} label={t.spark.label} format="usd" width={180} height={40} />}
+        <HomeDetails kind="figures"><p>{t.detail}</p></HomeDetails>
+        <a href={t.href}>{t.link}</a></li>
+    ))}
+  </ul>
+)}

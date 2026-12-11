@@ -127,6 +127,17 @@ try {
       const [mapTop, pitchTop, vh] = await hp.evaluate(() => [document.getElementById('places-map').getBoundingClientRect().top, document.getElementById('pitch-h').getBoundingClientRect().top, innerHeight]);
       if (!(mapTop < pitchTop)) fail(`${label}: homepage map is not above the pitch`);
       if (mapTop > vh * 1.5) fail(`${label}: homepage map starts ${Math.round(mapTop)}px down, more than 1.5 screens`);
+      for (const id of ['pitch-h', 'land-h', 'build-h', 'downtown-h', 'allows-h']) {
+        const section = hp.locator(`section[aria-labelledby="${id}"]`);
+        const disclosure = section.locator(':scope > details:not(.home-details-muted)');
+        const height = await section.evaluate((el) => el.getBoundingClientRect().height);
+        if (label === 'mobile' && height > 1000) fail(`${id}: collapsed homepage section is ${Math.round(height)}px tall`);
+        if (await disclosure.evaluate((el) => el.open)) fail(`${id}: details start open`);
+        await disclosure.locator('summary').first().press('Enter');
+        if (!(await disclosure.evaluate((el) => el.open))) fail(`${id}: details did not open from the keyboard`);
+      }
+      const cards = await hp.locator('.hub-grid > section').evaluateAll((items) => items.map((el) => el.getAttribute('aria-labelledby')));
+      if (cards.join('|') !== 'sold-h|market-h|growth-h|parcels-h|history-h|places-h') fail('homepage hub order');
       await hp.close();
     }
     ok(`${label}: homepage map is above the pitch, within 1.5 screens`);

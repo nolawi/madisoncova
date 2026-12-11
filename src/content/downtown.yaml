@@ -11,12 +11,12 @@ intro: "In September 2026 three adjoining parcels in the middle of town, about 4
 parcels:
   - parcel: 39A-16
     address: 210 Washington St
-    what: "An 18,660 sq ft brick commercial building from 1962 with parking and a loading dock, zoned business."
+    what: "A 1962 commercial building with 18,660 square feet, parking and a loading dock."
     result: "Shown as sold for $517,000"
     source: auctionBuilding
   - parcel: 39A-13
     address: Washington St lot
-    what: "A vacant lot with about 140 feet on Washington Street, zoned business and residential."
+    what: "A vacant lot with 140 feet of street frontage and mixed zoning."
     result: "Shown as sold for $137,500"
     source: auctionLot
   - parcel: 39A-15

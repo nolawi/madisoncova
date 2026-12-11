@@ -30,6 +30,8 @@ const Registry = z.object({
     official: z.array(z.string()).default([]),
     test: z.array(z.string()).default(['/']),
     order: HomeOrder,
+    disclosures: z.object({ more: z.string(), figures: z.string(), geography: z.string(), sources: z.string() }).strict(),
+    zipLink: z.string().min(1),
     jumps: z.array(z.object({ anchor: z.string().regex(/^[a-z][a-z0-9-]*$/), label: z.string().min(1) }).strict()),
   }).strict(),
   menu: z.array(Path),

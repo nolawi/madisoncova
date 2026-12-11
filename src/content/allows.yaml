@@ -8,7 +8,7 @@
 #   checked: the date the rules were last compared with the ordinance.
 # Checked by src/lib/site/allows.ts and tests/allows.test.ts. See docs/CONTENT.md.
 heading: What the county allows
-intro: "Most land toward the Blue Ridge is zoned for farms, forests and country homes. A single-family house is allowed by right in the three districts below, so on a lot that meets the minimums the path to building is a set of permits, not a rezoning."
+intro: "The three rural districts allow single-family homes by right on lots that meet county requirements."
 districts:
   - code: C-1
     name: Conservation
