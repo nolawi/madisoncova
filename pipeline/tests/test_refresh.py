@@ -118,3 +118,26 @@ def test_checked_dates_lists_stale_facts(monkeypatch):
     assert "`src/content/build.yaml`: `checked`" in text and "allows.yaml" not in text
     assert main(["2099-01-01"]) == 0 and "last_checked" in report.read_text()
     report.unlink()
+
+
+def test_full_refresh_rewrites_only_readme_date(sandbox, monkeypatch):
+    from pipeline import refresh
+
+    monkeypatch.setattr(c, "ROOT", sandbox)
+    monkeypatch.setattr(c, "load_config", lambda: {"sources": {}, "county": {}})
+    monkeypatch.setattr(refresh.areas, "tag", lambda: {"status": "unchanged"})
+    readme = sandbox / "README.md"
+    original = (
+        b"# Guide\r\n\r\n<!-- data-refresh:start -->\r\n"
+        b"Data last refreshed: December 2025\r\n<!-- data-refresh:end -->\r\n"
+        b"\r\nOther date: December 2025\r\n"
+    )
+    readme.write_bytes(original)
+
+    assert refresh.run([]) == 0
+    expected = original.replace(b"Data last refreshed: December 2025", b"Data last refreshed: January 2026")
+    assert readme.read_bytes() == expected
+
+    monkeypatch.setenv("MVW_NOW", "2026-02-01T00:00:00Z")
+    assert refresh.run(["--offline"]) == 0
+    assert readme.read_bytes() == expected

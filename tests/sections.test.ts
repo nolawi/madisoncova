@@ -32,6 +32,12 @@ describe('section registry', () => {
     expect(REGISTRY.menu).not.toContain('about/data/');
     expect(SECTIONS.some((s) => s.path === 'about/data/')).toBe(true);
   });
+  it('rejects missing, duplicate and unknown homepage blocks and keeps the map near the top', () => {
+    expect(() => parseRegistry(base.replace('map, pitch, land,', 'map, pitch,'))).toThrow(/exactly once/);
+    expect(() => parseRegistry(base.replace('map, pitch, land,', 'map, pitch, map,'))).toThrow(/exactly once/);
+    expect(() => parseRegistry(base.replace('map, pitch, land,', 'map, pitch, unknown,'))).toThrow(/home.order/);
+    expect(() => parseRegistry(base.replace('map, pitch, land,', 'pitch, land, map,'))).toThrow(/first two/);
+  });
   it('lists test pages that start with a slash', () => {
     expect(TEST_PAGES[0]).toBe('/');
     for (const p of TEST_PAGES) expect(p.startsWith('/')).toBe(true);

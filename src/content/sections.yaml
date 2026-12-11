@@ -87,6 +87,14 @@ sections:
     test: [/about/data/]
 
 home:
+  order: [map, pitch, land, build, downtown, allows, topSales, latest, facts, hub]
+  jumps:
+    - { anchor: map-h, label: Map }
+    - { anchor: land-h, label: Land }
+    - { anchor: build-h, label: What gets built }
+    - { anchor: downtown-h, label: Downtown }
+    - { anchor: allows-h, label: Rules }
+    - { anchor: top-sales-h, label: Sales }
   official: [county, quickfacts, censusProfile, agenda, dhr]
   test: [/]
 

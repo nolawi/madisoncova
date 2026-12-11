@@ -1,4 +1,6 @@
 ---
+import HomeSections from '../components/home/HomeSections.astro';
+import { REGISTRY } from '../lib/site/sections';
 import Base from '../layouts/Base.astro';
 import CompareBars from '../components/CompareBars.astro';
 import BuildHere from '../components/BuildHere.astro';
@@ -19,126 +21,157 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
   <h1>{d.pitch.h1}</h1>
   <p class="lede">{d.pitch.lede}</p>
 
-  <section class="hub-block hub-map" aria-labelledby="map-h">
-    <h2 id="map-h"><a href={`${base}map/`}>Map of ZIP 22727</a></h2>
-    <ul class="hub-legend">
-      {d.map.legend.map((l) => <li><span class="swatch" style={`--c:${l.color};--cd:${l.darkColor}`} aria-hidden="true"></span> {l.label} ({l.n})</li>)}
-    </ul>
-    <div id="places-map" class="map map-mini" data-base={base} data-bounds={d.map.focus?.bounds} role="region" aria-label="Map of places in ZIP 22727, Madison County" aria-describedby="mini-map-help"></div>
-    <p id="mini-map-help" class="stat-label">{d.map.focus && <>{d.map.focus.legend} </>}Select a dot for its page. Use two fingers or Ctrl and scroll to zoom. <a href={`${base}map/`}>Open the full map</a> to turn layers on and off and see every place as a list.</p>
-    {d.map.communities.length > 0 && (
-      <p class="hub-communities">Communities: {d.map.communities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {d.map.communityCount}</a></p>
-    )}
-    <script type="application/json" id="places-geo" set:html={JSON.stringify(d.map.geo)} />
-    <script type="application/json" id="places-layers" set:html={JSON.stringify(d.map.layers)} />
-  </section>
-
-  <section class="pitch" aria-labelledby="pitch-h">
-    <h2 id="pitch-h">{d.pitch.heading}</h2>
-    <p>{d.pitch.intro}</p>
-    <ul class="pitch-tiles">
-      {d.pitch.tiles.map((t) => (
-        <li><span class="pitch-figure">{t.figure}</span><span class="pitch-label">{t.label}</span>
-          {t.spark && <Sparkline points={t.spark.points} label={t.spark.label} format="usd" width={180} height={40} />}
-          <span class="stat-label">{t.detail}</span>
-          <a href={t.href}>{t.link}</a></li>
-      ))}
-    </ul>
-    {d.pitch.westCommunities.length > 0 && (
-      <p class="hub-communities">{d.pitch.communities}: {d.pitch.westCommunities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a>{c.minutes !== null && <> ({c.minutes} min)</>}</>)}
-        {d.pitch.driveNote && <span class="stat-label"> {d.pitch.driveNote} <a href={`${base}zip/22727/#drive-h`}>How far is each</a></span>}</p>
-    )}
-    <p class="pitch-cta"><a class="button" href={d.pitch.cta.url}>{d.pitch.cta.label}</a></p>
-    <p class="pitch-note">{d.pitch.note}</p>
-  </section>
-
-  {d.land && <LandWest {...d.land} />}
-
-  <BuildHere {...d.build} />
-
-  <Downtown {...d.downtown} />
-
-  <CountyAllows {...d.allows} />
-
-  <TopSales {...d.topSales} heading="Highest recorded sales" more={`${base}sales/#top-sales-h`} />
-
-  <section class="hub-latest" aria-labelledby="latest-h">
-    <h2 id="latest-h">Latest in Madison County</h2>
+  <nav class="home-jumps" aria-label="On this page">
     <ul>
-      {d.latest.map((l) => <li><span class="hub-kicker">{l.kicker}</span>
-        <a href={l.href}>{l.link}</a>{l.rest}</li>)}
+      {REGISTRY.home.jumps
+        .filter(({ anchor }) => anchor !== 'land-h' || d.land)
+        .filter(({ anchor }) => anchor !== 'top-sales-h' || d.topSales.cards.length)
+        .map(({ anchor, label }) => <li><a href={`#${anchor}`}>{label}</a></li>)}
     </ul>
-    {d.agenda && <p class="stat-label">County agendas are checked weekly for new land-use items. Latest agenda read: {d.agenda}.</p>}
-  </section>
+  </nav>
 
-  {d.facts.length > 0 && (
-    <section class="hub-facts" aria-labelledby="facts-h">
-      <h2 id="facts-h">Madison County facts</h2>
-      <ul>
-        {d.facts.map((f) => <li><p>{f.text}</p>{/^https:/.test(f.href) ? <a href={f.href} rel="noopener">{f.link}</a> : <a href={`${base}${f.href}`}>{f.link}</a>}</li>)}
-      </ul>
-      <p class="hub-more"><a href={`${base}history/#facts-h`}>More Madison County facts, with sources</a></p>
-    </section>
-  )}
+  <HomeSections>
+    <Fragment slot="map">
+      <section class="hub-block hub-map" aria-labelledby="map-h">
+        <h2 id="map-h"><a href={`${base}map/`}>Map of ZIP 22727</a></h2>
+        <ul class="hub-legend">
+          {d.map.legend.map((l) => <li><span class="swatch" style={`--c:${l.color};--cd:${l.darkColor}`} aria-hidden="true"></span> {l.label} ({l.n})</li>)}
+        </ul>
+        <div id="places-map" class="map map-mini" data-base={base} data-bounds={d.map.focus?.bounds} role="region" aria-label="Map of places in ZIP 22727, Madison County" aria-describedby="mini-map-help"></div>
+        <p id="mini-map-help" class="stat-label">{d.map.focus && <>{d.map.focus.legend} </>}Select a dot for its page. Use two fingers or Ctrl and scroll to zoom. <a href={`${base}map/`}>Open the full map</a> to turn layers on and off and see every place as a list.</p>
+        {d.map.communities.length > 0 && (
+          <p class="hub-communities">Communities: {d.map.communities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {d.map.communityCount}</a></p>
+        )}
+        <script type="application/json" id="places-geo" set:html={JSON.stringify(d.map.geo)} />
+        <script type="application/json" id="places-layers" set:html={JSON.stringify(d.map.layers)} />
+      </section>
+    </Fragment>
 
-  <div class="hub-grid">
-    <section class="hub-block" aria-labelledby="zip-h">
-      <h2 id="zip-h"><a href={`${base}zip/22727/`}>ZIP 22727</a></h2>
-      <p>The Madison ZIP and this site's focus: home values and Census figures for 22727, which reaches from the town west toward the Blue Ridge.</p>
-    </section>
-    <section class="hub-block" aria-labelledby="sold-h">
-      <h2 id="sold-h"><a href={`${base}sales/`}>What sold</a></h2>
-      {d.sold && <p><span class="stat">{d.sold.count}</span> <span class="stat-label">verified sales, {d.sold.span}</span></p>}
-      {d.sold && <p>Median price {d.sold.median}. Filter by price, acreage and year, and see each sale on the map.</p>}
-    </section>
-    <section class="hub-block hub-wide" aria-labelledby="market-h">
-      <h2 id="market-h"><a href={`${base}market/`}>Housing market</a></h2>
-      {d.market.tenYear !== null && <p><span class="stat">{d.market.tenYear}</span> <span class="stat-label">typical home value over 10 years</span></p>}
-      {d.market.rank && <p>{d.market.rank}</p>}
-      <CompareBars market={d.market.data} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
-    </section>
-    <section class="hub-block" aria-labelledby="history-h">
-      <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
-      <ul>
-        <li><a href={`${base}history/landmarks/`}>Historic sites and landmarks</a></li>
-        <li><a href={`${base}history/black-population/`}>Black population of the county</a></li>
-        <li><a href={`${base}history/construction/`}>New homes built since 2000</a></li>
-      </ul>
-    </section>
-    <section class="hub-block hub-wide" aria-labelledby="growth-h">
-      <h2 id="growth-h"><a href={`${base}growth/`}>Growth and new developments</a></h2>
-      <p class="stat-label">{d.growth.cases} land-use cases and plans from county records, {d.growth.live} still being decided.</p>
-      <ul class="hub-tracker">
-        {d.growth.tracker.map((r) => (
-          <li>
-            <a href={r.href}>{r.name}</a>
-            <span class={`badge status-${r.status}`}>{r.statusLabel}</span>
-            <span class="stat-label">{r.when}: {r.text}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-    <section class="hub-block" aria-labelledby="parcels-h">
-      <h2 id="parcels-h"><a href={`${base}parcels/`}>Parcels and flood zones</a></h2>
-      <form action={`${base}parcels/`} method="get" class="hub-search">
-        <label for="hub-q">Tax map ID</label>
-        <span><input id="hub-q" name="q" autocomplete="off" placeholder="e.g. 21-75A" required /> <button type="submit">Look up</button></span>
-      </form>
-    </section>
-    <section class="hub-block hub-wide" aria-labelledby="places-h">
-      <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
-      <p class="stat-label">{d.historic.register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
-      <ul class="hub-places">
-        {d.historic.featured.map((p) => (
-          <li><a href={p.href} rel="noopener">{p.name}</a> <span class="stat-label">{p.kind}</span></li>
-        ))}
-      </ul>
-    </section>
-    <section class="hub-block hub-full" aria-labelledby="lcs-h">
-      <h2 id="lcs-h"><a href={PUBLISHER_URL}>Log cabins for sale</a></h2>
-      <p>Log cabins are one part of the county's market. Log Cabin Scout tracks log cabins for sale and past listings.</p>
-    </section>
-  </div>
+    <Fragment slot="pitch">
+      <section class="pitch" aria-labelledby="pitch-h">
+        <h2 id="pitch-h">{d.pitch.heading}</h2>
+        <p>{d.pitch.intro}</p>
+        <ul class="pitch-tiles">
+          {d.pitch.tiles.map((t) => (
+            <li><span class="pitch-figure">{t.figure}</span><span class="pitch-label">{t.label}</span>
+              {t.spark && <Sparkline points={t.spark.points} label={t.spark.label} format="usd" width={180} height={40} />}
+              <span class="stat-label">{t.detail}</span>
+              <a href={t.href}>{t.link}</a></li>
+          ))}
+        </ul>
+        {d.pitch.westCommunities.length > 0 && (
+          <p class="hub-communities">{d.pitch.communities}: {d.pitch.westCommunities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a>{c.minutes !== null && <> ({c.minutes} min)</>}</>)}
+            {d.pitch.driveNote && <span class="stat-label"> {d.pitch.driveNote} <a href={`${base}zip/22727/#drive-h`}>How far is each</a></span>}</p>
+        )}
+        <p class="pitch-cta"><a class="button" href={d.pitch.cta.url}>{d.pitch.cta.label}</a></p>
+        <p class="pitch-note">{d.pitch.note}</p>
+      </section>
+    </Fragment>
+
+    <Fragment slot="land">
+      {d.land && <LandWest {...d.land} />}
+    </Fragment>
+
+    <Fragment slot="build">
+      <BuildHere {...d.build} />
+    </Fragment>
+
+    <Fragment slot="downtown">
+      <Downtown {...d.downtown} />
+    </Fragment>
+
+    <Fragment slot="allows">
+      <CountyAllows {...d.allows} />
+    </Fragment>
+
+    <Fragment slot="topSales">
+      <TopSales {...d.topSales} heading="Highest recorded sales" more={`${base}sales/#top-sales-h`} />
+    </Fragment>
+
+    <Fragment slot="latest">
+      <section class="hub-latest" aria-labelledby="latest-h">
+        <h2 id="latest-h">Latest in Madison County</h2>
+        <ul>
+          {d.latest.map((l) => <li><span class="hub-kicker">{l.kicker}</span>
+            <a href={l.href}>{l.link}</a>{l.rest}</li>)}
+        </ul>
+        {d.agenda && <p class="stat-label">County agendas are checked weekly for new land-use items. Latest agenda read: {d.agenda}.</p>}
+      </section>
+    </Fragment>
+
+    <Fragment slot="facts">
+      {d.facts.length > 0 && (
+        <section class="hub-facts" aria-labelledby="facts-h">
+          <h2 id="facts-h">Madison County facts</h2>
+          <ul>
+            {d.facts.map((f) => <li><p>{f.text}</p>{/^https:/.test(f.href) ? <a href={f.href} rel="noopener">{f.link}</a> : <a href={`${base}${f.href}`}>{f.link}</a>}</li>)}
+          </ul>
+          <p class="hub-more"><a href={`${base}history/#facts-h`}>More Madison County facts, with sources</a></p>
+        </section>
+      )}
+    </Fragment>
+
+    <Fragment slot="hub">
+      <div class="hub-grid">
+        <section class="hub-block" aria-labelledby="zip-h">
+          <h2 id="zip-h"><a href={`${base}zip/22727/`}>ZIP 22727</a></h2>
+          <p>The Madison ZIP and this site's focus: home values and Census figures for 22727, which reaches from the town west toward the Blue Ridge.</p>
+        </section>
+        <section class="hub-block" aria-labelledby="sold-h">
+          <h2 id="sold-h"><a href={`${base}sales/`}>What sold</a></h2>
+          {d.sold && <p><span class="stat">{d.sold.count}</span> <span class="stat-label">verified sales, {d.sold.span}</span></p>}
+          {d.sold && <p>Median price {d.sold.median}. Filter by price, acreage and year, and see each sale on the map.</p>}
+        </section>
+        <section class="hub-block hub-wide" aria-labelledby="market-h">
+          <h2 id="market-h"><a href={`${base}market/`}>Housing market</a></h2>
+          {d.market.tenYear !== null && <p><span class="stat">{d.market.tenYear}</span> <span class="stat-label">typical home value over 10 years</span></p>}
+          {d.market.rank && <p>{d.market.rank}</p>}
+          <CompareBars market={d.market.data} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
+        </section>
+        <section class="hub-block" aria-labelledby="history-h">
+          <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
+          <ul>
+            <li><a href={`${base}history/landmarks/`}>Historic sites and landmarks</a></li>
+            <li><a href={`${base}history/black-population/`}>Black population of the county</a></li>
+            <li><a href={`${base}history/construction/`}>New homes built since 2000</a></li>
+          </ul>
+        </section>
+        <section class="hub-block hub-wide" aria-labelledby="growth-h">
+          <h2 id="growth-h"><a href={`${base}growth/`}>Growth and new developments</a></h2>
+          <p class="stat-label">{d.growth.cases} land-use cases and plans from county records, {d.growth.live} still being decided.</p>
+          <ul class="hub-tracker">
+            {d.growth.tracker.map((r) => (
+              <li>
+                <a href={r.href}>{r.name}</a>
+                <span class={`badge status-${r.status}`}>{r.statusLabel}</span>
+                <span class="stat-label">{r.when}: {r.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section class="hub-block" aria-labelledby="parcels-h">
+          <h2 id="parcels-h"><a href={`${base}parcels/`}>Parcels and flood zones</a></h2>
+          <form action={`${base}parcels/`} method="get" class="hub-search">
+            <label for="hub-q">Tax map ID</label>
+            <span><input id="hub-q" name="q" autocomplete="off" placeholder="e.g. 21-75A" required /> <button type="submit">Look up</button></span>
+          </form>
+        </section>
+        <section class="hub-block hub-wide" aria-labelledby="places-h">
+          <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
+          <p class="stat-label">{d.historic.register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
+          <ul class="hub-places">
+            {d.historic.featured.map((p) => (
+              <li><a href={p.href} rel="noopener">{p.name}</a> <span class="stat-label">{p.kind}</span></li>
+            ))}
+          </ul>
+        </section>
+        <section class="hub-block hub-full" aria-labelledby="lcs-h">
+          <h2 id="lcs-h"><a href={PUBLISHER_URL}>Log cabins for sale</a></h2>
+          <p>Log cabins are one part of the county's market. Log Cabin Scout tracks log cabins for sale and past listings.</p>
+        </section>
+      </div>
+    </Fragment>
+  </HomeSections>
 
   <h2>Geography used on this site</h2>
   <ul>
