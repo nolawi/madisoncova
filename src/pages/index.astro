@@ -35,10 +35,10 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
     <Fragment slot="map">
       <section class="hub-block hub-map" aria-labelledby="map-h">
         <h2 id="map-h"><a href={`${base}map/`}>Map of ZIP 22727</a></h2>
+        <div id="places-map" class="map map-mini" data-base={base} data-bounds={d.map.focus?.bounds} role="region" aria-label="Map of places in ZIP 22727, Madison County" aria-describedby="mini-map-help"></div>
         <ul class="hub-legend">
           {d.map.legend.map((l) => <li><span class="swatch" style={`--c:${l.color};--cd:${l.darkColor}`} aria-hidden="true"></span> {l.label} ({l.n})</li>)}
         </ul>
-        <div id="places-map" class="map map-mini" data-base={base} data-bounds={d.map.focus?.bounds} role="region" aria-label="Map of places in ZIP 22727, Madison County" aria-describedby="mini-map-help"></div>
         <p id="mini-map-help" class="stat-label">{d.map.focus && <>{d.map.focus.legend} </>}Select a dot for its page. Use two fingers or Ctrl and scroll to zoom. <a href={`${base}map/`}>Open the full map</a> to turn layers on and off and see every place as a list.</p>
         {d.map.communities.length > 0 && (
           <p class="hub-communities">Communities: {d.map.communities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {d.map.communityCount}</a></p>

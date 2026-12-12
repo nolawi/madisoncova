@@ -62,6 +62,18 @@ try {
     if ((await rows.count()) !== 1) fail('filtered rows after reload');
     ok(`${label}: filters persist in the URL`);
 
+    await page.goto(`${BASE}/sales/?area=zip`);
+    for (const type of ['land', 'homes']) {
+      await page.locator(`#sales-types a[data-type="${type}"]`).click();
+      await page.locator(`#sales-types a[data-type="${type}"][aria-current="page"]`).waitFor();
+      const params = new URL(page.url()).searchParams;
+      if (params.get('type') !== type || params.get('area') !== 'zip') fail(`${label}: sale type lost its area`);
+    }
+    await page.locator('#sales-types a[data-type=""]').click();
+    await page.locator('#sales-types a[data-type=""][aria-current="page"]').waitFor();
+    if (new URL(page.url()).searchParams.has('type')) fail(`${label}: All still has a sale type`);
+    ok(`${label}: sale type tabs preserve the area and update the URL`);
+
     // Empty state.
     await page.goto(`${BASE}/sales/?minPrice=999999999`);
     if (!(await page.isVisible('#sales-empty'))) fail('empty state hidden');
@@ -126,7 +138,8 @@ try {
       await hp.goto(`${BASE}/`);
       const [mapTop, pitchTop, vh] = await hp.evaluate(() => [document.getElementById('places-map').getBoundingClientRect().top, document.getElementById('pitch-h').getBoundingClientRect().top, innerHeight]);
       if (!(mapTop < pitchTop)) fail(`${label}: homepage map is not above the pitch`);
-      if (mapTop > vh * 1.5) fail(`${label}: homepage map starts ${Math.round(mapTop)}px down, more than 1.5 screens`);
+      const mapLimit = label === 'desktop' ? 1 : 1.5;
+      if (mapTop >= vh * mapLimit) fail(`${label}: homepage map starts ${Math.round(mapTop)}px down, beyond ${mapLimit} screens`);
       for (const id of ['pitch-h', 'land-h', 'build-h', 'downtown-h', 'allows-h']) {
         const section = hp.locator(`section[aria-labelledby="${id}"]`);
         const disclosure = section.locator(':scope > details:not(.home-details-muted)');
@@ -137,7 +150,7 @@ try {
         if (!(await disclosure.evaluate((el) => el.open))) fail(`${id}: details did not open from the keyboard`);
       }
       const cards = await hp.locator('.hub-grid > section').evaluateAll((items) => items.map((el) => el.getAttribute('aria-labelledby')));
-      if (cards.join('|') !== 'sold-h|market-h|growth-h|parcels-h|history-h|places-h') fail('homepage hub order');
+      if (cards.join('|') !== 'sold-h|market-h|growth-h|parcels-h|broadband-h|schools-h|history-h|places-h') fail('homepage hub order');
       await hp.close();
     }
     ok(`${label}: homepage map is above the pitch, within 1.5 screens`);

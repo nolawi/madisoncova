@@ -3,8 +3,8 @@ import { load, loadGeo } from '../data';
 import { TOP_SALES } from '../data/manual';
 import { source } from '../site/sources';
 import { mapFocus } from './maps';
-import { acres, fmtDate, usd } from '../figures/format';
-import { apply, DEFAULT_FILTERS, instrumentKey, topSales, totals } from '../figures/sales';
+import { acres, fmtDate, fmtN, usd } from '../figures/format';
+import { apply, DEFAULT_FILTERS, instrumentKey, pricePerAcre, topSales, totals } from '../figures/sales';
 
 /** Plain-language notes for the data-quality flags the pipeline sets on a sale. */
 const FLAG_TEXT: Record<string, string> = {
@@ -33,6 +33,7 @@ export function salesData(base: string) {
     span,
     /** Every sale with its area tag, for the table script's area filter (#143). */
     tagged: (sales?.transactions ?? []).map((x) => ({ ...x, ar: tags?.sales[x.id]?.ar ?? null })),
+    unclassified: fmtN(txs.filter((x) => x.land_use !== 'vacant' && x.land_use !== 'improved').length),
     areaNames: focus && tags ? { zip: focus.zip, west: focus.names.west } : null,
     top: topSaleCards(base),
     totals: { count: t.count, parcels: t.parcels, total: usd(t.total), median: usd(t.median) },
@@ -42,7 +43,7 @@ export function salesData(base: string) {
       ? `Search ${t.count} verified sales in Madison County, Virginia from ${span}: price, date, acreage and parcel ID, from county reassessment records.`
       : 'Verified home and land sales in Madison County, Virginia from county reassessment records.',
     rows: txs.map((x) => ({
-      id: x.id, date: fmtDate(x.date), price: usd(x.price), acres: acres(x.total_acreage, x.acreage_complete), hasAcres: x.total_acreage !== null, count: x.parcel_count,
+      id: x.id, date: fmtDate(x.date), price: usd(x.price), perAcre: pricePerAcre(x), acres: acres(x.total_acreage, x.acreage_complete), hasAcres: x.total_acreage !== null, count: x.parcel_count,
       parcels: x.parcels.map((p) => ({ id: p.map_id, href: `${base}parcels/?q=${encodeURIComponent(p.map_id)}`, acres: x.parcel_count > 1 ? p.acreage : null })),
       instrument: x.instrument ? `${x.instrument.year} #${x.instrument.number}` : null,
       flags: x.flags.map((f) => ({ text: FLAG_TEXT[f] ?? f, warn: f !== 'acreage_incomplete' })),
@@ -96,12 +97,18 @@ export function salesMapData() {
   const unmatched = parcels?.meta.sales_unmatched ?? [];
   const attribution = parcels?.meta.attribution ?? '';
   if (!sales || !join || join.rate < MAP_MIN_JOIN_RATE) return { geo: null, join, unmatched, attribution, focus: null };
-  const owner = new Map<string, string>();
-  for (const t of sales.transactions) for (const p of t.parcels) owner.set(p.map_id, t.id);
+  const byParcel = new Map<string, string[]>();
+  for (const sale of sales.transactions) {
+    for (const parcel of sale.parcels) {
+      const ids = byParcel.get(parcel.map_id) ?? [];
+      ids.push(sale.id);
+      byParcel.set(parcel.map_id, ids);
+    }
+  }
   // Each sold parcel carries its sale's area (#143) so the map colors west of town, the rest of 22727 and outside.
   const tags = load('areas')?.sales ?? {};
-  const features = (loadGeo('parcels')?.features ?? []).filter((f) => owner.has(f.properties.id))
-    .map((f) => { const tx = owner.get(f.properties.id)!; return { ...f, properties: { ...f.properties, tx, ar: tags[tx]?.ar ?? 'other' } }; });
+  const features = (loadGeo('parcels')?.features ?? []).flatMap((f) =>
+    (byParcel.get(f.properties.id) ?? []).map((tx) => ({ ...f, properties: { ...f.properties, tx, ar: tags[tx]?.ar ?? 'other' } })));
   const focus = mapFocus();
   const count = (ids: string[]) => new Set(features.filter((f) => ids.includes(f.properties.ar)).map((f) => f.properties.tx)).size;
   const legend = focus ? [

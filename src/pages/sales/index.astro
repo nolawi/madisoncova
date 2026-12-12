@@ -4,9 +4,10 @@ import Provenance from '../../components/Provenance.astro';
 import SalesMap from '../../components/SalesMap.astro';
 import TopSales from '../../components/TopSales.astro';
 import { salesData } from '../../lib/pages/sales';
+import { usd } from '../../lib/figures/format';
 import { sources } from '../../lib/site/sources';
 
-const { sales, span, top, totals: t, years, perYear, description, rows, tagged, areaNames } = salesData(import.meta.env.BASE_URL);
+const { sales, span, top, totals: t, years, perYear, description, rows, tagged, areaNames, unclassified } = salesData(import.meta.env.BASE_URL);
 ---
 <Base title="What sold in Madison County, Virginia? Verified home and land sales" description={description}
   datasets={[{ name: 'Verified home and land sales, Madison County, Virginia', description: 'Arm\'s-length sales verified by the county for reassessment, grouped by deed instrument, with price, date, acreage and parcel IDs.', basedOn: sources('salesData', 'vgin'), temporalCoverage: sales ? `${sales.meta.data_from}/${sales.meta.data_through}` : undefined }]}
@@ -22,13 +23,20 @@ const { sales, span, top, totals: t, years, perYear, description, rows, tagged, 
       <p class="notice">
         <strong>Coverage:</strong> {sales.meta.coverage_note} Sales per year in this file:{' '}
         {perYear}.
-        These are recorded sale prices, not assessed values or asking prices. Land-use type is not in this file, so
-        vacant-land filters and land-only price per acre are not offered.
+        Prices are from recorded sales.
       </p>
 
       <TopSales {...top} />
 
       <h2 id="all-sales-h">Every verified sale</h2>
+      <nav aria-label="Sale type" id="sales-types" hidden>
+        <ul class="sales-types">
+          <li><a data-type="" href="?">All</a></li>
+          <li><a data-type="land" href="?type=land">Land</a></li>
+          <li><a data-type="homes" href="?type=homes">Homes</a></li>
+        </ul>
+        <p class="stat-label">{unclassified} sales have no land-use classification and appear only under All.</p>
+      </nav>
       <form class="filters" id="sales-filters" role="search" aria-label="Filter sales" method="get">
         <div class="filters-main">
           <label>Parcel ID contains<input name="parcel" autocomplete="off" placeholder="e.g. 21-75A" /></label>
@@ -78,7 +86,7 @@ const { sales, span, top, totals: t, years, perYear, description, rows, tagged, 
             {rows.map((x) => (
               <tr data-id={x.id}>
                 <td data-label="Sale date" class="c-date">{x.date}</td>
-                <td data-label="Price" class="num c-price">{x.price}</td>
+                <td data-label="Price" class="num c-price">{x.price}{x.perAcre !== null && x.perAcre > 0 && <span class="stat-label per-acre"> · {usd(x.perAcre)}/acre</span>}</td>
                 <td data-label="Acres" class="num c-acres">{x.acres}{x.hasAcres && <span class="unit"> ac</span>}</td>
                 <td data-label="Parcels" class="c-parcels"><ul class="parcel-list">{x.parcels.map((p) => <li><a href={p.href}>{p.id}</a>{p.acres !== null && <span class="stat-label"> · {p.acres} ac</span>}</li>)}</ul></td>
                 <td data-label="Record" class="c-record">{x.instrument && <span class="stat-label">Instr. {x.instrument}</span>}{x.flags.map((f) => <> <span class={`badge ${f.warn ? 'warn' : ''}`}>{f.text}</span></>)}</td>
@@ -89,6 +97,7 @@ const { sales, span, top, totals: t, years, perYear, description, rows, tagged, 
         <p class="show-all" id="sales-show-all" hidden><button type="button" class="secondary">Show all <span data-k="all"></span> sales</button></p>
         <p class="empty" id="sales-empty" hidden>No sales match these filters. Try widening the price or acreage range, or clear the filters.</p>
       </div>
+      <p id="sales-unclassified" class="empty" hidden>Land-use classifications are unavailable for these records. Choose All to view the verified sales.</p>
       <script type="application/json" id="sales-data" set:html={JSON.stringify(tagged)} />
       <SalesMap />
       <p class="provenance">Sale prices are as listed by the county. Instrument numbers refer to the recording year and instrument number in the Madison County Circuit Court land records.</p>
@@ -99,3 +108,23 @@ const { sales, span, top, totals: t, years, perYear, description, rows, tagged, 
     initSalesTable();
   </script>
 </Base>
+<style>
+  .sales-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    list-style: none;
+    padding: 0;
+  }
+  .sales-types a {
+    display: inline-block;
+    padding: .45rem .9rem;
+    border: 1px solid currentColor;
+    border-radius: .35rem;
+  }
+  .sales-types a[aria-current] {
+    font-weight: 700;
+    text-decoration-thickness: .16em;
+  }
+  #sales-table:not([data-type="land"]) .per-acre { display: none; }
+</style>

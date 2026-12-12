@@ -1,7 +1,7 @@
 import { fmtDate } from '../src/lib/figures/format';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { activeFilterCount, apply, DEFAULT_FILTERS, instrumentKey, topSales, matches, parseFilters, serializeFilters, totals, type Transaction } from '../src/lib/figures/sales';
+import { activeFilterCount, apply, DEFAULT_FILTERS, instrumentKey, topSales, matches, parseFilters, pricePerAcre, serializeFilters, totals, type Transaction } from '../src/lib/figures/sales';
 
 const sales = JSON.parse(fs.readFileSync('data/published/sales.json', 'utf8')) as { meta: any; transactions: Transaction[] };
 const txs = sales.transactions;
@@ -31,6 +31,20 @@ describe('filters', () => {
   it('round-trips through the URL', () => {
     const f = { ...DEFAULT_FILTERS, minPrice: 200000, year: 2024, maxAcres: 10, parcel: '21-75', sort: 'price' as const, dir: 'asc' as const };
     expect(parseFilters(new URLSearchParams(serializeFilters(f)))).toEqual(f);
+  });
+  it('combines sale types with area and keeps unclassified sales under All', () => {
+    const vacant = { ...txs[0]!, id: 'vacant', ar: 'west', land_use: 'vacant', price: 150_000, acreage_complete: true, total_acreage: 10 };
+    const improved = { ...vacant, id: 'improved', ar: 'east', land_use: 'improved' };
+    const unknown = { ...vacant, id: 'unknown', land_use: 'unknown' };
+    const sales = [vacant, improved, unknown];
+    const land = parseFilters(new URLSearchParams('type=land&area=zip'));
+    expect(apply(sales, land)).toEqual([vacant]);
+    expect(parseFilters(new URLSearchParams(serializeFilters(land)))).toEqual(land);
+    expect(apply(sales, { ...land, type: 'homes' })).toEqual([improved]);
+    expect(apply(sales, { ...land, type: 'homes', area: 'west' })).toEqual([]);
+    expect(apply(sales, DEFAULT_FILTERS)).toHaveLength(3);
+    expect(pricePerAcre(vacant)).toBe(15_000);
+    expect(pricePerAcre({ ...vacant, acreage_complete: false })).toBeNull();
   });
   it('ignores junk params', () => {
     const f = parseFilters(new URLSearchParams('minPrice=abc&year=20x4&sort=evil&dir=sideways'));

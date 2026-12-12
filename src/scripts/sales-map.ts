@@ -1,4 +1,4 @@
-import type { Transaction } from '../lib/figures/sales';
+import { apply, parseFilters, type Transaction } from '../lib/figures/sales';
 import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 
 /** Sold-parcel fill by area: west of town, rest of ZIP 22727, outside it. The legend in SalesMap.astro uses the same. */
@@ -11,14 +11,15 @@ export async function initSalesMap(): Promise<void> {
   const geo = JSON.parse(dataEl.textContent || 'null');
   if (!geo) return;
   const dark = isDark();
-  let ids: string[] | null = null;
+  const sales = JSON.parse(document.getElementById('sales-data')?.textContent || '[]') as Transaction[];
+  let ids = apply(sales, parseFilters(new URLSearchParams(location.search))).map((sale) => sale.id);
   let mapRef: any = null;
   document.addEventListener('sales:filtered', (e) => {
     ids = (e as CustomEvent<Transaction[]>).detail.map((t) => t.id);
     if (mapRef) applyFilter(mapRef);
   });
   const applyFilter = (map: any) => {
-    if (!ids || !map.getLayer('mc-sold-fill')) return;
+    if (!map.getLayer('mc-sold-fill')) return;
     map.setFilter('mc-sold-fill', ['in', ['get', 'tx'], ['literal', ids]]);
     map.setFilter('mc-sold-line', ['in', ['get', 'tx'], ['literal', ids]]);
   };
