@@ -39,10 +39,15 @@ try {
     )),
   ];
   for (const [label, opts] of modes) {
-    const ctx = await browser.newContext({ ...opts, reducedMotion: 'reduce' });
+    // Force the intended theme with the picker, against the opposite OS setting.
+    const theme = opts.colorScheme;
+    const ctx = await browser.newContext({ ...opts, colorScheme: theme === 'dark' ? 'light' : 'dark', reducedMotion: 'reduce' });
     const page = await ctx.newPage();
+    await page.goto(BASE + '/about/data/');
+    await page.getByRole('combobox', { name: 'Color theme' }).selectOption(theme);
     for (const path of PAGES) {
       await page.goto(BASE + path, { waitUntil: 'networkidle' });
+      if (await page.getAttribute('html', 'data-theme') !== theme) problems.push(`${label} ${path}: saved theme did not apply`);
       if (path.startsWith('/parcels/')) await page.waitForSelector('#pr-h', { timeout: 15000 });
       if (opts.isMobile) {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
