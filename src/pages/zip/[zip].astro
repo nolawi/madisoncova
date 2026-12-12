@@ -10,7 +10,7 @@ import { sources } from '../../lib/site/sources';
 
 export const getStaticPaths = zipPaths;
 const { zip } = Astro.params as { zip: string };
-const { market, census, zcta, county, series, popShare, minutes, byArea, regional } = zipData(zip);
+const { market, census, zcta, county, series, overlays, popShare, minutes, byArea, regional } = zipData(zip);
 const money = (v: number | null) => (v === null ? 'too few' : `$${Math.round(v).toLocaleString('en-US')}`);
 const base = import.meta.env.BASE_URL;
 ---
@@ -51,7 +51,7 @@ const base = import.meta.env.BASE_URL;
       <p class="stat-label">{minutes.method} Road data: <a href={minutes.source.url}>{minutes.source.name}</a>{minutes.built && <>, built {minutes.built}</>}. Real drives vary with traffic and weather.</p>
     </section>
   )}
-  <MarketPanel id="zhvi-zip" series={series} meta={market?.meta} sourceId="zillow_zhvi_zip" place={`ZIP ${zip} (Madison, Virginia)`} />
+  <MarketPanel id="zhvi-zip" series={series} overlays={overlays} meta={market?.meta} sourceId="zillow_zhvi_zip" place={`ZIP ${zip} (Madison, Virginia)`} />
   <section aria-labelledby="sales-zip-h">
     <h2 id="sales-zip-h">Recorded sales in this ZIP</h2>
     {byArea ? (

@@ -162,3 +162,13 @@ describe('place pages', () => {
     }
   });
 });
+
+it('overlays the same neighbor series on the market and ZIP home-value charts', () => {
+  const market = marketData();
+  const zip = zipData('22727');
+  expect(market.overlays.map(({ name }) => name)).toEqual([
+    'Albemarle County', 'Culpeper County', 'Greene County', 'Orange County', 'Page County', 'Rappahannock County',
+  ]);
+  expect(zip.overlays.filter(({ name }) => name !== 'Madison County')).toEqual(market.overlays);
+  expect(zip.overlays.find(({ name }) => name === 'Madison County')?.points).toEqual(market.series?.points);
+});
