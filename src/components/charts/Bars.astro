@@ -7,12 +7,12 @@ interface Props {
   format?: ValueFormat; valueName?: string; table?: boolean; height?: number;
 }
 const { id, points, label, title, caption, source, asOf, format = 'num', valueName = 'Value', table = true, height } = Astro.props;
-const g = barGeometry(points, format, { height });
-const zeroY = g.grid.find((t) => t.zero)?.y;
+const g = points.some((point) => point.v !== null) ? barGeometry(points, format, { height }) : null;
+const zeroY = g?.grid.find((t) => t.zero)?.y;
 ---
 <ChartFrame id={id} title={title} caption={caption} flags={flagNote(points.map((p) => p.flag))} source={source} asOf={asOf}
   table={table ? { head: ['', valueName], rows: points.map((p) => [xLabel(p.x), `${fmtFull(p.v, format)}${p.flag ? ` (${p.flag})` : ''}`]) } : null}>
-  <svg class="chart vz-svg" viewBox={g.viewBox} role="img" aria-label={label}>
+  {g ? <svg class="chart vz-svg" viewBox={g.viewBox} role="img" aria-label={label}>
     {g.grid.map((t) => <g><line class="vz-grid" x1={g.L} x2={g.W - g.R} y1={t.y} y2={t.y} /><text x={g.L - 6} y={t.y + 4} text-anchor="end">{t.label}</text></g>)}
     {g.bars.map((b) => (
       <g class="vz-hit">
@@ -22,5 +22,5 @@ const zeroY = g.grid.find((t) => t.zero)?.y;
       </g>
     ))}
     {zeroY !== undefined && <line class="vz-axis" x1={g.L} x2={g.W - g.R} y1={zeroY} y2={zeroY} />}
-  </svg>
+  </svg> : <p class="stat-label">No data available.</p>}
 </ChartFrame>

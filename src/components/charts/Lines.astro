@@ -7,15 +7,16 @@ interface Props {
   format?: ValueFormat; table?: boolean; zero?: boolean; height?: number; numericTime?: boolean;
 }
 const { id, series, label, title, caption, source, asOf, format = 'num', table = true, zero, height, numericTime } = Astro.props;
-const g = lineGeometry(series, format, { zero, height, numericTime });
+const count = new Set(series.flatMap(({ points }) => points.filter((point) => point.v !== null).map(({ x }) => x))).size;
+const g = count > 1 ? lineGeometry(series, format, { zero, height, numericTime }) : null;
 const xs = [...new Set(series.flatMap((s) => s.points.map((p) => p.x)))].sort((a, b) => String(a).localeCompare(String(b)));
 const cell = (s: Series, x: number | string) => { const p = s.points.find((q) => q.x === x); return p ? `${fmtFull(p.v, format)}${p.flag ? ` (${p.flag})` : ''}` : '—'; };
 const many = series.length > 1;
 ---
 <ChartFrame id={id} title={title} caption={caption} flags={flagNote(series.flatMap((s) => s.points.map((p) => p.flag)), 'point')} source={source} asOf={asOf}
-  legend={g.lines.map((l) => ({ name: l.name, slot: l.slot }))}
+  legend={g?.lines.map((l) => ({ name: l.name, slot: l.slot }))}
   table={table ? { head: ['', ...series.map((s) => s.name)], rows: xs.map((x) => [xLabel(x), ...series.map((s) => cell(s, x))]) } : null}>
-  <svg class="chart vz-svg" viewBox={g.viewBox} role="img" aria-label={label}>
+  {g ? <svg class="chart vz-svg" viewBox={g.viewBox} role="img" aria-label={label}>
     {g.grid.map((t) => <g><line class={t.zero ? 'vz-axis' : 'vz-grid'} x1={g.L} x2={g.W - g.R} y1={t.y} y2={t.y} /><text x={g.L - 6} y={t.y + 4} text-anchor="end">{t.label}</text></g>)}
     {g.ticks.map((t) => <text x={t.x} y={g.tickY} text-anchor="middle">{t.label}</text>)}
     {g.lines.map((l) => (
@@ -24,6 +25,6 @@ const many = series.length > 1;
         {l.marks.map((m) => <g class="vz-hit"><title>{m.title}</title><circle class={m.flag ? 'vz-pt vz-flag' : 'vz-pt'} cx={m.cx} cy={m.cy} r={m.flag ? 4 : 3} /></g>)}
       </g>
     ))}
-  </svg>
-  {many && <p class="sr-only">{g.lines.map((l) => l.name).join(', ')}.</p>}
+  </svg> : <p class="stat-label">{count ? 'Only one time point is available.' : 'No data available.'}</p>}
+  {g && many && <p class="sr-only">{g.lines.map((l) => l.name).join(', ')}.</p>}
 </ChartFrame>

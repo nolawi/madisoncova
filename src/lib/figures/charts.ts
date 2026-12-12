@@ -145,13 +145,19 @@ export function lineGeometry(series: Series[], fmt: ValueFormat = 'num', opts: {
 /** A tiny trend line for a stat tile: no axes, the last point marked. */
 export function sparkGeometry(points: Point[], opts: { width?: number; height?: number } = {}) {
   const W = opts.width ?? 120, H = opts.height ?? 32, pad = 3;
-  const pts = points.filter((p) => p.v !== null) as (Point & { v: number })[];
-  if (pts.length < 2) return null;
-  const lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v));
-  const x = (i: number) => pad + (i / (pts.length - 1)) * (W - 2 * pad);
+  const populated = points.flatMap((p, i) => p.v === null ? [] : [{ point: p, i, v: p.v }]);
+  if (populated.length < 2) return null;
+  const first = populated[0];
+  const last = populated[populated.length - 1];
+  const lo = Math.min(...populated.map((p) => p.v)), hi = Math.max(...populated.map((p) => p.v));
+  const x = (i: number) => pad + (i - first.i) / (last.i - first.i) * (W - 2 * pad);
   const y = (v: number) => pad + (1 - (v - lo) / (hi - lo || 1)) * (H - 2 * pad);
-  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
-  return { viewBox: `0 0 ${W} ${H}`, W, H, d, end: { x: x(pts.length - 1), y: y(pts.at(-1)!.v) }, first: pts[0], last: pts.at(-1)! };
+  const d = populated.map((p, i) => {
+    const previous = populated[i - 1];
+    const command = previous && previous.i + 1 === p.i ? 'L' : 'M';
+    return `${command}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`;
+  }).join('');
+  return { viewBox: `0 0 ${W} ${H}`, W, H, d, end: { x: x(last.i), y: y(last.v) }, first: first.point, last: last.point };
 }
 
 /** Horizontal bars for comparing labelled rows; sorted by the caller. Handles negatives with a zero line. */
