@@ -21,6 +21,7 @@ import math
 import sys
 import zipfile
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -47,7 +48,7 @@ def minute_band(m: float, edges: list[int] = MINUTE_BANDS) -> str:
     return f"{edges[-1]}+"
 
 
-def build_graph(lines: list[tuple[list[tuple[float, float]], float]]) -> dict[tuple[float, float], list[tuple[tuple[float, float], float, float]]]:
+def build_graph(lines: Iterable[tuple[list[tuple[float, float]], float]]) -> dict[tuple[float, float], list[tuple[tuple[float, float], float, float]]]:
     """Undirected graph keyed by rounded vertex: neighbor, minutes, miles."""
     g: dict = defaultdict(list)
     for pts, mph in lines:
@@ -94,7 +95,7 @@ class Router:
         return {"min": round(r[0], 1), "mi": round(r[1], 1)} if r else None
 
 
-def read_roads(zpath: Path) -> list[tuple[list[tuple[float, float]], float]]:
+def read_roads(zpath: Path, speeds: dict[str, int] = SPEEDS) -> list[tuple[list[tuple[float, float]], float]]:
     import shapefile  # pyshp
 
     zf = zipfile.ZipFile(zpath)
@@ -103,9 +104,11 @@ def read_roads(zpath: Path) -> list[tuple[list[tuple[float, float]], float]]:
                          shx=io.BytesIO(zf.read(stem + ".shx")))
     out = []
     for sr in r.iterShapeRecords():
-        mph = SPEEDS.get(sr.record["MTFCC"])
+        mph = speeds.get(sr.record["MTFCC"])
         if mph:
-            out.append(([tuple(p) for p in sr.shape.points], mph))
+            ends = [*sr.shape.parts, len(sr.shape.points)]
+            out.extend(([tuple(p) for p in sr.shape.points[start:end]], mph)
+                       for start, end in zip(ends, ends[1:]))
     return out
 
 

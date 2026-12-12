@@ -98,10 +98,14 @@ export function zipSalesByArea(areas: Pick<AreasSnapshot, 'sales'> & { meta: { a
 
 /**
  * "What being near town is worth" in the downtown section: median price per acre inside the focus ZIP for lots
- * under 5 acres and 5 to 25 acres, by straight-line distance band from the town center (0-5 and 5-10 miles) and by
+ * under 5 acres and 5 to 25 acres, by estimated drive time to the town center and by
  * side of town (west, east). Medians from fewer than MIN_AREA_SALES sales are null.
  */
-export function nearTownPerAcre(areas: Pick<AreasSnapshot, 'sales'> & { meta: { bands: string[] } }, txs: (Sale & { id: string })[]) {
+export function nearTownPerAcre(
+  areas: { sales: Record<string, { ar: AreaId; p: string }> },
+  txs: (Sale & { id: string })[],
+  drive: { meta: { bands: string[] }; parcels: Record<string, { min: number }> },
+) {
   const zip: AreaId[] = ['town', 'west', 'east'];
   const inZip = txs.filter((t) => zip.includes(areas.sales[t.id]?.ar));
   const row = (label: string, ts: Sale[]) => {
@@ -109,8 +113,15 @@ export function nearTownPerAcre(areas: Pick<AreasSnapshot, 'sales'> & { meta: { 
     const band = (min: number) => { const b = acre.find((x) => x.min === min); return { median: b && b.n >= MIN_AREA_SALES ? b.median : null, n: b?.n ?? 0 }; };
     return { label, small: band(0), mid: band(5) };
   };
-  const bands = areas.meta.bands.filter((b) => bandMax(b) !== null)
-    .map((b) => row(b.startsWith('0-') ? `Within ${bandMax(b)} miles of town` : `${b.replace('-', ' to ')} miles from town`, inZip.filter((t) => areas.sales[t.id]?.b === b)));
+  const bands = drive.meta.bands.map((band) => {
+    const hi = bandMax(band);
+    const lo = Number(band.split(/[-+]/)[0]);
+    const label = hi === null ? `${lo} minutes or more` : lo === 0 ? `Under ${hi} minutes` : `${lo} to under ${hi} minutes`;
+    return row(label, inZip.filter((t) => {
+      const minutes = drive.parcels[areas.sales[t.id].p]?.min;
+      return minutes !== undefined && minutes >= lo && (hi === null || minutes < hi);
+    }));
+  });
   const sides = (['west', 'east'] as const).map((ar) => row(ar === 'west' ? 'Toward the Blue Ridge' : 'Rest of 22727', inZip.filter((t) => areas.sales[t.id]?.ar === ar)));
   return { bands, sides, minSales: MIN_AREA_SALES };
 }

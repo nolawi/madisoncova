@@ -1,0 +1,30 @@
+---
+import type { regionalDrive } from '../lib/pages/regional-drive';
+type Props = NonNullable<ReturnType<typeof regionalDrive>>;
+const d = Astro.props;
+---
+<section aria-labelledby="regional-drive-h">
+  <h2 id="regional-drive-h">{d.heading}</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="regional-drive-h">
+    <table class="stack">
+      <thead>
+        <tr><th scope="col">{d.destination}</th><th scope="col">{d.from} {d.origins[0]}</th>
+          <th scope="col">{d.from} {d.origins[1]} ({d.blueRidge})</th></tr>
+      </thead>
+      {[{ park: false, label: d.cities }, { park: true, label: d.park }].map((group) => (
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">{group.label}</th></tr>
+          {d.routes.filter((route) => route.park === group.park).map((route) => (
+            <tr><th scope="row">{route.name}</th>
+              <td data-label={`${d.from} ${d.origins[0]}`}>{route.estimates[0]}</td>
+              <td data-label={`${d.from} ${d.origins[1]}`}>{route.estimates[1]}</td></tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  </div>
+  <p class="stat-label">{d.method} {d.computed} {d.built}.
+    {d.source} <a href={d.roads.url}>{d.roads.name}</a>.
+    <a href={d.entrances.url}>{d.entrances.name}</a>.
+  </p>
+</section>

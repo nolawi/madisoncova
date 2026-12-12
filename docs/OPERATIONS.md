@@ -35,6 +35,7 @@ auto-merged), and otherwise opens a "Sales watch" issue.
 |---|---|
 | map context layers | `python3 -m pipeline.context_layers --tiger-dir <dir> --gnis <DomesticNames_VA.txt>` |
 | ZIP 22727 and town outlines (`data/manual/areas.yaml`) | `python3 -m pipeline.areas --zcta <zcta zip> --place <place zip>` |
+| regional drive times | Download the 2024 county ZIPs in `tiger_regional_roads.counties`, then run `python3 -m pipeline.regional_drive --roads-dir <directory>` |
 | drive times to town (`pipeline/drive_times.py`) | `python3 -m pipeline.drive_times --roads <roads zip>` |
 
 ## Public site

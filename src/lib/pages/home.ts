@@ -9,8 +9,8 @@ import type { Point } from '../figures/charts';
 import { chartWords } from '../site/charts';
 import { STATUS_LABEL } from '../figures/growth';
 import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale } from '../figures/hub';
-import { bandMax, driveFigures, nearTownPerAcre, westFigures } from '../figures/areas';
-import { distances, growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
+import { driveFigures, nearTownPerAcre, westFigures } from '../figures/areas';
+import { growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
 import { totals } from '../figures/sales';
 import { mapFocus, tagPoints } from './maps';
 import type { Fact } from '../site/facts';
@@ -23,6 +23,7 @@ import { source } from '../site/sources';
 import { HOME_SERVICES } from '../site/home-services';
 import { SCHOOL_ENROLLMENT, WIRED_BROADBAND } from '../figures/home-services';
 import { HUB_SECTIONS, PUBLISHER_URL } from '../site/seo';
+import { regionalDrive } from './regional-drive';
 import { landBlock, roomToBuild } from './land';
 import { topSaleCards } from './sales';
 
@@ -64,10 +65,9 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     .sort((a, b) => (order.indexOf(a.name) + 1 || 999) - (order.indexOf(b.name) + 1 || 999))
     .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}`, minutes: minutesOf.get(c.name) ?? null })) : [];
   if (west) {
-    const max = bandMax(west.farthest);
     tiles.push({
       figure: `${fmtN(west.acres)} acres`, label: 'toward the Blue Ridge in ZIP 22727',
-      detail: `${fmtN(west.parcels)} parcels.${max ? ` All are within ${max} miles of Madison.` : ''} ${drive?.share != null ? `${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : `${west.nearShare}% of the acreage is within ${bandMax(west.nearBand)} miles of the town, as the crow flies.`}`,
+      detail: `${fmtN(west.parcels)} parcels.${drive?.share != null ? ` ${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : ''}`,
       href: `${base}zip/22727/`, link: 'ZIP 22727',
     });
     // Room to build (#71): large tracts beside how few of them sold, linking to the land section below (#138).
@@ -144,13 +144,13 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   }
   if (acreTile) tiles.push(acreTile);
   // Broadband stays on /market/ (#77: the homepage leads with the focus area and keeps eight tiles).
-  const dists = distances(COMPARE.distances);
-  const crow = dists.find((d) => d.name === 'Charlottesville') ?? dists[0];
-  if (crow) {
+  const regional = regionalDrive();
+  const charlottesville = regional?.routes.find((route) => route.name === 'Charlottesville');
+  if (regional && charlottesville) {
     tiles.push({
-      figure: `${crow.miles} miles`, label: `to ${crow.name}, as the crow flies`,
-      detail: `From the town of Madison: ${dists.filter((d) => d !== crow).map((d) => `${d.name} ${d.miles}`).join(', ')} miles. Driving distances are longer.`,
-      href: `${base}map/`, link: 'County map',
+      figure: charlottesville.estimates[0], label: `${regional.from} ${regional.origins[0]} to ${charlottesville.name}`,
+      detail: `${regional.method} ${regional.computed} ${regional.built}.`,
+      href: `${base}zip/22727/#regional-drive-h`, link: regional.link,
     });
   }
 
@@ -254,7 +254,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     revisedLabel: HOME_SERVICES.revised,
   };
 
-  return { services, land: landBlock(base), pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales ? nearTownPerAcre(areas, sales.transactions) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { services, land: landBlock(base), pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales && driveData ? nearTownPerAcre(areas, sales.transactions, driveData) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**
@@ -373,7 +373,7 @@ export function allowsBlock() {
 /**
  * "Downtown Madison is changing": the 2026 auction of three downtown parcels from src/content/downtown.yaml, with
  * each parcel's mapped acres and a parcel lookup link, how far the west-of-town communities are from it, the
- * published Madison Market concept, and the price per acre near town by distance and side (when sales are loaded).
+ * published Madison Market concept, and the price per acre near town by estimated drive time and side (when sales are loaded).
  */
 export function downtownBlock(base: string, westMinutes: { name: string; minutes: number }[], acre: ReturnType<typeof nearTownPerAcre> | null = null, span = '') {
   const parcels = load('parcels')?.parcels ?? {};

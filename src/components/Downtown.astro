@@ -45,7 +45,7 @@ const { heading, intro, note, checked, rows, near, market, land } = Astro.props;
         </div>
         <p>{land.note}</p>
         <HomeDetails kind="figures">
-          <p>Distances are straight-line from the town center. Medians from fewer than {land.minSales} sales are not shown. <a href={land.salesHref}>Browse every sale</a>.</p>
+          <p>Drive times use the sale’s representative parcel and typical speeds on Census TIGER/Line roads. Medians from fewer than {land.minSales} sales are not shown. <a href={land.salesHref}>Browse every sale</a>.</p>
         </HomeDetails>
       </>
     )}

@@ -43,6 +43,7 @@ sources:
   fema: { name: "FEMA Flood Map Service Center", label: "FEMA Flood Map Service Center (official FIRM panels)", url: "https://msc.fema.gov/portal/search", note: "Official flood maps by address" }
   nfhl: { name: "FEMA National Flood Hazard Layer", url: "https://www.fema.gov/flood-maps/national-flood-hazard-layer", note: "The flood zones behind the parcel lookup" }
   vgin: { name: "Virginia Geographic Information Network", url: "https://vgin.vdem.virginia.gov/", note: "Statewide parcel outlines" }
+  shenDirections: { name: "National Park Service entrance directions", url: "https://www.nps.gov/shen/planyourvisit/directions.htm", note: "The four public vehicle entrances to Skyline Drive" }
   shen: { name: "Shenandoah National Park", url: "https://www.nps.gov/shen/index.htm", note: "National Park Service" }
 
   # Buyer's checklist (state agencies)

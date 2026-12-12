@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "dataset": "regional_drive",
+  "imported_at": "2026-12-12T07:28:25Z",
+  "rows": 10,
+  "source_id": "tiger_regional_roads",
+  "source_url": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html",
+  "vintage": 2024
+ },
+ "origins": [
+  "Town of Madison",
+  "Criglersville"
+ ],
+ "routes": [
+  {
+   "minutes": [
+    37.9,
+    47.5
+   ],
+   "name": "Charlottesville",
+   "park": false
+  },
+  {
+   "minutes": [
+    22.8,
+    30.8
+   ],
+   "name": "Culpeper",
+   "park": false
+  },
+  {
+   "minutes": [
+    106.9,
+    116.6
+   ],
+   "name": "Richmond",
+   "park": false
+  },
+  {
+   "minutes": [
+    111.6,
+    118.8
+   ],
+   "name": "Washington, DC",
+   "park": false
+  },
+  {
+   "minutes": [
+    59.6,
+    69.3
+   ],
+   "name": "Harrisonburg",
+   "park": false
+  },
+  {
+   "minutes": [
+    65.8,
+    73.8
+   ],
+   "name": "Fredericksburg",
+   "park": false
+  },
+  {
+   "minutes": [
+    60.8,
+    54.7
+   ],
+   "name": "Front Royal entrance",
+   "park": true
+  },
+  {
+   "minutes": [
+    38.7,
+    32.7
+   ],
+   "name": "Thornton Gap entrance",
+   "park": true
+  },
+  {
+   "minutes": [
+    29.3,
+    38.9
+   ],
+   "name": "Swift Run Gap entrance",
+   "park": true
+  },
+  {
+   "minutes": [
+    61.3,
+    71.0
+   ],
+   "name": "Rockfish Gap entrance",
+   "park": true
+  }
+ ]
+}

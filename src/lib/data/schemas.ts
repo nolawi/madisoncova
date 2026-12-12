@@ -94,6 +94,11 @@ export const DATASETS = {
     parcels: z.record(z.string(), z.object({ a: num.optional(), c: z.tuple([num, num]).optional(), f: z.array(z.string()).optional(), fs: num.optional() }).loose()),
   }),
   flood: z.object({ meta: Meta }),
+  regional_drive: z.object({
+    meta: Meta.extend({ vintage: z.number().int(), imported_at: day }),
+    origins: z.tuple([z.string(), z.string()]),
+    routes: z.array(z.object({ name: z.string(), park: z.boolean(), minutes: z.tuple([num.positive(), num.positive()]) })).min(1),
+  }),
   // Estimated drive time to the town (issue #78), built by hand by pipeline/drive_times.py.
   drive: z.object({
     meta: Meta.extend({
