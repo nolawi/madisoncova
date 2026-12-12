@@ -1,10 +1,11 @@
 ---
 import { homeValue } from '../lib/figures/format';
 import LineChart from './LineChart.astro';
+import type { countyTrendOverlays } from '../lib/figures/home-value-trend';
 import Provenance from './Provenance.astro';
 
-interface Props { series: any; meta: any; sourceId: string; place: string; id: string }
-const { series, meta, sourceId, place, id } = Astro.props;
+interface Props { series: any; overlays: ReturnType<typeof countyTrendOverlays>; meta: any; sourceId: string; place: string; id: string }
+const { series, overlays, meta, sourceId, place, id } = Astro.props;
 const tr = series?.trailing ?? {};
 const MIN_POINTS = 24;
 const thin = !series?.available || (series.points?.length ?? 0) < MIN_POINTS;
@@ -24,9 +25,12 @@ const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateStrin
             <div class="stat">{tr[k].pct > 0 ? '+' : ''}{tr[k].pct}%</div><div class="stat-label">from {homeValue(tr[k].from_value)}</div></div>
         ))}
       </div>
-      <LineChart id={id} points={series.points} label={`Zillow Home Value Index, ${place}, monthly, ${series.points[0][0]} to ${tr.latest_month}. Smoothed and seasonally adjusted.`} />
+      <LineChart id={id} series={[{ name: place, points: series.points }, ...overlays]} label={`Monthly Zillow Home Value Index for ${place}${overlays.length ? ' and comparison counties' : ''}. Smoothed and seasonally adjusted.`} />
       <p class="provenance"><strong>Definition:</strong> {meta.definition} {meta.attribution}</p>
     </>
   )}
-  <Provenance meta={meta} sourceIds={[sourceId]} />
+  {sourceId === 'zillow_zhvi_zip' && overlays.length > 0 && !thin && (
+    <p class="provenance">Comparison lines represent whole counties. The highlighted line represents the ZIP.</p>
+  )}
+  <Provenance meta={meta} sourceIds={sourceId === 'zillow_zhvi_zip' && overlays.length && !thin ? [sourceId, 'zillow_zhvi_county'] : [sourceId]} />
 </section>

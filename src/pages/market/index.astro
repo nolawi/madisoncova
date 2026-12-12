@@ -10,7 +10,7 @@ import { marketData } from '../../lib/pages/market';
 import { sources } from '../../lib/site/sources';
 
 const base = import.meta.env.BASE_URL;
-const { market, series, census, month, metros, tax, broadband, broadbandMeta, land } = marketData(base);
+const { market, series, overlays, census, month, metros, tax, broadband, broadbandMeta, land } = marketData(base);
 const pctx = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)}%`);
 const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v} pts`);
 ---
@@ -19,7 +19,7 @@ const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v}
   related={[['sales/', 'Every verified sale'], ['zip/22727/', 'ZIP 22727 home values'], ['history/construction/', 'New housing construction since 2000']]}>
   <h1>Madison County, Virginia housing market</h1>
   <p class="lede">County-wide figures for Madison County (Census FIPS 51113). For the Madison postal ZIP see <a href={`${base}zip/22727/`}>ZIP 22727</a>, which covers only part of the county.</p>
-  <MarketPanel id="zhvi-county" series={series} meta={market?.meta} sourceId="zillow_zhvi_county" place="Madison County, Virginia" />
+  <MarketPanel id="zhvi-county" series={series} overlays={overlays} meta={market?.meta} sourceId="zillow_zhvi_county" place="Madison County, Virginia" />
   <RegionalCompare market={market} focus="51-113" />
   {land && (
     <section aria-labelledby="room-h">

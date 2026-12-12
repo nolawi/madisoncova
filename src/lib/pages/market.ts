@@ -1,5 +1,6 @@
 // The market page: county home value series, room to build west of town, the metro, tax and broadband comparisons
 // and Census estimates.
+import { countyTrendOverlays } from '../figures/home-value-trend';
 import { load } from '../data';
 import { COMPARE } from '../data/manual';
 import { broadbandRows } from '../figures/broadband';
@@ -17,7 +18,7 @@ export function marketData(base = '/') {
   const series = market?.series[FOCUS] ?? null;
   const value = series?.trailing?.latest_value;
   return {
-    market, series, census: load('census'), land: roomToBuild(base),
+    market, series, overlays: countyTrendOverlays(market, FOCUS), census: load('census'), land: roomToBuild(base),
     broadband: broadbandRows(load('broadband')), broadbandMeta: load('broadband')?.meta ?? null,
     month: monthYear(series?.trailing?.latest_month),
     metros: value && metro ? {

@@ -111,3 +111,23 @@ describe('shared charts rendered by Astro', () => {
     }
   });
 });
+
+it('aligns market overlay lines by calendar month and leaves missing months blank', async () => {
+  const { default: LineChart } = await import('../src/components/LineChart.astro');
+  const html = await container.renderToString(LineChart, { props: {
+    id: 'market-comparison',
+    label: 'County home values',
+    series: [
+      { name: 'Madison County', points: [['2024-12', 180000], ['2025-01', 200000], ['2025-03', 220000]] },
+      { name: 'Page County', points: [['2025-01', 200000], ['2025-02', 215000]] },
+    ],
+  } });
+  expect(html).toContain('Home value chart legend');
+  expect(html).toMatch(/<strong\b[^>]*>Madison County<\/strong>/);
+  expect(html).toContain('Page County');
+  const paths = [...html.matchAll(/<path[^>]* d="(M[\d.,ML]+)"/g)].map(([, path]) => path);
+  expect(paths[1]).toContain(paths[0].split('L')[0].replace('M', 'L'));
+  expect(paths[1].match(/M/g)).toHaveLength(2);
+  expect(html).toMatch(/<th scope="row"[^>]*>2025-02<\/th>/);
+  expect(html).toContain('>—</td>');
+});

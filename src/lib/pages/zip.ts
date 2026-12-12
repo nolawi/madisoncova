@@ -1,4 +1,5 @@
 // The ZIP page: one page per ZIP listed in pipeline/sources.yaml, with its home value series and Census estimates.
+import { countyTrendOverlays } from '../figures/home-value-trend';
 import { load, pipelineConfig } from '../data';
 import { share } from '../figures/census';
 import { driveFigures, zipSalesByArea } from '../figures/areas';
@@ -27,7 +28,7 @@ export function zipData(zip: string) {
     span: `${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}`,
   } : null;
   return {
-    market, census, zcta, county, minutes, byArea,
+    market, overlays: countyTrendOverlays(load('market_county')), census, zcta, county, minutes, byArea,
     regional: areas?.meta.zip === zip ? regionalDrive() : null,
     series: market?.series[zip] ?? null,
     popShare: zcta && county ? share(zcta.B01003_001, county.B01003_001) : null,
