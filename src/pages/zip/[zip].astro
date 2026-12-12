@@ -1,4 +1,5 @@
 ---
+import RegionalDrive from '../../components/RegionalDrive.astro';
 import Base from '../../layouts/Base.astro';
 import CensusTable from '../../components/CensusTable.astro';
 import ListingLinks from '../../components/ListingLinks.astro';
@@ -9,7 +10,7 @@ import { sources } from '../../lib/site/sources';
 
 export const getStaticPaths = zipPaths;
 const { zip } = Astro.params as { zip: string };
-const { market, census, zcta, county, series, popShare, minutes, byArea } = zipData(zip);
+const { market, census, zcta, county, series, popShare, minutes, byArea, regional } = zipData(zip);
 const money = (v: number | null) => (v === null ? 'too few' : `$${Math.round(v).toLocaleString('en-US')}`);
 const base = import.meta.env.BASE_URL;
 ---
@@ -28,15 +29,16 @@ const base = import.meta.env.BASE_URL;
       <li><strong>The Town of Madison</strong> is the small incorporated county seat inside this ZIP; town-only figures are not shown here.</li>
     </ul>
   </section>
+  {regional && <RegionalDrive {...regional} />}
   {minutes && minutes.communities.length > 0 && (
     <section aria-labelledby="drive-h">
       <h2 id="drive-h">Minutes from town</h2>
       <p>Toward the Blue Ridge, {minutes.share}% of the land in this ZIP is within an estimated {minutes.within}-minute drive of the town: {minutes.acres.toLocaleString('en-US')} of {minutes.total.toLocaleString('en-US')} acres.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="drive-comm-cap"><table>
         <caption id="drive-comm-cap">Communities toward the Blue Ridge, nearest first</caption>
-        <thead><tr><th scope="col">Community</th><th scope="col">Estimated drive</th><th scope="col">Road miles</th><th scope="col">Straight-line miles</th></tr></thead>
+        <thead><tr><th scope="col">Community</th><th scope="col">Estimated drive</th></tr></thead>
         <tbody>
-          {minutes.communities.map((c) => <tr><th scope="row"><a href={`${base}map/?community=${c.slug}`}>{c.name}</a></th><td>{c.minutes} min</td><td>{c.roadMiles}</td><td>{c.miles}</td></tr>)}
+          {minutes.communities.map((c) => <tr><th scope="row"><a href={`${base}map/?community=${c.slug}`}>{c.name}</a></th><td>about {c.minutes} minutes</td></tr>)}
         </tbody>
       </table></div>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="drive-band-cap"><table>

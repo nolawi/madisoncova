@@ -1,0 +1,13 @@
+heading: Drive times to cities and park entrances
+table: Estimated minutes by starting point
+destination: Destination
+cities: Cities
+park: Shenandoah National Park entrances
+estimate: about
+minutes: minutes
+from: From
+blueRidge: toward the Blue Ridge
+source: Road data
+computed: Estimates calculated
+method: "Times use typical speeds on 2024 Census TIGER/Line roads. Traffic, closures, one-way restrictions and entrance queues can change actual trips."
+link: See city and park drive times

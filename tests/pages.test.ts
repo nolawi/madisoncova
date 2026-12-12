@@ -24,7 +24,7 @@ const sales = load('sales')!;
 describe('homepage', () => {
   const d = homeData({ places, facts, base, origin, today: '2026-11-29' });
   it('builds every pitch tile from the data, each with a link, focus area first', () => {
-    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['ZIP 22727', 'Land toward the Blue Ridge', 'Cost per home by year', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'Every sale', 'County map']);
+    expect(d.pitch.tiles.map((t) => t.link)).toEqual(['ZIP 22727', 'Land toward the Blue Ridge', 'Cost per home by year', 'Compare counties', 'Housing market', 'Metro comparison', 'Tax by county', 'Every sale', 'See city and park drive times']);
     for (const t of d.pitch.tiles) expect(t.href.startsWith(base)).toBe(true);
     const areas = load('areas')!;
     const w = westFigures(areas, sales.transactions)!;
@@ -44,7 +44,7 @@ describe('homepage', () => {
     expect(words(d.pitch.tiles[2].detail)).toBeLessThanOrEqual(15);
     expect(d.pitch.tiles[2].detail).toMatch(/^\d+% (above|below) the Virginia average\. House only/);
     expect(d.pitch.tiles[6].figure).toMatch(/^\$0\.\d\d$/);
-    expect(d.pitch.tiles[8].figure).toMatch(/^\d+ miles$/);
+    expect(d.pitch.tiles[8].figure).toMatch(/^about \d+ minutes$/);
   });
   it('lists the communities west of town, each linking to the map', () => {
     const names = d.pitch.westCommunities.map((c) => c.name);
@@ -58,6 +58,21 @@ describe('homepage', () => {
     expect(d.facts.length).toBeGreaterThanOrEqual(3);
     expect(d.hubList.itemListElement.length).toBeGreaterThan(5);
     expect(d.map.legend.reduce((s, l) => s + l.n, 0)).toBe(d.map.geo.features.length);
+  });
+});
+
+describe('regional drive times', () => {
+  it('shows estimates from both origins for the required cities and all four park entrances', () => {
+    const regional = zipData('22727').regional!;
+    expect(regional.origins).toEqual(['Town of Madison', 'Criglersville']);
+    expect(regional.routes.filter((row) => !row.park).map((row) => row.name)).toEqual(
+      expect.arrayContaining(['Charlottesville', 'Culpeper', 'Richmond', 'Washington, DC']),
+    );
+    expect(regional.routes.filter((row) => row.park)).toHaveLength(4);
+    for (const route of regional.routes) {
+      expect(route.estimates).toHaveLength(2);
+      expect(route.estimates.every((estimate) => /^about [1-9]\d* minutes$/.test(estimate))).toBe(true);
+    }
   });
 });
 

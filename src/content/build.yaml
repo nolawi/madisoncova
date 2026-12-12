@@ -36,7 +36,7 @@ examples:
     acres: 17.32
     sqft: 5153
     built: 2012
-    note: "This house sits near Ruth, a few miles from town."
+    note: "This house sits near Ruth."
     parcel: 38-16B
     zillow: https://www.zillow.com/homedetails/4578-Ruth-Rd-Madison-VA-22727/234754839_zpid/
   - address: 3059 S Fort Valley Rd

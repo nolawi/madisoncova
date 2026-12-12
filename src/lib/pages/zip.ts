@@ -3,6 +3,7 @@ import { load, pipelineConfig } from '../data';
 import { share } from '../figures/census';
 import { driveFigures, zipSalesByArea } from '../figures/areas';
 import { fmtDate } from '../figures/format';
+import { regionalDrive } from './regional-drive';
 import { communitySlug } from '../figures/communities';
 
 export const zipPaths = () => pipelineConfig().county.zips.map((zip) => ({ params: { zip } }));
@@ -27,6 +28,7 @@ export function zipData(zip: string) {
   } : null;
   return {
     market, census, zcta, county, minutes, byArea,
+    regional: areas?.meta.zip === zip ? regionalDrive() : null,
     series: market?.series[zip] ?? null,
     popShare: zcta && county ? share(zcta.B01003_001, county.B01003_001) : null,
   };

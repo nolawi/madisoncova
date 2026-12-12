@@ -202,6 +202,35 @@ sources:
     dataset: build_prices
     notes: Used only to put declared permit values in today's dollars (#98). BLS and FRED CPI are not reachable from the build environment.
 
+  tiger_regional_roads:
+    title: 2024 TIGER/Line county roads (regional drive estimates)
+    owner: U.S. Census Bureau
+    url: https://www2.census.gov/geo/tiger/TIGER2024/ROADS/
+    landing_page: https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html
+    format: county roads shapefile ZIPs
+    cadence: when TIGER or route inputs change
+    poll_every: manual
+    reuse_status: public-domain
+    geography: Central and Northern Virginia and Washington, DC
+    dataset: regional_drive
+    vintage: 2024
+    counties: ["11001", "51003", "51013", "51015", "51041", "51043", "51047", "51059", "51061",
+      "51065", "51075", "51079", "51085", "51087", "51107", "51109", "51113", "51125", "51137",
+      "51139", "51145", "51153", "51157", "51165", "51171", "51177", "51179", "51187", "51510",
+      "51540", "51600", "51610", "51630", "51683", "51685", "51760", "51820"]
+    # City points from the Census Gazetteer. Park entrances identified by the NPS directions page.
+    destinations:
+      - { name: Charlottesville, lat: 38.037658, lon: -78.485381 }
+      - { name: Culpeper, lat: 38.470292, lon: -77.999764 }
+      - { name: Richmond, lat: 37.531399, lon: -77.476009 }
+      - { name: "Washington, DC", lat: 38.904247, lon: -77.016517 }
+      - { name: Harrisonburg, lat: 38.436255, lon: -78.873303 }
+      - { name: Fredericksburg, lat: 38.299272, lon: -77.486658 }
+      - { name: Front Royal entrance, lat: 38.90302, lon: -78.19260, park: true }
+      - { name: Thornton Gap entrance, lat: 38.66096, lon: -78.32076, park: true }
+      - { name: Swift Run Gap entrance, lat: 38.35774, lon: -78.54559, park: true }
+      - { name: Rockfish Gap entrance, lat: 38.03378, lon: -78.85902, park: true }
+
   dhr_registers:
     title: Virginia Landmarks Register / National Register listings, Madison County
     owner: Virginia Department of Historic Resources
