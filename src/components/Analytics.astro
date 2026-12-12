@@ -1,0 +1,27 @@
+---
+import { isIndexable } from '../lib/site/seo';
+
+const id = process.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
+const enabled = isIndexable && Astro.site?.hostname === 'madisoncova.logcabinscout.com' && /^G-[A-Z0-9]+$/.test(id);
+---
+{enabled && <script is:inline define:vars={{ id }}>
+  (function () {
+    try {
+      if (localStorage.getItem('mc-analytics-off') === '1') return;
+    } catch {
+      return;
+    }
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', id, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: location.origin + location.pathname,
+    });
+    var tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(tag);
+  })();
+</script>}

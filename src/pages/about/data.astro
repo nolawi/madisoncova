@@ -15,6 +15,25 @@ const { Content } = await render(page.entry);
 <Base title={page.data.title} description={page.data.description} related={page.related}>
   <h1>{page.data.heading}</h1>
   <div class="lede"><Content /></div>
+  <p><button type="button" id="analytics-opt-out" hidden>Turn off analytics in this browser</button></p>
+  <script>
+    const button = document.querySelector<HTMLButtonElement>('#analytics-opt-out');
+    if (button) {
+      try {
+        button.hidden = false;
+        if (localStorage.getItem('mc-analytics-off') === '1') {
+          button.textContent = 'Analytics is off in this browser';
+          button.disabled = true;
+        }
+        button.addEventListener('click', () => {
+          localStorage.setItem('mc-analytics-off', '1');
+          location.reload();
+        });
+      } catch {
+        button.hidden = true;
+      }
+    }
+  </script>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="src-cap">
     <table class="stack">
       <caption id="src-cap">Configured sources</caption>
