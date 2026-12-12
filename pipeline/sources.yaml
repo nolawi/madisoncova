@@ -212,3 +212,31 @@ sources:
     reuse_status: public-record (text facts; images not reused)
     geography: county
     dataset: landmarks
+
+  cooper_population_estimates:
+    title: Weldon Cooper Center Virginia population estimates
+    owner: University of Virginia Weldon Cooper Center for Public Service
+    url: https://www.coopercenter.org/sites/default/files/2026-02/VA_PopEst_July2025_UVA_CCPS.xlsx
+    landing_page: https://www.coopercenter.org/virginia-population-estimates
+    kind: estimates
+    format: xlsx
+    released: "2026-02-24"
+    cadence: annual
+    poll_every: monthly
+    reuse_status: attribution-required
+    geography: county
+    dataset: population_estimates
+
+  cooper_population_projections:
+    title: Weldon Cooper Center Virginia population projections
+    owner: University of Virginia Weldon Cooper Center for Public Service
+    url: https://www.coopercenter.org/sites/default/files/2025-07/VAPopProjections_Total_2030-2050_1July2025.xlsx
+    landing_page: https://www.coopercenter.org/virginia-population-projections
+    kind: projections
+    format: xlsx
+    released: "2025-07-01"
+    cadence: periodic
+    poll_every: quarterly
+    reuse_status: attribution-required
+    geography: county
+    dataset: population_projections

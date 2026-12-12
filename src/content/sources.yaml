@@ -28,6 +28,9 @@ sources:
   madisonMarket: { name: "Madison Market", label: "Madison Market: the published concept", url: "https://madisonmarket.co/", note: "Concept for the former Food World and Madison General Store at 210 Washington St (tax maps 39A-16, 39A-13)" }
   countyHistoric: { name: "County historic sites and landmarks", url: "https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks", note: "The county's own landmarks page" }
 
+  cooperEstimates: { name: "Weldon Cooper Center population estimates", url: "https://www.coopercenter.org/virginia-population-estimates", note: "Annual official Virginia locality population estimates and the 2020 Census baseline" }
+  cooperProjections: { name: "Weldon Cooper Center population projections", url: "https://www.coopercenter.org/virginia-population-projections", note: "Long-range population projections for Virginia localities" }
+
   # Census Bureau
   quickfacts: { name: "Census QuickFacts: Madison County", url: "https://www.census.gov/quickfacts/madisoncountyvirginia", note: "Population, housing and income at a glance" }
   censusProfile: { name: "data.census.gov: Madison County profile", url: "https://data.census.gov/profile/Madison_County,_Virginia?g=050XX00US51113", note: "Full Census tables for the county" }

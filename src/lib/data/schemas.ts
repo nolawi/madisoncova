@@ -54,6 +54,15 @@ const AreaCell = z.object({ parcels: z.number().int(), acres: num, parcels_100ac
 
 const Cell = z.object({ e: num.nullable(), m: num.nullable().optional(), m_note: z.string().optional() });
 
+const Population = z.object({
+  meta: Meta.extend({ released: day, data_through: day }),
+  points: z.array(z.object({
+    year: z.number().int(),
+    population: z.number().int().positive(),
+    kind: z.enum(['count', 'estimate', 'projection']),
+  })).length(2),
+});
+
 export const DATASETS = {
   sales: z.object({
     meta: Meta.extend({
@@ -76,6 +85,8 @@ export const DATASETS = {
       years: z.array(z.object({ year: z.number().int(), units_1: num, value_1: num, reported_1: num })),
     })).optional(),
   }),
+  population_estimates: Population,
+  population_projections: Population,
   build_prices: z.object({
     meta: Meta.extend({ base: z.string() }),
     years: z.array(z.object({ year: z.number().int(), fisher: num, laspeyres: num })).min(1),

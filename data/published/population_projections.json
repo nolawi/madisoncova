@@ -1,0 +1,26 @@
+{
+ "meta": {
+  "data_through": "2025-07-01",
+  "dataset": "population_projections",
+  "imported_at": "2026-12-12T07:27:32Z",
+  "parser_version": "cooper-population-v1",
+  "released": "2025-07-01",
+  "rows": 2,
+  "source_id": "cooper_population_projections",
+  "source_sha256": "eb3a172c6292f8de9b638c7934f50a4557f951ab93c7978fdf07acc3ab57d502",
+  "source_title": "Weldon Cooper Center Virginia population projections",
+  "source_url": "https://www.coopercenter.org/virginia-population-projections"
+ },
+ "points": [
+  {
+   "kind": "projection",
+   "population": 14060,
+   "year": 2030
+  },
+  {
+   "kind": "projection",
+   "population": 14496,
+   "year": 2040
+  }
+ ]
+}
