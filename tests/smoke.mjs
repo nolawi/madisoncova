@@ -81,12 +81,18 @@ try {
     if ((await page.textContent('[data-k=count]')) !== '0') fail('count not zero');
     ok(`${label}: empty result shows message and zero totals`);
 
-    // Sorting via keyboard on a header button.
+    // Sorting remains available when the compact layout hides the header buttons.
     await page.goto(`${BASE}/sales/`);
-    await page.locator('th[data-sort=price] button').focus();
-    await page.keyboard.press('Enter');
+    const priceSort = page.locator('th[data-sort=price] button');
+    if (label === 'desktop') {
+      await priceSort.focus();
+      await page.keyboard.press('Enter');
+    } else {
+      if (await priceSort.isVisible()) fail('mobile: clipped header sort button should be hidden');
+      await page.selectOption('select[name=order]', 'price-desc');
+    }
     if ((await page.getAttribute('th[data-sort=price]', 'aria-sort')) !== 'descending') fail('sort aria');
-    ok(`${label}: header sort is keyboard operable with aria-sort`);
+    ok(`${label}: the visible sort control updates aria-sort`);
 
     // Breadcrumbs (issue #9): Home > What sold, current page marked.
     const crumbs = await page.locator('nav[aria-label=Breadcrumb] li').allTextContents();
