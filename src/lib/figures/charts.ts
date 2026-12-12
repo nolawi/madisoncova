@@ -101,14 +101,20 @@ export function barGeometry(points: Point[], fmt: ValueFormat = 'num', opts: { w
 }
 
 /** One or more lines over shared x positions (years or months). Null values break the line. */
-export function lineGeometry(series: Series[], fmt: ValueFormat = 'num', opts: { width?: number; height?: number; maxLabels?: number; zero?: boolean } = {}) {
+export function lineGeometry(series: Series[], fmt: ValueFormat = 'num', opts: { width?: number; height?: number; maxLabels?: number; zero?: boolean; numericTime?: boolean } = {}) {
   const f: Frame = { W: opts.width ?? 640, H: opts.height ?? 240, L: 52, R: 18, T: 10, B: 26 };
   const xs = [...new Set(series.flatMap((s) => s.points.map((p) => String(p.x))))].sort();
   const vals = series.flatMap((s) => s.points.map((p) => p.v)).filter((v): v is number => v !== null);
   const lo = Math.min(...vals), hi = Math.max(...vals);
   const ticks = niceTicks(opts.zero === false ? lo : Math.min(0, lo), hi);
   const y = yScale(ticks, f);
-  const x = (k: string) => f.L + (xs.length > 1 ? xs.indexOf(k) / (xs.length - 1) : 0.5) * (f.W - f.L - f.R);
+  const numeric = opts.numericTime && xs.every((key) => Number.isFinite(Number(key)));
+  const first = numeric ? Number(xs[0]) : 0;
+  const span = numeric ? Number(xs.at(-1)) - first : xs.length - 1;
+  const x = (key: string) => {
+    const offset = numeric ? Number(key) - first : xs.indexOf(key);
+    return f.L + (span > 0 ? offset / span : 0.5) * (f.W - f.L - f.R);
+  };
   const show = labelEvery(xs.length, opts.maxLabels ?? 7);
   return {
     viewBox: `0 0 ${f.W} ${f.H}`, W: f.W, H: f.H, L: f.L, R: f.R,

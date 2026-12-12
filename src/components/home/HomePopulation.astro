@@ -1,0 +1,30 @@
+---
+import { z } from 'astro/zod';
+import { load } from '../../lib/data';
+import { readYaml } from '../../lib/data/files';
+import { fmtDate } from '../../lib/figures/format';
+import { populationSeries } from '../../lib/figures/population';
+import { source } from '../../lib/site/sources';
+import Lines from '../charts/Lines.astro';
+
+const copy = readYaml('src/content/home-population.yaml', z.object({
+  heading: z.string(), historical: z.string(), projected: z.string(), label: z.string(),
+  caption: z.string(), estimateRelease: z.string(), projectionRelease: z.string(),
+}));
+const estimates = load('population_estimates');
+const projections = load('population_projections');
+const series = estimates && projections ? populationSeries(estimates, projections, copy) : null;
+const estimateSource = source('cooperEstimates');
+const projectionSource = source('cooperProjections');
+---
+{series && estimates && projections && (
+  <section class="hub-block" aria-labelledby="population-h">
+    <h2 id="population-h">{copy.heading}</h2>
+    <Lines id="home-population" series={series} label={copy.label} caption={copy.caption}
+      zero={false} numericTime height={160} />
+    <p class="stat-label">
+      <a href={estimateSource.url}>{estimateSource.name}</a>. {copy.estimateRelease} {fmtDate(estimates.meta.released)}.
+      <a href={projectionSource.url}>{projectionSource.name}</a>. {copy.projectionRelease} {fmtDate(projections.meta.released.slice(0, 7))}.
+    </p>
+  </section>
+)}

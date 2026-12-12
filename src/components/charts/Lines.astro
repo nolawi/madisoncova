@@ -4,10 +4,10 @@ import ChartFrame, { type Source } from './ChartFrame.astro';
 import { flagNote, fmtFull, lineGeometry, xLabel, type Series, type ValueFormat } from '../../lib/figures/charts';
 interface Props {
   id: string; series: Series[]; label: string; title?: string; caption?: string; source?: Source; asOf?: string;
-  format?: ValueFormat; table?: boolean; zero?: boolean; height?: number;
+  format?: ValueFormat; table?: boolean; zero?: boolean; height?: number; numericTime?: boolean;
 }
-const { id, series, label, title, caption, source, asOf, format = 'num', table = true, zero, height } = Astro.props;
-const g = lineGeometry(series, format, { zero, height });
+const { id, series, label, title, caption, source, asOf, format = 'num', table = true, zero, height, numericTime } = Astro.props;
+const g = lineGeometry(series, format, { zero, height, numericTime });
 const xs = [...new Set(series.flatMap((s) => s.points.map((p) => p.x)))].sort((a, b) => String(a).localeCompare(String(b)));
 const cell = (s: Series, x: number | string) => { const p = s.points.find((q) => q.x === x); return p ? `${fmtFull(p.v, format)}${p.flag ? ` (${p.flag})` : ''}` : '—'; };
 const many = series.length > 1;

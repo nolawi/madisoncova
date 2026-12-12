@@ -1,0 +1,26 @@
+{
+ "meta": {
+  "data_through": "2025-07-01",
+  "dataset": "population_estimates",
+  "imported_at": "2026-12-12T07:27:31Z",
+  "parser_version": "cooper-population-v1",
+  "released": "2026-02-24",
+  "rows": 2,
+  "source_id": "cooper_population_estimates",
+  "source_sha256": "368e8c5e4dfaa71e33a8c41b6e3b157beafaab27cb0a692d2ca15546e4a09113",
+  "source_title": "Weldon Cooper Center Virginia population estimates",
+  "source_url": "https://www.coopercenter.org/virginia-population-estimates"
+ },
+ "points": [
+  {
+   "kind": "count",
+   "population": 13837,
+   "year": 2020
+  },
+  {
+   "kind": "estimate",
+   "population": 14012,
+   "year": 2025
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 ---
 import HomeDetails from '../components/home/HomeDetails.astro';
+import HomePopulation from '../components/home/HomePopulation.astro';
 import HomeSections from '../components/home/HomeSections.astro';
 import { REGISTRY } from '../lib/site/sections';
 import Base from '../layouts/Base.astro';
@@ -158,6 +159,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
           <p class="stat-label">{d.services.asOfLabel} {d.services.schools.asOf}.</p>
           <p><a href={d.services.schools.source.url}>{d.services.schools.sourceLabel}</a></p>
         </section>
+        <HomePopulation />
         <section class="hub-block" aria-labelledby="history-h">
           <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
           <ul>

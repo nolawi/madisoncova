@@ -150,7 +150,7 @@ try {
         if (!(await disclosure.evaluate((el) => el.open))) fail(`${id}: details did not open from the keyboard`);
       }
       const cards = await hp.locator('.hub-grid > section').evaluateAll((items) => items.map((el) => el.getAttribute('aria-labelledby')));
-      if (cards.join('|') !== 'sold-h|market-h|growth-h|parcels-h|broadband-h|schools-h|history-h|places-h') fail('homepage hub order');
+      if (cards.join('|') !== 'sold-h|market-h|growth-h|parcels-h|broadband-h|schools-h|population-h|history-h|places-h') fail('homepage hub order');
       await hp.close();
     }
     ok(`${label}: homepage map is above the pitch, within 1.5 screens`);
