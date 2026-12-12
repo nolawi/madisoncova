@@ -75,10 +75,10 @@ const { sales, span, top, totals: t, years, perYear, description, rows, tagged, 
           <caption id="sales-caption">Verified sales, {span}. Source: Madison County reassessment. Select a column heading to sort.</caption>
           <thead>
             <tr>
-              <th scope="col" data-sort="date" aria-sort="descending"><button type="button" class="sort">Sale date</button></th>
-              <th scope="col" class="num" data-sort="price" aria-sort="none"><button type="button" class="sort">Price</button></th>
-              <th scope="col" class="num" data-sort="acres" aria-sort="none"><button type="button" class="sort">Acres</button></th>
-              <th scope="col" data-sort="parcels" aria-sort="none"><button type="button" class="sort">Parcels</button></th>
+              <th scope="col" data-sort="date" aria-sort="descending"><span class="sort-label">Sale date</span><button type="button" class="sort">Sale date</button></th>
+              <th scope="col" class="num" data-sort="price" aria-sort="none"><span class="sort-label">Price</span><button type="button" class="sort">Price</button></th>
+              <th scope="col" class="num" data-sort="acres" aria-sort="none"><span class="sort-label">Acres</span><button type="button" class="sort">Acres</button></th>
+              <th scope="col" data-sort="parcels" aria-sort="none"><span class="sort-label">Parcels</span><button type="button" class="sort">Parcels</button></th>
               <th scope="col">Record</th>
             </tr>
           </thead>

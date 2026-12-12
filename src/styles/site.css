@@ -97,6 +97,7 @@ th, td { padding: .55rem .75rem; border-top: 1px solid var(--line); text-align: 
 th { font-size: .85rem; white-space: nowrap; }
 td.num, th.num { text-align: right; }
 th button.sort { background: none; border: none; color: inherit; padding: 0; min-height: 0; font-weight: 700; font-size: inherit; text-decoration: underline dotted; }
+th .sort-label { display: none; }
 th[aria-sort] button.sort::after { content: " ↕"; color: var(--muted); }
 th[aria-sort="ascending"] button.sort::after { content: " ↑"; }
 th[aria-sort="descending"] button.sort::after { content: " ↓"; }
@@ -145,6 +146,13 @@ table.compact .unit { display: none; }
 .map { width: 100%; height: 460px; border: 1px solid var(--line); border-radius: 10px; }
 @media (max-width: 640px) {
   .map { height: 340px; }
+  /* Keep text-entry controls readable and prevent automatic input zoom on phones. */
+  form.filters input, form.filters select { font-size: 1rem; }
+  .map .basemap-switch select { font-size: 1rem; min-height: 44px; }
+  .layer-toggles label { min-height: 24px; }
+  /* The visible Sort by select replaces the clipped column-header buttons. */
+  table.stack th button.sort { display: none; }
+  table.stack th .sort-label { display: inline; }
   th, td { padding: .45rem .5rem; }
   table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   table.stack tr { display: block; border-top: 1px solid var(--line); padding: .5rem .25rem; }

@@ -34,7 +34,9 @@ try {
   const modes = [
     ['desktop light', { viewport: { width: 1280, height: 900 }, colorScheme: 'light' }],
     ['desktop dark', { viewport: { width: 1280, height: 900 }, colorScheme: 'dark' }],
-    ['mobile light', { ...devices['Pixel 7'], colorScheme: 'light' }],
+    ...['Pixel 7', 'iPhone 13'].flatMap((device) => ['light', 'dark'].map((colorScheme) =>
+      [`${device} ${colorScheme}`, { ...devices[device], colorScheme }],
+    )),
   ];
   for (const [label, opts] of modes) {
     const ctx = await browser.newContext({ ...opts, reducedMotion: 'reduce' });
@@ -42,6 +44,10 @@ try {
     for (const path of PAGES) {
       await page.goto(BASE + path, { waitUntil: 'networkidle' });
       if (path.startsWith('/parcels/')) await page.waitForSelector('#pr-h', { timeout: 15000 });
+      if (opts.isMobile) {
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (overflow > 0) problems.push(`${label} ${path}: page overflows by ${overflow}px`);
+      }
       await page.addScriptTag({ content: AXE });
       const res = await page.evaluate(async (tags) => {
         // eslint-disable-next-line no-undef
