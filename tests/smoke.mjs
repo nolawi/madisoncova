@@ -33,6 +33,62 @@ try {
     const ctx = await browser.newContext(opts);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
+    // Record the first theme application during document parsing, before paint on reload.
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        const theme = document.documentElement?.dataset.theme;
+        if (theme) {
+          document.documentElement.dataset.initialTheme = theme;
+          document.documentElement.dataset.themeReadyState = document.readyState;
+          observer.disconnect();
+        }
+      });
+      observer.observe(document, { attributes: true, attributeFilter: ['data-theme'], subtree: true });
+    });
+    await page.goto(`${BASE}/history/`);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const theme = page.getByRole('combobox', { name: 'Color theme' });
+    const root = page.locator('html');
+    if (await theme.inputValue() !== 'auto') fail(`${label}: initially follows device theme`);
+    await page.locator('.brand').focus();
+    await page.keyboard.press('Tab');
+    if (!(await theme.evaluate((el) => el === document.activeElement))) fail(`${label}: theme picker is not keyboard reachable`);
+    await theme.selectOption('light');
+    if (await root.getAttribute('data-theme') !== 'light') fail(`${label}: explicit light theme`);
+    await theme.selectOption('dark');
+    if (await root.getAttribute('data-theme') !== 'dark') fail(`${label}: explicit dark theme`);
+    await page.goto(`${BASE}/history/construction/`);
+    if (await theme.inputValue() !== 'dark') fail(`${label}: theme preference lost on navigation`);
+    await page.reload();
+    if (await root.getAttribute('data-initial-theme') !== 'dark' || await root.getAttribute('data-theme-ready-state') !== 'loading') {
+      fail(`${label}: saved dark theme was not applied while parsing the document`);
+    }
+    const darkBackground = await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--bg'));
+    await theme.selectOption('auto');
+    if (await root.getAttribute('data-theme') !== null) fail(`${label}: Auto still forces a theme`);
+    await page.reload();
+    if (await theme.inputValue() !== 'auto' || await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--bg')) !== darkBackground) {
+      fail(`${label}: Auto does not follow the device after reload`);
+    }
+
+    const blocked = await browser.newContext({ ...opts, colorScheme: 'dark' });
+    const blockedPage = await blocked.newPage();
+    blockedPage.on('pageerror', (e) => errors.push(`${label}, blocked storage: ${e.message}`));
+    await blockedPage.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Storage blocked', 'SecurityError'); } });
+    });
+    await blockedPage.goto(`${BASE}/history/`);
+    const blockedPicker = blockedPage.getByRole('combobox', { name: 'Color theme' });
+    if (await blockedPicker.inputValue() !== 'auto'
+      || await blockedPage.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--bg')) !== darkBackground) {
+      fail(`${label}: blocked storage should still follow the device`);
+    }
+    await blockedPicker.selectOption('light');
+    if (await blockedPage.getAttribute('html', 'data-theme') !== 'light') fail(`${label}: blocked storage should allow a temporary choice`);
+    await blocked.close();
+    await page.emulateMedia({ colorScheme: 'light' });
+    ok(`${label}: theme picker supports Auto, persists and applies before paint; blocked storage is safe`);
+
     await page.goto(`${BASE}/sales/`);
     const h1 = await page.textContent('h1');
     if (!/Madison County, Virginia/.test(h1)) fail('sales h1');

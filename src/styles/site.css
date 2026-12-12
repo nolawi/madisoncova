@@ -34,16 +34,10 @@ a { color: var(--accent); }
 /* Wide screens: name, menu and toggle share one row; the menu wraps inside its own space. */
 @media (min-width: 721px) { .site-header { flex-wrap: nowrap; } .brand { flex: none; } .site-header nav { order: 1; flex: 1 1 0; min-width: 0; } }
 .site-header nav a { display: inline-block; padding: .35rem 0; }
-.theme-toggle { flex: none; order: 2; margin-left: auto; min-height: 44px; padding: .35rem .9rem; font: inherit; font-size: .9rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.theme-toggle { flex: none; order: 2; margin-left: auto; min-height: 44px; padding: .35rem .9rem; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .theme-toggle:hover { border-color: var(--accent); }
-/* The toggle names the theme it switches to. */
-.tt-to-light { display: none; }
-/* Phones: the toggle sits beside the site name, the menu wraps below. */
-@media (max-width: 720px) { .brand { flex: 1 1 0; min-width: 0; } .theme-toggle { order: 1; } .site-header nav { order: 2; flex-basis: 100%; } }
-@media (max-width: 480px) { .tt-long { display: none; } }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tt-to-light { display: inline; } :root:not([data-theme="light"]) .tt-to-dark { display: none; } }
-:root[data-theme="dark"] .tt-to-light { display: inline; }
-:root[data-theme="dark"] .tt-to-dark { display: none; }
+/* Phones: the picker sits beside the site name, the menu wraps below. */
+@media (max-width: 720px) { .brand { flex: 1 1 0; min-width: 0; } .theme-toggle { order: 1; flex: none; } .site-header nav { order: 2; flex-basis: 100%; } }
 .crumbs { max-width: 1100px; margin: 0 auto; padding: .75rem 16px 0; font-size: .9rem; }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; }
 .crumbs li + li::before { content: "›"; color: var(--muted); margin: 0 .35rem 0 .1rem; }
