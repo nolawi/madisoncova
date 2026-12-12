@@ -1,0 +1,14 @@
+heading: Verified vacant land sales
+county: Madison County
+zip: ZIP 22727
+focus: Toward the Blue Ridge
+latest: Latest vacant land sales
+count: classified vacant land sales
+median: Median price per acre
+thin: Too few sales with complete acreage and price to show a median.
+empty: No sales in this area have been verified as vacant land in this dataset.
+browse: View land sales
+source: County reassessment records
+coverage: The county file covers
+limitations: Counts include only sales verified as vacant. A bundled sale counts once. Prices per acre use sales with complete acreage and a recorded price.
+unknown: Price or acreage unavailable

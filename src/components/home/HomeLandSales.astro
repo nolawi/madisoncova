@@ -1,0 +1,31 @@
+---
+import type { homeData } from '../../lib/pages/home';
+type Props = NonNullable<ReturnType<typeof homeData>['landSales']>;
+const { copy, scopes, source, span } = Astro.props;
+---
+<section class="pitch land" aria-labelledby="home-land-sales-h">
+  <h2 id="home-land-sales-h">{copy.heading}</h2>
+  <p class="stat-label">{copy.coverage} {span}. {copy.limitations} <a href={source.url}>{copy.source}</a>.</p>
+  <div class="hub-grid">
+    {scopes.map((scope) => (
+      <section class="hub-block" aria-labelledby={`land-sales-${scope.area || 'county'}-h`}>
+        <h3 id={`land-sales-${scope.area || 'county'}-h`}>{scope.heading}</h3>
+        <p><strong class="stat">{scope.count}</strong> {copy.count}</p>
+        {scope.median && <p>{copy.median} <strong>{scope.median}</strong></p>}
+        {!scope.median && <p class="stat-label">{scope.hasSales ? copy.thin : copy.empty}</p>}
+        {scope.latest.length > 0 && (
+          <>
+            <h4>{copy.latest}</h4>
+            <ul>
+              {scope.latest.map((sale) => (
+                <li><a href={scope.href}>{sale.date}</a> · {sale.acres} · {sale.price}
+                  {sale.perAcre ? <> · {sale.perAcre}/acre</> : <> · {copy.unknown}</>}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p><a href={scope.href}>{copy.browse} · {scope.heading}</a></p>
+      </section>
+    ))}
+  </div>
+</section>
