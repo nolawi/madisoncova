@@ -17,7 +17,7 @@ const files = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html')) files.push(p); } })(DIST);
 
 const attr = (html, re) => html.match(re)?.[1]?.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
-const titles = new Map(), descs = new Map(), canonicals = [];
+const titles = new Map(), descs = new Map(), pages = new Map();
 for (const f of files) {
   const rel = path.relative(DIST, f);
   const html = fs.readFileSync(f, 'utf8');
@@ -30,10 +30,18 @@ for (const f of files) {
     if (descs.has(desc)) err(rel, `duplicate description (also ${descs.get(desc)})`); descs.set(desc, rel);
     if (desc.length < 70 || desc.length > 160) err(rel, `description is ${desc.length} chars (want 70-160)`);
   }
-  if (!canonical) err(rel, 'missing canonical'); else {
-    if (!canonical.startsWith(origin)) err(rel, `canonical ${canonical} is not on ${origin}`);
-    canonicals.push(canonical);
+  const url = new URL(rel.split(path.sep).join('/').replace(/(^|\/)index\.html$/, '$1'), origin).href;
+  if (canonical !== url) err(rel, `canonical should be ${url}, got ${canonical || 'none'}`);
+  const body = html.replace(/<(?:script|style|template|svg)\b[^>]*>[\s\S]*?<\/(?:script|style|template|svg)>/gi, '');
+  const links = new Set();
+  for (const match of body.matchAll(/<a\b[^>]*?\shref="([^"]*)"/gi)) {
+    if (!match[1] || match[1].startsWith('#')) continue;
+    const target = new URL(match[1], url);
+    target.hash = '';
+    target.search = '';
+    if (target.href.startsWith(origin)) links.add(target.href.replace(/\/index\.html$/, '/'));
   }
+  pages.set(url, links);
   for (const p of ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt', 'og:site_name']) if (!html.includes(`property="${p}"`)) err(rel, `missing ${p}`);
   if (!html.includes('name="twitter:card" content="summary_large_image"')) err(rel, 'missing twitter:card');
   const img = attr(html, /property="og:image" content="([^"]*)"/);
@@ -71,8 +79,17 @@ for (const f of files) {
 const sm = fs.existsSync(path.join(DIST, 'sitemap-0.xml')) ? fs.readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8') : '';
 const locs = new Set([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
 if (!sm) err('sitemap-0.xml', 'missing');
-for (const c of canonicals) if (!locs.has(c)) err('sitemap-0.xml', `missing ${c}`);
-for (const l of locs) if (!l.startsWith(origin)) err('sitemap-0.xml', `${l} not on ${origin}`);
+for (const url of pages.keys()) if (!locs.has(url)) err('sitemap-0.xml', `missing ${url}`);
+const reached = new Set([origin]);
+for (const url of reached) {
+  for (const link of pages.get(url) ?? []) {
+    if (pages.has(link)) reached.add(link);
+  }
+}
+for (const url of locs) {
+  if (!pages.has(url)) err('sitemap-0.xml', `${url} has no indexable page in the build`);
+  else if (!reached.has(url)) err('sitemap-0.xml', `${url} is unreachable by following links from the homepage`);
+}
 const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
 if (indexable && !robots.includes(`Sitemap: ${origin}sitemap-index.xml`)) err('robots.txt', 'does not point to the sitemap on the public origin');
 if (indexable && /Disallow: \/\s*$/m.test(robots)) err('robots.txt', 'blocks crawling on a public build');
