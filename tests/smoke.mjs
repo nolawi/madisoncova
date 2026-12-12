@@ -65,11 +65,12 @@ try {
     await page.goto(`${BASE}/sales/?area=zip`);
     for (const type of ['land', 'homes']) {
       await page.locator(`#sales-types a[data-type="${type}"]`).click();
+      await page.locator(`#sales-types a[data-type="${type}"][aria-current="page"]`).waitFor();
       const params = new URL(page.url()).searchParams;
       if (params.get('type') !== type || params.get('area') !== 'zip') fail(`${label}: sale type lost its area`);
-      if (await page.getAttribute(`#sales-types a[data-type="${type}"]`, 'aria-current') !== 'page') fail(`${label}: sale type selection`);
     }
     await page.locator('#sales-types a[data-type=""]').click();
+    await page.locator('#sales-types a[data-type=""][aria-current="page"]').waitFor();
     if (new URL(page.url()).searchParams.has('type')) fail(`${label}: All still has a sale type`);
     ok(`${label}: sale type tabs preserve the area and update the URL`);
 
