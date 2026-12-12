@@ -6,7 +6,7 @@ import { source } from '../site/sources';
 
 const text = z.string().min(1);
 const words = readYaml('src/content/regional-drive.yaml', z.object({
-  heading: text, destination: text, cities: text, park: text, estimate: text, minutes: text,
+  heading: text, table: text, destination: text, cities: text, park: text, estimate: text, minutes: text,
   from: text, blueRidge: text, source: text, computed: text, method: text, link: text,
 }));
 

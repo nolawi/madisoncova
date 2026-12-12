@@ -5,8 +5,9 @@ const d = Astro.props;
 ---
 <section aria-labelledby="regional-drive-h">
   <h2 id="regional-drive-h">{d.heading}</h2>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="regional-drive-h">
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="regional-drive-cap">
     <table class="stack">
+      <caption id="regional-drive-cap">{d.table}</caption>
       <thead>
         <tr><th scope="col">{d.destination}</th><th scope="col">{d.from} {d.origins[0]}</th>
           <th scope="col">{d.from} {d.origins[1]} ({d.blueRidge})</th></tr>
