@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - id: auth
         uses: google-github-actions/auth@v3
@@ -72,7 +72,7 @@ jobs:
           }));
           fs.writeFileSync('search-console-report.json', JSON.stringify({ startDate, endDate, ...Object.fromEntries(entries) }, null, 2) + '\n');
           JS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: madison-search-console
           path: search-console-report.json
