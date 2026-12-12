@@ -1,16 +1,16 @@
 ---
 // Horizontal bars comparing labelled rows (counties, areas). One row can be highlighted; the rest stay muted.
 import ChartFrame, { type Source } from './ChartFrame.astro';
-import { flagNote, hbarGeometry, type Row, type ValueFormat } from '../../lib/figures/charts';
+import { flagNote, fmtFull, hbarGeometry, type Row, type ValueFormat } from '../../lib/figures/charts';
 interface Props {
   id: string; rows: Row[]; label: string; title?: string; caption?: string; source?: Source; asOf?: string;
   format?: ValueFormat; valueName?: string; table?: boolean; width?: number; labelWidth?: number; bare?: boolean;
 }
 const { id, rows, label, title, caption, source, asOf, format = 'num', valueName = 'Value', table = true, width, labelWidth, bare = false } = Astro.props;
-const g = hbarGeometry(rows, format, { width, labelWidth });
+const g = bare && rows.some((r) => r.v !== null) ? hbarGeometry(rows, format, { width, labelWidth }) : null;
 const svgTitle = bare ? title : undefined;
 ---
-{bare ? (
+{bare ? (g ? (
   <svg class="chart vz-svg vz-hbars" viewBox={`0 ${svgTitle ? -24 : 0} ${g.W} ${g.H + (svgTitle ? 24 : 0)}`} role="img" aria-label={label}>
     {svgTitle && <text x="0" y="-8" class="vz-panel-title">{svgTitle}</text>}
     {g.hasNegative && <line class="vz-axis" x1={g.zero} x2={g.zero} y1="0" y2={g.H} />}
@@ -23,9 +23,9 @@ const svgTitle = bare ? title : undefined;
       </g>
     ))}
   </svg>
-) : (
+) : <p class="stat-label">No data available.</p>) : (
   <ChartFrame id={id} title={title} caption={caption} flags={flagNote(rows.map((r) => r.flag))} source={source} asOf={asOf}
-    table={table ? { head: ['', valueName], rows: rows.map((r) => [r.label, r.v === null ? '—' : g.rows.find((x) => x.label === r.label)!.value]) } : null}>
+    table={table ? { head: ['', valueName], rows: rows.map((r) => [r.label, `${fmtFull(r.v, format)}${r.flag ? ` (${r.flag})` : ''}`]) } : null}>
     <Astro.self {...Astro.props} bare={true} title={undefined} />
   </ChartFrame>
 )}

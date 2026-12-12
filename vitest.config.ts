@@ -1,7 +1,8 @@
-import { defineConfig } from 'vitest/config';
-export default defineConfig({
+/// <reference types="vitest/config" />
+import { getViteConfig } from 'astro/config';
+export default getViteConfig({
   test: {
-    include: ['tests/**/*.test.ts'],
+    include: ['tests/**/*.test.{ts,js}'],
     // `npm run coverage` (CI web-checks): src/lib coverage may not drop below these floors (issue #117).
     coverage: {
       provider: 'v8',
