@@ -8,6 +8,7 @@ import CompareBars from '../components/CompareBars.astro';
 import BuildHere from '../components/BuildHere.astro';
 import CountyAllows from '../components/CountyAllows.astro';
 import Downtown from '../components/Downtown.astro';
+import HomeLandSales from '../components/home/HomeLandSales.astro';
 import LandWest from '../components/LandWest.astro';
 import TopSales from '../components/TopSales.astro';
 import HomeTiles from '../components/home/HomeTiles.astro';
@@ -69,6 +70,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
 
     <Fragment slot="land">
       {d.land && <LandWest {...d.land} />}
+      {d.landSales && <HomeLandSales {...d.landSales} />}
     </Fragment>
 
     <Fragment slot="build">

@@ -1,3 +1,7 @@
+import { z } from 'astro/zod';
+import { readYaml } from '../data/files';
+import { landSaleHighlights } from '../figures/land-sales';
+import { pricePerAcre as salePricePerAcre } from '../figures/sales';
 // Everything the homepage shows, computed in one place so the page only renders and tests can check every figure.
 import { load } from '../data';
 import { COMPARE } from '../data/manual';
@@ -254,7 +258,10 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     revisedLabel: HOME_SERVICES.revised,
   };
 
-  return { services, land: landBlock(base), pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales && driveData ? nearTownPerAcre(areas, sales.transactions, driveData) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  const landSales = sales?.transactions.some((sale) => sale.land_use === 'vacant')
+    ? homeLandSales(base, sales, areas?.sales, salesSpan)
+    : null;
+  return { services, landSales, land: landBlock(base), pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales && driveData ? nearTownPerAcre(areas, sales.transactions, driveData) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**
@@ -395,4 +402,39 @@ export function downtownBlock(base: string, westMinutes: { name: string; minutes
       ? { ...DOWNTOWN.land, rows: landRows, bands: acre!.bands.length, minSales: acre!.minSales, span, salesHref: `${base}sales/` }
       : null,
   };
+}
+
+const landSalesText = z.string().min(1);
+const landSalesCopy = readYaml('src/content/home-land-sales.yaml', z.object({
+  heading: landSalesText, county: landSalesText, zip: landSalesText, focus: landSalesText, latest: landSalesText,
+  count: landSalesText, median: landSalesText, thin: landSalesText, empty: landSalesText, browse: landSalesText,
+  source: landSalesText, coverage: landSalesText, limitations: landSalesText, unknown: landSalesText,
+}));
+
+function homeLandSales(
+  base: string,
+  sales: NonNullable<ReturnType<typeof load<'sales'>>>,
+  areas: Parameters<typeof landSaleHighlights>[1],
+  span: string,
+) {
+  const copy = landSalesCopy;
+  const headings = { '': copy.county, zip: copy.zip, west: copy.focus };
+  const scopes = landSaleHighlights(sales.transactions, areas).map((scope) => ({
+    area: scope.area,
+    heading: headings[scope.area],
+    href: `${base}sales/?${scope.query}`,
+    count: fmtN(scope.count),
+    hasSales: scope.count > 0,
+    median: scope.median === null ? null : usd(scope.median),
+    latest: scope.latest.map((sale) => {
+      const perAcre = salePricePerAcre(sale);
+      return {
+        date: fmtDate(sale.date),
+        acres: sale.total_acreage !== null && sale.acreage_complete ? `${sale.total_acreage.toLocaleString('en-US')} ac` : '—',
+        price: usd(sale.price),
+        perAcre: perAcre !== null && perAcre > 0 ? usd(perAcre) : null,
+      };
+    }),
+  }));
+  return { copy, scopes, source: source('salesData'), span };
 }
