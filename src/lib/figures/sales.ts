@@ -8,6 +8,13 @@ export type { Transaction };
 type AreaFilter = '' | 'zip' | 'west';
 /** A sale with its area tag from data/published/areas.json, as embedded on the sales page. */
 type Tagged = Transaction & { ar?: string };
+const SALE_TYPES = { land: 'vacant', homes: 'improved' } as const;
+type SaleType = '' | keyof typeof SALE_TYPES;
+
+export function pricePerAcre(t: Transaction): number | null {
+  const acres = t.total_acreage;
+  return t.acreage_complete && acres !== null && acres > 0 && t.price !== null ? t.price / acres : null;
+}
 
 export interface SalesFilters {
   minPrice: number | null;
@@ -17,6 +24,7 @@ export interface SalesFilters {
   maxAcres: number | null;
   parcel: string;
   area: AreaFilter;
+  type: SaleType;
   sort: SortKey;
   dir: 'asc' | 'desc';
 }
@@ -26,7 +34,7 @@ const SORT_KEYS: SortKey[] = ['date', 'price', 'acres', 'parcels'];
 
 export const DEFAULT_FILTERS: SalesFilters = {
   minPrice: null, maxPrice: null, year: null, minAcres: null, maxAcres: null,
-  parcel: '', area: '', sort: 'date', dir: 'desc',
+  parcel: '', area: '', type: '', sort: 'date', dir: 'desc',
 };
 
 /** How many of the filters kept under "More filters" (year, price and acreage) are set. */
@@ -47,6 +55,7 @@ export function normalizeParcelQuery(q: string): string {
 export function parseFilters(params: URLSearchParams): SalesFilters {
   const sort = params.get('sort') as SortKey | null;
   const year = num(params.get('year'));
+  const type = params.get('type');
   return {
     minPrice: num(params.get('minPrice')),
     maxPrice: num(params.get('maxPrice')),
@@ -55,6 +64,7 @@ export function parseFilters(params: URLSearchParams): SalesFilters {
     maxAcres: num(params.get('maxAcres')),
     parcel: (params.get('parcel') ?? '').slice(0, 40),
     area: params.get('area') === 'zip' || params.get('area') === 'west' ? (params.get('area') as AreaFilter) : '',
+    type: type === 'land' || type === 'homes' ? type : '',
     sort: sort && SORT_KEYS.includes(sort) ? sort : 'date',
     dir: params.get('dir') === 'asc' ? 'asc' : 'desc',
   };
@@ -69,6 +79,7 @@ export function serializeFilters(f: SalesFilters): string {
   if (f.maxAcres !== null) p.set('maxAcres', String(f.maxAcres));
   if (f.parcel.trim()) p.set('parcel', f.parcel.trim());
   if (f.area) p.set('area', f.area);
+  if (f.type) p.set('type', f.type);
   if (f.sort !== 'date') p.set('sort', f.sort);
   if (f.dir !== 'desc') p.set('dir', f.dir);
   return p.toString();
@@ -76,6 +87,7 @@ export function serializeFilters(f: SalesFilters): string {
 
 /** Acreage filters only match sales whose combined acreage is known. */
 export function matches(t: Tagged, f: SalesFilters): boolean {
+  if (f.type && t.land_use !== SALE_TYPES[f.type]) return false;
   if (f.area === 'west' && t.ar !== 'west') return false;
   if (f.area === 'zip' && !['town', 'west', 'east'].includes(t.ar ?? '')) return false;
   if (f.minPrice !== null && (t.price === null || t.price < f.minPrice)) return false;

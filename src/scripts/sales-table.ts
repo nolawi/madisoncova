@@ -14,6 +14,10 @@ export function initSalesTable(): void {
   const rows = new Map<string, HTMLTableRowElement>();
   for (const tr of Array.from(tbody.rows)) rows.set(tr.dataset.id!, tr);
   const empty = document.getElementById('sales-empty')!;
+  const unclassified = document.getElementById('sales-unclassified');
+  const types = document.getElementById('sales-types');
+  const typeLinks = Array.from(types?.querySelectorAll<HTMLAnchorElement>('a[data-type]') ?? []);
+  const hasClassified = all.some((sale) => sale.land_use === 'vacant' || sale.land_use === 'improved');
   const summary = document.getElementById('sales-summary')!;
   const more = document.getElementById('sales-more') as HTMLDetailsElement | null;
   const moreCount = document.getElementById('sales-more-count');
@@ -37,7 +41,12 @@ export function initSalesTable(): void {
     }
   };
 
-  const render = (push: boolean) => {
+  const hrefFor = (filters: SalesFilters) => {
+    const query = serializeFilters(filters);
+    return `${location.pathname}${query ? `?${query}` : ''}`;
+  };
+
+  const render = (updateUrl: boolean) => {
     const shown = apply(all, state);
     const frag = document.createDocumentFragment();
     const visible = new Set(shown.map((t) => t.id));
@@ -47,7 +56,16 @@ export function initSalesTable(): void {
     const limit = expanded ? Infinity : FIRST_ROWS;
     const inView = new Set(shown.slice(0, limit).map((t) => t.id));
     for (const [id, tr] of rows) tr.hidden = !inView.has(id);
-    empty.hidden = shown.length > 0;
+    const missingClassifications = Boolean(state.type) && !hasClassified;
+    empty.hidden = shown.length > 0 || missingClassifications;
+    if (unclassified) unclassified.hidden = !missingClassifications;
+    table.dataset.type = state.type;
+    for (const link of typeLinks) {
+      const type = link.dataset.type as SalesFilters['type'];
+      link.href = hrefFor({ ...state, type });
+      if (type === state.type) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
     if (showAll) {
       showAll.hidden = shown.length <= limit;
       const n = showAll.querySelector('[data-k="all"]');
@@ -65,9 +83,7 @@ export function initSalesTable(): void {
       if (!k) continue;
       th.setAttribute('aria-sort', k === state.sort ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
     }
-    const qs = serializeFilters(state);
-    const url = `${location.pathname}${qs ? `?${qs}` : ''}`;
-    if (push) history.replaceState(null, '', url);
+    if (updateUrl) history.replaceState(null, '', hrefFor(state));
     document.dispatchEvent(new CustomEvent('sales:filtered', { detail: shown }));
   };
 
@@ -78,6 +94,7 @@ export function initSalesTable(): void {
     for (const [k, v] of fd.entries()) if (k !== 'order' && String(v).trim()) p.set(k, String(v));
     const [sort, dir] = String(fd.get('order') || `${state.sort}-${state.dir}`).split('-');
     p.set('sort', sort); p.set('dir', dir);
+    if (state.type) p.set('type', state.type);
     state = parseFilters(p);
     render(true);
   });
@@ -94,6 +111,7 @@ export function initSalesTable(): void {
     render(true);
   });
 
+  if (types) types.hidden = false;
   fillForm();
   render(false);
 }

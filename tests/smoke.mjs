@@ -62,6 +62,17 @@ try {
     if ((await rows.count()) !== 1) fail('filtered rows after reload');
     ok(`${label}: filters persist in the URL`);
 
+    await page.goto(`${BASE}/sales/?area=zip`);
+    for (const type of ['land', 'homes']) {
+      await page.locator(`#sales-types a[data-type="${type}"]`).click();
+      const params = new URL(page.url()).searchParams;
+      if (params.get('type') !== type || params.get('area') !== 'zip') fail(`${label}: sale type lost its area`);
+      if (await page.getAttribute(`#sales-types a[data-type="${type}"]`, 'aria-current') !== 'page') fail(`${label}: sale type selection`);
+    }
+    await page.locator('#sales-types a[data-type=""]').click();
+    if (new URL(page.url()).searchParams.has('type')) fail(`${label}: All still has a sale type`);
+    ok(`${label}: sale type tabs preserve the area and update the URL`);
+
     // Empty state.
     await page.goto(`${BASE}/sales/?minPrice=999999999`);
     if (!(await page.isVisible('#sales-empty'))) fail('empty state hidden');
@@ -98,6 +109,10 @@ try {
       if (path === '/sales/' && label !== 'desktop') continue;
       const mp = await ctx.newPage();
       await mp.goto(`${BASE}${path}`);
+      if (path === '/') {
+        const nearTop = await mp.locator(sel).evaluate((map, screens) => map.getBoundingClientRect().top < window.innerHeight * screens, label === 'desktop' ? 1 : 1.5);
+        if (!nearTop) fail(`${label}: homepage map starts too far down the page`);
+      }
       await mp.locator(sel).scrollIntoViewIfNeeded();
       await mp.waitForSelector(`${sel}[data-view]`, { timeout: 20000 });
       const [w, s, e, n] = (await mp.getAttribute(sel, 'data-view')).split(',').map(Number);

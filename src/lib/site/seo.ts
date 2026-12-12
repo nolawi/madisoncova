@@ -9,7 +9,7 @@ export const PUBLISHER_URL = 'https://logcabinscout.com/';
 const PUBLISHER_SAME_AS = ['https://www.instagram.com/logcabinscout/'];
 const TITLE_SUFFIX = ' | ' + SITE_NAME;
 export const DEFAULT_IMAGE = 'og/default.png';
-const DEFAULT_IMAGE_ALT = `Cabin mark with the words Madison County, Virginia: ${SITE_NAME}`;
+const DEFAULT_IMAGE_ALT = `Map of ZCTA 22727 with the Town of Madison marked, beside the name ${SITE_NAME}`;
 
 /** Social preview per section (rendered by `npm run og` from sections.yaml), with its alt text. */
 export const SECTION_IMAGES: Record<string, [string, string]> = Object.fromEntries(
