@@ -10,6 +10,7 @@ GitHub Pages. Never commit secrets, raw source files or owner names.
 | `CI` (`python-tests`, `web-checks`, `build`) | every PR and push to `main` | pytest (fails if `data/published` would differ); lint, types, unit tests, knip; build, SEO, smoke and accessibility checks. Uploads a `site-preview` artifact. |
 | `Deploy public site` | push to `main` | builds and force-pushes `dist/` to `gh-pages` |
 | `Data refresh` | Mondays 11:17 UTC, or "Run workflow" | runs the pipeline; if data changed, opens or updates one PR from `refresh/auto` with auto-merge |
+| `Link check` | Wednesdays 12:41 UTC, or "Run workflow" | builds the site and checks every external link (`npm run check:links`); dead or moved links open or update one "Dead external links" issue, a clean run closes it. Never fails a build. Zillow blocks bots, so its links are checked by shape only. |
 | `Dependabot` | monthly | grouped npm and GitHub Actions updates |
 
 Python dependencies are updated by hand: bump `requirements.txt`, install into a fresh venv,

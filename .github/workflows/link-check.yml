@@ -1,0 +1,46 @@
+# Weekly check of every external link on the site and in the hand-entered sources (issue #112).
+# Report-only: dead links (404, 410, host not found) and links that moved to another host open or update one
+# issue; a clean run closes it. Third-party outages never fail PR CI, and this workflow stays green.
+name: Link check
+on:
+  schedule:
+    - cron: "41 12 * * 3"    # Wednesdays 12:41 UTC (07:41 Eastern standard time)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: link-check
+  cancel-in-progress: true
+
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PUBLIC_SITE_URL: https://madisoncova.logcabinscout.com
+      PUBLIC_BASE_PATH: /
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Check external links
+        run: npm run check:links -- --out .cache/reports/link-check.md
+      - name: Open, update or close the link check issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list --state open --search 'Dead external links in:title' --json number --jq '.[0].number // empty')
+          if [ -f .cache/reports/link-check.md ]; then
+            if [ -n "$open" ]; then
+              gh issue edit "$open" --body-file .cache/reports/link-check.md
+            else
+              gh issue create --title "Dead external links ($(date -u +%Y-%m-%d))" --label tests --body-file .cache/reports/link-check.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "The link check on $(date -u +%Y-%m-%d) found no dead or moved links."
+          fi
