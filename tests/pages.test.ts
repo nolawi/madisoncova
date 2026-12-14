@@ -53,7 +53,11 @@ describe('homepage', () => {
     for (const c of d.pitch.westCommunities) { expect(c.href).toMatch(/map\/\?community=/); expect(c.minutes).toBeGreaterThan(0); }
   });
   it('fills the latest strip, sales block and facts', () => {
-    expect(d.latest.map((l) => l.kicker)).toContain('Latest recorded sale');
+    // The county list ends in 2024 (#153): the sale is labeled, explained and goes after the current home value.
+    const kickers = d.latest.map((l) => l.kicker);
+    expect(kickers).toContain('Latest county-verified sale');
+    expect(kickers.indexOf('Latest county-verified sale')).toBeGreaterThan(kickers.indexOf('Typical home value'));
+    expect(d.latest.find((l) => l.kicker === 'Latest county-verified sale')?.rest).toMatch(/has not posted a newer list/);
     expect(d.sold?.count).toBe(sales.transactions.length);
     expect(d.facts.length).toBeGreaterThanOrEqual(3);
     expect(d.hubList.itemListElement.length).toBeGreaterThan(5);

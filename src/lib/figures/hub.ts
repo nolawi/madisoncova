@@ -35,6 +35,13 @@ export function growthTracker(places: Place[], today: string, n = 3): Tracked[] 
   return rows.slice(0, n);
 }
 
+/** True when an ISO date is more than `months` calendar months before `today` (both YYYY-MM-DD). */
+export function olderThanMonths(date: string, today: string, months = 6): boolean {
+  const [y, m, d] = today.split('-').map(Number);
+  const cutoff = new Date(Date.UTC(y, m - 1 - months, d)).toISOString().slice(0, 10);
+  return date < cutoff;
+}
+
 /** The latest recorded sale (by date, then instrument id), or null. */
 export function latestSale<T extends { date: string | null; id: string }>(txs: T[]): T | null {
   let best: T | null = null;
