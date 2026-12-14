@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { featuredPlaces, growthTracker, latestSale, lastAgenda, hubFacts, FEATURED_PLACES } from '../src/lib/figures/hub';
+import { featuredPlaces, growthTracker, latestSale, olderThanMonths, lastAgenda, hubFacts, FEATURED_PLACES } from '../src/lib/figures/hub';
 import { allPlaces } from '../src/lib/site/places';
 
 const dev = (id: string, status: string, steps: [string, string][], scope?: 'countywide') => ({
@@ -23,6 +23,11 @@ describe('homepage hub', () => {
     expect(latestSale([{ id: '1', date: '2024-01-02' }, { id: '2', date: null }, { id: '3', date: '2024-05-01' }])?.id).toBe('3');
     expect(lastAgenda({ seen: { a: { date: '2026-11-03' }, b: { date: '2026-12-01' } } })).toBe('2026-12-01');
     expect(lastAgenda(null)).toBeNull();
+  });
+  it('flags dates older than six months', () => {
+    expect(olderThanMonths('2024-12-27', '2026-12-14')).toBe(true);
+    expect(olderThanMonths('2026-06-14', '2026-12-14')).toBe(false);
+    expect(olderThanMonths('2026-06-13', '2026-12-14')).toBe(true);
   });
   it('every featured place exists in places.json', () => {
     expect(featuredPlaces(allPlaces()).map((p) => p.id)).toEqual(FEATURED_PLACES);
