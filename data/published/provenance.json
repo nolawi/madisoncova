@@ -211,6 +211,16 @@
    "sources": [
     "cooper_population_projections"
    ]
+  },
+  {
+   "data_through": "2025-12-31",
+   "dataset": "build_prices",
+   "imported_at": "2026-12-15T08:41:21Z",
+   "rows": 62,
+   "source_sha256": "2ff83c4105b96715221578009ee032fe4357515d04fb357aaebe9a95e2b05b69",
+   "sources": [
+    "census_price_uc"
+   ]
   }
  ]
 }
