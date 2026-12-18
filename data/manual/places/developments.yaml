@@ -105,7 +105,7 @@ places:
       timeline:
         - { date: "2024-03-20", event: "Site plan filed", body: "County site plan for about 6 acres of the park: splash pad, accessible playground and sport courts.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03202024-148" }
         - { date: "2024-05-14", event: "Site plan approved", body: "Minutes in this packet record approval, contingent on erosion and stormwater plans.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_05142024-192" }
-        - { date: "2025-09-23", event: "Paving funded", body: "Supplemental appropriation for the park paving project.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09232025-355" }
+        - { date: "2025-09-23", event: "Paving funded", body: "Supplemental appropriation for the park paving project.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09232025-502" }
         - { date: "2026-06-23", event: "Playground funding", body: "Two supplemental appropriations on the Board's consent agenda move about $1.0 million to the park's playground project: $932,846 contributed through PRA and $68,480 from sales of surplus county property.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06232026-497" }
         - { date: "2026-11-10", event: "Opening plan", body: "Partial opening planned for November 14, 2026.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_11102026-486" }
     tags: [recreation, public-project]
