@@ -30,4 +30,8 @@ describe('source registry', () => {
     const pipeline = parse(fs.readFileSync('pipeline/sources.yaml', 'utf8')).sources as Record<string, { landing_page?: string }>;
     for (const [k, s] of Object.entries(pipeline)) if (s.landing_page) expect(SOURCE_URLS, k).toContain(s.landing_page);
   });
+  it('never links a URL template on /about/data/ (a {year} placeholder is a dead link)', () => {
+    const pipeline = parse(fs.readFileSync('pipeline/sources.yaml', 'utf8')).sources as Record<string, { landing_page?: string; url?: string; api?: string }>;
+    for (const [k, s] of Object.entries(pipeline)) expect(s.landing_page || s.url || s.api, k).not.toMatch(/[{}]/);
+  });
 });

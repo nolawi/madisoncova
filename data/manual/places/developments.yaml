@@ -55,7 +55,7 @@ places:
         - { date: "2026-03-04", event: "Proposed", body: "Amendments to Article 7 at the Board's direction: preserve and define open space, lower density, and separate higher-intensity development into a new district.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03042026-407" }
         - { date: "2026-05-12", event: "Board of Supervisors approved", body: "Minutes in this packet record the Board's 4-0 vote (one member absent).", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_05122026-431" }
         - { date: "2026-05-20", event: "Planning Commission recommendation recorded", body: "Minutes in this packet record a 6-1 Planning Commission recommendation for approval.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_05202026-434" }
-        - { date: "2026-06-09", event: "Definition updates approved (ZOA-06-26-01)", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-444" }
+        - { date: "2026-06-09", event: "Definition updates approved (ZOA-06-26-01)", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-496" }
     tags: [housing, zoning]
     sources:
       - { title: "Board of Supervisors agenda packet, May 12, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_05122026-431", accessed: "2026-11-29", reuse: public record; facts restated }
@@ -103,7 +103,7 @@ places:
       timeline:
         - { date: "2024-03-20", event: "Site plan filed", body: "County site plan for about 6 acres of the park: splash pad, accessible playground and sport courts.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03202024-148" }
         - { date: "2024-05-14", event: "Site plan approved", body: "Minutes in this packet record approval, contingent on erosion and stormwater plans.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_05142024-192" }
-        - { date: "2025-09-23", event: "Paving funded", body: "Supplemental appropriation for the park paving project.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09232025-355" }
+        - { date: "2025-09-23", event: "Paving funded", body: "Supplemental appropriation for the park paving project.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09232025-502" }
         - { date: "2026-11-10", event: "Opening plan", body: "Partial opening planned for November 14, 2026.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_11102026-486" }
     tags: [recreation, public-project]
     sources:
@@ -247,10 +247,10 @@ places:
       last_checked: "2026-11-29"
       timeline:
         - { date: "2026-04-07", event: "Pre-application review", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_04072026-423" }
-        - { date: "2026-06-09", event: "Board of Supervisors approved", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-444" }
+        - { date: "2026-06-09", event: "Board of Supervisors approved", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-496" }
     tags: [commercial, us-29]
     sources:
-      - { title: "Board of Supervisors agenda packet, June 9, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-444", accessed: "2026-11-29", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, June 9, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-496", accessed: "2026-12-18", reuse: public record; facts restated }
     status: verified
   - id: mcva-ac-limited-partnership-rezoning
     name: Business rezoning of a 2.1-acre lot on U.S. 29
@@ -341,11 +341,11 @@ places:
       tax_map: ["40-43", "40-44", "40-45"]
       last_checked: "2026-11-29"
       timeline:
-        - { date: "2025-08-26", event: "Board of Supervisors approved", body: "Minutes in this packet record approval with conditions.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08262025-345" }
+        - { date: "2025-08-26", event: "Board of Supervisors approved", body: "Minutes in this packet record approval with conditions.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08262025-501" }
         - { date: "2025-09-03", event: "Planning Commission recommendation recorded", body: "Minutes in this packet record a split vote to recommend approval.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09032025-346" }
     tags: [tourism, events]
     sources:
-      - { title: "Board of Supervisors agenda packet, August 26, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08262025-345", accessed: "2026-11-29", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, August 26, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08262025-501", accessed: "2026-12-18", reuse: public record; facts restated }
     status: verified
   - id: mcva-eden-ridge-event-venue
     name: Eden Ridge event venue
@@ -427,10 +427,10 @@ places:
       last_checked: "2026-11-29"
       timeline:
         - { date: "2025-08-06", event: "Planning Commission recommended approval", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08062025-333" }
-        - { date: "2025-08-26", event: "Board of Supervisors approved", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08262025-345" }
+        - { date: "2025-08-26", event: "Board of Supervisors approved", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08262025-501" }
     tags: [tourism, camping]
     sources:
-      - { title: "Board of Supervisors agenda packet, August 26, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08262025-345", accessed: "2026-11-29", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, August 26, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08262025-501", accessed: "2026-12-18", reuse: public record; facts restated }
     status: verified
   - id: mcva-full-life-journey-farm
     name: Full Life Journey Farm event venue
