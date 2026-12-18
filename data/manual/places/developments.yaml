@@ -27,12 +27,14 @@ places:
       acres: 222.85
       units: 331
       tax_map: ["40-20", "40-21", "40-25", "40-28B", "40-28D", "40-32E", "40-33C", "40-19A"]
-      last_checked: "2026-11-29"
+      last_checked: "2026-12-18"
       timeline:
         - { date: "2022-01-06", event: "Earlier rezoning approved", body: "County letter in the February 21, 2024 Planning Commission packet: on January 5, 2022 the Planning Commission and Board approved rezoning about 9 acres of parcel 40-20 from R-1 to R-3 and about 3 acres to business use.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_02212024-136" }
         - { date: "2026-12-01", event: "Pre-application review scheduled", body: "Exploratory meeting of the Preliminary Development Review Committee on three related rezonings: M-1/R-1 to R-4 (7.58 acres, 80 townhouses), R-1 to R-3 (35.74 acres, 103 houses on 8,000 sq ft lots) and R-3 to R-1 (28.52 acres, 19 houses on 1.5-acre lots).", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12012026-489" }
+        - { date: "2026-12-16", event: "Rezoning application pending", body: "The Planning Commission agenda lists a rezoning application from Madison Land Holdings as pending referral from the Preliminary Development Review Committee.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504" }
     tags: [housing, town-of-madison, water-and-sewer]
     sources:
+      - { title: "Planning Commission agenda packet, December 16, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504", accessed: "2026-12-18", reuse: public record; facts restated }
       - { title: "Preliminary Development Review Committee agenda packet, December 1, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12012026-489", accessed: "2026-11-29", reuse: public record; facts restated }
       - { title: "Planning Commission agenda packet, February 21, 2024", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_02212024-136", accessed: "2026-11-29", reuse: public record; facts restated }
     status: verified
@@ -99,15 +101,17 @@ places:
       case: SP-05-24-01
       acres: 181.882
       applicant: Madison County Board of Supervisors
-      last_checked: "2026-11-29"
+      last_checked: "2026-12-18"
       timeline:
         - { date: "2024-03-20", event: "Site plan filed", body: "County site plan for about 6 acres of the park: splash pad, accessible playground and sport courts.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03202024-148" }
         - { date: "2024-05-14", event: "Site plan approved", body: "Minutes in this packet record approval, contingent on erosion and stormwater plans.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_05142024-192" }
         - { date: "2025-09-23", event: "Paving funded", body: "Supplemental appropriation for the park paving project.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09232025-355" }
+        - { date: "2026-06-23", event: "Playground funding", body: "Two supplemental appropriations on the Board's consent agenda move about $1.0 million to the park's playground project: $932,846 contributed through PRA and $68,480 from sales of surplus county property.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06232026-497" }
         - { date: "2026-11-10", event: "Opening plan", body: "Partial opening planned for November 14, 2026.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_11102026-486" }
     tags: [recreation, public-project]
     sources:
       - { title: "Planning Commission agenda packet, March 20, 2024", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03202024-148", accessed: "2026-11-29", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, June 23, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06232026-497", accessed: "2026-12-18", reuse: public record; facts restated }
       - { title: "Board of Supervisors agenda packet, November 10, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_11102026-486", accessed: "2026-11-29", reuse: public record; facts restated }
     status: verified
   - id: mcva-criglersville-school-hotel
@@ -496,6 +500,29 @@ places:
     tags: [housing, zoning]
     sources:
       - { title: "Board of Supervisors agenda packet, October 13, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_10132026-480", accessed: "2026-11-29", reuse: public record; facts restated }
+    status: verified
+  - id: mcva-adu-farm-conservation-districts
+    name: Accessory dwelling units on farm and conservation land (proposed, countywide)
+    type: development
+    access: public
+    location: { precision: withheld, note: Applies countywide. }
+    summary: >-
+      The Planning Commission is drafting an amendment that would allow one accessory dwelling unit by right in the
+      Agricultural (A-1) and Conservation (C-1) districts under the county's ADU rules (Article 22), with a new ADU
+      having to meet the setbacks for a main house. County staff screened about 4,800 smaller parcels (A-1 under
+      6 acres, C-1 under 20 acres) that could gain the option; these are screening counts, not verified eligible
+      lots, and each site still needs approvable water, septic and access. A public hearing is planned.
+    development:
+      kind: zoning ordinance amendment
+      status: under-review
+      case: ZOA-10-26-01
+      scope: countywide
+      last_checked: "2026-12-18"
+      timeline:
+        - { date: "2026-12-16", event: "Draft for ADUs by right in A-1 and C-1", body: "Minutes in this packet record that on November 18 the Planning Commission asked for a draft allowing ADUs by right with main-house setbacks, dropped a proposed 1.5-acre minimum and planned a public hearing. The revised draft and staff parcel screening (3,986 A-1 parcels under 6 acres, 858 C-1 under 20 acres) are in the same packet.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504" }
+    tags: [housing, zoning, land]
+    sources:
+      - { title: "Planning Commission agenda packet, December 16, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504", accessed: "2026-12-18", reuse: public record; facts restated }
     status: verified
   - id: mcva-sewer-plant-upgrade
     name: Town sewer plant upgrade and water and sewer planning

@@ -186,6 +186,49 @@
    "type": "development"
   },
   {
+   "access": "public",
+   "collections": [
+    "developments"
+   ],
+   "development": {
+    "case": "ZOA-10-26-01",
+    "kind": "zoning ordinance amendment",
+    "last_checked": "2026-12-18",
+    "scope": "countywide",
+    "status": "under-review",
+    "timeline": [
+     {
+      "body": "Minutes in this packet record that on November 18 the Planning Commission asked for a draft allowing ADUs by right with main-house setbacks, dropped a proposed 1.5-acre minimum and planned a public hearing. The revised draft and staff parcel screening (3,986 A-1 parcels under 6 acres, 858 C-1 under 20 acres) are in the same packet.",
+      "date": "2026-12-16",
+      "event": "Draft for ADUs by right in A-1 and C-1",
+      "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504"
+     }
+    ]
+   },
+   "id": "mcva-adu-farm-conservation-districts",
+   "location": {
+    "note": "Applies countywide.",
+    "precision": "withheld"
+   },
+   "name": "Accessory dwelling units on farm and conservation land (proposed, countywide)",
+   "sources": [
+    {
+     "accessed": "2026-12-18",
+     "reuse": "public record; facts restated",
+     "title": "Planning Commission agenda packet, December 16, 2026",
+     "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504"
+    }
+   ],
+   "status": "verified",
+   "summary": "The Planning Commission is drafting an amendment that would allow one accessory dwelling unit by right in the Agricultural (A-1) and Conservation (C-1) districts under the county's ADU rules (Article 22), with a new ADU having to meet the setbacks for a main house. County staff screened about 4,800 smaller parcels (A-1 under 6 acres, C-1 under 20 acres) that could gain the option; these are screening counts, not verified eligible lots, and each site still needs approvable water, septic and access. A public hearing is planned.",
+   "tags": [
+    "housing",
+    "zoning",
+    "land"
+   ],
+   "type": "development"
+  },
+  {
    "access": "mixed",
    "collections": [
     "developments"
@@ -941,7 +984,7 @@
     "acres": 222.85,
     "applicant": "Madison Land Holdings LLC",
     "kind": "residential subdivision and rezonings",
-    "last_checked": "2026-11-29",
+    "last_checked": "2026-12-18",
     "status": "proposed",
     "tax_map": [
      "40-20",
@@ -965,6 +1008,12 @@
       "date": "2026-12-01",
       "event": "Pre-application review scheduled",
       "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12012026-489"
+     },
+     {
+      "body": "The Planning Commission agenda lists a rezoning application from Madison Land Holdings as pending referral from the Preliminary Development Review Committee.",
+      "date": "2026-12-16",
+      "event": "Rezoning application pending",
+      "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504"
      }
     ],
     "units": 331
@@ -989,6 +1038,12 @@
    },
    "name": "Fishback Road neighborhood (proposed, 331 homes)",
    "sources": [
+    {
+     "accessed": "2026-12-18",
+     "reuse": "public record; facts restated",
+     "title": "Planning Commission agenda packet, December 16, 2026",
+     "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504"
+    },
     {
      "accessed": "2026-11-29",
      "reuse": "public record; facts restated",
@@ -1322,7 +1377,7 @@
     "applicant": "Madison County Board of Supervisors",
     "case": "SP-05-24-01",
     "kind": "public park",
-    "last_checked": "2026-11-29",
+    "last_checked": "2026-12-18",
     "status": "open",
     "timeline": [
      {
@@ -1342,6 +1397,12 @@
       "date": "2025-09-23",
       "event": "Paving funded",
       "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09232025-355"
+     },
+     {
+      "body": "Two supplemental appropriations on the Board's consent agenda move about $1.0 million to the park's playground project: $932,846 contributed through PRA and $68,480 from sales of surplus county property.",
+      "date": "2026-06-23",
+      "event": "Playground funding",
+      "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06232026-497"
      },
      {
       "body": "Partial opening planned for November 14, 2026.",
@@ -1368,6 +1429,12 @@
      "reuse": "public record; facts restated",
      "title": "Planning Commission agenda packet, March 20, 2024",
      "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03202024-148"
+    },
+    {
+     "accessed": "2026-12-18",
+     "reuse": "public record; facts restated",
+     "title": "Board of Supervisors agenda packet, June 23, 2026",
+     "url": "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06232026-497"
     },
     {
      "accessed": "2026-11-29",
