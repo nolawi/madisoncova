@@ -19,7 +19,7 @@ const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
     <p>{forSale.summary}</p>
     <HomeDetails kind="forSale">
       <p>{forSale.intro}</p>
-      {forSale.listings.length > 0 && <LandLots lots={forSale.listings} level={4} mapHref={forSale.mapHref} />}
+      {forSale.listings.length > 0 && <LandLots lots={forSale.listings} level={4} mapHref={forSale.mapHref} compact />}
       <p class="land-sale-searches">Search listings: {forSale.searches.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} rel="noopener">{s.label}</a></>)}</p>
       <p class="pitch-note">{forSale.note} Checked {forSale.checked}.</p>
     </HomeDetails>
