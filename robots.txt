@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://madisoncova.logcabinscout.com/sitemap-index.xml
