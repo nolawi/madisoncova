@@ -1,0 +1,47 @@
+# Weekly check that the public site is up (issue #111): homepage, sitemap, robots.txt, a section page, the parcel
+# lookup and its data answer 200, and http redirects to https. Deploys run the same check right after each push.
+# A failure opens or updates one "Live site check failed" issue and turns the run red; a clean run closes the issue.
+name: Live site check
+on:
+  schedule:
+    - cron: "23 13 * * 4"    # Thursdays 13:23 UTC (08:23 Eastern standard time)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      LIVE_SITE_URL: https://madisoncova.logcabinscout.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check the live site
+        id: check
+        continue-on-error: true
+        run: node scripts/check-live.mjs --out .cache/reports/live-check.md
+      - name: Open, update or close the live site issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list --state open --search 'Live site check failed in:title' --json number --jq '.[0].number // empty')
+          if [ -f .cache/reports/live-check.md ]; then
+            if [ -n "$open" ]; then
+              gh issue edit "$open" --body-file .cache/reports/live-check.md
+            else
+              gh issue create --title "Live site check failed ($(date -u +%Y-%m-%d))" --label tests --body-file .cache/reports/live-check.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "The live site check on $(date -u +%Y-%m-%d) passed."
+          fi
+      - if: steps.check.outcome == 'failure'
+        run: exit 1

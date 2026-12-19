@@ -1,6 +1,7 @@
 # Public site: https://madisoncova.logcabinscout.com/ (moved from nolawi.github.io/madisoncova/ on 2026-11-29;
 # GitHub redirects the old address). public/CNAME must ship in every build or Pages drops the custom domain.
-# Builds main and force-pushes the static output to this repo's gh-pages branch with GITHUB_TOKEN.
+# Builds main and force-pushes the static output to this repo's gh-pages branch with GITHUB_TOKEN, then waits until
+# the live site serves that commit (dist/build.txt) and its key pages answer (scripts/check-live.mjs, #111).
 name: Deploy public site
 on:
   push:
@@ -17,7 +18,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       PUBLIC_SITE_URL: https://madisoncova.logcabinscout.com
       PUBLIC_BASE_PATH: /
@@ -39,6 +40,8 @@ jobs:
       - run: touch dist/.nojekyll
       - run: test "$(cat dist/CNAME)" = madisoncova.logcabinscout.com
       - run: npm run check:seo
+      - name: Stamp the build with its commit (the live check waits for it)
+        run: printf '%s\n' "$GITHUB_SHA" > dist/build.txt
       - name: Publish IndexNow verification file
         if: vars.INDEXNOW_KEY != ''
         run: |
@@ -65,6 +68,8 @@ jobs:
             git diff --name-only --no-renames FETCH_HEAD HEAD -- '*.html' > "$RUNNER_TEMP/indexnow-changed.txt"
           fi
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+      - name: Check the live site serves this build
+        run: npm run check:live -- --sha "$GITHUB_SHA"
       - name: Notify IndexNow of changed pages
         if: vars.INDEXNOW_KEY != ''
         continue-on-error: true
