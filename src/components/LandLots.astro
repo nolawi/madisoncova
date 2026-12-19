@@ -9,14 +9,29 @@ type Lot = ReturnType<typeof landForSale>['listings'][number];
 interface Props { lots: Lot[]; level: 3 | 4; mapHref?: string; compact?: boolean }
 const { lots, level, mapHref, compact = false } = Astro.props;
 const H = `h${level}` as 'h3' | 'h4';
+const G = `h${level}` as 'h3' | 'h4';
+// Picks (starred) first, then the watch list of comparables (src/content/land-for-sale.yaml `pick`).
+const groups = [
+  { id: 'picks', title: '★ Our picks', lead: 'Lots we are seriously looking at, with their price history.', lots: lots.filter((l) => l.pick) },
+  { id: 'watch', title: 'Watch list: comparables', lead: 'Other lots for sale nearby, to compare prices and track.', lots: lots.filter((l) => !l.pick) },
+].filter((g) => g.lots.length);
 ---
+{groups.map((g) => (
+<div class={`lot-group lot-group-${g.id}`}>
+<G class="lot-group-h">{g.title}</G>
+<p class="lot-group-lead">{g.lead}</p>
 <ul class="lot-cards">
-  {lots.map((l, i) => (
-    <li class="lot-card" id={`lot-${i + 1}`}>
+  {g.lots.map((l) => (
+    <li class:list={['lot-card', l.pick && 'is-pick', l.pick === 'top' && 'is-top']} id={`lot-${l.n}`}>
+      {l.why && <p class="lot-why"><span aria-hidden="true">★ </span>{l.why}</p>}
       <p class="lot-figures"><span class="lot-price">{l.price}</span> <span class="lot-acres">{l.acres} acres</span></p>
       <p class="lot-meta">{l.perAcre}{l.listed && ` · ${l.listed}`}{l.drive && ` · ${l.drive}`}{l.nearby && ' · just outside ZIP 22727'}</p>
       <H class="lot-name">{l.address}</H>
       {l.note && <p class="lot-note">{l.note}</p>}
+      {l.since && <p class="lot-since">{l.since}</p>}
+      {!compact && l.history.length > 1 && (
+        <details class="lot-history"><summary>Price history</summary><ol>{l.history.map((h) => <li>{h}</li>)}</ol></details>
+      )}
       {l.caution && <p class="lot-caution">{l.caution}</p>}
       {!compact && l.land && <p class="lot-land">{l.land}</p>}
       {!compact && <table class="lot-check">
@@ -35,9 +50,11 @@ const H = `h${level}` as 'h3' | 'h4';
       <p class="lot-actions">
         <a class="button" href={l.url} rel="noopener">See the listing</a>
         {mapHref
-          ? <a href={`${mapHref}?lot=${i + 1}#lot-${i + 1}`}>{compact ? 'Checklist and map' : 'Parcel on the map'}</a>
+          ? <a href={`${mapHref}?lot=${l.n}#lot-${l.n}`}>{compact ? 'Checklist and map' : 'Parcel on the map'}</a>
           : <button type="button" class="lot-map" data-lot-parcel={l.parcel} aria-expanded="false">Show on the map</button>}
       </p>
     </li>
   ))}
 </ul>
+</div>
+))}

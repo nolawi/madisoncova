@@ -11,6 +11,11 @@ const Facts = z.object({
   septic: Fact.optional(), water: Fact.optional(), power: Fact.optional(), access: Fact.optional(),
   zoning: Fact.optional(), land: Fact.optional(), taxes: z.number().int().nonnegative().optional(), taxYear: z.number().int().min(2000).max(2100).optional(),
 }).strict();
+const Step = z.object({
+  date: Day,
+  event: z.enum(['listed', 'cut', 'raised', 'removed', 'relisted']),
+  price: z.number().int().positive(),
+}).strict();
 const Listing = z.object({
   address: z.string().min(3).max(60),
   price: z.number().int().positive(),
@@ -22,6 +27,9 @@ const Listing = z.object({
   nearby: z.literal(true).optional(),
   facts: Facts.optional(),
   caution: z.string().min(10).max(160).optional(),
+  pick: z.enum(['top', 'star']).optional(),
+  why: z.string().min(5).max(80).optional(),
+  history: z.array(Step).min(1).max(20).optional(),
 }).strict();
 const LandForSale = z.object({
   heading: z.string().min(1).max(60),
@@ -36,6 +44,10 @@ const LandForSale = z.object({
 }).strict().superRefine((d, ctx) => {
   if (d.min >= d.max) ctx.addIssue({ code: 'custom', path: ['max'], message: 'max must be above min' });
   d.listings.forEach((l, i) => {
+    const h = l.history ?? [];
+    if (h.some((x, j) => j > 0 && x.date < h[j - 1].date)) ctx.addIssue({ code: 'custom', path: ['listings', i, 'history'], message: `${l.address}: history is not in date order` });
+    if (h.length && h.at(-1)!.price !== l.price) ctx.addIssue({ code: 'custom', path: ['listings', i, 'history'], message: `${l.address}: the last history price is not the list price` });
+    if (l.why && !l.pick) ctx.addIssue({ code: 'custom', path: ['listings', i, 'why'], message: `${l.address}: why needs a pick` });
     if (l.acres < d.min || l.acres > d.max) {
       ctx.addIssue({ code: 'custom', path: ['listings', i, 'acres'], message: `${l.address}: ${l.acres} acres is outside ${d.min} to ${d.max}` });
     }

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { landBlock, landForSale, landForSaleList, mappedParcel } from '../src/lib/pages/land';
+import { landBlock, landForSale, landForSaleList, mappedParcel, priceHistory } from '../src/lib/pages/land';
 import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');
@@ -73,5 +73,31 @@ describe('land for sale, 3 to 20 acres', () => {
   });
   it('rejects unknown fact keys', () => {
     expect(() => parseLandForSale(text.replace('    facts:\n', '    facts:\n      view: "Big"\n'))).toThrow(/facts/);
+  });
+  it('puts the top pick and starred lots first, then the watch list', () => {
+    const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [
+      lot({ address: 'Watch', price: 10000 }), lot({ address: 'Star', parcel: 'w-2', price: 500000, pick: 'star' }), lot({ address: 'Top', price: 900000, pick: 'top', why: 'Perc tested' }),
+    ] });
+    expect(out.listings.map((l) => [l.address, l.n, l.pick])).toEqual([['Top', 1, 'top'], ['Star', 2, 'star'], ['Watch', 3, null]]);
+    expect(out.listings[0].why).toBe('Perc tested');
+    expect(out.summary).toBe('2 starred picks ($900,000 and $500,000) and 1 more on the watch list.');
+  });
+  it('sums up a price history from the first asking price', () => {
+    const h = priceHistory([
+      { date: '2025-04-30', event: 'listed', price: 399900 }, { date: '2026-02-04', event: 'removed', price: 299000 },
+      { date: '2026-12-01', event: 'cut', price: 199900 },
+    ], 199900, '2026-12-19');
+    expect(h.since).toBe('Down $200,000 (50%) from $399,900 first asked; on the market 20 months');
+    expect(h.history).toEqual(['Apr 30, 2025: Listed at $399,900', 'Feb 4, 2026: Taken off the market at $299,000', 'Dec 1, 2026: Cut to $199,900']);
+    expect(priceHistory([{ date: '2026-09-14', event: 'listed', price: 189000 }], 189000, '2026-12-19').since).toBe('No price change since it was listed at $189,000; on the market 3 months');
+    expect(priceHistory([{ date: '2026-12-10', event: 'listed', price: 1 }], 1, '2026-12-19').since).toMatch(/listed this month$/);
+    expect(priceHistory([], 1, '2026-12-19')).toEqual({ history: [], since: null });
+  });
+  it('checks the price history and picks in the file', () => {
+    const picks = LAND_FOR_SALE.listings.filter((l) => l.pick);
+    expect(picks.map((l) => l.price).every((p) => p < 200000)).toBe(true);
+    expect(() => parseLandForSale(text.replace('event: cut, price: 199900', 'event: cut, price: 199000'))).toThrow(/last history price/);
+    expect(() => parseLandForSale(text.replace('{ date: 2025-07-09,', '{ date: 2024-07-09,'))).toThrow(/date order/);
+    expect(() => parseLandForSale(text.replace('    pick: star\n', ''))).toThrow(/why needs a pick/);
   });
 });

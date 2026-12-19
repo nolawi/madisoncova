@@ -118,6 +118,27 @@ function lotChecklist(f: NonNullable<ForSaleCopy['listings'][number]['facts']>, 
   ];
 }
 
+/** Picks first (the top pick, then starred), then the watch list; each group cheapest per acre first. */
+const PICK_ORDER = { top: 0, star: 1, none: 2 } as const;
+
+const EVENT_WORDS = { listed: 'Listed at', cut: 'Cut to', raised: 'Raised to', removed: 'Taken off the market at', relisted: 'Back on the market at' } as const;
+
+/**
+ * A lot's price history (newest last in the file) as dated lines, and a one-line summary: how far the price has come
+ * down from the first asking price, and how long since it was first listed, as of the day the list was checked.
+ */
+export function priceHistory(steps: { date: string; event: keyof typeof EVENT_WORDS; price: number }[], price: number, asOf: string) {
+  if (!steps.length) return { history: [] as string[], since: null as string | null };
+  const first = steps[0];
+  const months = Math.max(0, Math.round((Date.parse(asOf) - Date.parse(first.date)) / (30.44 * 86400000)));
+  const drop = first.price - price;
+  const age = months < 1 ? 'listed this month' : `on the market ${months} month${months === 1 ? '' : 's'}`;
+  const since = drop > 0
+    ? `Down ${usd(drop)} (${Math.round((drop / first.price) * 100)}%) from ${usd(first.price)} first asked; ${age}`
+    : `No price change since it was listed at ${usd(first.price)}; ${age}`;
+  return { history: steps.map((x) => `${fmtDate(x.date)}: ${EVENT_WORDS[x.event]} ${usd(x.price)}`), since };
+}
+
 export function landForSale(base: string, tags: Record<string, { ar: string }>, copy: ForSaleCopy = LAND_FOR_SALE, county: CountyData = {}) {
   const listings = copy.listings.map((l) => {
     const ar = tags[l.parcel]?.ar;
@@ -130,6 +151,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     const min = county.drive?.[l.parcel]?.min;
     const checklist = lotChecklist(l.facts ?? {}, l.parcel, l.acres, p);
     return {
+      pick: l.pick ?? null, why: l.why ?? null, ...priceHistory(l.history ?? [], l.price, copy.checked),
       checklist, land: l.facts?.land ?? null, drive: min !== undefined ? `About ${Math.round(min)} min to town` : null,
       caution: l.caution ?? null, priceN: l.price,
       address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel: l.parcel, nearby: l.nearby === true,
@@ -137,11 +159,14 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
       perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null,
       parcelHref: `${base}parcels/?q=${encodeURIComponent(l.parcel)}`,
     };
-  }).sort((a, b) => a.perAcreN - b.perAcreN);
+  }).sort((a, b) => PICK_ORDER[a.pick ?? 'none'] - PICK_ORDER[b.pick ?? 'none'] || a.perAcreN - b.perAcreN)
+    .map((l, i) => ({ ...l, n: i + 1 }));
   const n = listings.length;
-  const summary = n
-    ? `${n} lot${n === 1 ? '' : 's'} listed when we last checked, from ${listings[0].perAcre}.`
-    : copy.empty;
+  const picks = listings.filter((l) => l.pick);
+  const summary = !n ? copy.empty
+    : picks.length
+      ? `${picks.length} starred pick${picks.length === 1 ? '' : 's'} (${picks.map((l) => l.price).join(' and ')}) and ${n - picks.length} more on the watch list.`
+      : `${n} lot${n === 1 ? '' : 's'} listed when we last checked, from ${listings[0].perAcre}.`;
   return {
     heading: copy.heading, intro: copy.intro, note: copy.note, summary,
     checked: fmtDay(copy.checked), searches: copy.searches, listings, mapHref: `${base}parcels/`,
