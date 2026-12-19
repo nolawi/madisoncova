@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import { load } from '../../lib/data';
 import { landForSaleList } from '../../lib/pages/land';
+import LandLots from '../../components/LandLots.astro';
 
 import { linkText, source, sourceList, sources } from '../../lib/site/sources';
 import { CHECKLIST } from '../../lib/site/checklist';
@@ -38,17 +39,8 @@ for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push
   {forSale && forSale.listings.length > 0 && (
     <section class="land-for-sale" aria-labelledby="sale-h">
       <h2 id="sale-h">{forSale.heading}</h2>
-      <p>{forSale.intro} Pick one to see its parcel on the map.</p>
-      <ul class="land-sale-list">
-        {forSale.listings.map((l) => (
-          <li>
-            <a href={`?q=${encodeURIComponent(l.parcel)}`}><strong>{l.address}</strong>: parcel {l.parcel}</a>
-            <span>{l.acres} acres · {l.price} · {l.perAcre}{l.listed && ` · ${l.listed}`}{l.nearby && ' · just outside ZIP 22727'}</span>
-            {l.note && <span class="land-sale-note">{l.note}</span>}
-            <a class="land-sale-parcel" href={l.url} rel="noopener">See the listing</a>
-          </li>
-        ))}
-      </ul>
+      <p>{forSale.intro} Each lot's map opens right under it.</p>
+      <LandLots lots={forSale.listings} level={3} />
       <p class="pitch-note">{forSale.note} Checked {forSale.checked}.</p>
     </section>
   )}

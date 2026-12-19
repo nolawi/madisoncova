@@ -16,6 +16,10 @@
 #       Ridge from data/published/areas.json and fails the build if it is not.
 #     url: the listing page (Zillow, Redfin, LandWatch, LandSearch, Land.com or a local brokerage)
 #     note: optional, one short line in our own words (e.g. "Wooded, on a paved road")
+#     facts: optional, restated from the listing in our own words, each optional: septic, water, power, access (road),
+#       zoning, land (terrain, views, streams), taxes (whole dollars a year) and taxYear. Leave out what the listing
+#       does not say. The site adds the county records itself: mapped acreage, FEMA flood zone, estimated drive.
+#     caution: optional, one line when something needs checking before anyone relies on the listing
 #     nearby: true for a lot just past the ZIP 22727 line toward the Blue Ridge (e.g. Syria, 22743). The build then
 #       checks the parcel is outside ZIP 22727 instead, and the site marks the lot "just outside ZIP 22727".
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
@@ -39,6 +43,10 @@ listings:
     parcel: 22-22
     url: "https://www.landsearch.com/properties/s-ft-valley-rd-madison-va-22727/5165445"
     note: "On Route 231 north of town, with mountain views. Split from parcel 22-22."
+    facts:
+      septic: "Listing names a four-bedroom perc site; ask whether the permit is in hand"
+      access: "VDOT-approved entrance on Route 231 (S F.T. Valley Rd, a Virginia Byway)"
+      land: "Mountainside with a flat knoll for the house site, nearly 180° of mountain views"
   - address: "S Ft Valley Rd, Lot 2"
     price: 299000
     acres: 10
@@ -46,6 +54,10 @@ listings:
     parcel: 22-22
     url: "https://www.landsearch.com/properties/s-ft-valley-rd-madison-va-22727/5165512"
     note: "Next to Lot 1 on Route 231, with a seasonal creek. Split from parcel 22-22."
+    facts:
+      septic: "Perc approved for a four-bedroom conventional system"
+      access: "Frontage on Route 231 (S F.T. Valley Rd, a Virginia Byway)"
+      land: "Level building spot halfway up the mountain, with views and a seasonal creek"
   - address: "Courthouse Mountain Rd"
     price: 379500
     acres: 10.56
@@ -53,6 +65,14 @@ listings:
     parcel: 48-13O
     url: "https://www.landsearch.com/properties/madison-va-22727/5374357"
     note: "Three parcels (48-13O, 48-13V, 48-13U) about two minutes from town, on a private lane."
+    facts:
+      septic: "Soil evaluations for three-bedroom systems"
+      power: "Rappahannock Electric Cooperative service available"
+      access: "Private lane (Toscana Ln) off Route 660, Courthouse Mountain Rd"
+      zoning: "A-1 Agricultural"
+      land: "Partly wooded with hardwoods; house plans come with the sale"
+      taxes: 1298
+      taxYear: 2026
   - address: "Seminole Trl, beside Madison Plaza"
     price: 411500
     acres: 3.74
@@ -60,6 +80,14 @@ listings:
     parcel: 48-13H
     url: "https://www.landsearch.com/properties/madison-va-22727/1030607"
     note: "Commercial lot next to the Food Lion center on US 29, with public utilities."
+    facts:
+      septic: "Septic, per the development plan"
+      water: "Public water"
+      power: "Underground electric planned"
+      access: "Road to VDOT standards, at the US 29 traffic light across from the high school"
+      zoning: "Approved business park plan (restaurant, office, retail, service uses)"
+      taxes: 8931
+    caution: "The road and utility work was due in 2020 and the listing was pulled and relisted in 2025. Confirm what is built and that it is still for sale."
   - address: "Hollowback Ln"
     price: 189000
     acres: 10
@@ -67,6 +95,14 @@ listings:
     parcel: 37-7K
     url: "https://www.jefferson-land.com/details/land/681904/"
     note: "Wooded, off Graves Mill Rd near Wolftown, with a perc test for a four-bedroom home."
+    facts:
+      septic: "Perc tested for a four-bedroom conventional system"
+      water: "Private well (to be drilled)"
+      access: "Hollowback Ln off Graves Mill Rd; a road cut runs partly onto the lot"
+      zoning: "C-1 Conservation"
+      land: "Wooded; flat at the road, then rising up a hill with several house sites"
+      taxes: 784
+      taxYear: 2026
   - address: "Old Blue Ridge Tpke, Syria"
     price: 199900
     acres: 14.06
@@ -74,3 +110,9 @@ listings:
     nearby: true
     url: "https://www.landsearch.com/properties/old-blue-ridge-tpke-syria-va-22743/4415846"
     note: "Off Route 670 past Finks Hollow Rd, north of Syria toward the park."
+    facts:
+      zoning: "C-1 Conservation"
+      land: "Wooded mountaintop, steep in places, with trails; newly surveyed"
+      taxes: 285
+      taxYear: 2025
+    caution: "The listing says nothing about septic, water or power. Ask before you count on a house site."

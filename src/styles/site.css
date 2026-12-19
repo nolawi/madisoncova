@@ -168,9 +168,25 @@ table.compact .unit { display: none; }
   table.stack.land-table tbody th { display: block; border: 0; padding: .2rem .5rem; }
 }
 .land-figures .pitch-figure { color: var(--accent); }
-.land-sale-list { list-style: none; padding: 0; display: grid; gap: .6rem; }
-.land-sale-list li { display: flex; flex-direction: column; gap: .1rem; }
-.land-sale-note, .land-sale-parcel { font-size: .9em; }
+.lot-cards { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+.lot-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lot-card > * { margin: 0; }
+.lot-figures { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .9rem; line-height: 1.15; }
+.lot-price { font-size: 1.9rem; font-weight: 700; color: var(--accent); }
+.lot-acres { font-size: 1.5rem; font-weight: 700; }
+.lot-meta { color: var(--muted); font-size: .92rem; }
+.lot-name { font-size: 1.1rem; margin-top: .3rem; }
+.lot-caution { background: var(--warn-bg); color: var(--warn-fg); border-radius: 6px; padding: .35rem .6rem; font-size: .92rem; }
+.lot-facts { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; font-size: .95rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+.lot-facts dt { font-weight: 600; color: var(--muted); }
+.lot-facts dd { margin: 0; }
+.lot-records::before { content: "County records"; grid-column: 1 / -1; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.lot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: auto !important; padding-top: .5rem; }
+.lot-map { min-height: 44px; padding: .45rem 1rem; font: inherit; font-weight: 600; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 8px; cursor: pointer; }
+.lot-map[aria-expanded="true"] { background: var(--accent); color: var(--accent-fg); }
+.lot-card.is-open { grid-column: 1 / -1; }
+.lot-card .lot-slot { margin-top: .5rem; }
+.lot-card .lot-slot .map { height: 360px; }
 a.card { text-decoration: none; color: inherit; }
 a.card h2 { color: var(--accent); text-decoration: underline; }
 .basemap-switch { display: flex; align-items: center; gap: .35rem; padding: .2rem .4rem; background: var(--panel); color: var(--fg); font-size: .8rem; }

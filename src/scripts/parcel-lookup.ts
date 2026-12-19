@@ -97,10 +97,52 @@ export async function initParcelLookup(): Promise<void> {
     await showMap(q);
   }
 
+  // Lots for sale (src/components/LandLots.astro): "Show on the map" opens the map right under that lot's card, and
+  // a second press hides it again. The form lookup puts the map back in its usual place under the result.
+  const home = document.createComment('parcel-map-home');
+  mapEl.before(home);
+  const lotButtons = [...document.querySelectorAll<HTMLButtonElement>('button[data-lot-parcel]')];
+  const resetLots = () => lotButtons.forEach((b) => {
+    b.setAttribute('aria-expanded', 'false');
+    b.textContent = 'Show on the map';
+    b.closest('li')?.classList.remove('is-open');
+  });
+  const putMapHome = () => { if (mapEl.previousSibling !== home) home.after(mapEl); };
+  async function showLot(btn: HTMLButtonElement) {
+    const card = btn.closest('li')!;
+    if (btn.getAttribute('aria-expanded') === 'true') {
+      resetLots();
+      mapEl!.hidden = true;
+      putMapHome();
+      return;
+    }
+    resetLots();
+    out!.innerHTML = '';
+    btn.setAttribute('aria-expanded', 'true');
+    btn.textContent = 'Hide the map';
+    let slot = card.querySelector<HTMLElement>('.lot-slot');
+    if (!slot) { slot = document.createElement('div'); slot.className = 'lot-slot'; card.append(slot); }
+    card.classList.add('is-open');
+    slot.append(mapEl!);
+    await loadIndex();
+    await showMap(btn.dataset.lotParcel!);
+    // The map may have been drawn at another size before it moved here: fit it to its new box, then centre the lot.
+    map?.resize();
+    await showMap(btn.dataset.lotParcel!);
+    history.replaceState(null, '', `${location.pathname}?lot=${card.id.replace('lot-', '')}#${card.id}`);
+  }
+  lotButtons.forEach((b) => b.addEventListener('click', () => void showLot(b)));
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    resetLots();
+    putMapHome();
+    map?.resize();
     void lookup(String(new FormData(form).get('q') || ''), true);
   });
+  const lot0 = new URLSearchParams(location.search).get('lot');
+  const lotBtn = lot0 ? document.querySelector<HTMLButtonElement>(`#lot-${CSS.escape(lot0)} button[data-lot-parcel]`) : null;
+  if (lotBtn) void showLot(lotBtn);
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) {
     (document.getElementById('parcel-q') as HTMLInputElement).value = q0;

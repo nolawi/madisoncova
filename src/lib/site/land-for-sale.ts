@@ -5,6 +5,12 @@ import { checkYaml, readYaml } from '../data/files';
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const Https = z.string().regex(/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/\S*$/);
+const Fact = z.string().min(3).max(110);
+/** Facts restated from the listing description, in our own words. Each is optional: leave out what the listing does not say. */
+const Facts = z.object({
+  septic: Fact.optional(), water: Fact.optional(), power: Fact.optional(), access: Fact.optional(),
+  zoning: Fact.optional(), land: Fact.optional(), taxes: z.number().int().nonnegative().optional(), taxYear: z.number().int().min(2000).max(2100).optional(),
+}).strict();
 const Listing = z.object({
   address: z.string().min(3).max(60),
   price: z.number().int().positive(),
@@ -14,6 +20,8 @@ const Listing = z.object({
   url: Https,
   note: z.string().min(5).max(120).optional(),
   nearby: z.literal(true).optional(),
+  facts: Facts.optional(),
+  caution: z.string().min(10).max(160).optional(),
 }).strict();
 const LandForSale = z.object({
   heading: z.string().min(1).max(60),
