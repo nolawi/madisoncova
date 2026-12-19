@@ -1,0 +1,31 @@
+# "Land for sale, 3 to 20 acres" in the homepage land section: lots for sale toward the Blue Ridge (the `west` area
+# in data/manual/areas.yaml: ZIP 22727 west of the Town of Madison), re-entered by hand once a month.
+# No scraping and no feed: a person searches the links below, copies the facts of each matching lot here in our own
+# words, and sets `checked` to that day. Never copy listing photos or descriptions.
+#
+#   min, max: the acreage range, inclusive. A listing outside it fails the build.
+#   checked: the day the list was last refreshed. An "Update land for sale" issue opens when it is over 30 days old
+#     (scripts/listing_check.py, run by the weekly refresh).
+#   searches: outbound links to listing searches, prefiltered where the site allows it. Checked by the weekly link check.
+#   listings: one entry per lot. Empty is fine: the section then shows only the search links.
+#     address: the street address or the listing's lot name (e.g. "Lot 2, Ruth Rd")
+#     price: list price in whole dollars
+#     acres: lot size as listed
+#     listed: day it was listed, if shown
+#     parcel: the county tax map ID (e.g. "38 16B" -> 38-16B). Required: the site checks the lot is toward the Blue
+#       Ridge from data/published/areas.json and fails the build if it is not.
+#     url: the listing page (Zillow, Redfin, LandWatch, Land.com or a local brokerage)
+#     note: optional, one short line in our own words (e.g. "Wooded, on a paved road")
+# Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
+heading: "Land for sale now: 3 to 20 acres"
+intro: "Lots of 3 to 20 acres listed for sale toward the Blue Ridge, in ZIP 22727 outside the Town of Madison. We refresh this list by hand each month."
+empty: "No lots of 3 to 20 acres toward the Blue Ridge were listed when we last checked. The searches below show what is on the market today."
+note: "Listing facts restated from the listing sites and checked on the date shown; prices and status change. Photos and descriptions stay on the listing sites."
+min: 3
+max: 20
+checked: 2026-12-19
+searches:
+  - { label: "Zillow: land for sale in 22727", url: "https://www.zillow.com/madison-va-22727/land/" }
+  - { label: "Redfin: land, 3 to 20 acres, in 22727", url: "https://www.redfin.com/zipcode/22727/filter/property-type=land,min-lot-size=3-acre,max-lot-size=20-acre" }
+  - { label: "LandWatch: land for sale in Madison County", url: "https://www.landwatch.com/virginia-land-for-sale/madison-county" }
+listings: []

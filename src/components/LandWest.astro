@@ -4,7 +4,7 @@ import HomeDetails from './home/HomeDetails.astro';
 import type { landBlock } from '../lib/pages/land';
 
 type Props = NonNullable<ReturnType<typeof landBlock>>;
-const { heading, intro, table, caveat, checked, lead, note, span, rows, total, salesHref, figures, official } = Astro.props;
+const { heading, intro, table, caveat, checked, lead, note, span, rows, total, salesHref, figures, official, forSale } = Astro.props;
 const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
 ---
 <section class="pitch land" aria-labelledby="land-h">
@@ -13,6 +13,24 @@ const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
   <ul class="pitch-tiles land-figures">
     {figures.map((f) => <li><span class="pitch-figure">{f.figure}</span><span class="pitch-label">{f.label}</span><HomeDetails kind="figures"><p>{f.detail}</p></HomeDetails></li>)}
   </ul>
+  <div class="land-for-sale">
+    <h3 id="land-sale-h">{forSale.heading}</h3>
+    <p>{forSale.intro}</p>
+    {forSale.listings.length > 0 ? (
+      <ul class="land-sale-list" aria-labelledby="land-sale-h">
+        {forSale.listings.map((l) => (
+          <li>
+            <a href={l.url} rel="noopener"><strong>{l.address}</strong></a>
+            <span>{l.acres} acres · {l.price} · {l.perAcre}{l.listed && ` · ${l.listed}`}</span>
+            {l.note && <span class="land-sale-note">{l.note}</span>}
+            <a class="land-sale-parcel" href={l.parcelHref}>Parcel on the map</a>
+          </li>
+        ))}
+      </ul>
+    ) : <p>{forSale.empty}</p>}
+    <p class="land-sale-searches">Search listings: {forSale.searches.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} rel="noopener">{s.label}</a></>)}</p>
+    <p class="pitch-note">{forSale.note} Checked {forSale.checked}.</p>
+  </div>
   <HomeDetails kind="more">
     <h3 id="land-table-h">{table}</h3>
     <p>{lead}</p>

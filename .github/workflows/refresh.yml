@@ -90,6 +90,21 @@ jobs:
             printf '\n---\n_Opened by the weekly data refresh (scripts/listing_check.py)._\n' >> .cache/reports/listing-check.md
             gh issue create --title "Re-check estate listings ($(date -u +%Y-%m-%d))" --label data --body-file .cache/reports/listing-check.md
           fi
+      - name: Check whether the land for sale list needs its monthly refresh
+        id: landsale
+        run: |
+          set +e
+          python scripts/listing_check.py --land
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+      - name: Open a land for sale refresh issue
+        if: steps.landsale.outputs.rc == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(gh issue list --state open --search 'Update land for sale in:title' --json number --jq '.[].number')" ]; then
+            printf '\n---\n_Opened by the weekly data refresh (scripts/listing_check.py --land)._\n' >> .cache/reports/land-for-sale.md
+            gh issue create --title "Update land for sale, 3 to 20 acres ($(date -u +%Y-%m-%d))" --label data --body-file .cache/reports/land-for-sale.md
+          fi
       - name: List hand-entered facts due for a re-check (added to the refresh PR)
         run: |
           python scripts/checked_dates.py

@@ -14,7 +14,7 @@ import yaml
 
 KEYS = {"checked", "last_checked"}
 STALE_AFTER = {"listing": 45, "other": 180}
-LISTING_FILES = {"src/content/build.yaml"}
+LISTING_FILES = {"src/content/build.yaml", "src/content/land-for-sale.yaml"}
 REPORT = Path(".cache/reports/checked-dates.md")
 
 

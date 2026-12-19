@@ -103,6 +103,19 @@ def test_listing_check_flags_stale_listings(monkeypatch):
     assert main([str(checked)]) == 0
 
 
+
+def test_listing_check_flags_stale_land_for_sale(monkeypatch):
+    """scripts/listing_check.py --land: ok within 30 days of the land list's `checked`, exit 3 and steps after."""
+    import runpy
+    monkeypatch.chdir(ROOT)
+    main = runpy.run_path(str(ROOT / "scripts" / "listing_check.py"))["main"]
+    assert main(["--land", "2099-01-01"]) == 3
+    text = (ROOT / ".cache" / "reports" / "land-for-sale.md").read_text()
+    assert "3 to 20 acres toward the Blue Ridge" in text and "Set `checked` to today" in text
+    import yaml
+    checked = yaml.safe_load((ROOT / "src/content/land-for-sale.yaml").read_text())["checked"]
+    assert main(["--land", str(checked)]) == 0
+
 def test_checked_dates_lists_stale_facts(monkeypatch):
     """scripts/checked_dates.py: nothing today, every dated fact once they are all old, listings sooner."""
     import runpy
