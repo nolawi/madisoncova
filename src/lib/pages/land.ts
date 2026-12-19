@@ -2,9 +2,10 @@
 // verified sales of each size. Shown on the homepage as "Land west of town" (#138); the market page links to it.
 import { load } from '../data';
 import { westFigures } from '../figures/areas';
-import { fmtDate, fmtDay, fmtN, usdRound } from '../figures/format';
+import { fmtDate, fmtDay, fmtN, usd, usdRound } from '../figures/format';
 import { landBySize } from '../figures/land';
 import { LAND } from '../site/land';
+import { LAND_FOR_SALE } from '../site/land-for-sale';
 import { source } from '../site/sources';
 
 export function roomToBuild(base: string) {
@@ -57,5 +58,36 @@ export function landBlock(base: string) {
     heading: LAND.heading, intro: LAND.intro, table: LAND.table, caveat: LAND.caveat, checked: fmtDay(LAND.checked),
     lead: room.lead, note: room.note, span: room.span, rows: room.rows, total: room.total, salesHref: room.salesHref,
     figures, official: LAND.sources.map((k) => source(k)),
+    forSale: landForSale(base, areas.parcels),
+  };
+}
+
+type ForSaleCopy = typeof LAND_FOR_SALE;
+
+/**
+ * "Land for sale now: 3 to 20 acres": the lots entered by hand in src/content/land-for-sale.yaml, cheapest per acre
+ * first, each with its price per acre and a parcel lookup link. Throws when a lot's parcel is not in
+ * data/published/areas.json or is not toward the Blue Ridge, so a lot outside the area fails the build.
+ */
+export function landForSale(base: string, tags: Record<string, { ar: string }>, copy: ForSaleCopy = LAND_FOR_SALE) {
+  const listings = copy.listings.map((l) => {
+    const ar = tags[l.parcel]?.ar;
+    if (!ar) throw new Error(`land-for-sale.yaml: ${l.address}: unknown parcel ${l.parcel}`);
+    if (ar !== 'west') throw new Error(`land-for-sale.yaml: ${l.address}: parcel ${l.parcel} is not toward the Blue Ridge (${ar})`);
+    const perAcre = l.price / l.acres;
+    return {
+      address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre,
+      price: usd(l.price), acres: l.acres.toLocaleString('en-US', { maximumFractionDigits: 2 }),
+      perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null,
+      parcelHref: `${base}parcels/?q=${encodeURIComponent(l.parcel)}`,
+    };
+  }).sort((a, b) => a.perAcreN - b.perAcreN);
+  const n = listings.length;
+  const summary = n
+    ? `${n} lot${n === 1 ? '' : 's'} listed when we last checked, from ${listings[0].perAcre}.`
+    : copy.empty;
+  return {
+    heading: copy.heading, intro: copy.intro, note: copy.note, summary,
+    checked: fmtDay(copy.checked), searches: copy.searches, listings,
   };
 }

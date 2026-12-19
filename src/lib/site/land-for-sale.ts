@@ -1,0 +1,38 @@
+// Words, search links and hand-entered listings for "Land for sale now: 3 to 20 acres" in the homepage land section,
+// from src/content/land-for-sale.yaml. Placing each lot and the price per acre happen in src/lib/pages/land.ts.
+import { z } from 'astro/zod';
+import { checkYaml, readYaml } from '../data/files';
+
+const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const Https = z.string().regex(/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/\S*$/);
+const Listing = z.object({
+  address: z.string().min(3).max(60),
+  price: z.number().int().positive(),
+  acres: z.number().positive(),
+  listed: Day.optional(),
+  parcel: z.string().regex(/^[0-9]+[A-Z]?(-[0-9A-Z]+)+$/),
+  url: Https,
+  note: z.string().min(5).max(120).optional(),
+}).strict();
+const LandForSale = z.object({
+  heading: z.string().min(1).max(60),
+  intro: z.string().min(40).max(240),
+  empty: z.string().min(40).max(240),
+  note: z.string().min(20).max(240),
+  min: z.number().positive(),
+  max: z.number().positive(),
+  checked: Day,
+  searches: z.array(z.object({ label: z.string().min(5).max(60), url: Https }).strict()).min(1).max(5),
+  listings: z.array(Listing).max(30),
+}).strict().superRefine((d, ctx) => {
+  if (d.min >= d.max) ctx.addIssue({ code: 'custom', path: ['max'], message: 'max must be above min' });
+  d.listings.forEach((l, i) => {
+    if (l.acres < d.min || l.acres > d.max) {
+      ctx.addIssue({ code: 'custom', path: ['listings', i, 'acres'], message: `${l.address}: ${l.acres} acres is outside ${d.min} to ${d.max}` });
+    }
+  });
+});
+type LandForSaleCopy = z.infer<typeof LandForSale>;
+
+export const parseLandForSale = (text: string): LandForSaleCopy => checkYaml('src/content/land-for-sale.yaml', LandForSale, text);
+export const LAND_FOR_SALE: LandForSaleCopy = readYaml('src/content/land-for-sale.yaml', LandForSale);

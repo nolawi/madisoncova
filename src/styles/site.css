@@ -168,6 +168,9 @@ table.compact .unit { display: none; }
   table.stack.land-table tbody th { display: block; border: 0; padding: .2rem .5rem; }
 }
 .land-figures .pitch-figure { color: var(--accent); }
+.land-sale-list { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.land-sale-list li { display: flex; flex-direction: column; gap: .1rem; }
+.land-sale-note, .land-sale-parcel { font-size: .9em; }
 a.card { text-decoration: none; color: inherit; }
 a.card h2 { color: var(--accent); text-decoration: underline; }
 .basemap-switch { display: flex; align-items: center; gap: .35rem; padding: .2rem .4rem; background: var(--panel); color: var(--fg); font-size: .8rem; }

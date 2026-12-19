@@ -10,7 +10,7 @@ const KEYS = new Set(['checked', 'last_checked']);
 export const STALE_AFTER = { listing: 45, other: 180 } as const;
 
 /** Files whose facts are listings (kept in step with scripts/checked_dates.py). */
-const LISTING_FILES = ['src/content/build.yaml'];
+const LISTING_FILES = ['src/content/build.yaml', 'src/content/land-for-sale.yaml'];
 
 interface CheckedDate { file: string; path: string; value: unknown }
 
