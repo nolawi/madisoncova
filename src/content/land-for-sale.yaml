@@ -19,7 +19,7 @@
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
 heading: "Land for sale now: 3 to 20 acres"
 intro: "Lots of 3 to 20 acres listed for sale toward the Blue Ridge, in ZIP 22727 outside the Town of Madison. We refresh this list by hand each month."
-empty: "No lots of 3 to 20 acres toward the Blue Ridge were listed when we last checked. The searches below show what is on the market today."
+empty: "None were listed toward the Blue Ridge when we last checked. The listing searches show what is on the market today."
 note: "Listing facts restated from the listing sites and checked on the date shown; prices and status change. Photos and descriptions stay on the listing sites."
 min: 3
 max: 20

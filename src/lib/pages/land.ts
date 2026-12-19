@@ -82,8 +82,12 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
       parcelHref: `${base}parcels/?q=${encodeURIComponent(l.parcel)}`,
     };
   }).sort((a, b) => a.perAcreN - b.perAcreN);
+  const n = listings.length;
+  const summary = n
+    ? `${n} lot${n === 1 ? '' : 's'} listed when we last checked, from ${listings[0].perAcre}.`
+    : copy.empty;
   return {
-    heading: copy.heading, intro: copy.intro, note: copy.note, empty: copy.empty,
+    heading: copy.heading, intro: copy.intro, note: copy.note, summary,
     checked: fmtDay(copy.checked), searches: copy.searches, listings,
   };
 }

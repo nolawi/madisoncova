@@ -15,21 +15,24 @@ const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
   </ul>
   <div class="land-for-sale">
     <h3 id="land-sale-h">{forSale.heading}</h3>
-    <p>{forSale.intro}</p>
-    {forSale.listings.length > 0 ? (
-      <ul class="land-sale-list" aria-labelledby="land-sale-h">
-        {forSale.listings.map((l) => (
-          <li>
-            <a href={l.url} rel="noopener"><strong>{l.address}</strong></a>
-            <span>{l.acres} acres · {l.price} · {l.perAcre}{l.listed && ` · ${l.listed}`}</span>
-            {l.note && <span class="land-sale-note">{l.note}</span>}
-            <a class="land-sale-parcel" href={l.parcelHref}>Parcel on the map</a>
-          </li>
-        ))}
-      </ul>
-    ) : <p>{forSale.empty}</p>}
-    <p class="land-sale-searches">Search listings: {forSale.searches.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} rel="noopener">{s.label}</a></>)}</p>
-    <p class="pitch-note">{forSale.note} Checked {forSale.checked}.</p>
+    <p>{forSale.summary}</p>
+    <HomeDetails kind="forSale">
+      <p>{forSale.intro}</p>
+      {forSale.listings.length > 0 && (
+        <ul class="land-sale-list" aria-labelledby="land-sale-h">
+          {forSale.listings.map((l) => (
+            <li>
+              <a href={l.url} rel="noopener"><strong>{l.address}</strong></a>
+              <span>{l.acres} acres · {l.price} · {l.perAcre}{l.listed && ` · ${l.listed}`}</span>
+              {l.note && <span class="land-sale-note">{l.note}</span>}
+              <a class="land-sale-parcel" href={l.parcelHref}>Parcel on the map</a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="land-sale-searches">Search listings: {forSale.searches.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} rel="noopener">{s.label}</a></>)}</p>
+      <p class="pitch-note">{forSale.note} Checked {forSale.checked}.</p>
+    </HomeDetails>
   </div>
   <HomeDetails kind="more">
     <h3 id="land-table-h">{table}</h3>

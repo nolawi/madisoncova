@@ -93,6 +93,7 @@ home:
     figures: About these figures
     geography: Geography used on this site
     sources: Official sources
+    forSale: See the lots and listing searches
   zipLink: Home values and Census figures for ZIP 22727
   jumps:
     - { anchor: map-h, label: Map }

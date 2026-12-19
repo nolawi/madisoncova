@@ -30,6 +30,7 @@ describe('land for sale, 3 to 20 acres', () => {
   it('lists lots cheapest per acre first, with a parcel link', () => {
     const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot(), lot({ address: 'Lot 2', parcel: 'w-2', price: 60000, acres: 6, listed: '2026-11-02' })] });
     expect(out.listings.map((l) => l.address)).toEqual(['Lot 2', 'Lot 1, Ruth Rd']);
+    expect(out.summary).toBe('2 lots listed when we last checked, from $10,000 per acre.');
     expect(out.listings[0]).toMatchObject({ price: '$60,000', acres: '6', perAcre: '$10,000 per acre', listed: 'Listed Nov 2, 2026', parcelHref: '/parcels/?q=w-2' });
   });
   it('fails on a lot that is not toward the Blue Ridge or has an unknown parcel', () => {
