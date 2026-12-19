@@ -49,19 +49,27 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(landForSale('/', areas.parcels).listings).toHaveLength(LAND_FOR_SALE.listings.length);
     expect(landForSaleList('/')?.listings.map((l) => l.parcel)).toEqual(expect.arrayContaining(LAND_FOR_SALE.listings.map((l) => l.parcel)));
   });
-  it('shows listing facts and county records on each lot card', () => {
-    const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ facts: { septic: 'Perc approved', zoning: 'A-1', taxes: 784, taxYear: 2026 }, caution: 'Confirm it is still for sale.' })] }, {
+  it('builds a plain buyer checklist for each lot from the listing and the county map', () => {
+    const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ facts: { septic: 'Perc approved', zoning: 'A-1', land: 'Wooded', taxes: 784, taxYear: 2026 }, caution: 'Confirm it is still for sale.' })] }, {
       parcels: { 'w-1': { a: 37.45, f: ['A'], fs: 0.12 } }, drive: { 'w-1': { min: 9.9 } },
     });
     const l = out.listings[0];
-    expect(l.facts).toEqual([{ label: 'Septic', value: 'Perc approved' }, { label: 'Zoning', value: 'A-1' }, { label: 'Taxes', value: '$784 a year (2026)' }]);
-    expect(l.records.map((r) => r.value)).toEqual(['Parcel w-1 maps at 37.45 acres; this lot was split from it', 'Zone A on about 12% of the parcel', 'About 10 minutes (estimated)']);
-    expect(l.caution).toBe('Confirm it is still for sale.');
-    expect(landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot()] }).listings[0].records).toEqual([]);
+    const row = (c: string) => l.checklist.find((r) => r.check === c)!;
+    expect(l.checklist.map((r) => r.check)).toEqual(['Zoning', 'Perc test and septic', 'Well or water', 'Electric', 'Road access', 'Flood zone',
+      'Acreage and boundaries', 'Building permit', 'Conservation easement', 'Taxes']);
+    expect(row('Zoning')).toMatchObject({ known: 'A-1', ok: true, confirm: { label: 'Zoning & Planning office' } });
+    expect(row('Well or water')).toMatchObject({ known: 'Not stated in the listing', ok: false });
+    expect(row('Electric').confirm).toBeNull();
+    expect(row('Flood zone').known).toBe('Zone A on about 12% of the parcel (FEMA map)');
+    expect(row('Acreage and boundaries').known).toBe('Parcel w-1 maps at 37.45 acres; this lot was split from it');
+    expect(row('Taxes').known).toBe('$784 a year (2026); ask about land use taxation');
+    expect([l.land, l.drive, l.caution]).toEqual(['Wooded', 'About 10 min to town', 'Confirm it is still for sale.']);
+    const bare = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot()] }).listings[0];
+    expect([bare.drive, bare.checklist.find((r) => r.check === 'Flood zone')?.known]).toEqual([null, 'Not on the county map']);
   });
   it('compares the mapped parcel with the listed acreage', () => {
     expect(mappedParcel('37-7K', 10.03, 10)).toBe('10.03 acres (parcel 37-7K, from the map outline)');
-    expect(mappedParcel('48-13O', 4.77, 10.56)).toBe('Parcel 48-13O maps at 4.77 acres; the lot takes in more than this parcel');
+    expect(mappedParcel('48-13O', 4.77, 10.56)).toBe('Parcel 48-13O maps at 4.77 acres, less than listed: check the survey, or whether the sale takes in more parcels');
   });
   it('rejects unknown fact keys', () => {
     expect(() => parseLandForSale(text.replace('    facts:\n', '    facts:\n      view: "Big"\n'))).toThrow(/facts/);

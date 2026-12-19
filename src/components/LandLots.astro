@@ -1,36 +1,41 @@
 ---
 // Lots for sale as cards (src/content/land-for-sale.yaml via landForSale in src/lib/pages/land.ts): price and acreage
-// up front, then the listing facts and the county records. On the parcel lookup page each card has a "Show on the map"
+// up front, then a plain-words buyer checklist (listing facts and county map records, each with who confirms it). On the parcel lookup page each card has a "Show on the map"
 // button that opens the map right under it (src/scripts/parcel-lookup.ts); elsewhere it links to that page.
 import type { landForSale } from '../lib/pages/land';
 
 type Lot = ReturnType<typeof landForSale>['listings'][number];
-interface Props { lots: Lot[]; level: 3 | 4; mapHref?: string }
-const { lots, level, mapHref } = Astro.props;
+/** compact: price, acreage and the note only (the homepage), linking to the full card with its checklist. */
+interface Props { lots: Lot[]; level: 3 | 4; mapHref?: string; compact?: boolean }
+const { lots, level, mapHref, compact = false } = Astro.props;
 const H = `h${level}` as 'h3' | 'h4';
 ---
 <ul class="lot-cards">
   {lots.map((l, i) => (
     <li class="lot-card" id={`lot-${i + 1}`}>
       <p class="lot-figures"><span class="lot-price">{l.price}</span> <span class="lot-acres">{l.acres} acres</span></p>
-      <p class="lot-meta">{l.perAcre}{l.listed && ` · ${l.listed}`}{l.nearby && ' · just outside ZIP 22727'}</p>
+      <p class="lot-meta">{l.perAcre}{l.listed && ` · ${l.listed}`}{l.drive && ` · ${l.drive}`}{l.nearby && ' · just outside ZIP 22727'}</p>
       <H class="lot-name">{l.address}</H>
       {l.note && <p class="lot-note">{l.note}</p>}
       {l.caution && <p class="lot-caution">{l.caution}</p>}
-      {l.facts.length > 0 && (
-        <dl class="lot-facts" aria-label={`From the listing: ${l.address}`}>
-          {l.facts.map((f) => <><dt>{f.label}</dt><dd>{f.value}</dd></>)}
-        </dl>
-      )}
-      {l.records.length > 0 && (
-        <dl class="lot-facts lot-records" aria-label={`County records: ${l.address}`}>
-          {l.records.map((f) => <><dt>{f.label}</dt><dd>{f.value}</dd></>)}
-        </dl>
-      )}
+      {!compact && l.land && <p class="lot-land">{l.land}</p>}
+      {!compact && <table class="lot-check">
+        <caption>Buyer checklist: {l.address}</caption>
+        <thead><tr><th scope="col">Check</th><th scope="col">What we know</th><th scope="col">Confirm with</th></tr></thead>
+        <tbody>
+          {l.checklist.map((r) => (
+            <tr class={r.ok ? 'is-known' : 'is-ask'}>
+              <th scope="row"><span class="lot-check-mark" aria-hidden="true">{r.ok ? '✓' : '?'}</span>{r.check}</th>
+              <td>{r.known}</td>
+              <td>{r.confirm ? <a href={r.confirm.url} rel="noopener">{r.confirm.label}</a> : 'The listing agent'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>}
       <p class="lot-actions">
         <a class="button" href={l.url} rel="noopener">See the listing</a>
         {mapHref
-          ? <a href={`${mapHref}?lot=${i + 1}#lot-${i + 1}`}>Parcel on the map</a>
+          ? <a href={`${mapHref}?lot=${i + 1}#lot-${i + 1}`}>{compact ? 'Checklist and map' : 'Parcel on the map'}</a>
           : <button type="button" class="lot-map" data-lot-parcel={l.parcel} aria-expanded="false">Show on the map</button>}
       </p>
     </li>
