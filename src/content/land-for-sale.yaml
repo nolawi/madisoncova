@@ -16,9 +16,11 @@
 #       Ridge from data/published/areas.json and fails the build if it is not.
 #     url: the listing page (Zillow, Redfin, LandWatch, LandSearch, Land.com or a local brokerage)
 #     note: optional, one short line in our own words (e.g. "Wooded, on a paved road")
+#     nearby: true for a lot just past the ZIP 22727 line toward the Blue Ridge (e.g. Syria, 22743). The build then
+#       checks the parcel is outside ZIP 22727 instead, and the site marks the lot "just outside ZIP 22727".
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
 heading: "Land for sale now: 3 to 20 acres"
-intro: "Lots of 3 to 20 acres listed for sale toward the Blue Ridge, in ZIP 22727 outside the Town of Madison. We refresh this list by hand each month."
+intro: "Lots of 3 to 20 acres listed for sale toward the Blue Ridge, in ZIP 22727 outside the Town of Madison, plus a few just past the ZIP line. We refresh this list by hand each month."
 empty: "None were listed toward the Blue Ridge when we last checked. The listing searches show what is on the market today."
 note: "Listing facts restated from the listing sites and checked on the date shown; prices and status change. Photos and descriptions stay on the listing sites."
 min: 3
@@ -58,3 +60,17 @@ listings:
     parcel: 48-13H
     url: "https://www.landsearch.com/properties/madison-va-22727/1030607"
     note: "Commercial lot next to the Food Lion center on US 29, with public utilities."
+  - address: "Hollowback Ln"
+    price: 189000
+    acres: 10
+    listed: 2026-09-14
+    parcel: 37-7K
+    url: "https://www.jefferson-land.com/details/land/681904/"
+    note: "Wooded, off Graves Mill Rd near Wolftown, with a perc test for a four-bedroom home."
+  - address: "Old Blue Ridge Tpke, Syria"
+    price: 199900
+    acres: 14.06
+    parcel: 13-37
+    nearby: true
+    url: "https://www.landsearch.com/properties/old-blue-ridge-tpke-syria-va-22743/4415846"
+    note: "Off Route 670 past Finks Hollow Rd, north of Syria toward the park."

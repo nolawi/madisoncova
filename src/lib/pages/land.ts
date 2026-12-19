@@ -67,16 +67,19 @@ type ForSaleCopy = typeof LAND_FOR_SALE;
 /**
  * "Land for sale now: 3 to 20 acres": the lots entered by hand in src/content/land-for-sale.yaml, cheapest per acre
  * first, each with its price per acre and a parcel lookup link. Throws when a lot's parcel is not in
- * data/published/areas.json or is not toward the Blue Ridge, so a lot outside the area fails the build.
+ * data/published/areas.json or is not toward the Blue Ridge (or, for a lot marked `nearby`, not just outside ZIP 22727),
+ * so a lot in the wrong place fails the build.
  */
 export function landForSale(base: string, tags: Record<string, { ar: string }>, copy: ForSaleCopy = LAND_FOR_SALE) {
   const listings = copy.listings.map((l) => {
     const ar = tags[l.parcel]?.ar;
     if (!ar) throw new Error(`land-for-sale.yaml: ${l.address}: unknown parcel ${l.parcel}`);
-    if (ar !== 'west') throw new Error(`land-for-sale.yaml: ${l.address}: parcel ${l.parcel} is not toward the Blue Ridge (${ar})`);
+    // `nearby: true` lets in a lot just past the ZIP 22727 line toward the Blue Ridge (area `other`), never one east of town.
+    const ok = l.nearby ? ar === 'other' : ar === 'west';
+    if (!ok) throw new Error(`land-for-sale.yaml: ${l.address}: parcel ${l.parcel} is ${l.nearby ? 'not just outside ZIP 22727' : 'not toward the Blue Ridge'} (${ar})`);
     const perAcre = l.price / l.acres;
     return {
-      address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel: l.parcel,
+      address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel: l.parcel, nearby: l.nearby === true,
       price: usd(l.price), acres: l.acres.toLocaleString('en-US', { maximumFractionDigits: 2 }),
       perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null,
       parcelHref: `${base}parcels/?q=${encodeURIComponent(l.parcel)}`,

@@ -43,7 +43,7 @@ for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push
         {forSale.listings.map((l) => (
           <li>
             <a href={`?q=${encodeURIComponent(l.parcel)}`}><strong>{l.address}</strong>: parcel {l.parcel}</a>
-            <span>{l.acres} acres · {l.price} · {l.perAcre}{l.listed && ` · ${l.listed}`}</span>
+            <span>{l.acres} acres · {l.price} · {l.perAcre}{l.listed && ` · ${l.listed}`}{l.nearby && ' · just outside ZIP 22727'}</span>
             {l.note && <span class="land-sale-note">{l.note}</span>}
             <a class="land-sale-parcel" href={l.url} rel="noopener">See the listing</a>
           </li>

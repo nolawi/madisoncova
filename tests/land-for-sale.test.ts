@@ -6,7 +6,7 @@ import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');
 const areas = JSON.parse(fs.readFileSync('data/published/areas.json', 'utf8'));
 const lot = (over: Record<string, unknown> = {}) => ({ address: 'Lot 1, Ruth Rd', price: 150000, acres: 10, parcel: 'w-1', url: 'https://www.zillow.com/homedetails/x/', ...over });
-const tags = { 'w-1': { ar: 'west' }, 'w-2': { ar: 'west' }, 'e-1': { ar: 'east' } };
+const tags = { 'w-1': { ar: 'west' }, 'w-2': { ar: 'west' }, 'e-1': { ar: 'east' }, 'o-1': { ar: 'other' } };
 
 describe('land for sale, 3 to 20 acres', () => {
   it('reads the file and shows on the homepage land section', () => {
@@ -36,6 +36,13 @@ describe('land for sale, 3 to 20 acres', () => {
   it('fails on a lot that is not toward the Blue Ridge or has an unknown parcel', () => {
     expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ parcel: 'e-1' })] })).toThrow(/not toward the Blue Ridge/);
     expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ parcel: 'x-9' })] })).toThrow(/unknown parcel/);
+    expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ parcel: 'o-1' })] })).toThrow(/not toward the Blue Ridge/);
+  });
+  it('lets in a lot marked nearby only when it is just outside ZIP 22727', () => {
+    const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ parcel: 'o-1', nearby: true })] });
+    expect(out.listings[0].nearby).toBe(true);
+    expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ nearby: true })] })).toThrow(/not just outside ZIP 22727/);
+    expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ parcel: 'e-1', nearby: true })] })).toThrow(/not just outside/);
   });
   it('places every entered lot in the published area data', () => {
     expect(LAND_FOR_SALE.listings.length).toBeGreaterThan(0);
