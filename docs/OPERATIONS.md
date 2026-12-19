@@ -8,9 +8,10 @@ GitHub Pages. Never commit secrets, raw source files or owner names.
 | Workflow | When | What |
 |---|---|---|
 | `CI` (`python-tests`, `web-checks`, `build`) | every PR and push to `main` | pytest (fails if `data/published` would differ); lint, types, unit tests, knip; build, SEO, smoke and accessibility checks. Uploads a `site-preview` artifact. |
-| `Deploy public site` | push to `main` | builds and force-pushes `dist/` to `gh-pages` |
+| `Deploy public site` | push to `main` | builds, stamps the commit in `dist/build.txt` and force-pushes `dist/` to `gh-pages`, then waits up to 15 minutes for the live site to serve that commit and checks its key pages (`npm run check:live`); fails if the site never gets there |
 | `Data refresh` | Mondays 11:17 UTC, or "Run workflow" | runs the pipeline; if data changed, opens or updates one PR from `refresh/auto` with auto-merge |
 | `Link check` | Wednesdays 12:41 UTC, or "Run workflow" | builds the site and checks every external link (`npm run check:links`); dead or moved links open or update one "Dead external links" issue, a clean run closes it. Never fails a build. Zillow blocks bots, so its links are checked by shape only. |
+| `Live site check` | Thursdays 13:23 UTC, or "Run workflow" | checks the live site's homepage, sitemap, robots.txt, `/sales/`, the parcel lookup and its data, and the http to https redirect (`scripts/check-live.mjs`); a failure opens or updates one "Live site check failed" issue and turns the run red, a clean run closes it |
 | `Dependabot` | monthly | grouped npm and GitHub Actions updates |
 
 Python dependencies are updated by hand: bump `requirements.txt`, install into a fresh venv,

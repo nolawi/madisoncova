@@ -20,6 +20,7 @@
     "check:weight": "node scripts/check-weight.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "check:live": "node scripts/check-live.mjs",
     "og": "node scripts/render-og.mjs",
     "lint": "eslint .",
     "knip": "knip"
