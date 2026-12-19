@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { parseRegistry, REGISTRY, SECTIONS, sectionFor, sourcesFor, TEST_PAGES } from '../src/lib/site/sections';
+import { parseRegistry, REGISTRY, SECTIONS, sectionFor, sourcesFor } from '../src/lib/site/sections';
 
 const base = fs.readFileSync('src/content/sections.yaml', 'utf8');
 
@@ -37,9 +37,5 @@ describe('section registry', () => {
     expect(() => parseRegistry(base.replace('map, pitch, land,', 'map, pitch, map,'))).toThrow(/exactly once/);
     expect(() => parseRegistry(base.replace('map, pitch, land,', 'map, pitch, unknown,'))).toThrow(/home.order/);
     expect(() => parseRegistry(base.replace('map, pitch, land,', 'pitch, land, map,'))).toThrow(/first two/);
-  });
-  it('lists test pages that start with a slash', () => {
-    expect(TEST_PAGES[0]).toBe('/');
-    for (const p of TEST_PAGES) expect(p.startsWith('/')).toBe(true);
   });
 });

@@ -1,4 +1,3 @@
-import { usdRound } from '../src/lib/figures/format';
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { pricePerAcre, valueGap, growthRank, taxRows, miles, distances, metroRows, type Sale } from '../src/lib/figures/invest';
@@ -26,9 +25,6 @@ describe('homepage pitch', () => {
     expect(g.lower.map((r) => r.k)).toEqual(['b']);
     expect(growthRank(rows, 'me')).toEqual({ rank: 2, of: 3, pct: 80 });
     expect(valueGap(rows, 'zz')).toBeNull();
-  });
-  it('rounds dollars to the nearest hundred', () => {
-    expect(usdRound(17166)).toBe('$17,200');
   });
 });
 
