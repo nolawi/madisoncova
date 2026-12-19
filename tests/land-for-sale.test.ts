@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { landBlock, landForSale } from '../src/lib/pages/land';
+import { landBlock, landForSale, landForSaleList } from '../src/lib/pages/land';
 import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');
@@ -40,5 +40,6 @@ describe('land for sale, 3 to 20 acres', () => {
   it('places every entered lot in the published area data', () => {
     expect(LAND_FOR_SALE.listings.length).toBeGreaterThan(0);
     expect(landForSale('/', areas.parcels).listings).toHaveLength(LAND_FOR_SALE.listings.length);
+    expect(landForSaleList('/')?.listings.map((l) => l.parcel)).toEqual(expect.arrayContaining(LAND_FOR_SALE.listings.map((l) => l.parcel)));
   });
 });
