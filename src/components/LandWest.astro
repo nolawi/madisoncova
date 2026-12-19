@@ -23,7 +23,7 @@ const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
           {forSale.listings.map((l) => (
             <li>
               <a href={l.url} rel="noopener"><strong>{l.address}</strong></a>
-              <span>{l.acres} acres · {l.price} · {l.perAcre}{l.listed && ` · ${l.listed}`}</span>
+              <span>{l.acres} acres · {l.price} · {l.perAcre}{l.listed && ` · ${l.listed}`}{l.nearby && ' · just outside ZIP 22727'}</span>
               {l.note && <span class="land-sale-note">{l.note}</span>}
               <a class="land-sale-parcel" href={l.parcelHref}>Parcel on the map</a>
             </li>

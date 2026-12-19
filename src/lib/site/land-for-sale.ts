@@ -13,6 +13,7 @@ const Listing = z.object({
   parcel: z.string().regex(/^[0-9]+[A-Z]?(-[0-9A-Z]+)+$/),
   url: Https,
   note: z.string().min(5).max(120).optional(),
+  nearby: z.literal(true).optional(),
 }).strict();
 const LandForSale = z.object({
   heading: z.string().min(1).max(60),
