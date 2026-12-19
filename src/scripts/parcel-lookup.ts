@@ -5,7 +5,7 @@ import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }
 type Hist = Record<string, { date: string | null; price: number | null; n: number; id: string }[]>;
 interface Row { check: string; known: string; ok: boolean; confirm: { label: string; url: string } | null; html?: boolean }
-type ForSale = Record<string, { address: string; price: string; acres: string; perAcre: string; url: string; caution: string | null; checklist: Row[] }[]>;
+type ForSale = Record<string, { address: string; price: string; acres: string; perAcre: string; url: string; caution: string | null; why: string | null; since: string | null; checklist: Row[] }[]>;
 type Confirm = Record<string, { label: string; url: string }>;
 
 /** A buyer checklist as a table: each check, what we know (✓) or still need to ask (?), and who confirms it. */
@@ -112,8 +112,10 @@ export async function initParcelLookup(): Promise<void> {
       <section class="card" aria-labelledby="pr-h">
         <h2 id="pr-h">Parcel ${esc(q)}${listed.length ? `: ${esc(listed[0].address)}` : ''}</h2>
         ${listed.map((l) => `
+          ${l.why ? `<p class="lot-why"><span aria-hidden="true">★ </span>${esc(l.why)}</p>` : ''}
           <p class="lot-figures"><span class="lot-price">${esc(l.price)}</span> <span class="lot-acres">${esc(l.acres)} acres</span></p>
-          <p class="lot-meta">For sale now · ${esc(l.perAcre)} · <a href="${esc(l.url)}" rel="noopener">see the listing</a></p>
+          <p class="lot-meta">${l.why ? 'For sale now, a pick' : 'For sale now, on the watch list'} · ${esc(l.perAcre)} · <a href="${esc(l.url)}" rel="noopener">see the listing</a></p>
+          ${l.since ? `<p class="lot-since">${esc(l.since)}</p>` : ''}
           ${l.caution ? `<p class="lot-caution">${esc(l.caution)}</p>` : ''}`).join('')}
         ${checkTable([...(listed[0]?.checklist ?? plain), salesRow], listed.length ? 'Buyer checklist: what the listing and county map show' : 'Buyer checklist: what the county map shows')}
       </section>`;
