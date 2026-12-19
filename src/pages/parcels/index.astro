@@ -3,6 +3,7 @@ import { fmtDate } from '../../lib/figures/format';
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import { load } from '../../lib/data';
+import { landForSaleList } from '../../lib/pages/land';
 
 import { linkText, source, sourceList, sources } from '../../lib/site/sources';
 import { CHECKLIST } from '../../lib/site/checklist';
@@ -15,6 +16,10 @@ const history: Record<string, { date: string | null; price: number | null; n: nu
 for (const t of sales?.transactions ?? []) for (const p of t.parcels) (history[p.map_id] ??= []).push({ date: t.date, price: t.price, n: t.parcel_count, id: t.id });
 const base = import.meta.env.BASE_URL;
 const fm = parcels?.meta.flood;
+// Land for sale, 3 to 20 acres, toward the Blue Ridge (src/content/land-for-sale.yaml), keyed by parcel for the lookup.
+const forSale = landForSaleList(base);
+const forSaleByParcel: Record<string, { address: string; price: string; acres: string; url: string }[]> = {};
+for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push({ address: l.address, price: l.price, acres: l.acres, url: l.url });
 ---
 <Base title="Madison County, Virginia parcel lookup: outline, mapped acreage and flood zones" description="Look up a Madison County, Virginia parcel by tax map ID: mapped outline and acreage, FEMA flood zone, verified sales and official county record links."
   datasets={[{ name: 'Madison County, Virginia parcel outlines and FEMA flood zones', description: 'Mapped parcel outlines and acreage by tax map ID, with the FEMA special flood hazard zones that touch each parcel and its verified sales.', basedOn: sources('vgin', 'nfhl', 'salesData') }]}
@@ -29,6 +34,24 @@ const fm = parcels?.meta.flood;
       Address search is not available here: the open parcel layer has no addresses. Search by address or owner in the <a href={source('gis').url} rel="noopener">county GIS</a>, then enter the map ID.
     </p>
   </form>
+
+  {forSale && forSale.listings.length > 0 && (
+    <section class="land-for-sale" aria-labelledby="sale-h">
+      <h2 id="sale-h">{forSale.heading}</h2>
+      <p>{forSale.intro} Pick one to see its parcel on the map.</p>
+      <ul class="land-sale-list">
+        {forSale.listings.map((l) => (
+          <li>
+            <a href={`?q=${encodeURIComponent(l.parcel)}`}><strong>{l.address}</strong>: parcel {l.parcel}</a>
+            <span>{l.acres} acres · {l.price} · {l.perAcre}{l.listed && ` · ${l.listed}`}</span>
+            {l.note && <span class="land-sale-note">{l.note}</span>}
+            <a class="land-sale-parcel" href={l.url} rel="noopener">See the listing</a>
+          </li>
+        ))}
+      </ul>
+      <p class="pitch-note">{forSale.note} Checked {forSale.checked}.</p>
+    </section>
+  )}
 
   <div id="parcel-result" aria-live="polite"></div>
   <div id="parcel-map" class="map" role="region" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" aria-describedby="parcel-map-help" hidden></div>
@@ -58,6 +81,7 @@ const fm = parcels?.meta.flood;
   <p class="provenance">{parcels?.meta.attribution} {flood?.meta.attribution} No basemap tiles are used.</p>
 
   <script type="application/json" id="parcel-sales" set:html={JSON.stringify(history)} />
+  <script type="application/json" id="parcel-forsale" set:html={JSON.stringify(forSaleByParcel)} />
   <script type="application/json" id="parcel-cfg" set:html={JSON.stringify({ base, bbox: parcels?.meta.bbox, salesUrl: `${base}sales/` })} />
   <script>
     import { initParcelLookup } from '../../scripts/parcel-lookup';

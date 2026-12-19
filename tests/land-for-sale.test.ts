@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { landBlock, landForSale } from '../src/lib/pages/land';
+import { landBlock, landForSale, landForSaleList } from '../src/lib/pages/land';
 import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');
@@ -17,15 +17,15 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(block.forSale.checked).toMatch(/\d{4}$/);
   });
   it('fails the build on a lot outside the acreage range', () => {
-    const withLot = (acres: number) => text.replace('listings: []', `listings:\n  - { address: "Lot 1, Ruth Rd", price: 100000, acres: ${acres}, parcel: 38-16B, url: "https://www.zillow.com/x/" }`);
+    const withLot = (acres: number) => text.replace('listings:\n', `listings:\n  - { address: "Lot 1, Ruth Rd", price: 100000, acres: ${acres}, parcel: 38-16B, url: "https://www.zillow.com/x/" }\n`);
     expect(() => parseLandForSale(withLot(2.5))).toThrow(/outside 3 to 20/);
     expect(() => parseLandForSale(withLot(25))).toThrow(/outside 3 to 20/);
-    expect(parseLandForSale(withLot(3)).listings).toHaveLength(1);
-    expect(parseLandForSale(withLot(20)).listings).toHaveLength(1);
+    expect(parseLandForSale(withLot(3)).listings).toHaveLength(LAND_FOR_SALE.listings.length + 1);
+    expect(parseLandForSale(withLot(20)).listings).toHaveLength(LAND_FOR_SALE.listings.length + 1);
   });
   it('needs a parcel ID and an https link', () => {
-    expect(() => parseLandForSale(text.replace('listings: []', 'listings:\n  - { address: "Lot 1", price: 1, acres: 5, url: "https://a.com/" }'))).toThrow(/parcel/);
-    expect(() => parseLandForSale(text.replace('listings: []', 'listings:\n  - { address: "Lot 1", price: 1, acres: 5, parcel: 38-16B, url: "http://a.com/" }'))).toThrow(/url/);
+    expect(() => parseLandForSale(text.replace('listings:\n', 'listings:\n  - { address: "Lot 1", price: 1, acres: 5, url: "https://a.com/" }\n'))).toThrow(/parcel/);
+    expect(() => parseLandForSale(text.replace('listings:\n', 'listings:\n  - { address: "Lot 1", price: 1, acres: 5, parcel: 38-16B, url: "http://a.com/" }\n'))).toThrow(/url/);
   });
   it('lists lots cheapest per acre first, with a parcel link', () => {
     const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot(), lot({ address: 'Lot 2', parcel: 'w-2', price: 60000, acres: 6, listed: '2026-11-02' })] });
@@ -38,6 +38,8 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ parcel: 'x-9' })] })).toThrow(/unknown parcel/);
   });
   it('places every entered lot in the published area data', () => {
-    expect(() => landForSale('/', areas.parcels)).not.toThrow();
+    expect(LAND_FOR_SALE.listings.length).toBeGreaterThan(0);
+    expect(landForSale('/', areas.parcels).listings).toHaveLength(LAND_FOR_SALE.listings.length);
+    expect(landForSaleList('/')?.listings.map((l) => l.parcel)).toEqual(expect.arrayContaining(LAND_FOR_SALE.listings.map((l) => l.parcel)));
   });
 });

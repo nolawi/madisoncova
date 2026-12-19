@@ -14,7 +14,7 @@
 #     listed: day it was listed, if shown
 #     parcel: the county tax map ID (e.g. "38 16B" -> 38-16B). Required: the site checks the lot is toward the Blue
 #       Ridge from data/published/areas.json and fails the build if it is not.
-#     url: the listing page (Zillow, Redfin, LandWatch, Land.com or a local brokerage)
+#     url: the listing page (Zillow, Redfin, LandWatch, LandSearch, Land.com or a local brokerage)
 #     note: optional, one short line in our own words (e.g. "Wooded, on a paved road")
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
 heading: "Land for sale now: 3 to 20 acres"
@@ -28,4 +28,33 @@ searches:
   - { label: "Zillow: land for sale in 22727", url: "https://www.zillow.com/madison-va-22727/land/" }
   - { label: "Redfin: land, 3 to 20 acres, in 22727", url: "https://www.redfin.com/zipcode/22727/filter/property-type=land,min-lot-size=3-acre,max-lot-size=20-acre" }
   - { label: "LandWatch: land for sale in Madison County", url: "https://www.landwatch.com/virginia-land-for-sale/madison-county" }
-listings: []
+  - { label: "LandSearch: land for sale in Madison County", url: "https://www.landsearch.com/properties/madison-county-va" }
+listings:
+  - address: "S Ft Valley Rd, Lot 1"
+    price: 309000
+    acres: 10.34
+    listed: 2026-04-09
+    parcel: 22-22
+    url: "https://www.landsearch.com/properties/s-ft-valley-rd-madison-va-22727/5165445"
+    note: "On Route 231 north of town, with mountain views. Split from parcel 22-22."
+  - address: "S Ft Valley Rd, Lot 2"
+    price: 299000
+    acres: 10
+    listed: 2026-04-09
+    parcel: 22-22
+    url: "https://www.landsearch.com/properties/s-ft-valley-rd-madison-va-22727/5165512"
+    note: "Next to Lot 1 on Route 231, with a seasonal creek. Split from parcel 22-22."
+  - address: "Courthouse Mountain Rd"
+    price: 379500
+    acres: 10.56
+    listed: 2026-06-30
+    parcel: 48-13O
+    url: "https://www.landsearch.com/properties/madison-va-22727/5374357"
+    note: "Three parcels (48-13O, 48-13V, 48-13U) about two minutes from town, on a private lane."
+  - address: "Seminole Trl, beside Madison Plaza"
+    price: 411500
+    acres: 3.74
+    listed: 2020-06-24
+    parcel: 48-13H
+    url: "https://www.landsearch.com/properties/madison-va-22727/1030607"
+    note: "Commercial lot next to the Food Lion center on US 29, with public utilities."

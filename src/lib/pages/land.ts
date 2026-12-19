@@ -76,7 +76,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     if (ar !== 'west') throw new Error(`land-for-sale.yaml: ${l.address}: parcel ${l.parcel} is not toward the Blue Ridge (${ar})`);
     const perAcre = l.price / l.acres;
     return {
-      address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre,
+      address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel: l.parcel,
       price: usd(l.price), acres: l.acres.toLocaleString('en-US', { maximumFractionDigits: 2 }),
       perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null,
       parcelHref: `${base}parcels/?q=${encodeURIComponent(l.parcel)}`,
@@ -90,4 +90,10 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     heading: copy.heading, intro: copy.intro, note: copy.note, summary,
     checked: fmtDay(copy.checked), searches: copy.searches, listings,
   };
+}
+
+/** The land for sale list on its own (for the parcel lookup page), or null when the area data is missing. */
+export function landForSaleList(base: string) {
+  const areas = load('areas');
+  return areas ? landForSale(base, areas.parcels) : null;
 }

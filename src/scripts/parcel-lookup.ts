@@ -4,6 +4,7 @@ import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 
 interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }
 type Hist = Record<string, { date: string | null; price: number | null; n: number; id: string }[]>;
+type ForSale = Record<string, { address: string; price: string; acres: string; url: string }[]>;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
@@ -22,6 +23,7 @@ export async function initParcelLookup(): Promise<void> {
   if (!form || !out || !mapEl) return;
   const cfg = JSON.parse(document.getElementById('parcel-cfg')!.textContent || '{}');
   const hist: Hist = JSON.parse(document.getElementById('parcel-sales')!.textContent || '{}');
+  const forSale: ForSale = JSON.parse(document.getElementById('parcel-forsale')?.textContent || '{}');
   let index: Record<string, Rec> | null = null;
   let map: any = null;
 
@@ -77,6 +79,7 @@ export async function initParcelLookup(): Promise<void> {
       return;
     }
     const sales = hist[q] ?? [];
+    const listed = forSale[q] ?? [];
     const floodTxt = r.f
       ? `<span class="badge warn">Map indication: flood zone ${r.f.map(esc).join(', ')}</span> About ${Math.round((r.fs ?? 0) * 100)}% of the mapped outline overlaps a FEMA Special Flood Hazard Area. This is not a flood determination.`
       : 'No FEMA Special Flood Hazard Area overlaps the mapped outline. Areas outside these zones can still flood.';
@@ -84,6 +87,7 @@ export async function initParcelLookup(): Promise<void> {
       <section class="card" aria-labelledby="pr-h">
         <h2 id="pr-h">Parcel ${esc(q)}</h2>
         <dl>
+          ${listed.length ? `<dt>For sale now</dt><dd><ul>${listed.map((l) => `<li>${esc(l.address)}: ${esc(l.acres)} acres, ${esc(l.price)} · <a href="${esc(l.url)}" rel="noopener">see the listing</a></li>`).join('')}</ul></dd>` : ''}
           <dt>Mapped acreage</dt><dd>${r.a !== null ? `${r.a.toLocaleString('en-US')} acres (from the map outline; not a survey)` : 'Unknown'}</dd>
           <dt>FEMA flood map</dt><dd>${floodTxt}</dd>
           <dt>Verified sales in county file</dt><dd>${sales.length ? `<ul>${sales.map((s) => `<li>${fmtDate(s.date)}: ${usd(s.price)}${s.n > 1 ? ` (one sale covering ${s.n} parcels)` : ''} · <a href="${cfg.salesUrl}?parcel=${encodeURIComponent(q)}">see in sales table</a></li>`).join('')}</ul>` : 'None in the 2022–2024 verified file (which is a partial subset of sales).'}</dd>
