@@ -4,7 +4,16 @@ import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 
 interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }
 type Hist = Record<string, { date: string | null; price: number | null; n: number; id: string }[]>;
-type ForSale = Record<string, { address: string; price: string; acres: string; url: string }[]>;
+interface Row { check: string; known: string; ok: boolean; confirm: { label: string; url: string } | null; html?: boolean }
+type ForSale = Record<string, { address: string; price: string; acres: string; perAcre: string; url: string; caution: string | null; checklist: Row[] }[]>;
+type Confirm = Record<string, { label: string; url: string }>;
+
+/** A buyer checklist as a table: each check, what we know (✓) or still need to ask (?), and who confirms it. */
+function checkTable(rows: Row[], caption: string): string {
+  return `<table class="lot-check"><caption>${esc(caption)}</caption>
+    <thead><tr><th scope="col">Check</th><th scope="col">What we know</th><th scope="col">Confirm with</th></tr></thead>
+    <tbody>${rows.map((r) => `<tr class="${r.ok ? 'is-known' : 'is-ask'}"><th scope="row"><span class="lot-check-mark" aria-hidden="true">${r.ok ? '✓' : '?'}</span>${esc(r.check)}</th><td>${r.html ? r.known : esc(r.known)}</td><td>${r.confirm ? `<a href="${esc(r.confirm.url)}" rel="noopener">${esc(r.confirm.label)}</a>` : 'The listing agent'}</td></tr>`).join('')}</tbody></table>`;
+}
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
@@ -24,6 +33,7 @@ export async function initParcelLookup(): Promise<void> {
   const cfg = JSON.parse(document.getElementById('parcel-cfg')!.textContent || '{}');
   const hist: Hist = JSON.parse(document.getElementById('parcel-sales')!.textContent || '{}');
   const forSale: ForSale = JSON.parse(document.getElementById('parcel-forsale')?.textContent || '{}');
+  const confirm: Confirm = JSON.parse(document.getElementById('parcel-confirm')?.textContent || '{}');
   let index: Record<string, Rec> | null = null;
   let map: any = null;
 
@@ -80,19 +90,32 @@ export async function initParcelLookup(): Promise<void> {
     }
     const sales = hist[q] ?? [];
     const listed = forSale[q] ?? [];
-    const floodTxt = r.f
-      ? `<span class="badge warn">Map indication: flood zone ${r.f.map(esc).join(', ')}</span> About ${Math.round((r.fs ?? 0) * 100)}% of the mapped outline overlaps a FEMA Special Flood Hazard Area. This is not a flood determination.`
-      : 'No FEMA Special Flood Hazard Area overlaps the mapped outline. Areas outside these zones can still flood.';
+    const salesTxt = sales.length
+      ? sales.map((x) => `${fmtDate(x.date)}: ${usd(x.price)}${x.n > 1 ? ` (one sale covering ${x.n} parcels)` : ''} · <a href="${cfg.salesUrl}?parcel=${encodeURIComponent(q)}">see in sales table</a>`).join('<br>')
+      : 'None in the county’s 2022 to 2024 verified file (which leaves out many sales)';
+    const salesRow: Row = { check: 'Past sales', known: salesTxt, ok: sales.length > 0, confirm: confirm.clerk ?? null, html: true };
+    const ask = (check: string, key: string, known = 'Ask: not in the open county data'): Row => ({ check, known, ok: false, confirm: confirm[key] ?? null });
+    const plain: Row[] = [
+      ask('Zoning', 'planning'),
+      ask('Perc test and septic', 'vdhDistrict'),
+      ask('Well or water', 'vdhDistrict'),
+      ask('Road access', 'clerk', 'Ask: check the deed for legal access'),
+      { check: 'Flood zone', ok: true, confirm: confirm.fema ?? null,
+        known: r.f ? `Zone ${r.f.join(', ')} on about ${Math.round((r.fs ?? 0) * 100)}% of the parcel (FEMA map, not a flood determination)` : 'None on the parcel (FEMA map). Land outside these zones can still flood.' },
+      { check: 'Acreage and boundaries', ok: r.a !== null, confirm: confirm.clerk ?? null,
+        known: r.a !== null ? `${r.a.toLocaleString('en-US')} acres from the map outline (not a survey)` : 'Not on the county map' },
+      ask('Building permit', 'building', 'Needed before you build a house, well or septic'),
+      ask('Conservation easement', 'vofMap', 'Not checked: look the parcel up on the VOF map'),
+      ask('Taxes', 'revenue', 'Ask the Commissioner of the Revenue, and about land use taxation'),
+    ];
     out!.innerHTML = `
       <section class="card" aria-labelledby="pr-h">
-        <h2 id="pr-h">Parcel ${esc(q)}</h2>
-        <dl>
-          ${listed.length ? `<dt>For sale now</dt><dd><ul>${listed.map((l) => `<li>${esc(l.address)}: ${esc(l.acres)} acres, ${esc(l.price)} · <a href="${esc(l.url)}" rel="noopener">see the listing</a></li>`).join('')}</ul></dd>` : ''}
-          <dt>Mapped acreage</dt><dd>${r.a !== null ? `${r.a.toLocaleString('en-US')} acres (from the map outline; not a survey)` : 'Unknown'}</dd>
-          <dt>FEMA flood map</dt><dd>${floodTxt}</dd>
-          <dt>Verified sales in county file</dt><dd>${sales.length ? `<ul>${sales.map((s) => `<li>${fmtDate(s.date)}: ${usd(s.price)}${s.n > 1 ? ` (one sale covering ${s.n} parcels)` : ''} · <a href="${cfg.salesUrl}?parcel=${encodeURIComponent(q)}">see in sales table</a></li>`).join('')}</ul>` : 'None in the 2022–2024 verified file (which is a partial subset of sales).'}</dd>
-          <dt>Zoning</dt><dd>Not shown here. Check the zoning layer in the county GIS and confirm with the Zoning &amp; Planning office.</dd>
-        </dl>
+        <h2 id="pr-h">Parcel ${esc(q)}${listed.length ? `: ${esc(listed[0].address)}` : ''}</h2>
+        ${listed.map((l) => `
+          <p class="lot-figures"><span class="lot-price">${esc(l.price)}</span> <span class="lot-acres">${esc(l.acres)} acres</span></p>
+          <p class="lot-meta">For sale now · ${esc(l.perAcre)} · <a href="${esc(l.url)}" rel="noopener">see the listing</a></p>
+          ${l.caution ? `<p class="lot-caution">${esc(l.caution)}</p>` : ''}`).join('')}
+        ${checkTable([...(listed[0]?.checklist ?? plain), salesRow], listed.length ? 'Buyer checklist: what the listing and county map show' : 'Buyer checklist: what the county map shows')}
       </section>`;
     await showMap(q);
   }

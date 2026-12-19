@@ -85,11 +85,38 @@ export function mappedParcel(parcel: string, mapped: number, listed: number): st
   if (Math.abs(mapped - listed) <= listed * 0.15) return `${a} (parcel ${parcel}, from the map outline)`;
   return mapped > listed
     ? `Parcel ${parcel} maps at ${a}; this lot was split from it`
-    : `Parcel ${parcel} maps at ${a}; the lot takes in more than this parcel`;
+    : `Parcel ${parcel} maps at ${a}, less than listed: check the survey, or whether the sale takes in more parcels`;
 }
 
-/** Listing facts in display order, with their labels. */
-const FACT_ROWS = [['septic', 'Septic'], ['water', 'Water'], ['power', 'Power'], ['access', 'Road'], ['zoning', 'Zoning'], ['land', 'The land']] as const;
+/** One line of a lot's buyer checklist: what we know, whether it is settled, and who confirms it. */
+export interface CheckRow { check: string; known: string; ok: boolean; confirm: { label: string; url: string } | null }
+
+const NOT_STATED = 'Not stated in the listing';
+
+/**
+ * A lot's buyer checklist in plain words (the items of src/content/checklist.yaml that apply to land): what the
+ * listing says or the county map shows for each, marked settled or "ask", with the office that gives the official answer.
+ */
+function lotChecklist(f: NonNullable<ForSaleCopy['listings'][number]['facts']>, parcel: string, listed: number,
+  p?: { a?: number; f?: string[]; fs?: number }): CheckRow[] {
+  const from = (k: string) => { const s = source(k); return { label: s.label ?? s.name, url: s.url }; };
+  const said = (v: string | undefined, check: string, confirm: CheckRow['confirm']): CheckRow =>
+    ({ check, known: v ?? NOT_STATED, ok: v !== undefined, confirm });
+  return [
+    said(f.zoning, 'Zoning', from('planning')),
+    said(f.septic, 'Perc test and septic', from('vdhDistrict')),
+    said(f.water, 'Well or water', from('vdhDistrict')),
+    said(f.power, 'Electric', null),
+    said(f.access, 'Road access', from('clerk')),
+    { check: 'Flood zone', ok: !!p, confirm: from('fema'),
+      known: !p ? 'Not on the county map' : p.f?.length ? `Zone ${p.f.join(', ')} on about ${Math.round((p.fs ?? 0) * 100)}% of the parcel (FEMA map)` : 'None on the parcel (FEMA map)' },
+    { check: 'Acreage and boundaries', ok: !!p?.a, confirm: from('clerk'), known: p?.a ? mappedParcel(parcel, p.a, listed) : 'Not on the county map' },
+    { check: 'Building permit', ok: false, confirm: from('building'), known: 'Needed before you build a house, well or septic' },
+    { check: 'Conservation easement', ok: false, confirm: from('vofMap'), known: 'Not checked: look the parcel up on the VOF map' },
+    { check: 'Taxes', ok: f.taxes !== undefined, confirm: from('revenue'),
+      known: f.taxes !== undefined ? `${usd(f.taxes)} a year${f.taxYear ? ` (${f.taxYear})` : ''}; ask about land use taxation` : NOT_STATED },
+  ];
+}
 
 export function landForSale(base: string, tags: Record<string, { ar: string }>, copy: ForSaleCopy = LAND_FOR_SALE, county: CountyData = {}) {
   const listings = copy.listings.map((l) => {
@@ -99,18 +126,12 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     const ok = l.nearby ? ar === 'other' : ar === 'west';
     if (!ok) throw new Error(`land-for-sale.yaml: ${l.address}: parcel ${l.parcel} is ${l.nearby ? 'not just outside ZIP 22727' : 'not toward the Blue Ridge'} (${ar})`);
     const perAcre = l.price / l.acres;
-    const f = l.facts ?? {};
-    const facts: { label: string; value: string }[] = FACT_ROWS.flatMap(([k, label]) => (f[k] ? [{ label, value: f[k] }] : []));
-    if (f.taxes !== undefined) facts.push({ label: 'Taxes', value: `${usd(f.taxes)} a year${f.taxYear ? ` (${f.taxYear})` : ''}` });
     const p = county.parcels?.[l.parcel];
     const min = county.drive?.[l.parcel]?.min;
-    const records = [
-      ...(p?.a ? [{ label: 'Mapped parcel', value: mappedParcel(l.parcel, p.a, l.acres) }] : []),
-      ...(p ? [{ label: 'FEMA flood map', value: p.f?.length ? `Zone ${p.f.join(', ')} on about ${Math.round((p.fs ?? 0) * 100)}% of the parcel` : 'No flood zone on the parcel' }] : []),
-      ...(min !== undefined ? [{ label: 'Drive to town', value: `About ${Math.round(min)} minutes (estimated)` }] : []),
-    ];
+    const checklist = lotChecklist(l.facts ?? {}, l.parcel, l.acres, p);
     return {
-      facts, records, caution: l.caution ?? null, priceN: l.price,
+      checklist, land: l.facts?.land ?? null, drive: min !== undefined ? `About ${Math.round(min)} min to town` : null,
+      caution: l.caution ?? null, priceN: l.price,
       address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel: l.parcel, nearby: l.nearby === true,
       price: usd(l.price), acres: l.acres.toLocaleString('en-US', { maximumFractionDigits: 2 }),
       perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null,
