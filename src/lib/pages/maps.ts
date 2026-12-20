@@ -2,6 +2,8 @@
 // any point, and the words for the legend line under each map. Read at build time from data/published/areas.*.
 import { load, loadGeo } from '../data';
 import { areaOf, bbox } from '../figures/areas';
+import { REGISTRY } from '../site/sections';
+import { PARK } from '../../scripts/basemap';
 
 type AreaId = 'town' | 'west' | 'east' | 'other';
 
@@ -29,4 +31,14 @@ export function tagPoints<F extends { properties: Record<string, unknown>; geome
   focus: ReturnType<typeof mapFocus>, features: F[],
 ): (F & { properties: F['properties'] & { ar: AreaId } })[] {
   return features.map((f) => ({ ...f, properties: { ...f.properties, ar: focus ? focus.areaOf(f.geometry.coordinates[0]!, f.geometry.coordinates[1]!) : 'other' } }));
+}
+
+/**
+ * Shenandoah National Park as federal land (#225): the label drawn on the shaded area and the legend line under the
+ * maps, from src/content/sections.yaml, with swatch colors that match the map's fill.
+ */
+export function parkKey() {
+  const { label, legend } = REGISTRY.maps.park;
+  // The swatch is the fill as it looks on the map (blended over the base), not the raw fill color.
+  return { label, legend, color: PARK.light.swatch, darkColor: PARK.dark.swatch };
 }

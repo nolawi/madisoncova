@@ -34,6 +34,7 @@ const Registry = z.object({
     zipLink: z.string().min(1),
     jumps: z.array(z.object({ anchor: z.string().regex(/^[a-z][a-z0-9-]*$/), label: z.string().min(1) }).strict()),
   }).strict(),
+  maps: z.object({ park: z.object({ label: z.string().min(1), legend: z.string().min(1) }).strict() }).strict(),
   menu: z.array(Path),
   pages: z.record(z.string(), z.string()).default({}),
 }).strict().superRefine((r, ctx) => {

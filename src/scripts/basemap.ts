@@ -26,8 +26,8 @@ interface MapOptions {
  * land nobody can buy or build on, in color and in greyscale. Exported so the legend swatches match the map.
  */
 export const PARK = {
-  light: { fill: '#2f5d3a', opacity: 0.38, line: '#2f5d3a', hatch: [255, 255, 255, 150] },
-  dark: { fill: '#7fb08a', opacity: 0.28, line: '#9cc9a6', hatch: [20, 30, 24, 170] },
+  light: { fill: '#2f5d3a', opacity: 0.38, swatch: '#a9b9a7', line: '#2f5d3a', hatch: [255, 255, 255, 150] },
+  dark: { fill: '#7fb08a', opacity: 0.28, swatch: '#374840', line: '#9cc9a6', hatch: [20, 30, 24, 170] },
 } as const;
 const PARK_HATCH = 'park-hatch';
 
@@ -71,7 +71,7 @@ function parkEdge(dark: boolean, label?: string): any[] {
   return [
     { id: 'ctx-park-line', type: 'line', source: 'ctx', filter: isPark, paint: { 'line-color': p.line, 'line-width': 1.6 } },
     { id: 'ctx-park-label', type: 'symbol', source: 'ctx', minzoom: 10, filter: isPark,
-      layout: { 'symbol-placement': 'point', 'text-field': label || ['get', 'name'], 'text-font': ['Noto Sans Italic'], 'text-size': 12, 'text-max-width': 9 },
+      layout: { 'symbol-placement': 'point', 'text-field': label || ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-max-width': 9 },
       paint: { 'text-color': dark ? '#cfe6d4' : '#1f3f27', 'text-halo-color': c.halo, 'text-halo-width': 1.5 } },
   ];
 }
@@ -191,7 +191,10 @@ export async function createMap(opts: MapOptions): Promise<any> {
     ...opts.mapOptions,
   });
   (map as any).__maplibregl = maplibregl;
-  map.on('styleimagemissing', (e: any) => { if (e.id === PARK_HATCH && !map.hasImage(PARK_HATCH)) map.addImage(PARK_HATCH, hatchImage(dark)); });
+  // The park hatch: added with every style so tiles never draw before it exists, and on request as a fallback.
+  const addHatch = () => { if (!map.hasImage(PARK_HATCH)) map.addImage(PARK_HATCH, hatchImage(dark)); };
+  map.on('styleimagemissing', (e: any) => { if (e.id === PARK_HATCH) addHatch(); });
+  map.on('style.load', addHatch);
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }));
   map.addControl(new BaseSwitcher(kind, async (next) => {

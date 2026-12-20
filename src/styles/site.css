@@ -253,6 +253,10 @@ a.card h2 { color: var(--accent); text-decoration: underline; }
 .swatch { display: inline-block; width: .85rem; height: .85rem; border-radius: 50%; background: var(--c); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .swatch { background: var(--cd); } }
 :root[data-theme="dark"] .swatch { background: var(--cd); }
+/* An area (Shenandoah National Park, #225): square, with the map's diagonal hatch. */
+.swatch.swatch-area { border-radius: 2px; background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / .6) 0 1px, transparent 1px 4px); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .swatch.swatch-area { background-image: repeating-linear-gradient(135deg, rgb(20 30 24 / .65) 0 1px, transparent 1px 4px); } }
+:root[data-theme="dark"] .swatch.swatch-area { background-image: repeating-linear-gradient(135deg, rgb(20 30 24 / .65) 0 1px, transparent 1px 4px); }
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
 dl.facts dt { font-weight: 600; }
 @media (max-width: 560px) { dl.facts { grid-template-columns: 1fr; } dl.facts dd { margin: 0 0 .4rem; } }

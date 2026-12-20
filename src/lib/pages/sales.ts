@@ -2,7 +2,7 @@
 import { load, loadGeo } from '../data';
 import { TOP_SALES } from '../data/manual';
 import { source } from '../site/sources';
-import { mapFocus } from './maps';
+import { mapFocus, parkKey } from './maps';
 import { acres, fmtDate, fmtN, usd } from '../figures/format';
 import { apply, DEFAULT_FILTERS, instrumentKey, pricePerAcre, topSales, totals } from '../figures/sales';
 
@@ -96,7 +96,7 @@ export function salesMapData() {
   const join = parcels?.meta.sales_join;
   const unmatched = parcels?.meta.sales_unmatched ?? [];
   const attribution = parcels?.meta.attribution ?? '';
-  if (!sales || !join || join.rate < MAP_MIN_JOIN_RATE) return { geo: null, join, unmatched, attribution, focus: null };
+  if (!sales || !join || join.rate < MAP_MIN_JOIN_RATE) return { geo: null, join, unmatched, attribution, focus: null, park: parkKey() };
   const byParcel = new Map<string, string[]>();
   for (const sale of sales.transactions) {
     for (const parcel of sale.parcels) {
@@ -117,7 +117,7 @@ export function salesMapData() {
     { id: 'other', label: `Outside ZIP ${focus.zip}`, n: count(['other']) },
   ] : [];
   return {
-    geo: { type: 'FeatureCollection' as const, features }, join, unmatched, attribution,
+    geo: { type: 'FeatureCollection' as const, features }, join, unmatched, attribution, park: parkKey(),
     focus: focus ? { bounds: focus.bounds.join(','), legend: focus.legend, areas: legend } : null,
   };
 }

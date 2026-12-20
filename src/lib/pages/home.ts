@@ -16,7 +16,7 @@ import { featuredPlaces, growthTracker, hubFacts, lastAgenda, latestSale, olderT
 import { driveFigures, nearTownPerAcre, westFigures } from '../figures/areas';
 import { growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../figures/invest';
 import { totals } from '../figures/sales';
-import { mapFocus, tagPoints } from './maps';
+import { mapFocus, parkKey, tagPoints } from './maps';
 import type { Fact } from '../site/facts';
 import { BUILD } from '../site/build';
 import { ALLOWS } from '../site/allows';
@@ -204,7 +204,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const communities = communityRows(comm, places);
   const commArea = (name: string) => areas?.communities[name]?.ar ?? 'other';
   const map = {
-    geo, layers: mapLayers,
+    geo, layers: mapLayers, park: parkKey(),
     legend: mapLayers.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n),
     communities: mainCommunities(communities).filter((c) => !focus || commArea(c.name) !== 'other')
       .sort((a, b) => AREA_RANK[commArea(a.name)] - AREA_RANK[commArea(b.name)])
