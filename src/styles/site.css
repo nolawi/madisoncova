@@ -194,9 +194,43 @@ table.compact .unit { display: none; }
   .lot-check tbody th { white-space: normal; }
 }
 .lot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: auto !important; padding-top: .5rem; }
-.lot-map { min-height: 44px; padding: .45rem 1rem; font: inherit; font-weight: 600; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 8px; cursor: pointer; }
-.lot-map[aria-expanded="true"] { background: var(--accent); color: var(--accent-fg); }
-.lot-card.is-open { grid-column: 1 / -1; }
+.lot-open { min-height: 44px; padding: .45rem 1.2rem; font: inherit; font-weight: 600; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 8px; cursor: pointer; }
+.lot-open[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+/* Parcel lookup: the lot list beside one detail panel (search, the open parcel, its map and checklist). */
+.parcel-work { display: grid; gap: 1.5rem; align-items: start; margin-top: 1rem; }
+.parcel-work > * { min-width: 0; }
+.parcel-list-pane h2 { margin-top: 0; }
+.parcel-list-pane .lot-cards { grid-template-columns: 1fr; }
+.parcel-detail-pane { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.parcel-detail-pane > * { flex-shrink: 0; }
+.parcel-detail-pane .filters { margin: 0; }
+.parcel-search { padding: .6rem .8rem; }
+.parcel-search label { font-size: .85rem; }
+.parcel-search-row { display: flex; gap: .5rem; margin: .25rem 0; }
+.parcel-search-row input { flex: 1 1 auto; width: auto; min-width: 0; }
+.parcel-search-row button { flex: none; }
+.parcel-search p { margin: 0; }
+.parcel-map-key summary, .parcel-reference summary { cursor: pointer; font-weight: 600; min-height: 24px; }
+.parcel-map-key summary { font-size: .9rem; color: var(--accent); }
+.parcel-reference details { border-top: 1px solid var(--line); padding: .6rem 0; }
+.parcel-reference summary { font-size: 1.05rem; }
+.parcel-back { font-weight: 600; min-height: 24px; }
+.parcel-back[hidden] { display: none; }
+@media (max-width: 59.99rem) {
+  .parcel-detail-pane { scroll-margin-top: .5rem; }
+  .parcel-detail-pane .map { height: 300px; }
+  .parcel-list-pane .lot-card { padding: .8rem .9rem; }
+  .parcel-list-pane .lot-price { font-size: 1.6rem; }
+  .parcel-list-pane .lot-acres { font-size: 1.3rem; }
+}
+.lot-count { color: var(--muted); font-weight: 400; margin-left: .3rem; }
+.parcel-detail-pane .map { height: 380px; }
+.parcel-summary > * { margin: 0 0 .35rem; }
+.parcel-summary h2 { margin: .2rem 0 .4rem; }
+@media (min-width: 60rem) {
+  .parcel-work { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .parcel-detail-pane { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
 .lot-group-h { margin: 1.2rem 0 .2rem; }
 .lot-group-lead { margin: 0; color: var(--muted); }
 .lot-card.is-pick { border: 2px solid var(--accent); }
@@ -206,8 +240,7 @@ table.compact .unit { display: none; }
 .lot-history summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
 .lot-history ol { margin: .3rem 0 0; padding-left: 1.2rem; font-size: .92rem; }
 .lot-group-watch .lot-card { opacity: .95; }
-.lot-card .lot-slot { margin-top: .5rem; }
-.lot-card .lot-slot .map { height: 360px; }
+.lot-card.is-open { outline: 3px solid var(--accent); outline-offset: 2px; }
 a.card { text-decoration: none; color: inherit; }
 a.card h2 { color: var(--accent); text-decoration: underline; }
 .basemap-switch { display: flex; align-items: center; gap: .35rem; padding: .2rem .4rem; background: var(--panel); color: var(--fg); font-size: .8rem; }

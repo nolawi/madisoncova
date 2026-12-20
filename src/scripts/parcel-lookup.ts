@@ -5,7 +5,8 @@ import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }
 type Hist = Record<string, { date: string | null; price: number | null; n: number; id: string }[]>;
 interface Row { check: string; known: string; ok: boolean; confirm: { label: string; url: string } | null; html?: boolean }
-type ForSale = Record<string, { address: string; price: string; acres: string; perAcre: string; url: string; caution: string | null; why: string | null; since: string | null; checklist: Row[] }[]>;
+interface Lot { n: number; address: string; price: string; acres: string; perAcre: string; listed: string | null; url: string; note: string | null; land: string | null; caution: string | null; why: string | null; since: string | null; history: string[]; checklist: Row[] }
+type ForSale = Record<string, Lot[]>;
 type Confirm = Record<string, { label: string; url: string }>;
 
 /** A buyer checklist as a table: each check, what we know (✓) or still need to ask (?), and who confirms it. */
@@ -29,7 +30,9 @@ export async function initParcelLookup(): Promise<void> {
   const form = document.getElementById('parcel-form') as HTMLFormElement | null;
   const out = document.getElementById('parcel-result');
   const mapEl = document.getElementById('parcel-map');
-  if (!form || !out || !mapEl) return;
+  const checkEl = document.getElementById('parcel-check');
+  const mapKey = document.getElementById('parcel-map-key');
+  if (!form || !out || !mapEl || !checkEl) return;
   const cfg = JSON.parse(document.getElementById('parcel-cfg')!.textContent || '{}');
   const hist: Hist = JSON.parse(document.getElementById('parcel-sales')!.textContent || '{}');
   const forSale: ForSale = JSON.parse(document.getElementById('parcel-forsale')?.textContent || '{}');
@@ -42,6 +45,7 @@ export async function initParcelLookup(): Promise<void> {
   let current = '';
   async function showMap(id: string) {
     mapEl!.hidden = false;
+    if (mapKey) mapKey.hidden = false;
     current = id;
     const dark = isDark();
     const select = () => {
@@ -74,22 +78,38 @@ export async function initParcelLookup(): Promise<void> {
     fly();
   }
 
-  async function lookup(raw: string, push: boolean) {
+  /** The lot cards' "Open" buttons: the one showing in the detail panel is pressed. */
+  const lotButtons = [...document.querySelectorAll<HTMLButtonElement>('button[data-lot-parcel]')];
+  const markLot = (n: number | null) => lotButtons.forEach((b) => {
+    const on = n !== null && b.dataset.lotN === String(n);
+    b.setAttribute('aria-pressed', String(on));
+    if (b.firstChild) b.firstChild.textContent = on ? 'Showing' : 'Open';
+    b.closest('li')?.classList.toggle('is-open', on);
+  });
+
+  /** Show a parcel in the detail panel: summary (and the lot, when it is for sale), map, then the buyer checklist. */
+  async function lookup(raw: string, url: 'q' | 'lot' | null) {
     const q = normalizeParcelQuery(raw);
     if (!q) return;
     out!.innerHTML = '<p>Looking up…</p>';
+    checkEl!.innerHTML = '';
     const idx = await loadIndex();
-    if (push) history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(q)}`);
     const r = idx[q];
     if (!r) {
+      if (url === 'q') history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(q)}`);
       const sug = suggest(idx, q);
       out!.innerHTML = `<p class="notice">No parcel <strong>${esc(q)}</strong> in the Virginia parcel layer for Madison County.` +
         (sug.length ? ` Did you mean: ${sug.map((s) => `<a href="?q=${encodeURIComponent(s)}">${esc(s)}</a>`).join(', ')}?` : ' Check the map ID in the county GIS.') + '</p>';
       mapEl!.hidden = true;
+      if (mapKey) mapKey.hidden = true;
+      markLot(null);
       return;
     }
     const sales = hist[q] ?? [];
-    const listed = forSale[q] ?? [];
+    const lot = forSale[q]?.[0] ?? null;
+    markLot(lot?.n ?? null);
+    if (url === 'q') history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(q)}`);
+    if (url === 'lot' && lot) history.replaceState(null, '', `${location.pathname}?lot=${lot.n}`);
     const salesTxt = sales.length
       ? sales.map((x) => `${fmtDate(x.date)}: ${usd(x.price)}${x.n > 1 ? ` (one sale covering ${x.n} parcels)` : ''} · <a href="${cfg.salesUrl}?parcel=${encodeURIComponent(q)}">see in sales table</a>`).join('<br>')
       : 'None in the county’s 2022 to 2024 verified file (which leaves out many sales)';
@@ -108,69 +128,62 @@ export async function initParcelLookup(): Promise<void> {
       ask('Conservation easement', 'vofMap', 'Not checked: look the parcel up on the VOF map'),
       ask('Taxes', 'revenue', 'Ask the Commissioner of the Revenue, and about land use taxation'),
     ];
+    const latest = [...sales].sort((x, y) => (x.date ?? '').localeCompare(y.date ?? '')).at(-1);
+    const acres = r.a !== null ? `${r.a.toLocaleString('en-US')} mapped acres` : 'Not on the county map';
     out!.innerHTML = `
-      <section class="card" aria-labelledby="pr-h">
-        <h2 id="pr-h">Parcel ${esc(q)}${listed.length ? `: ${esc(listed[0].address)}` : ''}</h2>
-        ${listed.map((l) => `
-          ${l.why ? `<p class="lot-why"><span aria-hidden="true">★ </span>${esc(l.why)}</p>` : ''}
-          <p class="lot-figures"><span class="lot-price">${esc(l.price)}</span> <span class="lot-acres">${esc(l.acres)} acres</span></p>
-          <p class="lot-meta">${l.why ? 'For sale now, a pick' : 'For sale now, on the watch list'} · ${esc(l.perAcre)} · <a href="${esc(l.url)}" rel="noopener">see the listing</a></p>
-          ${l.since ? `<p class="lot-since">${esc(l.since)}</p>` : ''}
-          ${l.caution ? `<p class="lot-caution">${esc(l.caution)}</p>` : ''}`).join('')}
-        ${checkTable([...(listed[0]?.checklist ?? plain), salesRow], listed.length ? 'Buyer checklist: what the listing and county map show' : 'Buyer checklist: what the county map shows')}
-      </section>`;
+      <div class="parcel-summary">
+        <h2 id="pr-h">${lot ? esc(lot.address) : `Parcel ${esc(q)}`}</h2>
+        ${lot ? `
+          ${lot.why ? `<p class="lot-why"><span aria-hidden="true">★ </span>${esc(lot.why)}</p>` : ''}
+          <p class="lot-figures"><span class="lot-price">${esc(lot.price)}</span> <span class="lot-acres">${esc(lot.acres)} acres</span></p>
+          <p class="lot-meta">Parcel ${esc(q)} · ${lot.why ? 'a pick' : 'on the watch list'} · ${esc(lot.perAcre)}${lot.listed ? ` · ${esc(lot.listed)}` : ''}</p>
+          ${lot.note ? `<p>${esc(lot.note)}</p>` : ''}
+          ${lot.land ? `<p class="lot-land">${esc(lot.land)}</p>` : ''}
+          ${lot.since ? `<p class="lot-since">${esc(lot.since)}</p>` : ''}
+          ${lot.caution ? `<p class="lot-caution">${esc(lot.caution)}</p>` : ''}
+          <p class="lot-actions"><a class="button" href="${esc(lot.url)}" rel="noopener">See the listing</a></p>`
+        : `<p class="lot-meta">${acres} · ${r.f ? `FEMA flood zone ${esc(r.f.join(', '))} on part of it` : 'no FEMA flood zone on it'} · ${latest ? `last verified sale ${usd(latest.price)}, ${fmtDate(latest.date)}` : 'no verified sale on file'}</p>`}
+      </div>`;
+    checkEl!.innerHTML = checkTable([...(lot?.checklist ?? plain), salesRow], lot ? 'Buyer checklist: what the listing and county map show' : 'Buyer checklist: what the county map shows') +
+      (lot && lot.history.length > 1 ? `<details class="lot-history"><summary>Price history</summary><ol>${lot.history.map((h) => `<li>${esc(h)}</li>`).join('')}</ol></details>` : '');
     await showMap(q);
   }
 
-  // Lots for sale (src/components/LandLots.astro): "Show on the map" opens the map right under that lot's card, and
-  // a second press hides it again. The form lookup puts the map back in its usual place under the result.
-  const home = document.createComment('parcel-map-home');
-  mapEl.before(home);
-  const lotButtons = [...document.querySelectorAll<HTMLButtonElement>('button[data-lot-parcel]')];
-  const resetLots = () => lotButtons.forEach((b) => {
-    b.setAttribute('aria-expanded', 'false');
-    b.textContent = 'Show on the map';
-    b.closest('li')?.classList.remove('is-open');
-  });
-  const putMapHome = () => { if (mapEl.previousSibling !== home) home.after(mapEl); };
-  async function showLot(btn: HTMLButtonElement) {
-    const card = btn.closest('li')!;
-    if (btn.getAttribute('aria-expanded') === 'true') {
-      resetLots();
-      mapEl!.hidden = true;
-      putMapHome();
-      return;
-    }
-    resetLots();
-    out!.innerHTML = '';
-    btn.setAttribute('aria-expanded', 'true');
-    btn.textContent = 'Hide the map';
-    let slot = card.querySelector<HTMLElement>('.lot-slot');
-    if (!slot) { slot = document.createElement('div'); slot.className = 'lot-slot'; card.append(slot); }
-    card.classList.add('is-open');
-    slot.append(mapEl!);
-    await loadIndex();
-    await showMap(btn.dataset.lotParcel!);
-    // The map may have been drawn at another size before it moved here: fit it to its new box, then centre the lot.
-    map?.resize();
-    await showMap(btn.dataset.lotParcel!);
-    history.replaceState(null, '', `${location.pathname}?lot=${card.id.replace('lot-', '')}#${card.id}`);
+  // After a press: move focus to the panel's heading. Beside the list (wide screens) the panel is already in view;
+  // under it (phones) bring it up, and offer a way back to the card.
+  const panel = document.getElementById('parcel-detail')!;
+  const back = document.getElementById('parcel-back') as HTMLAnchorElement | null;
+  const stacked = () => panel.getBoundingClientRect().top > window.innerHeight * 0.5 || panel.getBoundingClientRect().bottom < 0;
+  async function openFromList(b: HTMLButtonElement) {
+    const card = b.closest('li');
+    const toPanel = stacked();
+    (document.getElementById('parcel-q') as HTMLInputElement).value = b.dataset.lotParcel!;
+    if (back && card) { back.href = `#${card.id}`; back.hidden = !toPanel; }
+    await lookup(b.dataset.lotParcel!, 'lot');
+    const h = document.getElementById('pr-h');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    if (toPanel) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
-  lotButtons.forEach((b) => b.addEventListener('click', () => void showLot(b)));
+  lotButtons.forEach((b) => b.addEventListener('click', () => void openFromList(b)));
+  back?.addEventListener('click', (e) => {
+    const card = document.querySelector<HTMLElement>(back.getAttribute('href')!);
+    if (!card) return;
+    e.preventDefault();
+    card.scrollIntoView({ block: 'center' });
+    card.querySelector<HTMLButtonElement>('button[data-lot-parcel]')?.focus({ preventScroll: true });
+  });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    resetLots();
-    putMapHome();
-    map?.resize();
-    void lookup(String(new FormData(form).get('q') || ''), true);
+    if (back) back.hidden = true;
+    void lookup(String(new FormData(form).get('q') || ''), 'q');
   });
-  const lot0 = new URLSearchParams(location.search).get('lot');
-  const lotBtn = lot0 ? document.querySelector<HTMLButtonElement>(`#lot-${CSS.escape(lot0)} button[data-lot-parcel]`) : null;
-  if (lotBtn) void showLot(lotBtn);
-  const q0 = new URLSearchParams(location.search).get('q');
-  if (q0) {
-    (document.getElementById('parcel-q') as HTMLInputElement).value = q0;
-    void lookup(q0, false);
-  }
+  const params = new URLSearchParams(location.search);
+  const lot0 = params.get('lot');
+  const lotBtn = lot0 ? lotButtons.find((b) => b.dataset.lotN === lot0) : null;
+  // Nothing asked for: open the first lot (the top pick), so the panel is never empty.
+  const q0 = lotBtn?.dataset.lotParcel ?? params.get('q');
+  if (q0) (document.getElementById('parcel-q') as HTMLInputElement).value = q0;
+  const first = q0 ?? lotButtons[0]?.dataset.lotParcel;
+  if (first) void lookup(first, null);
 }

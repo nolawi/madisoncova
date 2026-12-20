@@ -235,6 +235,22 @@ try {
     await page.waitForSelector('#parcel-result .notice');
     ok(`${label}: unknown parcel shows a clear message`);
 
+    // Lots for sale: the panel opens the top pick by default; "Open" on another card shows that lot in the same panel.
+    await page.goto(`${BASE}/parcels/`);
+    await page.waitForSelector('#pr-h', { timeout: 15000 });
+    const lots = page.locator('button[data-lot-parcel]');
+    if ((await lots.count()) < 2) fail('lot list');
+    if ((await lots.first().getAttribute('aria-pressed')) !== 'true') fail('top pick open by default');
+    const second = lots.nth(1);
+    const name = (await second.locator('xpath=ancestor::li').locator('.lot-name').textContent()).trim();
+    await second.click();
+    await page.waitForFunction((n) => document.getElementById('pr-h')?.textContent.includes(n), name);
+    if ((await second.getAttribute('aria-pressed')) !== 'true' || (await lots.first().getAttribute('aria-pressed')) !== 'false') fail('one lot open at a time');
+    if (!(await page.textContent('#parcel-check')).includes('Buyer checklist')) fail('lot checklist in the panel');
+    if (!new URL(page.url()).search.startsWith('?lot=')) fail('lot in the URL');
+    if (label === 'mobile' && !(await page.isVisible('#parcel-back'))) fail('back to the lot list on phones');
+    ok(`${label}: opening a lot shows it, its checklist and map in the one panel`);
+
     // Horizontal overflow check on mobile.
     if (label === 'mobile') {
       const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
