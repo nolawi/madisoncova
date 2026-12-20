@@ -42,37 +42,44 @@ const confirm = Object.fromEntries(['planning', 'vdhDistrict', 'clerk', 'fema', 
 
     <section class="parcel-detail-pane" id="parcel-detail" aria-labelledby="lookup-h" tabindex="-1">
       <h2 id="lookup-h" class="sr-only">Parcel details</h2>
-      <form class="filters" id="parcel-form" role="search" aria-label="Find a parcel">
-        <label>Tax map ID<input name="q" id="parcel-q" autocomplete="off" required placeholder="e.g. 21-75A" aria-describedby="parcel-help" /></label>
-        <div class="actions"><button type="submit">Find parcel</button></div>
-        <p id="parcel-help" class="stat-label" style="grid-column: 1 / -1; margin: 0">
-          Address search is not available here: the open parcel layer has no addresses. Search by address or owner in the <a href={source('gis').url} rel="noopener">county GIS</a>, then enter the map ID.
+      <form class="filters parcel-search" id="parcel-form" role="search" aria-label="Find a parcel">
+        <label for="parcel-q">Look up any parcel by tax map ID</label>
+        <div class="parcel-search-row"><input name="q" id="parcel-q" autocomplete="off" required placeholder="e.g. 21-75A" aria-describedby="parcel-help" /><button type="submit">Find parcel</button></div>
+        <p id="parcel-help" class="stat-label">
+          No address search: the open parcel layer has no addresses. Find the map ID by address or owner in the <a href={source('gis').url} rel="noopener">county GIS</a>.
         </p>
       </form>
       <div id="parcel-result" aria-live="polite"></div>
       <div id="parcel-map" class="map" role="region" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" aria-describedby="parcel-map-help" hidden></div>
-      <p class="stat-label" id="parcel-map-help">Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Map key: orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels; dashed green = Shenandoah National Park; dark line = county boundary. Use the "Base map" menu to switch between streets, a USGS topographic map and a simple map. The details above are the text version of this map.</p>
+      <details class="parcel-map-key" id="parcel-map-key" hidden>
+        <summary>Map key</summary>
+        <p class="stat-label" id="parcel-map-help">Orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels; dashed green = Shenandoah National Park; dark line = county boundary. Use the "Base map" menu to switch between streets, a USGS topographic map and a simple map. Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. The details and checklist are the text version of this map.</p>
+      </details>
       <div id="parcel-check"></div>
     </section>
   </div>
 
-  <section aria-labelledby="about-h">
-    <h2 id="about-h">What these map details mean</h2>
+  <section class="parcel-reference" aria-labelledby="ref-h">
+    <h2 id="ref-h">About this data, and before you buy</h2>
+    <details>
+    <summary>What these map details mean</summary>
     <ul>
       <li><strong>Mapped acreage</strong> is calculated from the parcel outline in the Virginia parcel layer. It often differs from the deeded or assessed acreage, and it is not a survey.</li>
       <li><strong>Flood indication</strong> means the parcel outline overlaps a FEMA Special Flood Hazard Area (zones A or AE) on the National Flood Hazard Layer{fm?.effective && <> (latest panel effective {fmtDate(fm.effective)})</>}. Boundaries are generalized for the web. Only the effective FIRM, an elevation certificate or a survey can determine flood status. {fm && <>{fm.parcels_touching_sfha.toLocaleString('en-US')} of {(parcels!.meta.rows ?? 0).toLocaleString('en-US')} parcels show an indication.</>}</li>
       <li><strong>Zoning</strong> is not shown on this site. The county publishes a zoning layer only in its GIS viewer, and a reusable zoning feed and its terms have not been verified. Zoning districts, split zoning, buildability and permits are determined by the county; see the official links below.</li>
     </ul>
-    <h3>Official county and federal sources</h3>
-    <ul>{sourceList('parcels').map((l) => <li><a href={l.url} rel="noopener">{linkText(l)}</a></li>)}</ul>
-  </section>
-
-  <section class="checklist" aria-labelledby="checklist-h">
-    <h2 id="checklist-h">{CHECKLIST.heading}</h2>
+    </details>
+    <details class="checklist">
+    <summary>{CHECKLIST.heading}</summary>
     <p>{CHECKLIST.intro}</p>
     <ol>
       {CHECKLIST.items.map((i) => <li><strong>{i.check}.</strong> {i.detail} <a href={i.source.url} rel="noopener">{linkText(i.source)}</a></li>)}
     </ol>
+    </details>
+    <details>
+    <summary>Official county and federal sources</summary>
+    <ul>{sourceList('parcels').map((l) => <li><a href={l.url} rel="noopener">{linkText(l)}</a></li>)}</ul>
+    </details>
   </section>
 
   <Provenance meta={parcels?.meta} sourceIds={['vgin_parcels']} extra={[['Parcels', `${parcels?.meta.rows ?? 0}`]]} />

@@ -16,7 +16,7 @@ const groups = [
 ---
 {groups.map((g) => (
 <div class={`lot-group lot-group-${g.id}`}>
-<H class="lot-group-h">{g.title}</H>
+<H class="lot-group-h">{g.title} <span class="lot-count">({g.lots.length})</span></H>
 <p class="lot-group-lead">{g.lead}</p>
 <ul class="lot-cards">
   {g.lots.map((l) => (

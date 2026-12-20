@@ -204,6 +204,17 @@ table.compact .unit { display: none; }
 .parcel-detail-pane { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
 .parcel-detail-pane > * { flex-shrink: 0; }
 .parcel-detail-pane .filters { margin: 0; }
+.parcel-search { padding: .6rem .8rem; }
+.parcel-search label { font-size: .85rem; }
+.parcel-search-row { display: flex; gap: .5rem; margin: .25rem 0; }
+.parcel-search-row input { flex: 1 1 auto; width: auto; min-width: 0; }
+.parcel-search-row button { flex: none; }
+.parcel-search p { margin: 0; }
+.parcel-map-key summary, .parcel-reference summary { cursor: pointer; font-weight: 600; min-height: 24px; }
+.parcel-map-key summary { font-size: .9rem; color: var(--accent); }
+.parcel-reference details { border-top: 1px solid var(--line); padding: .6rem 0; }
+.parcel-reference summary { font-size: 1.05rem; }
+.lot-count { color: var(--muted); font-weight: 400; margin-left: .3rem; }
 .parcel-detail-pane .map { height: 380px; }
 .parcel-summary > * { margin: 0 0 .35rem; }
 .parcel-summary h2 { margin: .2rem 0 .4rem; }

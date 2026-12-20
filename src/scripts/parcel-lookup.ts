@@ -31,6 +31,7 @@ export async function initParcelLookup(): Promise<void> {
   const out = document.getElementById('parcel-result');
   const mapEl = document.getElementById('parcel-map');
   const checkEl = document.getElementById('parcel-check');
+  const mapKey = document.getElementById('parcel-map-key');
   if (!form || !out || !mapEl || !checkEl) return;
   const cfg = JSON.parse(document.getElementById('parcel-cfg')!.textContent || '{}');
   const hist: Hist = JSON.parse(document.getElementById('parcel-sales')!.textContent || '{}');
@@ -44,6 +45,7 @@ export async function initParcelLookup(): Promise<void> {
   let current = '';
   async function showMap(id: string) {
     mapEl!.hidden = false;
+    if (mapKey) mapKey.hidden = false;
     current = id;
     const dark = isDark();
     const select = () => {
@@ -98,6 +100,7 @@ export async function initParcelLookup(): Promise<void> {
       out!.innerHTML = `<p class="notice">No parcel <strong>${esc(q)}</strong> in the Virginia parcel layer for Madison County.` +
         (sug.length ? ` Did you mean: ${sug.map((s) => `<a href="?q=${encodeURIComponent(s)}">${esc(s)}</a>`).join(', ')}?` : ' Check the map ID in the county GIS.') + '</p>';
       mapEl!.hidden = true;
+      if (mapKey) mapKey.hidden = true;
       markLot(null);
       return;
     }
@@ -156,9 +159,9 @@ export async function initParcelLookup(): Promise<void> {
   const params = new URLSearchParams(location.search);
   const lot0 = params.get('lot');
   const lotBtn = lot0 ? lotButtons.find((b) => b.dataset.lotN === lot0) : null;
+  // Nothing asked for: open the first lot (the top pick), so the panel is never empty.
   const q0 = lotBtn?.dataset.lotParcel ?? params.get('q');
-  if (q0) {
-    (document.getElementById('parcel-q') as HTMLInputElement).value = q0;
-    void lookup(q0, null);
-  }
+  if (q0) (document.getElementById('parcel-q') as HTMLInputElement).value = q0;
+  const first = q0 ?? lotButtons[0]?.dataset.lotParcel;
+  if (first) void lookup(first, null);
 }
