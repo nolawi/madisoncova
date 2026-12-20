@@ -19,8 +19,8 @@ const base = import.meta.env.BASE_URL;
 const fm = parcels?.meta.flood;
 // Land for sale, 3 to 20 acres, toward the Blue Ridge (src/content/land-for-sale.yaml), keyed by parcel for the lookup.
 const forSale = landForSaleList(base);
-const forSaleByParcel: Record<string, { address: string; price: string; acres: string; perAcre: string; url: string; caution: string | null; why: string | null; since: string | null; checklist: CheckRow[] }[]> = {};
-for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push({ address: l.address, price: l.price, acres: l.acres, perAcre: l.perAcre, url: l.url, caution: l.caution, why: l.why, since: l.since, checklist: l.checklist });
+const forSaleByParcel: Record<string, { n: number; address: string; price: string; acres: string; perAcre: string; listed: string | null; url: string; note: string | null; land: string | null; caution: string | null; why: string | null; since: string | null; history: string[]; checklist: CheckRow[] }[]> = {};
+for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push({ n: l.n, address: l.address, price: l.price, acres: l.acres, perAcre: l.perAcre, listed: l.listed, url: l.url, note: l.note, land: l.land, caution: l.caution, why: l.why, since: l.since, history: l.history, checklist: l.checklist });
 // Who confirms each item of a parcel's checklist, for parcels with no listing (src/scripts/parcel-lookup.ts builds the rows).
 const confirm = Object.fromEntries(['planning', 'vdhDistrict', 'clerk', 'fema', 'building', 'vofMap', 'revenue'].map((k) => { const x = source(k); return [k, { label: x.label ?? x.name, url: x.url }]; }));
 ---
@@ -28,28 +28,33 @@ const confirm = Object.fromEntries(['planning', 'vdhDistrict', 'clerk', 'fema', 
   datasets={[{ name: 'Madison County, Virginia parcel outlines and FEMA flood zones', description: 'Mapped parcel outlines and acreage by tax map ID, with the FEMA special flood hazard zones that touch each parcel and its verified sales.', basedOn: sources('vgin', 'nfhl', 'salesData') }]}
   related={[['sales/', 'Verified sales with parcel IDs'], ['market/', 'County housing market'], ['about/data/', 'Where parcel and flood data come from']]}>
   <h1>Parcel lookup, Madison County, Virginia</h1>
-  <p class="lede">Enter a tax map ID such as <code>21-75A</code> or <code>27A-1-10</code>. You'll see the parcel's mapped outline, its mapped acreage, whether FEMA's flood map shows a special flood hazard area on it, and any verified sale.</p>
+  <p class="lede">Open a lot for sale, or enter a tax map ID such as <code>21-75A</code> or <code>27A-1-10</code>. You'll see the parcel's mapped outline, its mapped acreage, whether FEMA's flood map shows a special flood hazard area on it, any verified sale and a buyer checklist.</p>
 
-  <form class="filters" id="parcel-form" role="search" aria-label="Find a parcel">
-    <label>Tax map ID<input name="q" id="parcel-q" autocomplete="off" required placeholder="e.g. 21-75A" aria-describedby="parcel-help" /></label>
-    <div class="actions"><button type="submit">Find parcel</button></div>
-    <p id="parcel-help" class="stat-label" style="grid-column: 1 / -1; margin: 0">
-      Address search is not available here: the open parcel layer has no addresses. Search by address or owner in the <a href={source('gis').url} rel="noopener">county GIS</a>, then enter the map ID.
-    </p>
-  </form>
+  <div class="parcel-work">
+    {forSale && forSale.listings.length > 0 && (
+      <section class="parcel-list-pane land-for-sale" aria-labelledby="sale-h">
+        <h2 id="sale-h">{forSale.heading}</h2>
+        <p>{forSale.intro}</p>
+        <LandLots lots={forSale.listings} level={3} />
+        <p class="pitch-note">{forSale.note} Checked {forSale.checked}.</p>
+      </section>
+    )}
 
-  {forSale && forSale.listings.length > 0 && (
-    <section class="land-for-sale" aria-labelledby="sale-h">
-      <h2 id="sale-h">{forSale.heading}</h2>
-      <p>{forSale.intro} Each lot's map opens right under it.</p>
-      <LandLots lots={forSale.listings} level={3} />
-      <p class="pitch-note">{forSale.note} Checked {forSale.checked}.</p>
+    <section class="parcel-detail-pane" id="parcel-detail" aria-labelledby="lookup-h" tabindex="-1">
+      <h2 id="lookup-h" class="sr-only">Parcel details</h2>
+      <form class="filters" id="parcel-form" role="search" aria-label="Find a parcel">
+        <label>Tax map ID<input name="q" id="parcel-q" autocomplete="off" required placeholder="e.g. 21-75A" aria-describedby="parcel-help" /></label>
+        <div class="actions"><button type="submit">Find parcel</button></div>
+        <p id="parcel-help" class="stat-label" style="grid-column: 1 / -1; margin: 0">
+          Address search is not available here: the open parcel layer has no addresses. Search by address or owner in the <a href={source('gis').url} rel="noopener">county GIS</a>, then enter the map ID.
+        </p>
+      </form>
+      <div id="parcel-result" aria-live="polite"></div>
+      <div id="parcel-map" class="map" role="region" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" aria-describedby="parcel-map-help" hidden></div>
+      <p class="stat-label" id="parcel-map-help">Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Map key: orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels; dashed green = Shenandoah National Park; dark line = county boundary. Use the "Base map" menu to switch between streets, a USGS topographic map and a simple map. The details above are the text version of this map.</p>
+      <div id="parcel-check"></div>
     </section>
-  )}
-
-  <div id="parcel-result" aria-live="polite"></div>
-  <div id="parcel-map" class="map" role="region" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" aria-describedby="parcel-map-help" hidden></div>
-  <p class="stat-label" id="parcel-map-help">Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Map key: orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels; dashed green = Shenandoah National Park; dark line = county boundary. Use the "Base map" menu to switch between streets, a USGS topographic map and a simple map. The details above are the text version of this map.</p>
+  </div>
 
   <section aria-labelledby="about-h">
     <h2 id="about-h">What these map details mean</h2>

@@ -1,15 +1,13 @@
 ---
-// Lots for sale as cards (src/content/land-for-sale.yaml via landForSale in src/lib/pages/land.ts): price and acreage
-// up front, then a plain-words buyer checklist (listing facts and county map records, each with who confirms it). On the parcel lookup page each card has a "Show on the map"
-// button that opens the map right under it (src/scripts/parcel-lookup.ts); elsewhere it links to that page.
+// Lots for sale as short cards (src/content/land-for-sale.yaml via landForSale in src/lib/pages/land.ts): price, acreage
+// and the note. On the parcel lookup page each card has an "Open" button that shows the lot in the page's one detail
+// panel (map, buyer checklist, price history; src/scripts/parcel-lookup.ts); elsewhere it links to that page.
 import type { landForSale } from '../lib/pages/land';
 
 type Lot = ReturnType<typeof landForSale>['listings'][number];
-/** compact: price, acreage and the note only (the homepage), linking to the full card with its checklist. */
-interface Props { lots: Lot[]; level: 3 | 4; mapHref?: string; compact?: boolean }
-const { lots, level, mapHref, compact = false } = Astro.props;
+interface Props { lots: Lot[]; level: 3 | 4; mapHref?: string }
+const { lots, level, mapHref } = Astro.props;
 const H = `h${level}` as 'h3' | 'h4';
-const G = `h${level}` as 'h3' | 'h4';
 // Picks (starred) first, then the watch list of comparables (src/content/land-for-sale.yaml `pick`).
 const groups = [
   { id: 'picks', title: '★ Our picks', lead: 'Lots we are seriously looking at, with their price history.', lots: lots.filter((l) => l.pick) },
@@ -18,7 +16,7 @@ const groups = [
 ---
 {groups.map((g) => (
 <div class={`lot-group lot-group-${g.id}`}>
-<G class="lot-group-h">{g.title}</G>
+<H class="lot-group-h">{g.title}</H>
 <p class="lot-group-lead">{g.lead}</p>
 <ul class="lot-cards">
   {g.lots.map((l) => (
@@ -29,29 +27,11 @@ const groups = [
       <H class="lot-name">{l.address}</H>
       {l.note && <p class="lot-note">{l.note}</p>}
       {l.since && <p class="lot-since">{l.since}</p>}
-      {!compact && l.history.length > 1 && (
-        <details class="lot-history"><summary>Price history</summary><ol>{l.history.map((h) => <li>{h}</li>)}</ol></details>
-      )}
       {l.caution && <p class="lot-caution">{l.caution}</p>}
-      {!compact && l.land && <p class="lot-land">{l.land}</p>}
-      {!compact && <table class="lot-check">
-        <caption>Buyer checklist: {l.address}</caption>
-        <thead><tr><th scope="col">Check</th><th scope="col">What we know</th><th scope="col">Confirm with</th></tr></thead>
-        <tbody>
-          {l.checklist.map((r) => (
-            <tr class={r.ok ? 'is-known' : 'is-ask'}>
-              <th scope="row"><span class="lot-check-mark" aria-hidden="true">{r.ok ? '✓' : '?'}</span>{r.check}</th>
-              <td>{r.known}</td>
-              <td>{r.confirm ? <a href={r.confirm.url} rel="noopener">{r.confirm.label}</a> : 'The listing agent'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>}
       <p class="lot-actions">
-        <a class="button" href={l.url} rel="noopener">See the listing</a>
         {mapHref
-          ? <a href={`${mapHref}?lot=${l.n}#lot-${l.n}`}>{compact ? 'Checklist and map' : 'Parcel on the map'}</a>
-          : <button type="button" class="lot-map" data-lot-parcel={l.parcel} aria-expanded="false">Show on the map</button>}
+          ? <><a class="button" href={l.url} rel="noopener">See the listing</a> <a href={`${mapHref}?lot=${l.n}#lot-${l.n}`}>Checklist and map</a></>
+          : <button type="button" class="lot-open" data-lot-parcel={l.parcel} data-lot-n={l.n} aria-controls="parcel-detail" aria-pressed="false">Open<span class="sr-only">: {l.address}</span></button>}
       </p>
     </li>
   ))}
