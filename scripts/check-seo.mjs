@@ -2,7 +2,7 @@
 // Fails on: missing/duplicate titles or descriptions, description length outside 70-160 characters,
 // canonical not on the public origin, missing social tags, invalid JSON-LD, breadcrumb mismatch,
 // an indexable page missing from the sitemap, noindex/robots blocking on a public build, or the homepage or
-// parcel page title losing its search phrase.
+// parcel page title losing its search phrase, or the land for sale list without its JSON-LD or sitemap date.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -73,6 +73,21 @@ for (const f of files) {
     if (!crumbs && visible) err(rel, 'visible breadcrumbs without BreadcrumbList');
     if (crumbs && canonical && crumbs.itemListElement.at(-1).item !== canonical) err(rel, 'last breadcrumb is not the canonical URL');
   }
+  // Land for sale (#223): a page that shows lot cards carries an ItemList of RealEstateListing with name, url and place.
+  if (rel === path.join('parcels', 'index.html') && /class="lot-card/.test(html)) {
+    const nodes = blocks.flatMap((b) => { try { const d = JSON.parse(b); return d['@graph'] ?? [d]; } catch { return []; } });
+    const list = nodes.find((n) => n['@type'] === 'ItemList' && n.itemListElement?.some((e) => e.item?.['@type'] === 'RealEstateListing'));
+    const cards = (html.match(/<li [^>]*id="lot-\d+"/g) ?? []).length;
+    if (!list) err(rel, 'shows land for sale but has no ItemList of RealEstateListing in its JSON-LD');
+    else {
+      if (list.itemListElement.length !== cards) err(rel, `land for sale JSON-LD lists ${list.itemListElement.length} lots, page shows ${cards}`);
+      for (const e of list.itemListElement) {
+        const x = e.item ?? {};
+        if (!x.name || !x.url || !x.about?.address) err(rel, `land for sale JSON-LD lot ${e.position} lacks name, url or address`);
+        if (!x.about?.additionalProperty?.some((pv) => pv.name === 'List price' && pv.value > 0)) err(rel, `land for sale JSON-LD lot ${e.position} lacks a list price`);
+      }
+    }
+  }
   if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) err(rel, 'page needs exactly one <h1>');
   // Search phrases (docs/CONTENT.md): the homepage and the land for sale page keep their target words in the title.
   const want = { 'index.html': ['Madison County', 'real estate', 'land for sale'], [path.join('parcels', 'index.html')]: ['Madison County', 'land for sale'] }[rel];
@@ -84,6 +99,7 @@ const sm = fs.existsSync(path.join(DIST, 'sitemap-0.xml')) ? fs.readFileSync(pat
 const locs = new Set([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
 if (!sm) err('sitemap-0.xml', 'missing');
 for (const url of pages.keys()) if (!locs.has(url)) err('sitemap-0.xml', `missing ${url}`);
+if (sm && !new RegExp(`<loc>${origin}parcels/</loc><lastmod>\\d{4}-\\d{2}-\\d{2}`).test(sm)) err('sitemap-0.xml', 'parcels/ has no <lastmod> from land-for-sale.yaml');
 const reached = new Set([origin]);
 for (const url of reached) {
   for (const link of pages.get(url) ?? []) {

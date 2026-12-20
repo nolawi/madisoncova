@@ -15,6 +15,12 @@ const redirects = Object.fromEntries(places.filter((p) => p.type !== 'developmen
   return [`/places/${slug}/`, `${base}places/#${slug}`];
 }));
 
+// Sitemap <lastmod> for the pages that carry the hand-entered land for sale list (#223): the day the list was last
+// checked (`checked:` in src/content/land-for-sale.yaml), so a monthly refresh is picked up quickly.
+const landChecked = fs.readFileSync(new URL('./src/content/land-for-sale.yaml', import.meta.url), 'utf8').match(/^checked: (\d{4}-\d{2}-\d{2})$/m)?.[1];
+if (!landChecked) throw new Error('land-for-sale.yaml: no checked: date for the sitemap');
+const landPages = new Set(['', 'parcels/'].map((p) => new URL(base + p, site).href));
+
 export default defineConfig({
   site,
   base,
@@ -22,6 +28,9 @@ export default defineConfig({
   trailingSlash: 'always',
   output: 'static',
   // Redirect pages stay out of the sitemap.
-  integrations: [sitemap({ filter: (page) => !/\/places\/[^/]+\/$/.test(new URL(page).pathname) })],
+  integrations: [sitemap({
+    filter: (page) => !/\/places\/[^/]+\/$/.test(new URL(page).pathname),
+    serialize: (item) => (landPages.has(item.url) ? { ...item, lastmod: landChecked } : item),
+  })],
   build: { format: 'directory' },
 });

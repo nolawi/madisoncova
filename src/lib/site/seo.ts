@@ -62,9 +62,13 @@ const COUNTY_PLACE = {
   '@type': 'AdministrativeArea',
   name: 'Madison County, Virginia',
   identifier: { '@type': 'PropertyValue', propertyID: 'FIPS', value: '51113' },
+  // The county's internal point in the Census 2024 Gazetteer (38.412059, -78.276961), rounded.
+  geo: { '@type': 'GeoCoordinates', latitude: 38.41, longitude: -78.28 },
   containedInPlace: { '@type': 'State', name: 'Virginia', containedInPlace: { '@type': 'Country', name: 'United States' } },
   sameAs: [source('county').url, 'https://en.wikipedia.org/wiki/Madison_County,_Virginia'],
 };
+
+const ZIP_ADDRESS = { '@type': 'PostalAddress', addressLocality: 'Madison', addressRegion: 'VA', postalCode: '22727', addressCountry: 'US' };
 
 export interface DatasetSpec {
   name: string;
@@ -95,7 +99,7 @@ export function graphFor(opts: { origin: string; url: string; title: string; des
       '@type': 'Dataset', name: d.name, description: d.description, url, isAccessibleForFree: true, creator: org, publisher: org,
       isBasedOn: d.basedOn.map((b) => ({ '@type': 'CreativeWork', name: b.name, url: b.url })),
       ...(d.temporalCoverage ? { temporalCoverage: d.temporalCoverage } : {}),
-      spatialCoverage: d.spatial === 'zip' ? { '@type': 'Place', name: 'ZIP 22727, Madison, Virginia', containedInPlace: COUNTY_PLACE } : COUNTY_PLACE,
+      spatialCoverage: d.spatial === 'zip' ? { '@type': 'Place', name: 'ZIP 22727, Madison, Virginia', address: ZIP_ADDRESS, containedInPlace: COUNTY_PLACE } : COUNTY_PLACE,
     });
   }
   graph.push(...(opts.extra ?? []));
