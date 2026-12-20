@@ -4,8 +4,8 @@ import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import { load } from '../../lib/data';
 import { landForSaleList, landForSaleSchema, type CheckRow } from '../../lib/pages/land';
+import { parkKey } from '../../lib/pages/maps';
 import LandLots from '../../components/LandLots.astro';
-
 import { linkText, source, sourceList, sources } from '../../lib/site/sources';
 import { CHECKLIST } from '../../lib/site/checklist';
 
@@ -53,10 +53,10 @@ const confirm = Object.fromEntries(['planning', 'vdhDistrict', 'clerk', 'fema', 
         </p>
       </form>
       <div id="parcel-result" aria-live="polite"></div>
-      <div id="parcel-map" class="map" role="region" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" aria-describedby="parcel-map-help" hidden></div>
+      <div id="parcel-map" class="map" data-park-label={parkKey().label} role="region" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" aria-describedby="parcel-map-help" hidden></div>
       <details class="parcel-map-key" id="parcel-map-key" hidden>
         <summary>Map key</summary>
-        <p class="stat-label" id="parcel-map-help">Orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels; dashed green = Shenandoah National Park; dark line = county boundary. Use the "Base map" menu to switch between streets, a USGS topographic map and a simple map. Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. The details and checklist are the text version of this map.</p>
+        <p class="stat-label" id="parcel-map-help">Orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels; shaded dark green = {parkKey().legend}; dark line = county boundary. Use the "Base map" menu to switch between streets, a USGS topographic map and a simple map. Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. The details and checklist are the text version of this map.</p>
       </details>
       <div id="parcel-check"></div>
     </section>

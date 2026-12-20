@@ -1,7 +1,7 @@
 // Pages built from place records: the map, the historic places list, the growth list and each growth case page.
 // Places come in as an argument (pages read them with getPlaces()), so these stay testable without Astro.
 import { load } from '../data';
-import { mapFocus, tagPoints } from './maps';
+import { mapFocus, parkKey, tagPoints } from './maps';
 import { communityRows } from '../figures/communities';
 import { fmtDay } from '../figures/format';
 import { daysSince, sortCases, STALE_DAYS, STATUS_LABEL } from '../figures/growth';
@@ -18,7 +18,7 @@ export function mapData(places: Place[], base: string, origin: string) {
   const communities = communityRows(comm ?? [], places);
   const focus = mapFocus();
   return {
-    geo: { type: 'FeatureCollection' as const, features: tagPoints(focus, placesGeo(places, base).features) }, layers: LAYERS,
+    geo: { type: 'FeatureCollection' as const, features: tagPoints(focus, placesGeo(places, base).features) }, layers: LAYERS, park: parkKey(),
     focus: focus ? { bounds: focus.bounds.join(','), legend: `${focus.legend} Places outside ZIP ${focus.zip} are drawn faded.` } : null,
     communityCount: comm?.length ?? 'the',
     groups: byLayer(places).map((g) => ({
