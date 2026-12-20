@@ -123,3 +123,41 @@ def test_published_snapshot_matches_inputs():
     defs = A.load_definitions()
     assert snap["meta"]["areas"] == defs["areas"] and snap["meta"]["bands"] == A.band_labels(defs["bands"]), \
         "areas.json is out of step with data/manual/areas.yaml: run python3 -m pipeline.areas"
+
+
+def test_west_shape_follows_the_tagging_rule():
+    west = A.west_outline(ZIP, TOWN, DEFS["center"]["lon"])
+    # Inside the ZIP, west of the center, with the town's west half cut out.
+    assert west.bounds == pytest.approx((-78.3, 37.8, -78.0, 38.2))
+    assert not west.contains(A.Point(-78.005, 38.0))  # in town
+    t = tagger()
+    for lon, lat in [(-78.2, 38.1), (-78.05, 37.9), (-78.005, 38.0), (-77.9, 38.1), (-78.5, 38.0)]:
+        assert west.contains(A.Point(lon, lat)) == (t.area(lon, lat) == "west"), (lon, lat)
+
+
+def test_tag_adds_the_west_shape_to_the_outlines(tmp_path):
+    pub = tmp_path
+    fc = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"layer": "zip"}, "geometry": json.loads(json.dumps(ZIP.__geo_interface__))},
+        {"type": "Feature", "properties": {"layer": "town"}, "geometry": json.loads(json.dumps(TOWN.__geo_interface__))},
+    ]}
+    (pub / "areas.geojson").write_text(json.dumps(fc))
+    (pub / "parcels.json").write_text(json.dumps({"meta": {}, "parcels": {"1": {"c": [-78.1, 38.05], "a": 5.0}}}))
+    defs = tmp_path / "areas.yaml"
+    import yaml
+    defs.write_text(yaml.safe_dump({**DEFS, "areas": [{"id": "town"}, {"id": "west", "name": "Toward the Blue Ridge"}, {"id": "east"}, {"id": "other"}]}))
+    A.tag(pub, defs)
+    out = json.loads((pub / "areas.geojson").read_text())
+    west = [f for f in out["features"] if f["properties"]["layer"] == "west"]
+    assert len(west) == 1 and west[0]["properties"]["name"] == "Toward the Blue Ridge"
+    A.tag(pub, defs)  # idempotent: still one west feature
+    assert sum(f["properties"]["layer"] == "west" for f in json.loads((pub / "areas.geojson").read_text())["features"]) == 1
+
+
+def test_published_outlines_include_the_west_shape():
+    fc = c.read_json(c.PUBLISHED / "areas.geojson")
+    if not fc:
+        pytest.skip("areas.geojson not built")
+    by = {f["properties"]["layer"]: f for f in fc["features"]}
+    assert "west" in by, "areas.geojson has no west shape: run python3 -m pipeline.areas"
+    assert by["west"] == A.with_west(fc, A.load_definitions())["features"][-1]

@@ -1,7 +1,8 @@
 """Focus-area tagging (issue #76): which area and distance band every parcel, verified sale and community is in.
 
 Definitions:  data/manual/areas.yaml (ZIP, center point, areas, bands).
-Outlines:     data/published/areas.geojson (ZIP 22727 and the Town of Madison limits). They change only with a
+Outlines:     data/published/areas.geojson (ZIP 22727, the Town of Madison limits and, derived from those two and
+              the center, the `west` area's shape for the maps, #102). The ZIP and town change only with a
               new Census vintage, so they are built by hand:
 
     python3 -m pipeline.areas --zcta cb_2020_us_zcta520_500k.zip --place tl_2024_51_place.zip
@@ -25,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from shapely.geometry import Point, mapping, shape
+from shapely.geometry import Point, box, mapping, shape
 from shapely.prepared import prep
 
 from . import common as c
@@ -98,6 +99,22 @@ def outlines_from(fc: dict[str, Any]) -> tuple[Any, Any]:
     return by["zip"], by["town"]
 
 
+def west_outline(zip_geom, town_geom, lon0: float):
+    """The `west` area as a shape (#102), by the same rule as Tagger.area: in the ZIP, outside the town, west of lon0."""
+    minx, miny, _maxx, maxy = zip_geom.bounds
+    half = box(min(minx, lon0) - 1, miny - 1, lon0, maxy + 1)
+    return zip_geom.intersection(half).difference(town_geom)
+
+
+def with_west(fc: dict[str, Any], defs: dict[str, Any]) -> dict[str, Any]:
+    """The outlines with the `west` feature (re)built from the ZIP, the town and the center in areas.yaml."""
+    zip_geom, town_geom = outlines_from(fc)
+    west = west_outline(zip_geom, town_geom, defs["center"]["lon"])
+    name = next((a["name"] for a in defs["areas"] if a["id"] == "west" and a.get("name")), "west")
+    feat = {"type": "Feature", "properties": {"layer": "west", "name": name}, "geometry": _round(mapping(west))}
+    return {**fc, "features": [f for f in fc["features"] if f["properties"].get("layer") != "west"] + [feat]}
+
+
 def summarize(defs: dict[str, Any], parcels: dict[str, dict], parcel_acres: dict[str, float | None],
               sales: dict[str, dict]) -> dict[str, Any]:
     """Totals per area and per area x band: parcels, acres, parcels and acres of 100+ acre holdings, sales."""
@@ -151,6 +168,10 @@ def tag(published: Path | None = None, definitions: Path | None = None) -> dict[
     sales = c.read_json(published / "sales.json") or {"meta": {}, "transactions": []}
     communities = (c.read_json(published / "communities.json") or {}).get("communities", [])
     zip_geom, town_geom = outlines_from(fc)
+    # The maps' `west` shape follows the outlines and the center, so it is rebuilt here whenever either changes.
+    shaped = with_west(fc, defs)
+    if c.stable_dumps(shaped) != c.stable_dumps(fc):
+        c.write_if_changed(published / "areas.geojson", shaped)
     body = tag_all(defs, Tagger(defs, zip_geom, town_geom), parcels["parcels"], sales["transactions"], communities)
     meta = {
         "dataset": "areas", "parser_version": PARSER, "zip": defs["zip"], "center": defs["center"],
@@ -200,7 +221,7 @@ def build_outlines(zcta_zip: Path, place_zip: Path, defs: dict[str, Any]) -> dic
         {"type": "Feature", "properties": {"layer": "zip", "name": f"ZIP {defs['zip']}"}, "geometry": _round(mapping(zgeom.simplify(0.0003)))},
         {"type": "Feature", "properties": {"layer": "town", "name": "Town of Madison"}, "geometry": _round(mapping(tgeom.simplify(0.00005)))},
     ]
-    return {"type": "FeatureCollection", "features": feats}
+    return with_west({"type": "FeatureCollection", "features": feats}, defs)
 
 
 def main(argv: list[str] | None = None) -> int:
