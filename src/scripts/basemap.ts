@@ -21,6 +21,16 @@ interface MapOptions {
   mapOptions?: Record<string, unknown>;
 }
 
+/**
+ * Shenandoah National Park as federal land (#225): a deep green fill with a light diagonal hatch, so it reads as
+ * land nobody can buy or build on, in color and in greyscale. Exported so the legend swatches match the map.
+ */
+export const PARK = {
+  light: { fill: '#2f5d3a', opacity: 0.38, line: '#2f5d3a', hatch: [255, 255, 255, 150] },
+  dark: { fill: '#7fb08a', opacity: 0.28, line: '#9cc9a6', hatch: [20, 30, 24, 170] },
+} as const;
+const PARK_HATCH = 'park-hatch';
+
 const OFM = 'https://tiles.openfreemap.org/styles/';
 const USGS_TOPO = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
 const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
@@ -39,17 +49,51 @@ export const isDark = () => {
 
 function palette(dark: boolean) {
   return dark
-    ? { bg: '#1b201d', water: '#29465c', park: '#2c4a33', parkLine: '#7fb08a', road: '#59625d', road2: '#6f7a74', county: '#e8ebe7', text: '#e8ebe7', halo: '#1b201d' }
-    : { bg: '#f3f1ea', water: '#a9cbe0', park: '#d7e8cf', parkLine: '#3f7a4c', road: '#d6d2c7', road2: '#b9b3a4', county: '#1d2421', text: '#1d2421', halo: '#ffffff' };
+    ? { bg: '#1b201d', water: '#29465c', road: '#59625d', road2: '#6f7a74', county: '#e8ebe7', text: '#e8ebe7', halo: '#1b201d' }
+    : { bg: '#f3f1ea', water: '#a9cbe0', road: '#d6d2c7', road2: '#b9b3a4', county: '#1d2421', text: '#1d2421', halo: '#ffffff' };
+}
+
+const isPark = ['==', ['get', 'layer'], 'park'];
+
+/** The park fill and hatch, drawn under every road, label and data layer on all three base maps. */
+function parkFill(dark: boolean): any[] {
+  const p = dark ? PARK.dark : PARK.light;
+  return [
+    { id: 'ctx-park', type: 'fill', source: 'ctx', filter: isPark, paint: { 'fill-color': p.fill, 'fill-opacity': p.opacity } },
+    { id: 'ctx-park-hatch', type: 'fill', source: 'ctx', filter: isPark, paint: { 'fill-pattern': PARK_HATCH } },
+  ];
+}
+
+/** The park's firm edge and, from zoom 10, its name on the shaded area. */
+function parkEdge(dark: boolean, label?: string): any[] {
+  const p = dark ? PARK.dark : PARK.light;
+  const c = palette(dark);
+  return [
+    { id: 'ctx-park-line', type: 'line', source: 'ctx', filter: isPark, paint: { 'line-color': p.line, 'line-width': 1.6 } },
+    { id: 'ctx-park-label', type: 'symbol', source: 'ctx', minzoom: 10, filter: isPark,
+      layout: { 'symbol-placement': 'point', 'text-field': label || ['get', 'name'], 'text-font': ['Noto Sans Italic'], 'text-size': 12, 'text-max-width': 9 },
+      paint: { 'text-color': dark ? '#cfe6d4' : '#1f3f27', 'text-halo-color': c.halo, 'text-halo-width': 1.5 } },
+  ];
+}
+
+/** An 8 px diagonal hatch for the park, made on request because MapLibre asks for missing images by name. */
+function hatchImage(dark: boolean) {
+  const size = 8, data = new Uint8Array(size * size * 4);
+  const rgba = dark ? PARK.dark.hatch : PARK.light.hatch;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    if ((x + y) % size > 1) continue;
+    data.set(rgba, (y * size + x) * 4);
+  }
+  return { width: size, height: size, data };
 }
 
 /** Context layers drawn on top of any base map. `full` adds roads, streams and water for the simple map. */
-function contextLayers(dark: boolean, full: boolean, quiet = false): any[] {
+function contextLayers(dark: boolean, full: boolean, quiet = false, parkLabel?: string): any[] {
   const c = palette(dark);
   const L: any[] = [];
   if (full) {
     L.push(
-      { id: 'ctx-park', type: 'fill', source: 'ctx', filter: ['==', ['get', 'layer'], 'park'], paint: { 'fill-color': c.park, 'fill-opacity': 0.8 } },
+      ...parkFill(dark),
       { id: 'ctx-water', type: 'fill', source: 'ctx', filter: ['==', ['get', 'layer'], 'water'], paint: { 'fill-color': c.water } },
       { id: 'ctx-stream', type: 'line', source: 'ctx', filter: ['==', ['get', 'layer'], 'stream'], paint: { 'line-color': c.water, 'line-width': ['case', ['==', ['get', 'rank'], 1], 1.8, 0.9] } },
       { id: 'ctx-road-local', type: 'line', source: 'ctx', minzoom: 11, filter: ['all', ['==', ['get', 'layer'], 'road'], ['==', ['get', 'class'], 'local']], paint: { 'line-color': c.road, 'line-width': 1 } },
@@ -59,7 +103,7 @@ function contextLayers(dark: boolean, full: boolean, quiet = false): any[] {
     );
   }
   L.push(
-    { id: 'ctx-park-line', type: 'line', source: 'ctx', filter: ['==', ['get', 'layer'], 'park'], paint: { 'line-color': c.parkLine, 'line-width': 1.5, 'line-dasharray': [3, 2] } },
+    ...parkEdge(dark, parkLabel),
     { id: 'ctx-county', type: 'line', source: 'ctx', filter: ['==', ['get', 'layer'], 'county'], paint: { 'line-color': c.county, 'line-width': 2.2, 'line-opacity': 0.85 } },
   );
   if (!quiet) {
@@ -98,23 +142,26 @@ async function fetchJson(url: string, ms = 6000): Promise<any> {
   } finally { clearTimeout(t); }
 }
 
-async function buildStyle(kind: BaseKind, base: string, dark: boolean, quiet = false): Promise<any> {
+async function buildStyle(kind: BaseKind, base: string, dark: boolean, quiet = false, parkLabel?: string): Promise<any> {
   const ctx = { type: 'geojson', data: `${base}data/context.geojson`, attribution: 'Census TIGER/Line, USGS GNIS' };
   const c = palette(dark);
   if (kind === 'streets') {
     const style = await fetchJson(`${OFM}${dark ? 'dark' : 'positron'}`);
     style.sources = { ...style.sources, ctx };
-    style.layers = [...style.layers, ...contextLayers(dark, false, true)];
+    // The park goes under the street map's roads and labels, so they stay readable on top of the shading.
+    const firstSymbol = style.layers.findIndex((l: any) => l.type === 'symbol');
+    const at = firstSymbol < 0 ? style.layers.length : firstSymbol;
+    style.layers = [...style.layers.slice(0, at), ...parkFill(dark), ...style.layers.slice(at), ...contextLayers(dark, false, true, parkLabel)];
     return style;
   }
   if (kind === 'topo') {
     return {
       version: 8, glyphs: GLYPHS,
       sources: { topo: { type: 'raster', tiles: [USGS_TOPO], tileSize: 256, maxzoom: 16, attribution: 'USGS The National Map' }, ctx },
-      layers: [{ id: 'bg', type: 'background', paint: { 'background-color': c.bg } }, { id: 'topo', type: 'raster', source: 'topo', paint: dark ? { 'raster-brightness-max': 0.7, 'raster-saturation': -0.3 } : {} }, ...contextLayers(dark, false, quiet)],
+      layers: [{ id: 'bg', type: 'background', paint: { 'background-color': c.bg } }, { id: 'topo', type: 'raster', source: 'topo', paint: dark ? { 'raster-brightness-max': 0.7, 'raster-saturation': -0.3 } : {} }, ...parkFill(dark), ...contextLayers(dark, false, quiet, parkLabel)],
     };
   }
-  return { version: 8, glyphs: GLYPHS, sources: { ctx }, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': c.bg } }, ...contextLayers(dark, true, quiet)] };
+  return { version: 8, glyphs: GLYPHS, sources: { ctx }, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': c.bg } }, ...contextLayers(dark, true, quiet, parkLabel)] };
 }
 
 function readPref(): BaseKind | null {
@@ -130,9 +177,11 @@ export async function createMap(opts: MapOptions): Promise<any> {
   // it no GeoJSON or vector tile ever draws. Point it at the worker the build ships as an asset.
   maplibregl.setWorkerUrl((await import('maplibre-gl/dist/maplibre-gl-worker.mjs?url')).default);
   const dark = isDark();
+  // The park's label on the map, from the page's wording (src/content/sections.yaml, maps.park.label) when given.
+  const parkLabel = opts.container.dataset.parkLabel || undefined;
   let kind: BaseKind = readPref() ?? 'streets';
   let style: any;
-  try { style = await buildStyle(kind, opts.base, dark, opts.quiet); } catch { kind = 'simple'; style = await buildStyle('simple', opts.base, dark, opts.quiet); }
+  try { style = await buildStyle(kind, opts.base, dark, opts.quiet, parkLabel); } catch { kind = 'simple'; style = await buildStyle('simple', opts.base, dark, opts.quiet, parkLabel); }
   const map = new maplibregl.Map({
     container: opts.container,
     style,
@@ -142,10 +191,11 @@ export async function createMap(opts: MapOptions): Promise<any> {
     ...opts.mapOptions,
   });
   (map as any).__maplibregl = maplibregl;
+  map.on('styleimagemissing', (e: any) => { if (e.id === PARK_HATCH && !map.hasImage(PARK_HATCH)) map.addImage(PARK_HATCH, hatchImage(dark)); });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }));
   map.addControl(new BaseSwitcher(kind, async (next) => {
-    try { map.setStyle(await buildStyle(next, opts.base, dark, opts.quiet)); writePref(next); return true; } catch { return false; }
+    try { map.setStyle(await buildStyle(next, opts.base, dark, opts.quiet, parkLabel)); writePref(next); return true; } catch { return false; }
   }), 'top-left');
   // If the streets tiles fail (blocked network, outage), fall back to the simple map once.
   let fellBack = false;
@@ -153,7 +203,7 @@ export async function createMap(opts: MapOptions): Promise<any> {
     const src = e?.sourceId ?? e?.source?.id;
     if (!fellBack && kind !== 'simple' && src && src !== 'ctx' && !String(src).startsWith('mc-')) {
       fellBack = true;
-      buildStyle('simple', opts.base, dark, opts.quiet).then((s) => map.setStyle(s)).catch(() => undefined);
+      buildStyle('simple', opts.base, dark, opts.quiet, parkLabel).then((s) => map.setStyle(s)).catch(() => undefined);
     }
   });
   // Overlays must be added again after every style change; they check for their own sources first.
