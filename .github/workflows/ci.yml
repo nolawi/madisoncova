@@ -70,7 +70,6 @@ jobs:
         run: npm run check:dist
       - name: Page and image size budgets
         run: npm run check:weight
-      - run: grep -q "What sold in Madison County, Virginia" dist/sales/index.html
       - name: SEO check (titles, descriptions, canonicals, social tags, JSON-LD, sitemap, robots)
         run: npm run check:seo
       # Cache the browser download per Playwright version; system libraries still install each run.

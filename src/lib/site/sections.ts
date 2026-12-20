@@ -74,4 +74,3 @@ export function sourcesFor(rel: string): SourceDef[] {
 export const isSection = (rel: string) => SECTIONS.some((s) => s.path === rel);
 
 /** Every page the smoke and accessibility checks visit. */
-export const TEST_PAGES = [...REGISTRY.home.test, ...SECTIONS.flatMap((s) => s.test)];

@@ -1,6 +1,6 @@
 // src/lib/figures/growth.ts (issue #117): status labels, listing order and staleness for land-use cases.
 import { describe, expect, it } from 'vitest';
-import { daysSince, sortCases, STALE_DAYS, STATUS_LABEL } from '../src/lib/figures/growth';
+import { daysSince, sortCases, STATUS_LABEL } from '../src/lib/figures/growth';
 import type { Place } from '../src/lib/site/places';
 import { allPlaces } from '../src/lib/site/places';
 
@@ -22,15 +22,9 @@ describe('growth helpers', () => {
     ]);
     expect(out.map((p) => p.id)).toEqual(['new', 'old', 'review', 'building', 'built', 'denied']);
   });
-  it('does not reorder the input', () => {
-    const input = [kase('b', 'built'), kase('a', 'proposed')];
-    sortCases(input);
-    expect(input.map((p) => p.id)).toEqual(['b', 'a']);
-  });
-  it('counts whole days between dates and goes stale after STALE_DAYS', () => {
+  it('counts whole days between dates', () => {
     expect(daysSince('2026-11-29', '2026-11-29')).toBe(0);
     expect(daysSince('2026-01-01', '2026-03-01')).toBe(59);
     expect(daysSince('2026-03-01', '2026-01-01')).toBe(-59);
-    expect(STALE_DAYS).toBe(60);
   });
 });

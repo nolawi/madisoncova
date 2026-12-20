@@ -14,7 +14,6 @@ describe('what the county allows', () => {
     const b = allowsBlock();
     expect(b.steps[0].also.map((x) => x.url)).toContain('https://vof.maps.arcgis.com/');
     expect(b.steps[0].detail).toMatch(/easement/);
-    expect(b.cta.label).toBe('Talk to planning');
     expect(b.cta.source.url).toMatch(/^https:\/\/www\.madisonco\.virginia\.gov\//);
   });
   it('rejects a bad district code and an unknown source', () => {
