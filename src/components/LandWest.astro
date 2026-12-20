@@ -16,7 +16,7 @@ const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
   </ul>
   <div class="land-for-sale">
     <h3 id="land-sale-h">{forSale.heading}</h3>
-    <p>{forSale.summary} <a href={forSale.mapHref}>{forSale.more}</a></p>
+    <p>{forSale.summary}</p>
     <HomeDetails kind="forSale">
       <p>{forSale.intro}</p>
       {forSale.listings.length > 0 && <LandLots lots={forSale.listings} level={4} mapHref={forSale.mapHref} />}
