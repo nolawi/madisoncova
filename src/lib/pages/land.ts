@@ -156,7 +156,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
       caution: l.caution ?? null, priceN: l.price,
       address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel: l.parcel, nearby: l.nearby === true,
       price: usd(l.price), acres: l.acres.toLocaleString('en-US', { maximumFractionDigits: 2 }),
-      perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null,
+      perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null, listedOn: l.listed ?? null, acresN: l.acres,
       parcelHref: `${base}parcels/?q=${encodeURIComponent(l.parcel)}`,
     };
   }).sort((a, b) => PICK_ORDER[a.pick ?? 'none'] - PICK_ORDER[b.pick ?? 'none'] || a.perAcreN - b.perAcreN)
@@ -169,7 +169,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
       : `${n} lot${n === 1 ? '' : 's'} listed when we last checked, from ${listings[0].perAcre}.`;
   return {
     heading: copy.heading, intro: copy.intro, note: copy.note, summary,
-    checked: fmtDay(copy.checked), searches: copy.searches, listings, mapHref: `${base}parcels/`,
+    checked: fmtDay(copy.checked), checkedOn: copy.checked, searches: copy.searches, listings, mapHref: `${base}parcels/`,
   };
 }
 
@@ -215,4 +215,42 @@ export function landForSaleGeo(lots: ReturnType<typeof landForSale>['listings'],
       geometry: { type: 'Point' as const, coordinates: at },
     }];
   });
+}
+
+/**
+ * JSON-LD for the land for sale list (#223): an ItemList of RealEstateListing nodes, one per lot, each pointing at its
+ * card on the page (`#lot-N`), placed at its parcel's center (parcels.json `c`) with a postal address, lot size and
+ * list price. No `offers`: we describe other people's listings, we don't sell them (scripts/check-seo.mjs rejects
+ * offers). `url` is the page's absolute URL. Null when there are no lots.
+ */
+export function landForSaleSchema(forSale: Pick<ReturnType<typeof landForSale>, 'heading' | 'listings' | 'checkedOn'>, url: string,
+  centers: Record<string, { c?: [number, number] }> = {}) {
+  if (!forSale.listings.length) return null;
+  return {
+    '@type': 'ItemList', '@id': `${url}#land-for-sale`, name: forSale.heading, numberOfItems: forSale.listings.length,
+    itemListElement: forSale.listings.map((l) => {
+      const c = centers[l.parcel]?.c;
+      return {
+        '@type': 'ListItem', position: l.n,
+        item: {
+          '@type': 'RealEstateListing', '@id': `${url}#lot-${l.n}`, url: `${url}#lot-${l.n}`,
+          name: `${l.address}: ${l.acres} acres for ${l.price}`,
+          description: `${l.acres} acres for sale at ${l.price} (${l.perAcre}), parcel ${l.parcel}, Madison County, Virginia${l.nearby ? ', just outside ZIP 22727' : ''}.`,
+          ...(l.listedOn ? { datePosted: l.listedOn } : {}), dateModified: forSale.checkedOn,
+          isBasedOn: { '@type': 'WebPage', url: l.url },
+          about: {
+            '@type': 'Place', name: l.address,
+            address: { '@type': 'PostalAddress', streetAddress: l.address, addressRegion: 'VA', addressCountry: 'US', ...(l.nearby ? {} : { addressLocality: 'Madison', postalCode: '22727' }) },
+            ...(c ? { geo: { '@type': 'GeoCoordinates', longitude: c[0], latitude: c[1] } } : {}),
+            containedInPlace: { '@type': 'AdministrativeArea', name: 'Madison County, Virginia' },
+            additionalProperty: [
+              { '@type': 'PropertyValue', name: 'Lot size', value: l.acresN, unitCode: 'ACR', unitText: 'acres' },
+              { '@type': 'PropertyValue', name: 'List price', value: l.priceN, unitCode: 'USD', unitText: 'US dollars' },
+              { '@type': 'PropertyValue', propertyID: 'Madison County tax map ID', name: 'Parcel', value: l.parcel },
+            ],
+          },
+        },
+      };
+    }),
+  };
 }

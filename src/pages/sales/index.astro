@@ -11,7 +11,7 @@ const { sales, span, top, totals: t, years, perYear, description, rows, tagged, 
 ---
 <Base title="What sold in Madison County, Virginia? Verified home and land sales" description={description}
   datasets={[{ name: 'Verified home and land sales, Madison County, Virginia', description: 'Arm\'s-length sales verified by the county for reassessment, grouped by deed instrument, with price, date, acreage and parcel IDs.', basedOn: sources('salesData', 'vgin'), temporalCoverage: sales ? `${sales.meta.data_from}/${sales.meta.data_through}` : undefined }]}
-  related={[['parcels/', 'Look up a parcel and its flood zone'], ['market/', 'County housing market'], ['zip/22727/', 'ZIP 22727 home values']]}>
+  related={[['parcels/', 'Land for sale in Madison County, 3 to 20 acres, and parcel lookup'], ['market/', 'County housing market'], ['zip/22727/', 'ZIP 22727 home values']]}>
   <h1>What sold in Madison County, Virginia?</h1>
   <p class="lede">
     Historical verified sales that the county reassessor used for the 2025 general reassessment.

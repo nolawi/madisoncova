@@ -3,7 +3,7 @@ import { fmtDate } from '../../lib/figures/format';
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import { load } from '../../lib/data';
-import { landForSaleList, type CheckRow } from '../../lib/pages/land';
+import { landForSaleList, landForSaleSchema, type CheckRow } from '../../lib/pages/land';
 import LandLots from '../../components/LandLots.astro';
 
 import { linkText, source, sourceList, sources } from '../../lib/site/sources';
@@ -19,15 +19,17 @@ const base = import.meta.env.BASE_URL;
 const fm = parcels?.meta.flood;
 // Land for sale, 3 to 20 acres, toward the Blue Ridge (src/content/land-for-sale.yaml), keyed by parcel for the lookup.
 const forSale = landForSaleList(base);
+const forSaleLd = forSale && landForSaleSchema(forSale, new URL(Astro.url.pathname, Astro.site).toString(), parcels?.parcels);
 const forSaleByParcel: Record<string, { n: number; address: string; price: string; acres: string; perAcre: string; listed: string | null; url: string; note: string | null; land: string | null; caution: string | null; why: string | null; since: string | null; history: string[]; checklist: CheckRow[] }[]> = {};
 for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push({ n: l.n, address: l.address, price: l.price, acres: l.acres, perAcre: l.perAcre, listed: l.listed, url: l.url, note: l.note, land: l.land, caution: l.caution, why: l.why, since: l.since, history: l.history, checklist: l.checklist });
 // Who confirms each item of a parcel's checklist, for parcels with no listing (src/scripts/parcel-lookup.ts builds the rows).
 const confirm = Object.fromEntries(['planning', 'vdhDistrict', 'clerk', 'fema', 'building', 'vofMap', 'revenue'].map((k) => { const x = source(k); return [k, { label: x.label ?? x.name, url: x.url }]; }));
 ---
-<Base title="Madison County, Virginia parcel lookup: outline, mapped acreage and flood zones" description="Look up a Madison County, Virginia parcel by tax map ID: mapped outline and acreage, FEMA flood zone, verified sales and official county record links."
+<Base title="Madison County, VA land for sale (3 to 20 acres) and parcel lookup with flood zones" description="Madison County, Virginia land for sale, 3 to 20 acres toward the Blue Ridge, and a parcel lookup by tax map ID: outline, acreage, FEMA flood zone and sales."
+  schema={forSaleLd ? [forSaleLd] : []}
   datasets={[{ name: 'Madison County, Virginia parcel outlines and FEMA flood zones', description: 'Mapped parcel outlines and acreage by tax map ID, with the FEMA special flood hazard zones that touch each parcel and its verified sales.', basedOn: sources('vgin', 'nfhl', 'salesData') }]}
   related={[['sales/', 'Verified sales with parcel IDs'], ['market/', 'County housing market'], ['about/data/', 'Where parcel and flood data come from']]}>
-  <h1>Parcel lookup, Madison County, Virginia</h1>
+  <h1>Land for sale and parcel lookup, Madison County, Virginia</h1>
   <p class="lede">Open a lot for sale, or enter a tax map ID such as <code>21-75A</code> or <code>27A-1-10</code>. You'll see the parcel's mapped outline, its mapped acreage, whether FEMA's flood map shows a special flood hazard area on it, any verified sale and a buyer checklist.</p>
 
   <div class="parcel-work">

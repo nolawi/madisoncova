@@ -27,8 +27,8 @@
 #     nearby: true for a lot just past the ZIP 22727 line toward the Blue Ridge (e.g. Syria, 22743). The build then
 #       checks the parcel is outside ZIP 22727 instead, and the site marks the lot "just outside ZIP 22727".
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
-heading: "Land for sale now: 3 to 20 acres"
-intro: "Lots of 3 to 20 acres for sale toward the Blue Ridge, in ZIP 22727 outside the Town of Madison and just past the ZIP line. Starred lots are our picks; the rest are a watch list of comparables. Refreshed each month."
+heading: "Madison County land for sale, 3 to 20 acres"
+intro: "Madison County, Virginia lots of 3 to 20 acres for sale toward the Blue Ridge, in ZIP 22727 outside the Town of Madison and just past the ZIP line. Starred lots are our picks; the rest are a watch list of comparables. Refreshed each month."
 empty: "None were listed toward the Blue Ridge when we last checked. The listing searches show what is on the market today."
 note: "Listing facts restated from the listing sites and checked on the date shown; prices and status change. Photos and descriptions stay on the listing sites."
 min: 3

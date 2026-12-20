@@ -16,6 +16,22 @@ agreement.
 - Hand-entered facts carry `checked: YYYY-MM-DD` (`last_checked` on developments). CI fails on a missing or future
   date. The weekly refresh PR lists listing facts older than 45 days and others older than 180 days.
 
+## Search phrases (one per page)
+
+Each page aims at one search phrase so pages don't compete (#222). Keep the phrase in the page's title, description
+and main heading when you edit them; `scripts/check-seo.mjs` fails if the homepage or parcel page title loses it.
+
+| Page | Phrase |
+| --- | --- |
+| Homepage (`src/content/pitch.yaml`) | Madison County, VA real estate and land for sale |
+| `/parcels/` (land for sale list and lookup) | Madison County, VA land for sale (3 to 20 acres) |
+| `/sales/` | Madison County home and land sales |
+| `/market/` | Madison County, Virginia housing market |
+| `/zip/22727/` | Madison, VA 22727 |
+| `/growth/`, `/history/`, `/map/` | Madison County growth, history, map |
+
+Link to the land for sale list with words that say what it is ("land for sale in Madison County"), not "see lots".
+
 ## Files
 
 | File | What it controls |

@@ -16,7 +16,7 @@ const base = import.meta.env.BASE_URL;
 ---
 <Base title={`ZIP ${zip} Madison, Virginia: home values and Census data`} description={`Home value trend and Census estimates for ZIP ${zip} (Madison, Virginia), with how the ZIP differs from Madison County and the Town of Madison.`}
   datasets={[{ name: `ZIP ${zip} (Madison, Virginia) home values and Census estimates`, description: `Monthly home value index and American Community Survey estimates for ZIP ${zip} and its Census ZCTA.`, basedOn: sources('zillow', 'acs'), spatial: 'zip' }]}
-  related={[['market/', 'Madison County housing market'], ['sales/', 'Verified sales in the county'], ['history/black-population/', 'Black population, county and ZIP']]}>
+  related={[['parcels/', 'Land for sale in Madison County, toward the Blue Ridge'], ['market/', 'Madison County housing market'], ['sales/', 'Verified sales in the county'], ['history/black-population/', 'Black population, county and ZIP']]}>
   <h1>ZIP {zip}: Madison, Virginia</h1>
   <p class="lede">ZIP {zip} is the Madison post office's delivery area. It is not the same as Madison County or the Town of Madison.</p>
   <section aria-labelledby="geo-h">

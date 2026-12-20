@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { landBlock, landForSale, landForSaleGeo, landForSaleList, mappedParcel, priceHistory } from '../src/lib/pages/land';
+import { landBlock, landForSale, landForSaleGeo, landForSaleList, landForSaleSchema, mappedParcel, priceHistory } from '../src/lib/pages/land';
 import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');
@@ -108,5 +108,21 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(pts[0].geometry.coordinates).not.toEqual(pts[1].geometry.coordinates);
     expect(pts.find((p) => p.properties.pick === 'star')?.properties.name).toMatch(/^★ Lot 2/);
     expect(pts[0].properties.href).toMatch(/^\/parcels\/\?lot=\d+#lot-\d+$/);
+  });
+  it('describes each lot in JSON-LD without offers, placed at its parcel center (#223)', () => {
+    const out = landForSale('/', tags, { ...LAND_FOR_SALE, checked: '2026-12-19', listings: [lot({ listed: '2026-11-02' }), lot({ address: 'Syria lot', parcel: 'o-1', nearby: true })] });
+    const ld = landForSaleSchema(out, 'https://x.example/parcels/', { 'w-1': { c: [-78.3, 38.4] } })!;
+    expect(ld['@type']).toBe('ItemList');
+    expect(ld.itemListElement).toHaveLength(2);
+    const [a, b] = ld.itemListElement.map((e) => e.item);
+    expect(a.url).toMatch(/^https:\/\/x\.example\/parcels\/#lot-\d$/);
+    expect(a.datePosted).toBe('2026-11-02');
+    expect(a.dateModified).toBe('2026-12-19');
+    expect(a.about.geo).toEqual({ '@type': 'GeoCoordinates', longitude: -78.3, latitude: 38.4 });
+    expect(a.about.address.postalCode).toBe('22727');
+    expect(b.about.address.postalCode).toBeUndefined();
+    expect(b.about.geo).toBeUndefined();
+    expect(JSON.stringify(ld)).not.toMatch(/"offers"|"Offer"/);
+    expect(landForSaleSchema({ ...out, listings: [] }, 'https://x.example/parcels/')).toBeNull();
   });
 });
