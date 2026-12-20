@@ -211,8 +211,8 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })),
     communityCount: communities.length,
     focus: focus ? {
-      bounds: focus.bounds.join(','),
-      legend: `${focus.legend} Only places inside ZIP ${focus.zip} are shown here; places ${focus.names.west.toLowerCase()} are drawn larger.${lots.length ? ' Land for sale is drawn largest, and our picks have a gold ring.' : ''}`,
+      bounds: focus.bounds.join(','), west: focus.west,
+      legend: `${focus.legend} Only places inside ZIP ${focus.zip} are shown here; places ${focus.names.west.charAt(0).toLowerCase()}${focus.names.west.slice(1)} are drawn larger.${lots.length ? ' Land for sale is drawn largest, and our picks have a gold ring.' : ''}`,
     } : null,
   };
 

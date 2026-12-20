@@ -19,7 +19,7 @@ export function mapData(places: Place[], base: string, origin: string) {
   const focus = mapFocus();
   return {
     geo: { type: 'FeatureCollection' as const, features: tagPoints(focus, placesGeo(places, base).features) }, layers: LAYERS, park: parkKey(),
-    focus: focus ? { bounds: focus.bounds.join(','), legend: `${focus.legend} Places outside ZIP ${focus.zip} are drawn faded.` } : null,
+    focus: focus ? { bounds: focus.bounds.join(','), west: focus.west, legend: `${focus.legend} Places outside ZIP ${focus.zip} are drawn faded.` } : null,
     communityCount: comm?.length ?? 'the',
     groups: byLayer(places).map((g) => ({
       ...g, mapped: g.items.filter(mapped).length,
