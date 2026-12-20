@@ -1,7 +1,8 @@
 // Build-time SEO check on dist/. Run after `npm run build` with the same PUBLIC_* env as the build.
 // Fails on: missing/duplicate titles or descriptions, description length outside 70-160 characters,
 // canonical not on the public origin, missing social tags, invalid JSON-LD, breadcrumb mismatch,
-// an indexable page missing from the sitemap, or noindex/robots blocking on a public build.
+// an indexable page missing from the sitemap, noindex/robots blocking on a public build, or the homepage or
+// parcel page title losing its search phrase.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -73,6 +74,9 @@ for (const f of files) {
     if (crumbs && canonical && crumbs.itemListElement.at(-1).item !== canonical) err(rel, 'last breadcrumb is not the canonical URL');
   }
   if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) err(rel, 'page needs exactly one <h1>');
+  // Search phrases (docs/CONTENT.md): the homepage and the land for sale page keep their target words in the title.
+  const want = { 'index.html': ['Madison County', 'real estate', 'land for sale'], [path.join('parcels', 'index.html')]: ['Madison County', 'land for sale'] }[rel];
+  for (const w of want ?? []) if (title && !title.toLowerCase().includes(w.toLowerCase())) err(rel, `title should contain "${w}" (docs/CONTENT.md, search phrases)`);
 }
 
 // Sitemap and robots.

@@ -35,6 +35,8 @@ const LandForSale = z.object({
   heading: z.string().min(1).max(60),
   intro: z.string().min(40).max(240),
   empty: z.string().min(40).max(240),
+  /** Link text from the homepage land section to the full list on the parcel lookup page. */
+  more: z.string().min(10).max(90),
   note: z.string().min(20).max(240),
   min: z.number().positive(),
   max: z.number().positive(),

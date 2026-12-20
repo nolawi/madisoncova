@@ -168,7 +168,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
       ? `${picks.length} starred pick${picks.length === 1 ? '' : 's'} (${picks.map((l) => l.price).join(' and ')}) and ${n - picks.length} more on the watch list.`
       : `${n} lot${n === 1 ? '' : 's'} listed when we last checked, from ${listings[0].perAcre}.`;
   return {
-    heading: copy.heading, intro: copy.intro, note: copy.note, summary,
+    heading: copy.heading, intro: copy.intro, note: copy.note, more: copy.more, summary,
     checked: fmtDay(copy.checked), searches: copy.searches, listings, mapHref: `${base}parcels/`,
   };
 }

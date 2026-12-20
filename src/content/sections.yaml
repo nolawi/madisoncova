@@ -65,8 +65,8 @@ sections:
     test: [/history/, /history/black-population/, /history/landmarks/, /history/construction/]
   - path: parcels/
     key: parcels
-    name: Parcels and flood zones
-    nav: Parcels
+    name: Land for sale and parcel lookup
+    nav: Land for sale
     hub: true
     image: { kicker: "Parcels", title: "Madison County parcel lookup", sub: "Find a parcel outline and its FEMA flood zone.", alt: "Madison County parcel lookup: Madison County, VA Real Estate" }
     official: [gis, fema, vgin]
