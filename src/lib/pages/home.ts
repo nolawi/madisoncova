@@ -28,7 +28,7 @@ import { HOME_SERVICES } from '../site/home-services';
 import { SCHOOL_ENROLLMENT, WIRED_BROADBAND } from '../figures/home-services';
 import { HUB_SECTIONS, PUBLISHER_URL } from '../site/seo';
 import { regionalDrive } from './regional-drive';
-import { landBlock, roomToBuild } from './land';
+import { LAND_LAYER, landBlock, landForSaleGeo, roomToBuild } from './land';
 import { topSaleCards } from './sales';
 
 /** The county's FIPS key in the market data. */
@@ -196,19 +196,23 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const tagged = tagPoints(focus, placesGeo(places, base).features)
     .filter((f) => !focus || f.properties.ar !== 'other')
     .sort((a, b) => AREA_RANK[a.properties.ar] - AREA_RANK[b.properties.ar]);
-  const geo = { type: 'FeatureCollection' as const, features: tagged };
+  // Land for sale (src/content/land-for-sale.yaml) on top: every lot is toward the Blue Ridge or just past the ZIP line.
+  const land = landBlock(base);
+  const lots = land && land.forSale.listings.length ? landForSaleGeo(land.forSale.listings, load('parcels')?.parcels ?? {}, land.forSale.mapHref) : [];
+  const mapLayers = lots.length ? [LAND_LAYER, ...LAYERS] : LAYERS;
+  const geo = { type: 'FeatureCollection' as const, features: [...tagged, ...lots] };
   const communities = communityRows(comm, places);
   const commArea = (name: string) => areas?.communities[name]?.ar ?? 'other';
   const map = {
-    geo, layers: LAYERS,
-    legend: LAYERS.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n),
+    geo, layers: mapLayers,
+    legend: mapLayers.map((l) => ({ ...l, n: geo.features.filter((f) => f.properties.layer === l.id).length })).filter((l) => l.n),
     communities: mainCommunities(communities).filter((c) => !focus || commArea(c.name) !== 'other')
       .sort((a, b) => AREA_RANK[commArea(a.name)] - AREA_RANK[commArea(b.name)])
       .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })),
     communityCount: communities.length,
     focus: focus ? {
       bounds: focus.bounds.join(','),
-      legend: `${focus.legend} Only places inside ZIP ${focus.zip} are shown here; places ${focus.names.west.toLowerCase()} are drawn larger.`,
+      legend: `${focus.legend} Only places inside ZIP ${focus.zip} are shown here; places ${focus.names.west.toLowerCase()} are drawn larger.${lots.length ? ' Land for sale is drawn largest, and our picks have a gold ring.' : ''}`,
     } : null,
   };
 
@@ -267,7 +271,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const landSales = sales?.transactions.some((sale) => sale.land_use === 'vacant')
     ? homeLandSales(base, sales, areas?.sales, salesSpan)
     : null;
-  return { services, landSales, land: landBlock(base), pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales && driveData ? nearTownPerAcre(areas, sales.transactions, driveData) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
+  return { services, landSales, land, pitch: { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null }, build: buildBlock(places, base), allows: allowsBlock(), downtown: downtownBlock(base, drive?.communities ?? [], areas && sales && driveData ? nearTownPerAcre(areas, sales.transactions, driveData) : null, salesSpan), topSales: topSaleCards(base, 3), latest, agenda: agenda ? fmtDay(agenda) : null, facts, map, sold, market: marketBlock, growth, historic, hubList };
 }
 
 /**
