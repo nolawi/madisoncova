@@ -17,6 +17,9 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
   const applyFilter = (m: any) => {
     if (m.getLayer('mc-places')) m.setFilter('mc-places', ['in', ['get', 'layer'], ['literal', visible()]]);
     if (m.getLayer('mc-places-label')) m.setFilter('mc-places-label', ['in', ['get', 'layer'], ['literal', visible()]]);
+    // The tinted area toward the Blue Ridge (#102) has its own toggle on /map/; it is always shown elsewhere.
+    const west = toggles.length && !visible().includes('west-area') ? 'none' : 'visible';
+    if (m.getLayer('mc-west-fill')) m.setLayoutProperty('mc-west-fill', 'visibility', west);
   };
   const color: any[] = ['match', ['get', 'layer']];
   for (const l of layers) color.push(l.id, dark ? l.darkColor : l.color);

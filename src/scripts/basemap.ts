@@ -27,9 +27,18 @@ interface MapOptions {
  */
 export const PARK = {
   light: { fill: '#2f5d3a', opacity: 0.38, swatch: '#a9b9a7', line: '#2f5d3a', hatch: [255, 255, 255, 150] },
-  dark: { fill: '#7fb08a', opacity: 0.28, swatch: '#374840', line: '#9cc9a6', hatch: [20, 30, 24, 170] },
+  dark: { fill: '#7fb08a', opacity: 0.28, swatch: '#37483c', line: '#9cc9a6', hatch: [20, 30, 24, 170] },
 } as const;
 const PARK_HATCH = 'park-hatch';
+
+/**
+ * The part of ZIP 22727 toward the Blue Ridge (#102), from data/published/areas.geojson (`west`): a soft warm tint
+ * in the same orange as that area's sales, so it reads as "where we point you", not as a boundary.
+ */
+export const WEST = {
+  light: { fill: '#e8955a', opacity: 0.2, swatch: '#f1dfcd' },
+  dark: { fill: '#f0a35e', opacity: 0.11, swatch: '#322e24' },
+} as const;
 
 const OFM = 'https://tiles.openfreemap.org/styles/';
 const USGS_TOPO = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
@@ -118,7 +127,9 @@ function contextLayers(dark: boolean, full: boolean, quiet = false, parkLabel?: 
 function focusOverlay(map: any, base: string, dark: boolean) {
   const c = dark ? { zip: '#9fd4ab', town: '#e2b86b', text: '#e8ebe7', halo: '#1b201d' } : { zip: '#2f6b3f', town: '#9a5b00', text: '#1d2421', halo: '#ffffff' };
   ensureSource(map, 'mc-areas', { type: 'geojson', data: `${base}data/areas.geojson`, attribution: 'Census ZCTA and TIGER/Line' });
-  const zip = ['==', ['get', 'layer'], 'zip'], town = ['==', ['get', 'layer'], 'town'];
+  const zip = ['==', ['get', 'layer'], 'zip'], town = ['==', ['get', 'layer'], 'town'], west = ['==', ['get', 'layer'], 'west'];
+  const w = dark ? WEST.dark : WEST.light;
+  ensureLayer(map, { id: 'mc-west-fill', type: 'fill', source: 'mc-areas', filter: west, paint: { 'fill-color': w.fill, 'fill-opacity': w.opacity } });
   ensureLayer(map, { id: 'mc-town-fill', type: 'fill', source: 'mc-areas', filter: town, paint: { 'fill-color': c.town, 'fill-opacity': 0.14 } });
   ensureLayer(map, { id: 'mc-town-line', type: 'line', source: 'mc-areas', filter: town, paint: { 'line-color': c.town, 'line-width': 1.6 } });
   ensureLayer(map, { id: 'mc-zip-line', type: 'line', source: 'mc-areas', filter: zip, paint: { 'line-color': c.zip, 'line-width': 2.4, 'line-dasharray': [4, 2] } });

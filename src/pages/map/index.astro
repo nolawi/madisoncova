@@ -17,6 +17,7 @@ const d = mapData(await getPlaces(), base, new URL(base, Astro.site).toString())
     {d.groups.map((g) => (
       <label><input type="checkbox" value={g.id} checked /> <span class="swatch" style={`--c:${g.color};--cd:${g.darkColor}`} aria-hidden="true"></span> {g.label} ({g.mapped})</label>
     ))}
+    {d.focus?.west && <label><input type="checkbox" value="west-area" checked /> <span class="swatch swatch-area swatch-soft" style={`--c:${d.focus.west.color};--cd:${d.focus.west.darkColor}`} aria-hidden="true"></span> {d.focus.west.text}</label>}
   </fieldset>
   <div id="places-map" class="map map-tall" data-base={base} data-bounds={d.focus?.bounds} data-park-label={d.park.label} role="region" aria-label="Map of Madison County places, centered on ZIP 22727" aria-describedby="places-map-help"></div>
   <ul class="hub-legend"><li><span class="swatch swatch-area" style={`--c:${d.park.color};--cd:${d.park.darkColor}`} aria-hidden="true"></span> {d.park.legend}</li></ul>
