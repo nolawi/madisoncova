@@ -31,13 +31,15 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
       ensureSource(m, 'mc-places', { type: 'geojson', data: geo });
       // ZIP 22727 first (#143): places west of town are drawn larger and on top; places outside the ZIP are faded.
       const west = ['==', ['get', 'ar'], 'west'], outside = ['==', ['get', 'ar'], 'other'];
+      // Land for sale (homepage only) is drawn largest and on top; picks get a gold ring.
+      const land = ['==', ['get', 'layer'], 'land'], pick = ['all', land, ['!=', ['get', 'pick'], 'none']];
       ensureLayer(m, { id: 'mc-places', type: 'circle', source: 'mc-places', layout: {
-        'circle-sort-key': ['match', ['get', 'ar'], 'west', 3, 'town', 2, 'east', 1, 0],
+        'circle-sort-key': ['case', land, 4, ['match', ['get', 'ar'], 'west', 3, 'town', 2, 'east', 1, 0]],
       }, paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['case', west, 6.5, 5], 14, ['case', west, 10, 8]],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['case', land, 8, west, 6.5, 5], 14, ['case', land, 12, west, 10, 8]],
         'circle-color': color,
-        'circle-stroke-color': dark ? '#1b201d' : '#ffffff',
-        'circle-stroke-width': 2,
+        'circle-stroke-color': ['case', pick, dark ? '#f2c94c' : '#b7860b', dark ? '#1b201d' : '#ffffff'],
+        'circle-stroke-width': ['case', pick, 3, 2],
         // Community-level points are drawn hollow so they do not read as a building location.
         'circle-opacity': ['*', ['case', ['==', ['get', 'precision'], 'community'], 0.35, 1], ['case', outside, 0.4, 1]],
         'circle-stroke-opacity': ['case', outside, 0.4, 1],

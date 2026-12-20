@@ -58,6 +58,8 @@ describe('homepage', () => {
     expect(d.facts.length).toBeGreaterThanOrEqual(3);
     expect(d.hubList.itemListElement.length).toBeGreaterThan(5);
     expect(d.map.legend.reduce((s, l) => s + l.n, 0)).toBe(d.map.geo.features.length);
+    // Land for sale is the first map layer, one dot per lot.
+    expect(d.map.legend[0]).toMatchObject({ id: 'land', n: d.land!.forSale.listings.length });
   });
 });
 

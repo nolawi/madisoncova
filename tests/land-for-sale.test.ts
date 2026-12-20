@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { landBlock, landForSale, landForSaleList, mappedParcel, priceHistory } from '../src/lib/pages/land';
+import { landBlock, landForSale, landForSaleGeo, landForSaleList, mappedParcel, priceHistory } from '../src/lib/pages/land';
 import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');
@@ -99,5 +99,14 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(() => parseLandForSale(text.replace('event: cut, price: 199900', 'event: cut, price: 199000'))).toThrow(/last history price/);
     expect(() => parseLandForSale(text.replace('{ date: 2025-07-09,', '{ date: 2024-07-09,'))).toThrow(/date order/);
     expect(() => parseLandForSale(text.replace('    pick: star\n', ''))).toThrow(/why needs a pick/);
+  });
+  it('puts each lot on the homepage map at its parcel, spreading lots that share one', () => {
+    const lots = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot(), lot({ address: 'Lot 2, Ruth Rd', pick: 'star', why: 'Cheap and flat' }), lot({ parcel: 'w-2' })] }).listings;
+    const pts = landForSaleGeo(lots, { 'w-1': { a: 20, c: [-78.3, 38.4] } }, '/parcels/');
+    expect(pts).toHaveLength(2); // w-2 has no mapped center
+    expect(pts.every((p) => p.properties.layer === 'land' && p.properties.precision === 'approximate')).toBe(true);
+    expect(pts[0].geometry.coordinates).not.toEqual(pts[1].geometry.coordinates);
+    expect(pts.find((p) => p.properties.pick === 'star')?.properties.name).toMatch(/^★ Lot 2/);
+    expect(pts[0].properties.href).toMatch(/^\/parcels\/\?lot=\d+#lot-\d+$/);
   });
 });
