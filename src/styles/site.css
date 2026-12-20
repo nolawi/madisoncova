@@ -214,6 +214,15 @@ table.compact .unit { display: none; }
 .parcel-map-key summary { font-size: .9rem; color: var(--accent); }
 .parcel-reference details { border-top: 1px solid var(--line); padding: .6rem 0; }
 .parcel-reference summary { font-size: 1.05rem; }
+.parcel-back { font-weight: 600; min-height: 24px; }
+.parcel-back[hidden] { display: none; }
+@media (max-width: 59.99rem) {
+  .parcel-detail-pane { scroll-margin-top: .5rem; }
+  .parcel-detail-pane .map { height: 300px; }
+  .parcel-list-pane .lot-card { padding: .8rem .9rem; }
+  .parcel-list-pane .lot-price { font-size: 1.6rem; }
+  .parcel-list-pane .lot-acres { font-size: 1.3rem; }
+}
 .lot-count { color: var(--muted); font-weight: 400; margin-left: .3rem; }
 .parcel-detail-pane .map { height: 380px; }
 .parcel-summary > * { margin: 0 0 .35rem; }

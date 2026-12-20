@@ -40,8 +40,9 @@ const confirm = Object.fromEntries(['planning', 'vdhDistrict', 'clerk', 'fema', 
       </section>
     )}
 
-    <section class="parcel-detail-pane" id="parcel-detail" aria-labelledby="lookup-h" tabindex="-1">
+    <section class="parcel-detail-pane" id="parcel-detail" aria-labelledby="lookup-h">
       <h2 id="lookup-h" class="sr-only">Parcel details</h2>
+      <a href="#sale-h" id="parcel-back" class="parcel-back" hidden>↑ Back to the lot list</a>
       <form class="filters parcel-search" id="parcel-form" role="search" aria-label="Find a parcel">
         <label for="parcel-q">Look up any parcel by tax map ID</label>
         <div class="parcel-search-row"><input name="q" id="parcel-q" autocomplete="off" required placeholder="e.g. 21-75A" aria-describedby="parcel-help" /><button type="submit">Find parcel</button></div>

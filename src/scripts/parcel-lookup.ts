@@ -83,6 +83,7 @@ export async function initParcelLookup(): Promise<void> {
   const markLot = (n: number | null) => lotButtons.forEach((b) => {
     const on = n !== null && b.dataset.lotN === String(n);
     b.setAttribute('aria-pressed', String(on));
+    if (b.firstChild) b.firstChild.textContent = on ? 'Showing' : 'Open';
     b.closest('li')?.classList.toggle('is-open', on);
   });
 
@@ -127,6 +128,7 @@ export async function initParcelLookup(): Promise<void> {
       ask('Conservation easement', 'vofMap', 'Not checked: look the parcel up on the VOF map'),
       ask('Taxes', 'revenue', 'Ask the Commissioner of the Revenue, and about land use taxation'),
     ];
+    const latest = [...sales].sort((x, y) => (x.date ?? '').localeCompare(y.date ?? '')).at(-1);
     const acres = r.a !== null ? `${r.a.toLocaleString('en-US')} mapped acres` : 'Not on the county map';
     out!.innerHTML = `
       <div class="parcel-summary">
@@ -140,20 +142,40 @@ export async function initParcelLookup(): Promise<void> {
           ${lot.since ? `<p class="lot-since">${esc(lot.since)}</p>` : ''}
           ${lot.caution ? `<p class="lot-caution">${esc(lot.caution)}</p>` : ''}
           <p class="lot-actions"><a class="button" href="${esc(lot.url)}" rel="noopener">See the listing</a></p>`
-        : `<p class="lot-meta">${acres} · ${r.f ? `FEMA flood zone ${esc(r.f.join(', '))} on part of it` : 'no FEMA flood zone on it'} · ${sales.length ? `${sales.length} verified sale${sales.length > 1 ? 's' : ''}` : 'no verified sale on file'}</p>`}
+        : `<p class="lot-meta">${acres} · ${r.f ? `FEMA flood zone ${esc(r.f.join(', '))} on part of it` : 'no FEMA flood zone on it'} · ${latest ? `last verified sale ${usd(latest.price)}, ${fmtDate(latest.date)}` : 'no verified sale on file'}</p>`}
       </div>`;
     checkEl!.innerHTML = checkTable([...(lot?.checklist ?? plain), salesRow], lot ? 'Buyer checklist: what the listing and county map show' : 'Buyer checklist: what the county map shows') +
       (lot && lot.history.length > 1 ? `<details class="lot-history"><summary>Price history</summary><ol>${lot.history.map((h) => `<li>${esc(h)}</li>`).join('')}</ol></details>` : '');
     await showMap(q);
   }
 
-  lotButtons.forEach((b) => b.addEventListener('click', () => {
+  // After a press: move focus to the panel's heading. Beside the list (wide screens) the panel is already in view;
+  // under it (phones) bring it up, and offer a way back to the card.
+  const panel = document.getElementById('parcel-detail')!;
+  const back = document.getElementById('parcel-back') as HTMLAnchorElement | null;
+  const stacked = () => panel.getBoundingClientRect().top > window.innerHeight * 0.5 || panel.getBoundingClientRect().bottom < 0;
+  async function openFromList(b: HTMLButtonElement) {
+    const card = b.closest('li');
+    const toPanel = stacked();
     (document.getElementById('parcel-q') as HTMLInputElement).value = b.dataset.lotParcel!;
-    void lookup(b.dataset.lotParcel!, 'lot');
-  }));
+    if (back && card) { back.href = `#${card.id}`; back.hidden = !toPanel; }
+    await lookup(b.dataset.lotParcel!, 'lot');
+    const h = document.getElementById('pr-h');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    if (toPanel) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  lotButtons.forEach((b) => b.addEventListener('click', () => void openFromList(b)));
+  back?.addEventListener('click', (e) => {
+    const card = document.querySelector<HTMLElement>(back.getAttribute('href')!);
+    if (!card) return;
+    e.preventDefault();
+    card.scrollIntoView({ block: 'center' });
+    card.querySelector<HTMLButtonElement>('button[data-lot-parcel]')?.focus({ preventScroll: true });
+  });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (back) back.hidden = true;
     void lookup(String(new FormData(form).get('q') || ''), 'q');
   });
   const params = new URLSearchParams(location.search);
