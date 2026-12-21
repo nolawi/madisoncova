@@ -36,6 +36,13 @@ def region_counties(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {fips: {**county, "fips": fips} for fips, county in cfg["region"]["counties"].items()}
 
 
+def focus_zips(cfg: dict[str, Any]) -> list[str]:
+    """Every focus ZIP in the region, home county first (#236): 22727, then 22740 (Sperryville)."""
+    home = cfg["region"]["home"]
+    counties = region_counties(cfg)
+    return [z for f in [home, *sorted(f for f in counties if f != home)] for z in counties[f]["zips"]]
+
+
 def home_county(cfg: dict[str, Any]) -> dict[str, Any]:
     """The county the site is about (sources.yaml `region.home`): name, fips, state_fips, county_fips, zips, town."""
     return region_counties(cfg)[cfg["region"]["home"]]

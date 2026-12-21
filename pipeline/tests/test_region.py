@@ -20,3 +20,14 @@ def test_edge_counties_list_their_focus_zips():
 
 def test_parcels_load_only_for_counties_with_a_source():
     assert parcels.counties_for("vgin_parcels", c.load_config()) == ["51113"]
+
+
+def test_focus_zips_and_their_published_figures():
+    """#236: every focus ZIP in the region, home first, has a Zillow series and Census ZCTA figures."""
+    import json
+    zips = c.focus_zips(c.load_config())
+    assert zips[0] == "22727" and "22740" in zips
+    market = json.loads((c.PUBLISHED / "market_zip.json").read_text())["series"]
+    census = json.loads((c.PUBLISHED / "census.json").read_text())["geos"]
+    for z in zips:
+        assert market[z]["available"] and f"zcta-{z}" in census

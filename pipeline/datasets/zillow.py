@@ -60,7 +60,8 @@ def run_county(ctx: Context) -> dict[str, Any]:
 
 
 def run_zip(ctx: Context) -> dict[str, Any]:
-    return _zhvi(ctx, "market_zip", [{"RegionName": z} for z in ctx.county["zips"]], "zip")
+    # Every focus ZIP in the region (#236), so 22740 (Sperryville) has the same series as 22727.
+    return _zhvi(ctx, "market_zip", [{"RegionName": z} for z in c.focus_zips(c.load_config())], "zip")
 
 
 def run_metro(ctx: Context) -> dict[str, Any]:
