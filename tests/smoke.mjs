@@ -176,8 +176,14 @@ try {
       await mp.waitForSelector(`${sel}[data-view]`, { timeout: 20000 });
       const [w, s, e, n] = (await mp.getAttribute(sel, 'data-view')).split(',').map(Number);
       if (!(w < TOWN[0] && TOWN[0] < e && s < TOWN[1] && TOWN[1] < n)) fail(`${label} ${path}: map does not show the town (${w},${s},${e},${n})`);
-      // Framed on the ZIP: one side fits it closely (the ZIP is about 0.30 by 0.24 degrees; the county 0.35 by 0.35).
-      if (e - w > 0.34 && n - s > 0.28) fail(`${label} ${path}: map does not open framed on ZIP 22727 (${(e - w).toFixed(2)} by ${(n - s).toFixed(2)} degrees)`);
+      // Framed on its start box (data-bounds): one side fits it closely. That box is ZIP 22727 (about 0.30 by 0.24
+      // degrees; the county 0.35 by 0.35), and on the homepage the ZIP grown to take in every lot for sale, so lots
+      // over the county line near Sperryville are in view too. The whole box must be in view.
+      const [bw, bs, be, bn] = (await mp.getAttribute(sel, 'data-bounds')).split(',').map(Number);
+      if (path !== '/' && (be - bw > 0.34 || bn - bs > 0.28)) fail(`${label} ${path}: start box is not ZIP 22727 (${bw},${bs},${be},${bn})`);
+      if (e - w > (be - bw) + 0.04 && n - s > (bn - bs) + 0.04) fail(`${label} ${path}: map does not open framed on its start box (${(e - w).toFixed(2)} by ${(n - s).toFixed(2)} degrees)`);
+      const tol = 0.005;
+      if (!(w <= bw + tol && s <= bs + tol && e >= be - tol && n >= bn - tol)) fail(`${label} ${path}: start box not fully in view (${w},${s},${e},${n})`);
       if ((await mp.getAttribute(sel, 'data-focus')) !== '1') fail(`${label} ${path}: ZIP 22727 outline not drawn`);
       // Zooming all the way out stops at about Virginia, never the whole US.
       if (path === '/') {
@@ -192,7 +198,7 @@ try {
       }
       await mp.close();
     }
-    ok(`${label}: maps open on ZIP 22727 with its outline and the town in view`);
+    ok(`${label}: maps open on ZIP 22727 (homepage: and every lot for sale) with its outline and the town in view`);
 
     // The homepage map sits right under the headline, before the pitch (#171).
     {

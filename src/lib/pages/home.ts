@@ -201,6 +201,8 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const lots = land && land.forSale.listings.length ? landForSaleGeo(land.forSale.listings, load('parcels')?.parcels ?? {}, land.forSale.mapHref) : [];
   const mapLayers = lots.length ? [LAND_LAYER, ...LAYERS] : LAYERS;
   const geo = { type: 'FeatureCollection' as const, features: [...tagged, ...lots] };
+  // Lots over the county line (#235) widen the opening view, so visitors see them without panning.
+  const edgePlaces = [...new Set((land?.forSale.listings ?? []).flatMap((l) => (l.pin && l.place ? [l.place] : [])))];
   const communities = communityRows(comm, places);
   const commArea = (name: string) => areas?.communities[name]?.ar ?? 'other';
   const map = {
@@ -211,8 +213,8 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })),
     communityCount: communities.length,
     focus: focus ? {
-      bounds: focus.bounds.join(','), west: focus.west,
-      legend: `${focus.legend} Only places inside ZIP ${focus.zip} are shown here; places ${focus.names.west.charAt(0).toLowerCase()}${focus.names.west.slice(1)} are drawn larger.${lots.length ? ' Land for sale is drawn largest, and our picks have a gold ring.' : ''}`,
+      bounds: lotView(focus.bounds, lots).join(','), west: focus.west,
+      legend: `${edgePlaces.length ? `Opens on ZIP ${focus.zip} and the land for sale near ${listNames(edgePlaces)}, over the county line. ` : ''}${focus.legend} Only places inside ZIP ${focus.zip} are shown here; places ${focus.names.west.charAt(0).toLowerCase()}${focus.names.west.slice(1)} are drawn larger.${lots.length ? ' Land for sale is drawn largest, and our picks have a gold ring.' : ''}`,
     } : null,
   };
 
@@ -447,4 +449,12 @@ function homeLandSales(
     }),
   }));
   return { copy, scopes, source: source('salesData'), span };
+}
+
+/** The homepage map's opening frame: the ZIP's [west, south, east, north] grown to take in every lot for sale, with a
+ * small margin (about half a mile) so a lot at the edge is not drawn half off the map. */
+function lotView(b: number[], lots: { geometry: { coordinates: [number, number] } }[]) {
+  const m = 0.008;
+  return lots.reduce((v, { geometry: { coordinates: [x, y] } }) => [Math.min(v[0], x - m), Math.min(v[1], y - m), Math.max(v[2], x + m), Math.max(v[3], y + m)], b)
+    .map((n) => +n.toFixed(4));
 }
