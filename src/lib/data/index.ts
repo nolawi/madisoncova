@@ -27,7 +27,7 @@ export function loadGeo(name: string): { type: 'FeatureCollection'; features: Fe
 }
 
 const PipelineSource = z.object({ title: z.string(), url: z.string().optional(), landing_page: z.string().optional(), reuse_status: z.string().optional(), cadence: z.string().optional() }).loose();
-const RegionCounty = z.object({ name: z.string(), short: z.string(), role: z.enum(['home', 'edge']), zips: z.array(z.string()), town: z.string().optional(), parcels: z.string().nullable() }).loose();
+const RegionCounty = z.object({ name: z.string(), short: z.string(), role: z.enum(['home', 'edge']), zips: z.array(z.string()), town: z.string().optional(), place: z.string().optional(), parcels: z.string().nullable() }).loose();
 const PipelineConfig = z.object({
   region: z.object({ home: z.string(), counties: z.record(z.string(), RegionCounty) })
     .refine((r) => r.counties[r.home]?.role === 'home', { message: 'region.home must name a county with role: home' }),

@@ -206,13 +206,14 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     const p = edge ? undefined : county.parcels?.[parcel];
     const min = edge ? undefined : county.drive?.[parcel]?.min;
     const checklist = lotChecklist(l.facts ?? {}, parcel, l.acres, p, edge);
-    const where = edge ? `${edge.name.split(',')[0]}, ZIP ${edge.zips.join(' or ')}` : l.nearby ? 'just outside ZIP 22727' : null;
+    // Visitors look for the area, not the county (#237): "Near Sperryville, over the county line".
+    const where = edge ? `Near ${edge.place ?? edge.name.split(',')[0]}, over the county line` : l.nearby ? 'just outside ZIP 22727' : null;
     return {
       pick: l.pick ?? null, why: l.why ?? null, ...priceHistory(l.history ?? [], l.price, copy.checked),
       checklist, land: l.facts?.land ?? null, drive: min !== undefined ? `About ${Math.round(min)} min to town` : null,
       caution: l.caution ?? null, priceN: l.price,
       address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel, nearby: l.nearby === true,
-      where, pin: l.at ?? null, county: edge?.name ?? null,
+      where, pin: l.at ?? null, county: edge?.name ?? null, place: edge ? edge.place ?? null : null, zip: edge?.zips[0] ?? null,
       price: usd(l.price), acres: l.acres.toLocaleString('en-US', { maximumFractionDigits: 2 }),
       perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null, listedOn: l.listed ?? null, acresN: l.acres,
       parcelHref: `${base}parcels/?q=${encodeURIComponent(parcel)}`,
@@ -295,13 +296,14 @@ export function landForSaleSchema(forSale: Pick<ReturnType<typeof landForSale>, 
           '@type': 'RealEstateListing', '@id': `${url}#lot-${l.n}`, url: `${url}#lot-${l.n}`,
           name: `${l.address}: ${l.acres} acres for ${l.price}`,
           description: l.county
-            ? `${l.acres} acres for sale at ${l.price} (${l.perAcre}), ${l.county}${l.where ? `, ${l.where.split(', ').slice(1).join(', ')}` : ''}.`
+            ? `${l.acres} acres for sale at ${l.price} (${l.perAcre})${l.place ? ` near ${l.place}` : ''}, ${l.county}.`
             : `${l.acres} acres for sale at ${l.price} (${l.perAcre}), parcel ${l.parcel}, Madison County, Virginia${l.nearby ? ', just outside ZIP 22727' : ''}.`,
           ...(l.listedOn ? { datePosted: l.listedOn } : {}), dateModified: forSale.checkedOn,
           isBasedOn: { '@type': 'WebPage', url: l.url },
           about: {
             '@type': 'Place', name: l.address,
-            address: { '@type': 'PostalAddress', streetAddress: l.address, addressRegion: 'VA', addressCountry: 'US', ...(l.nearby || l.county ? {} : { addressLocality: 'Madison', postalCode: '22727' }) },
+            address: { '@type': 'PostalAddress', streetAddress: l.address, addressRegion: 'VA', addressCountry: 'US',
+              ...(l.county ? { ...(l.place ? { addressLocality: l.place } : {}), ...(l.zip ? { postalCode: l.zip } : {}) } : l.nearby ? {} : { addressLocality: 'Madison', postalCode: '22727' }) },
             ...(c ? { geo: { '@type': 'GeoCoordinates', longitude: c[0], latitude: c[1] } } : {}),
             containedInPlace: { '@type': 'AdministrativeArea', name: l.county ?? 'Madison County, Virginia' },
             additionalProperty: [
