@@ -26,9 +26,14 @@
 #       { date, event: listed | cut | raised | removed | relisted, price }. The last price must equal `price`.
 #     nearby: true for a lot just past the ZIP 22727 line toward the Blue Ridge (e.g. Syria, 22743). The build then
 #       checks the parcel is outside ZIP 22727 instead, and the site marks the lot "just outside ZIP 22727".
+#     county: for a lot over the county line, its 5-digit FIPS from pipeline/sources.yaml `region` (e.g. "51157",
+#       Rappahannock, near Sperryville). Leave out for Madison. An edge county has no free parcel data (#231), so such a
+#       lot has no `parcel`; give `at` instead.
+#     at: [longitude, latitude] of the listing's own map pin (LandSearch shows it), for a lot with `county`. The build
+#       checks the pin is outside Madison County; the map marks the lot approximate.
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
 heading: "Madison County land for sale, 3 to 20 acres"
-intro: "Madison County, Virginia lots of 3 to 20 acres for sale toward the Blue Ridge, in ZIP 22727 outside the Town of Madison and just past the ZIP line. Starred lots are our picks; the rest are a watch list of comparables. Refreshed each month."
+intro: "Madison County, Virginia lots of 3 to 20 acres for sale toward the Blue Ridge, in ZIP 22727 and just past it, plus a few over the county line near Sperryville. Starred lots are our picks; the rest are a watch list. Refreshed monthly."
 empty: "None were listed toward the Blue Ridge when we last checked. The listing searches show what is on the market today."
 note: "Listing facts restated from the listing sites and checked on the date shown; prices and status change. Photos and descriptions stay on the listing sites."
 min: 3
@@ -39,6 +44,7 @@ searches:
   - { label: "Redfin: land, 3 to 20 acres, in 22727", url: "https://www.redfin.com/zipcode/22727/filter/property-type=land,min-lot-size=3-acre,max-lot-size=20-acre" }
   - { label: "LandWatch: land for sale in Madison County", url: "https://www.landwatch.com/virginia-land-for-sale/madison-county" }
   - { label: "LandSearch: land for sale in Madison County", url: "https://www.landsearch.com/properties/madison-county-va" }
+  - { label: "LandSearch: land in Rappahannock (Sperryville)", url: "https://www.landsearch.com/properties/rappahannock-county-va" }
 listings:
   - address: "S Ft Valley Rd, Lot 1"
     price: 309000
@@ -134,3 +140,41 @@ listings:
       taxes: 285
       taxYear: 2025
     caution: "The listing says nothing about septic, water or power. Ask before you count on a house site."
+  - address: "Padua Ln, Old Hollow"
+    price: 299000
+    acres: 14.34
+    listed: 2026-04-09
+    county: "51157"
+    at: [-78.2646, 38.6798]
+    url: "https://www.landsearch.com/properties/sperryville-va-22740/5163733"
+    note: "Over the county line west of Sperryville, next to the national park."
+    facts:
+      septic: "Listing says the lot is certified for two four-bedroom home sites"
+      land: "Wooded, with rock outcrops, mountain laurel and a small brook; views with some clearing"
+      taxes: 1047
+  - address: "Padua Ln, under Oventop Mountain"
+    price: 425000
+    acres: 17.05
+    listed: 2026-05-11
+    county: "51157"
+    at: [-78.2614, 38.6803]
+    url: "https://www.landsearch.com/properties/padua-ln-sperryville-va-22740/5248351"
+    note: "Next to the Old Hollow lot, with a cleared house site and a 2004 well."
+    facts:
+      septic: "Owner says the house site perked, but it needs re-certification"
+      water: "Well drilled in 2004"
+      land: "Boulders and outcrops at the foot of Oventop Mountain, beside the park; a half-acre clearing"
+      taxes: 1228
+    caution: "The perc needs re-certifying. Ask the health district before counting on the house site."
+  - address: "Lot near Peola Mills"
+    price: 249000
+    acres: 3.64
+    listed: 2026-04-08
+    county: "51157"
+    at: [-78.2459, 38.5479]
+    url: "https://www.landsearch.com/properties/sperryville-va-22740/5162469"
+    note: "Just over the county line north of Etlan, near Old Rag. The listing gives no road."
+    facts:
+      land: "Wooded lot"
+      taxes: 149
+    caution: "The listing says part of the lot may be in a floodplain. Check FEMA's map and a survey."

@@ -1,6 +1,6 @@
 // "Room to build west of town" (issue #71): land west of the Town of Madison by tract size, beside the county's
 // verified sales of each size. Shown on the homepage as "Land west of town" (#138); the market page links to it.
-import { load } from '../data';
+import { load, loadGeo, regionCounties, type RegionCounty } from '../data';
 import { westFigures } from '../figures/areas';
 import { fmtDate, fmtDay, fmtN, usd, usdRound } from '../figures/format';
 import { landBySize } from '../figures/land';
@@ -58,7 +58,7 @@ export function landBlock(base: string) {
     heading: LAND.heading, intro: LAND.intro, table: LAND.table, caveat: LAND.caveat, checked: fmtDay(LAND.checked),
     lead: room.lead, note: room.note, span: room.span, rows: room.rows, total: room.total, salesHref: room.salesHref,
     figures, official: LAND.sources.map((k) => source(k)),
-    forSale: landForSale(base, areas.parcels, LAND_FOR_SALE, { parcels: load('parcels')?.parcels, drive: load('drive')?.parcels }),
+    forSale: landForSale(base, areas.parcels, LAND_FOR_SALE, { parcels: load('parcels')?.parcels, drive: load('drive')?.parcels, home: homeOutline() }),
   };
 }
 
@@ -74,6 +74,27 @@ type ForSaleCopy = typeof LAND_FOR_SALE;
 interface CountyData {
   parcels?: Record<string, { a?: number; f?: string[]; fs?: number }>;
   drive?: Record<string, { min?: number }>;
+  /** The home county's outline (context.geojson), to check an edge-county lot's pin is outside it. */
+  home?: [number, number][];
+}
+
+/** Madison's county line as one ring, from data/published/context.geojson (the `county` feature with no county tag). */
+export function homeOutline(): [number, number][] | undefined {
+  const f = loadGeo('context')?.features.find((x) => x.properties.layer === 'county' && !x.properties.county);
+  const g = f?.geometry as { type: string; coordinates: any } | undefined;
+  if (!g) return undefined;
+  const rings: [number, number][][] = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+  return rings.sort((a, b) => b.length - a.length)[0];
+}
+
+/** Even-odd point in ring. */
+function insideRing([x, y]: [number, number], ring: [number, number][]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
 }
 
 /**
@@ -98,8 +119,29 @@ const NOT_STATED = 'Not stated in the listing';
  * listing says or the county map shows for each, marked settled or "ask", with the office that gives the official answer.
  */
 function lotChecklist(f: NonNullable<ForSaleCopy['listings'][number]['facts']>, parcel: string, listed: number,
-  p?: { a?: number; f?: string[]; fs?: number }): CheckRow[] {
-  const from = (k: string) => { const s = source(k); return { label: s.label ?? s.name, url: s.url }; };
+  p?: { a?: number; f?: string[]; fs?: number }, edge: RegionCounty | null = null): CheckRow[] {
+  // A lot in an edge county (Rappahannock): its own county offices confirm zoning, deeds, permits and taxes, and it
+  // has no county parcel map or flood check here. The health district (well and septic) covers both counties.
+  const from = (k: string) => {
+    const s = source(edge && EDGE_OFFICE.has(k) ? 'rappCounty' : k);
+    return { label: s.label ?? s.name, url: s.url };
+  };
+  if (edge) {
+    const noMap = `No free parcel map for ${edge.name.split(',')[0]}`;
+    return [
+      { check: 'Zoning', known: f.zoning ?? NOT_STATED, ok: f.zoning !== undefined, confirm: from('planning') },
+      { check: 'Perc test and septic', known: f.septic ?? NOT_STATED, ok: f.septic !== undefined, confirm: from('vdhDistrict') },
+      { check: 'Well or water', known: f.water ?? NOT_STATED, ok: f.water !== undefined, confirm: from('vdhDistrict') },
+      { check: 'Electric', known: f.power ?? NOT_STATED, ok: f.power !== undefined, confirm: null },
+      { check: 'Road access', known: f.access ?? NOT_STATED, ok: f.access !== undefined, confirm: from('clerk') },
+      { check: 'Flood zone', ok: false, confirm: from('fema'), known: 'Not checked here: look the lot up on the FEMA map' },
+      { check: 'Acreage and boundaries', ok: false, confirm: from('clerk'), known: `${noMap}: ask for the survey or plat` },
+      { check: 'Building permit', ok: false, confirm: from('building'), known: 'Needed before you build a house, well or septic' },
+      { check: 'Conservation easement', ok: false, confirm: from('vofMap'), known: 'Not checked: look the lot up on the VOF map' },
+      { check: 'Taxes', ok: f.taxes !== undefined, confirm: from('revenue'),
+        known: f.taxes !== undefined ? `${usd(f.taxes)} a year${f.taxYear ? ` (${f.taxYear})` : ''}; ask about land use taxation` : NOT_STATED },
+    ];
+  }
   const said = (v: string | undefined, check: string, confirm: CheckRow['confirm']): CheckRow =>
     ({ check, known: v ?? NOT_STATED, ok: v !== undefined, confirm });
   return [
@@ -117,6 +159,9 @@ function lotChecklist(f: NonNullable<ForSaleCopy['listings'][number]['facts']>, 
       known: f.taxes !== undefined ? `${usd(f.taxes)} a year${f.taxYear ? ` (${f.taxYear})` : ''}; ask about land use taxation` : NOT_STATED },
   ];
 }
+
+/** Madison offices that a Rappahannock lot asks of its own county instead (src/content/sources.yaml `rappCounty`). */
+const EDGE_OFFICE = new Set(['planning', 'clerk', 'building', 'revenue']);
 
 /** Picks first (the top pick, then starred), then the watch list; each group cheapest per acre first. */
 const PICK_ORDER = { top: 0, star: 1, none: 2 } as const;
@@ -140,24 +185,37 @@ export function priceHistory(steps: { date: string; event: keyof typeof EVENT_WO
 }
 
 export function landForSale(base: string, tags: Record<string, { ar: string }>, copy: ForSaleCopy = LAND_FOR_SALE, county: CountyData = {}) {
-  const listings = copy.listings.map((l) => {
-    const ar = tags[l.parcel]?.ar;
-    if (!ar) throw new Error(`land-for-sale.yaml: ${l.address}: unknown parcel ${l.parcel}`);
-    // `nearby: true` lets in a lot just past the ZIP 22727 line toward the Blue Ridge (area `other`), never one east of town.
-    const ok = l.nearby ? ar === 'other' : ar === 'west';
-    if (!ok) throw new Error(`land-for-sale.yaml: ${l.address}: parcel ${l.parcel} is ${l.nearby ? 'not just outside ZIP 22727' : 'not toward the Blue Ridge'} (${ar})`);
+  const region = regionCounties();
+  const listings = copy.listings.map((l, i) => {
+    const edge = l.county && l.county !== region[0].fips ? region.find((c) => c.fips === l.county) ?? null : null;
+    let parcel: string;
+    if (edge) {
+      // A lot in an edge county (#235) sits at the listing's map pin: it must be outside Madison County.
+      if (!l.at) throw new Error(`land-for-sale.yaml: ${l.address}: a lot in ${edge.name} needs \`at\``);
+      if (county.home && insideRing(l.at, county.home)) throw new Error(`land-for-sale.yaml: ${l.address}: its pin is inside Madison County, not ${edge.name}`);
+      parcel = `${edge.short.toUpperCase()}-${i + 1}`;
+    } else {
+      parcel = l.parcel!;
+      const ar = tags[parcel]?.ar;
+      if (!ar) throw new Error(`land-for-sale.yaml: ${l.address}: unknown parcel ${parcel}`);
+      // `nearby: true` lets in a lot just past the ZIP 22727 line toward the Blue Ridge (area `other`), never one east of town.
+      const ok = l.nearby ? ar === 'other' : ar === 'west';
+      if (!ok) throw new Error(`land-for-sale.yaml: ${l.address}: parcel ${parcel} is ${l.nearby ? 'not just outside ZIP 22727' : 'not toward the Blue Ridge'} (${ar})`);
+    }
     const perAcre = l.price / l.acres;
-    const p = county.parcels?.[l.parcel];
-    const min = county.drive?.[l.parcel]?.min;
-    const checklist = lotChecklist(l.facts ?? {}, l.parcel, l.acres, p);
+    const p = edge ? undefined : county.parcels?.[parcel];
+    const min = edge ? undefined : county.drive?.[parcel]?.min;
+    const checklist = lotChecklist(l.facts ?? {}, parcel, l.acres, p, edge);
+    const where = edge ? `${edge.name.split(',')[0]}, ZIP ${edge.zips.join(' or ')}` : l.nearby ? 'just outside ZIP 22727' : null;
     return {
       pick: l.pick ?? null, why: l.why ?? null, ...priceHistory(l.history ?? [], l.price, copy.checked),
       checklist, land: l.facts?.land ?? null, drive: min !== undefined ? `About ${Math.round(min)} min to town` : null,
       caution: l.caution ?? null, priceN: l.price,
-      address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel: l.parcel, nearby: l.nearby === true,
+      address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel, nearby: l.nearby === true,
+      where, pin: l.at ?? null, county: edge?.name ?? null,
       price: usd(l.price), acres: l.acres.toLocaleString('en-US', { maximumFractionDigits: 2 }),
       perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null, listedOn: l.listed ?? null, acresN: l.acres,
-      parcelHref: `${base}parcels/?q=${encodeURIComponent(l.parcel)}`,
+      parcelHref: `${base}parcels/?q=${encodeURIComponent(parcel)}`,
     };
   }).sort((a, b) => PICK_ORDER[a.pick ?? 'none'] - PICK_ORDER[b.pick ?? 'none'] || a.perAcreN - b.perAcreN)
     .map((l, i) => ({ ...l, n: i + 1 }));
@@ -176,7 +234,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
 /** The land for sale list on its own (for the parcel lookup page), or null when the area data is missing. */
 export function landForSaleList(base: string) {
   const areas = load('areas');
-  return areas ? landForSale(base, areas.parcels, LAND_FOR_SALE, { parcels: load('parcels')?.parcels, drive: load('drive')?.parcels }) : null;
+  return areas ? landForSale(base, areas.parcels, LAND_FOR_SALE, { parcels: load('parcels')?.parcels, drive: load('drive')?.parcels, home: homeOutline() }) : null;
 }
 
 /** The homepage map layer for land for sale (drawn on top of the places, larger, picks ringed in gold). */
@@ -193,7 +251,8 @@ export function landForSaleGeo(lots: ReturnType<typeof landForSale>['listings'],
   for (const l of lots) perParcel.set(l.parcel, (perParcel.get(l.parcel) ?? 0) + 1);
   const seen = new Map<string, number>();
   return lots.flatMap((l) => {
-    const p = centers[l.parcel];
+    // An edge-county lot (#235) has no parcel: it sits at the listing's own pin, marked approximate.
+    const p = l.pin ? { c: l.pin, a: undefined } : centers[l.parcel];
     if (!p?.c) return [];
     const k = seen.get(l.parcel) ?? 0;
     seen.set(l.parcel, k + 1);
@@ -203,12 +262,12 @@ export function landForSaleGeo(lots: ReturnType<typeof landForSale>['listings'],
     const at: [number, number] = shared
       ? [+(p.c[0] + 0.0029 * Math.cos(angle)).toFixed(5), +(p.c[1] + 0.00225 * Math.sin(angle)).toFixed(5)]
       : p.c;
-    const split = shared || (p.a !== undefined && p.a > Number(l.acres.replace(/,/g, '')) * 1.15);
+    const split = !!l.pin || shared || (p.a !== undefined && p.a > Number(l.acres.replace(/,/g, '')) * 1.15);
     return [{
       type: 'Feature' as const,
       properties: {
         id: `lot-${l.n}`, name: `${l.pick ? '★ ' : ''}${l.address}`, layer: LAND_LAYER.id, pick: l.pick ?? 'none',
-        kind: `For sale: ${l.price}, ${l.acres} acres (${l.perAcre})${l.nearby ? ', just outside ZIP 22727' : ''}`,
+        kind: `For sale: ${l.price}, ${l.acres} acres (${l.perAcre})${l.where ? `, ${l.where}` : ''}`,
         precision: split ? 'approximate' : 'exact', href: `${mapHref}?lot=${l.n}#lot-${l.n}`, external: false,
         linkText: 'Checklist and map', ar: 'west' as const,
       },
@@ -229,24 +288,26 @@ export function landForSaleSchema(forSale: Pick<ReturnType<typeof landForSale>, 
   return {
     '@type': 'ItemList', '@id': `${url}#land-for-sale`, name: forSale.heading, numberOfItems: forSale.listings.length,
     itemListElement: forSale.listings.map((l) => {
-      const c = centers[l.parcel]?.c;
+      const c = l.pin ?? centers[l.parcel]?.c;
       return {
         '@type': 'ListItem', position: l.n,
         item: {
           '@type': 'RealEstateListing', '@id': `${url}#lot-${l.n}`, url: `${url}#lot-${l.n}`,
           name: `${l.address}: ${l.acres} acres for ${l.price}`,
-          description: `${l.acres} acres for sale at ${l.price} (${l.perAcre}), parcel ${l.parcel}, Madison County, Virginia${l.nearby ? ', just outside ZIP 22727' : ''}.`,
+          description: l.county
+            ? `${l.acres} acres for sale at ${l.price} (${l.perAcre}), ${l.county}${l.where ? `, ${l.where.split(', ').slice(1).join(', ')}` : ''}.`
+            : `${l.acres} acres for sale at ${l.price} (${l.perAcre}), parcel ${l.parcel}, Madison County, Virginia${l.nearby ? ', just outside ZIP 22727' : ''}.`,
           ...(l.listedOn ? { datePosted: l.listedOn } : {}), dateModified: forSale.checkedOn,
           isBasedOn: { '@type': 'WebPage', url: l.url },
           about: {
             '@type': 'Place', name: l.address,
-            address: { '@type': 'PostalAddress', streetAddress: l.address, addressRegion: 'VA', addressCountry: 'US', ...(l.nearby ? {} : { addressLocality: 'Madison', postalCode: '22727' }) },
+            address: { '@type': 'PostalAddress', streetAddress: l.address, addressRegion: 'VA', addressCountry: 'US', ...(l.nearby || l.county ? {} : { addressLocality: 'Madison', postalCode: '22727' }) },
             ...(c ? { geo: { '@type': 'GeoCoordinates', longitude: c[0], latitude: c[1] } } : {}),
-            containedInPlace: { '@type': 'AdministrativeArea', name: 'Madison County, Virginia' },
+            containedInPlace: { '@type': 'AdministrativeArea', name: l.county ?? 'Madison County, Virginia' },
             additionalProperty: [
               { '@type': 'PropertyValue', name: 'Lot size', value: l.acresN, unitCode: 'ACR', unitText: 'acres' },
               { '@type': 'PropertyValue', name: 'List price', value: l.priceN, unitCode: 'USD', unitText: 'US dollars' },
-              { '@type': 'PropertyValue', propertyID: 'Madison County tax map ID', name: 'Parcel', value: l.parcel },
+              ...(l.county ? [] : [{ '@type': 'PropertyValue', propertyID: 'Madison County tax map ID', name: 'Parcel', value: l.parcel }]),
             ],
           },
         },

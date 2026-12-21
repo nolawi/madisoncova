@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { landBlock, landForSale, landForSaleGeo, landForSaleList, landForSaleSchema, mappedParcel, priceHistory } from '../src/lib/pages/land';
+import { homeOutline, landBlock, landForSale, landForSaleGeo, landForSaleList, landForSaleSchema, mappedParcel, priceHistory } from '../src/lib/pages/land';
 import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');
@@ -24,7 +24,7 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(parseLandForSale(withLot(20)).listings).toHaveLength(LAND_FOR_SALE.listings.length + 1);
   });
   it('needs a parcel ID and an https link', () => {
-    expect(() => parseLandForSale(text.replace('listings:\n', 'listings:\n  - { address: "Lot 1", price: 1, acres: 5, url: "https://a.com/" }\n'))).toThrow(/parcel/);
+    expect(() => parseLandForSale(text.replace('listings:\n', 'listings:\n  - { address: "Lot 1", price: 1, acres: 5, url: "https://a.com/" }\n'))).toThrow(/needs a parcel/);
     expect(() => parseLandForSale(text.replace('listings:\n', 'listings:\n  - { address: "Lot 1", price: 1, acres: 5, parcel: 38-16B, url: "http://a.com/" }\n'))).toThrow(/url/);
   });
   it('lists lots cheapest per acre first, with a parcel link', () => {
@@ -47,7 +47,29 @@ describe('land for sale, 3 to 20 acres', () => {
   it('places every entered lot in the published area data', () => {
     expect(LAND_FOR_SALE.listings.length).toBeGreaterThan(0);
     expect(landForSale('/', areas.parcels).listings).toHaveLength(LAND_FOR_SALE.listings.length);
-    expect(landForSaleList('/')?.listings.map((l) => l.parcel)).toEqual(expect.arrayContaining(LAND_FOR_SALE.listings.map((l) => l.parcel)));
+    expect(landForSaleList('/')?.listings.map((l) => l.parcel)).toEqual(expect.arrayContaining(LAND_FOR_SALE.listings.flatMap((l) => l.parcel ?? [])));
+  });
+  it('places a lot over the county line at its listing pin, outside Madison (#235)', () => {
+    const pin = (at: [number, number]) => lot({ parcel: undefined, county: '51157', at, address: 'Padua Ln' });
+    const home = homeOutline();
+    const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2646, 38.6798])] }, { home });
+    const l = out.listings[0];
+    expect(l).toMatchObject({ parcel: 'RAPPAHANNOCK-1', pin: [-78.2646, 38.6798], where: 'Rappahannock County, ZIP 22740', county: 'Rappahannock County, Virginia', drive: null });
+    expect(l.checklist.find((r) => r.check === 'Zoning')!.confirm!.url).toMatch(/rappahannockcountyva/);
+    expect(l.checklist.find((r) => r.check === 'Perc test and septic')!.confirm!.url).toMatch(/rappahannock-rapidan/);
+    expect(l.checklist.find((r) => r.check === 'Acreage and boundaries')!.known).toMatch(/No free parcel map for Rappahannock County/);
+    // The pin is checked against Madison's county line: a pin in the Town of Madison fails.
+    expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2586, 38.3794])] }, { home })).toThrow(/inside Madison County/);
+    const geo = landForSaleGeo(out.listings, {}, '/parcels/');
+    expect(geo[0].geometry.coordinates).toEqual([-78.2646, 38.6798]);
+    expect(geo[0].properties).toMatchObject({ precision: 'approximate', kind: expect.stringContaining('Rappahannock County') });
+  });
+  it('needs a pin and no parcel for an edge-county lot, and a parcel for a Madison lot', () => {
+    const add = (row: string) => text.replace('listings:\n', `listings:\n  - ${row}\n`);
+    expect(() => parseLandForSale(add('{ address: "Lot 1", price: 1, acres: 5, county: "51157", url: "https://a.com/" }'))).toThrow(/needs `at`/);
+    expect(() => parseLandForSale(add('{ address: "Lot 1", price: 1, acres: 5, county: "51157", parcel: 38-16B, at: [-78.26, 38.68], url: "https://a.com/" }'))).toThrow(/needs `at`/);
+    expect(() => parseLandForSale(add('{ address: "Lot 1", price: 1, acres: 5, county: "51999", at: [-78.26, 38.68], url: "https://a.com/" }'))).toThrow(/not in the region/);
+    expect(() => parseLandForSale(add('{ address: "Lot 1", price: 1, acres: 5, at: [-78.26, 38.68], url: "https://a.com/" }'))).toThrow(/needs a parcel/);
   });
   it('builds a plain buyer checklist for each lot from the listing and the county map', () => {
     const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ facts: { septic: 'Perc approved', zoning: 'A-1', land: 'Wooded', taxes: 784, taxYear: 2026 }, caution: 'Confirm it is still for sale.' })] }, {
