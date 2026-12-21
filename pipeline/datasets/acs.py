@@ -31,7 +31,9 @@ def _latest_acs_year(ctx: Context) -> int:
 
 def run(ctx: Context) -> dict[str, Any]:
     st, co = ctx.county["state_fips"], ctx.county["county_fips"]
-    geo_ids = {f"0500000US{st}{co}": "county"} | {f"860Z200US{z}": f"zcta-{z}" for z in ctx.county["zips"]}
+    # Every focus ZIP in the region (#236): ZCTA 22740 (Sperryville) beside 22727.
+    zips = c.focus_zips(c.load_config())
+    geo_ids = {f"0500000US{st}{co}": "county"} | {f"860Z200US{z}": f"zcta-{z}" for z in zips}
     tmpl = ctx.cfg["url"]
     year = _latest_acs_year(ctx) if not ctx.offline else int(ctx.cfg.get("offline_year", 2024))
     urls = [tmpl.format(year=year, table=t) for t in ctx.cfg["tables"]]
@@ -60,7 +62,7 @@ def run(ctx: Context) -> dict[str, Any]:
         "vintage": year, "period": f"{year - 4}-{year}", "data_through": f"{year}-12-31",
         "rows": sum(len(v) for v in geos.values()), "tables": ctx.cfg["tables"],
         "geographies": {"county": f"Madison County, Virginia (FIPS {st}{co})",
-                        **{f"zcta-{z}": f"ZCTA {z} (Census approximation of ZIP {z}, 2020 boundaries)" for z in ctx.county["zips"]}},
+                        **{f"zcta-{z}": f"ZCTA {z} (Census approximation of ZIP {z}, 2020 boundaries)" for z in zips}},
         "note": ("ACS figures are survey estimates with 90% margins of error, pooled over five years. "
                  "They are not counts. Decennial census figures are enumerations."),
     }

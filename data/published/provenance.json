@@ -211,6 +211,26 @@
    "sources": [
     "cooper_population_projections"
    ]
+  },
+  {
+   "data_through": "2026-11",
+   "dataset": "market_zip",
+   "imported_at": "2026-12-21T01:11:30Z",
+   "rows": 544,
+   "source_sha256": "e37ede0474a356bcb9e2f1710a101f0367f869b7213d23f7ca2c0d36c601f9dc",
+   "sources": [
+    "zillow_zhvi_zip"
+   ]
+  },
+  {
+   "data_through": "2024-12-31",
+   "dataset": "census",
+   "imported_at": "2026-12-21T01:11:52Z",
+   "rows": 159,
+   "source_sha256": "865819d730ce2ab5fa2593e4291d87b11f4ffc76848b2f9f2943e70b1942f2d6",
+   "sources": [
+    "acs5"
+   ]
   }
  ]
 }
