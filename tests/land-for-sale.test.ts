@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { homeOutline, landBlock, landForSale, landForSaleGeo, landForSaleList, landForSaleSchema, mappedParcel, priceHistory } from '../src/lib/pages/land';
+import { landBlock, landForSale, landForSaleGeo, landForSaleList, landForSaleSchema, mappedParcel, nearbyOutlines, priceHistory } from '../src/lib/pages/land';
 import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');
@@ -49,17 +49,17 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(landForSale('/', areas.parcels).listings).toHaveLength(LAND_FOR_SALE.listings.length);
     expect(landForSaleList('/')?.listings.map((l) => l.parcel)).toEqual(expect.arrayContaining(LAND_FOR_SALE.listings.flatMap((l) => l.parcel ?? [])));
   });
-  it('places a lot over the county line at its listing pin, outside Madison (#235)', () => {
+  it('places a lot over the county line at its listing pin, inside its nearby area (#235, #234)', () => {
     const pin = (at: [number, number]) => lot({ parcel: undefined, county: '51157', at, address: 'Padua Ln' });
-    const home = homeOutline();
-    const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2646, 38.6798])] }, { home });
+    const nearby = nearbyOutlines();
+    const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2646, 38.6798])] }, { nearby });
     const l = out.listings[0];
     expect(l).toMatchObject({ parcel: 'RAPPAHANNOCK-1', pin: [-78.2646, 38.6798], where: 'Near Sperryville, over the county line', county: 'Rappahannock County, Virginia', drive: null });
     expect(l.checklist.find((r) => r.check === 'Zoning')!.confirm!.url).toMatch(/rappahannockcountyva/);
     expect(l.checklist.find((r) => r.check === 'Perc test and septic')!.confirm!.url).toMatch(/rappahannock-rapidan/);
     expect(l.checklist.find((r) => r.check === 'Acreage and boundaries')!.known).toMatch(/No free parcel map for Rappahannock County/);
-    // The pin is checked against Madison's county line: a pin in the Town of Madison fails.
-    expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2586, 38.3794])] }, { home })).toThrow(/inside Madison County/);
+    // The pin must sit inside the Sperryville area (areas.geojson, #234): one in the Town of Madison fails.
+    expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2586, 38.3794])] }, { nearby })).toThrow(/pin is outside the .*area/);
     const geo = landForSaleGeo(out.listings, {}, '/parcels/');
     expect(geo[0].geometry.coordinates).toEqual([-78.2646, 38.6798]);
     expect(geo[0].properties).toMatchObject({ precision: 'approximate', kind: expect.stringContaining('Near Sperryville') });

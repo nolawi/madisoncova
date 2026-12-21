@@ -131,9 +131,11 @@ function contextLayers(dark: boolean, full: boolean, quiet = false, parkLabel?: 
 function focusOverlay(map: any, base: string, dark: boolean) {
   const c = dark ? { zip: '#9fd4ab', town: '#e2b86b', text: '#e8ebe7', halo: '#1b201d' } : { zip: '#2f6b3f', town: '#9a5b00', text: '#1d2421', halo: '#ffffff' };
   ensureSource(map, 'mc-areas', { type: 'geojson', data: `${base}data/areas.geojson`, attribution: 'Census ZCTA and TIGER/Line' });
-  const zip = ['==', ['get', 'layer'], 'zip'], town = ['==', ['get', 'layer'], 'town'], west = ['==', ['get', 'layer'], 'west'];
+  // The tint marks where we point you: toward the Blue Ridge, and the areas over the county line (#234, Sperryville).
+  const zip = ['==', ['get', 'layer'], 'zip'], town = ['==', ['get', 'layer'], 'town'], west = ['in', ['get', 'layer'], ['literal', ['west', 'nearby']]];
   const w = dark ? WEST.dark : WEST.light;
-  ensureLayer(map, { id: 'mc-west-fill', type: 'fill', source: 'mc-areas', filter: west, paint: { 'fill-color': w.fill, 'fill-opacity': w.opacity } });
+  // Under the park: national park land inside these areas is not for sale, so it keeps its own shading.
+  ensureLayer(map, { id: 'mc-west-fill', type: 'fill', source: 'mc-areas', filter: west, paint: { 'fill-color': w.fill, 'fill-opacity': w.opacity } }, 'ctx-park');
   ensureLayer(map, { id: 'mc-town-fill', type: 'fill', source: 'mc-areas', filter: town, paint: { 'fill-color': c.town, 'fill-opacity': 0.14 } });
   ensureLayer(map, { id: 'mc-town-line', type: 'line', source: 'mc-areas', filter: town, paint: { 'line-color': c.town, 'line-width': 1.6 } });
   ensureLayer(map, { id: 'mc-zip-line', type: 'line', source: 'mc-areas', filter: zip, paint: { 'line-color': c.zip, 'line-width': 2.4, 'line-dasharray': [4, 2] } });
