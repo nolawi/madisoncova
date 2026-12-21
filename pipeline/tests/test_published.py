@@ -143,3 +143,25 @@ def test_parcel_ids_join_across_parcels_areas_drive_and_the_map():
     assert set(_load("drive.json")["parcels"]) <= parcels
     outlines = {f["properties"]["id"] for f in _load("parcels.geojson")["features"]}
     assert outlines == parcels
+
+
+def test_context_layers_cover_every_region_county():
+    """context.geojson (#232): the home county whole, each edge county's focus area tagged with its FIPS, a name on
+    each side of every shared county line, and the home county's box as the maps' default view (#233)."""
+    from pipeline.common import home_county, load_config, region_counties
+
+    cfg = load_config()
+    home = home_county(cfg)["fips"]
+    edges = [f for f in region_counties(cfg) if f != home]
+    fc = _load("context.geojson")
+    w, s, e, n = fc["bbox"]
+    rw, rs, re_, rn = fc["region_bbox"]
+    assert rw <= w < e <= re_ and rs <= s < n <= rn
+    tagged = {f["properties"].get("county") for f in fc["features"]}
+    labels = {f["properties"]["county"] for f in fc["features"] if f["properties"]["layer"] == "county-label"}
+    for fips in edges:
+        assert fips in tagged and {home, fips} <= labels
+    # The home county's places (communities.json) never include an edge county's.
+    names = {c["name"] for c in _load("communities.json")["communities"]}
+    edge_places = {f["properties"]["name"] for f in fc["features"] if f["properties"]["layer"] == "community" and f["properties"].get("county")}
+    assert not names & edge_places

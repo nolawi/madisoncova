@@ -1,6 +1,6 @@
 // Shared MapLibre setup: a base map (OpenFreeMap streets, USGS topo, or a simple offline map built from
-// this site's own public-domain context layers), plus county line, park boundary, roads, streams and
-// community names. Page scripts add their own data layers through `overlays`, which runs again after
+// this site's own public-domain context layers), plus county lines (with each county's name facing its
+// neighbor's across the line, #232), park boundary, roads, streams and community names. Page scripts add their own data layers through `overlays`, which runs again after
 // every base-map switch because MapLibre drops custom layers when the style changes. With `focus`, the map opens
 // on ZIP 22727 (the container's data-bounds, set at build time from data/published/areas.geojson) and draws the
 // ZIP outline and the Town of Madison limits under the page's own layers (issue #143).
@@ -44,7 +44,6 @@ const OFM = 'https://tiles.openfreemap.org/styles/';
 const USGS_TOPO = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
 const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 const PREF_KEY = 'mc-basemap';
-const COUNTY_BOUNDS: [number, number, number, number] = [-78.441, 38.231, -78.096, 38.582];
 // The farthest out any map may zoom: about one level closer than the zoom that fits all of Virginia (#184).
 const VIRGINIA_BOUNDS: [number, number, number, number] = [-83.68, 36.54, -75.24, 39.47];
 const ZOOM_OUT_STEP_IN = 0.75;
@@ -120,6 +119,11 @@ function contextLayers(dark: boolean, full: boolean, quiet = false, parkLabel?: 
       layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 10, 13, 13], 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.4 },
       paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } });
   }
+  // Which side of a county line is which (#232): "Madison County" and "Rappahannock County" either side of it.
+  // Last in the list so it is placed before community names and wins when they collide.
+  L.push({ id: 'ctx-county-label', type: 'symbol', source: 'ctx', minzoom: 9.5, filter: ['==', ['get', 'layer'], 'county-label'],
+    layout: { 'text-field': ['upcase', ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-letter-spacing': 0.12, 'text-max-width': 8 },
+    paint: { 'text-color': c.text, 'text-opacity': 0.75, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } });
   return L;
 }
 
@@ -135,6 +139,17 @@ function focusOverlay(map: any, base: string, dark: boolean) {
   ensureLayer(map, { id: 'mc-zip-line', type: 'line', source: 'mc-areas', filter: zip, paint: { 'line-color': c.zip, 'line-width': 2.4, 'line-dasharray': [4, 2] } });
   ensureLayer(map, { id: 'mc-zip-label', type: 'symbol', source: 'mc-areas', filter: zip, layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, -0.8] }, paint: { 'text-color': c.zip, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } });
   ensureLayer(map, { id: 'mc-town-label', type: 'symbol', source: 'mc-areas', filter: town, minzoom: 11, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11 }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } });
+}
+
+/**
+ * The home county's [west, south, east, north] from data/published/context.geojson's `bbox` (#233), for a map that is
+ * given no start view. Counties are listed in pipeline/sources.yaml `region`; the maps can pan to all of them.
+ */
+async function homeBounds(base: string): Promise<[number, number, number, number] | undefined> {
+  try {
+    const b = (await fetchJson(`${base}data/context.geojson`))?.bbox;
+    return Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) ? b as [number, number, number, number] : undefined;
+  } catch { return undefined; }
 }
 
 /** [west, south, east, north] from a container's data-bounds ("w,s,e,n"), or null. */
@@ -196,7 +211,7 @@ export async function createMap(opts: MapOptions): Promise<any> {
   const map = new maplibregl.Map({
     container: opts.container,
     style,
-    bounds: opts.bounds ?? (opts.focus ? dataBounds(opts.container) : null) ?? COUNTY_BOUNDS,
+    bounds: opts.bounds ?? (opts.focus ? dataBounds(opts.container) : null) ?? await homeBounds(opts.base),
     fitBoundsOptions: { padding: 12 },
     attributionControl: { compact: true, customAttribution: opts.attribution },
     ...opts.mapOptions,
