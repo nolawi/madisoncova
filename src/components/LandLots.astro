@@ -23,7 +23,7 @@ const groups = [
     <li class:list={['lot-card', l.pick && 'is-pick', l.pick === 'top' && 'is-top']} id={`lot-${l.n}`}>
       {l.why && <p class="lot-why"><span aria-hidden="true">★ </span>{l.why}</p>}
       <p class="lot-figures"><span class="lot-price">{l.price}</span> <span class="lot-acres">{l.acres} acres</span></p>
-      <p class="lot-meta">{l.perAcre}{l.listed && ` · ${l.listed}`}{l.drive && ` · ${l.drive}`}{l.nearby && ' · just outside ZIP 22727'}</p>
+      <p class="lot-meta">{l.perAcre}{l.listed && ` · ${l.listed}`}{l.drive && ` · ${l.drive}`}{l.where && ` · ${l.where}`}</p>
       <H class="lot-name">{l.address}</H>
       {l.note && <p class="lot-note">{l.note}</p>}
       {l.since && <p class="lot-since">{l.since}</p>}

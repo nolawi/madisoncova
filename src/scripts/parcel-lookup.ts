@@ -5,7 +5,7 @@ import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }
 type Hist = Record<string, { date: string | null; price: number | null; n: number; id: string }[]>;
 interface Row { check: string; known: string; ok: boolean; confirm: { label: string; url: string } | null; html?: boolean }
-interface Lot { n: number; address: string; price: string; acres: string; perAcre: string; listed: string | null; url: string; note: string | null; land: string | null; caution: string | null; why: string | null; since: string | null; history: string[]; checklist: Row[] }
+interface Lot { n: number; pin: [number, number] | null; where: string | null; address: string; price: string; acres: string; perAcre: string; listed: string | null; url: string; note: string | null; land: string | null; caution: string | null; why: string | null; since: string | null; history: string[]; checklist: Row[] }
 type ForSale = Record<string, Lot[]>;
 type Confirm = Record<string, { label: string; url: string }>;
 
@@ -41,6 +41,14 @@ export async function initParcelLookup(): Promise<void> {
   let map: any = null;
 
   const loadIndex = async () => (index ??= await (await fetch(`${cfg.base}data/parcel-index.json`)).json());
+  // Lots placed by the listing's pin (over the county line, no parcel data), keyed like parcels (e.g. RAPPAHANNOCK-8).
+  const pins = Object.entries(forSale).flatMap(([id, lots]) => lots[0]?.pin ? [{ type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: lots[0].pin } }] : []);
+  const record = (id: string): (Rec & { outline: boolean }) | null => {
+    const r = index?.[id];
+    if (r) return { ...r, outline: true };
+    const pin = forSale[id]?.[0]?.pin;
+    return pin ? { c: pin, a: null, outline: false } : null;
+  };
 
   let current = '';
   async function showMap(id: string) {
@@ -52,10 +60,12 @@ export async function initParcelLookup(): Promise<void> {
       if (!map.getLayer('mc-sel-fill')) return;
       map.setFilter('mc-sel-fill', ['==', ['get', 'id'], current]);
       map.setFilter('mc-sel-line', ['==', ['get', 'id'], current]);
+      map.setFilter('mc-pin', ['==', ['get', 'id'], current]);
     };
     const fly = () => {
-      const r = index![current];
-      map.flyTo({ center: r.c, zoom: r.a && r.a > 200 ? 13 : r.a && r.a > 20 ? 14.5 : 16 });
+      const r = record(current)!;
+      // A pin lot (no parcel outline) opens a little wider, since the pin is only the listing's rough location.
+      map.flyTo({ center: r.c, zoom: !r.outline ? 14 : r.a && r.a > 200 ? 13 : r.a && r.a > 20 ? 14.5 : 16 });
     };
     if (map) { select(); fly(); return; }
     map = await createMap({
@@ -71,6 +81,9 @@ export async function initParcelLookup(): Promise<void> {
         ensureLayer(m, { id: 'mc-parcel-line', type: 'line', source: 'mc-parcels', minzoom: 12, paint: { 'line-color': dark ? '#9aa39d' : '#5d6862', 'line-width': 0.6 } });
         ensureLayer(m, { id: 'mc-sel-fill', type: 'fill', source: 'mc-parcels', paint: { 'fill-color': '#c2410c', 'fill-opacity': 0.3 }, filter: ['==', ['get', 'id'], ''] });
         ensureLayer(m, { id: 'mc-sel-line', type: 'line', source: 'mc-parcels', paint: { 'line-color': '#c2410c', 'line-width': 2.5 }, filter: ['==', ['get', 'id'], ''] });
+        // Lots over the county line (#235) have no parcel outline: an orange dot at the listing's map pin.
+        ensureSource(m, 'mc-pins', { type: 'geojson', data: { type: 'FeatureCollection', features: pins } });
+        ensureLayer(m, { id: 'mc-pin', type: 'circle', source: 'mc-pins', paint: { 'circle-radius': 9, 'circle-color': '#c2410c', 'circle-opacity': 0.85, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 }, filter: ['==', ['get', 'id'], ''] });
         if (map) select();
       },
     });
@@ -94,7 +107,7 @@ export async function initParcelLookup(): Promise<void> {
     out!.innerHTML = '<p>Looking up…</p>';
     checkEl!.innerHTML = '';
     const idx = await loadIndex();
-    const r = idx[q];
+    const r = record(q);
     if (!r) {
       if (url === 'q') history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(q)}`);
       const sug = suggest(idx, q);
@@ -136,7 +149,7 @@ export async function initParcelLookup(): Promise<void> {
         ${lot ? `
           ${lot.why ? `<p class="lot-why"><span aria-hidden="true">★ </span>${esc(lot.why)}</p>` : ''}
           <p class="lot-figures"><span class="lot-price">${esc(lot.price)}</span> <span class="lot-acres">${esc(lot.acres)} acres</span></p>
-          <p class="lot-meta">Parcel ${esc(q)} · ${lot.why ? 'a pick' : 'on the watch list'} · ${esc(lot.perAcre)}${lot.listed ? ` · ${esc(lot.listed)}` : ''}</p>
+          <p class="lot-meta">${lot.pin ? `${esc(lot.where ?? '')} · map pin from the listing` : `Parcel ${esc(q)}`} · ${lot.why ? 'a pick' : 'on the watch list'} · ${esc(lot.perAcre)}${lot.listed ? ` · ${esc(lot.listed)}` : ''}</p>
           ${lot.note ? `<p>${esc(lot.note)}</p>` : ''}
           ${lot.land ? `<p class="lot-land">${esc(lot.land)}</p>` : ''}
           ${lot.since ? `<p class="lot-since">${esc(lot.since)}</p>` : ''}
@@ -144,7 +157,7 @@ export async function initParcelLookup(): Promise<void> {
           <p class="lot-actions"><a class="button" href="${esc(lot.url)}" rel="noopener">See the listing</a></p>`
         : `<p class="lot-meta">${acres} · ${r.f ? `FEMA flood zone ${esc(r.f.join(', '))} on part of it` : 'no FEMA flood zone on it'} · ${latest ? `last verified sale ${usd(latest.price)}, ${fmtDate(latest.date)}` : 'no verified sale on file'}</p>`}
       </div>`;
-    checkEl!.innerHTML = checkTable([...(lot?.checklist ?? plain), salesRow], lot ? 'Buyer checklist: what the listing and county map show' : 'Buyer checklist: what the county map shows') +
+    checkEl!.innerHTML = checkTable([...(lot?.checklist ?? plain), ...(lot?.pin ? [] : [salesRow])], lot ? 'Buyer checklist: what the listing and county map show' : 'Buyer checklist: what the county map shows') +
       (lot && lot.history.length > 1 ? `<details class="lot-history"><summary>Price history</summary><ol>${lot.history.map((h) => `<li>${esc(h)}</li>`).join('')}</ol></details>` : '');
     await showMap(q);
   }

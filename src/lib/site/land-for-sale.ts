@@ -1,6 +1,7 @@
 // Words, search links and hand-entered listings for "Land for sale now: 3 to 20 acres" in the homepage land section,
 // from src/content/land-for-sale.yaml. Placing each lot and the price per acre happen in src/lib/pages/land.ts.
 import { z } from 'astro/zod';
+import { regionCounties } from '../data';
 import { checkYaml, readYaml } from '../data/files';
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -21,7 +22,9 @@ const Listing = z.object({
   price: z.number().int().positive(),
   acres: z.number().positive(),
   listed: Day.optional(),
-  parcel: z.string().regex(/^[0-9]+[A-Z]?(-[0-9A-Z]+)+$/),
+  parcel: z.string().regex(/^[0-9]+[A-Z]?(-[0-9A-Z]+)+$/).optional(),
+  county: z.string().regex(/^\d{5}$/).optional(),
+  at: z.tuple([z.number().min(-84).max(-75), z.number().min(36).max(40)]).optional(),
   url: Https,
   note: z.string().min(5).max(120).optional(),
   nearby: z.literal(true).optional(),
@@ -42,11 +45,19 @@ const LandForSale = z.object({
   searches: z.array(z.object({ label: z.string().min(5).max(60), url: Https }).strict()).min(1).max(5),
   listings: z.array(Listing).max(30),
 }).strict().superRefine((d, ctx) => {
+  const region = regionCounties();
   if (d.min >= d.max) ctx.addIssue({ code: 'custom', path: ['max'], message: 'max must be above min' });
   d.listings.forEach((l, i) => {
     const h = l.history ?? [];
     if (h.some((x, j) => j > 0 && x.date < h[j - 1].date)) ctx.addIssue({ code: 'custom', path: ['listings', i, 'history'], message: `${l.address}: history is not in date order` });
     if (h.length && h.at(-1)!.price !== l.price) ctx.addIssue({ code: 'custom', path: ['listings', i, 'history'], message: `${l.address}: the last history price is not the list price` });
+    // A lot in an edge county (sources.yaml `region`) has no parcel data: it is placed at the listing's own map pin (#235).
+    const county = l.county ? region.find((c) => c.fips === l.county) : region[0];
+    if (!county) ctx.addIssue({ code: 'custom', path: ['listings', i, 'county'], message: `${l.address}: county ${l.county} is not in the region (pipeline/sources.yaml)` });
+    else if (county.role === 'edge') {
+      if (!l.at || l.parcel) ctx.addIssue({ code: 'custom', path: ['listings', i, 'at'], message: `${l.address}: a lot in ${county.name} needs \`at\` (the listing's map pin) and no parcel` });
+      if (l.nearby) ctx.addIssue({ code: 'custom', path: ['listings', i, 'nearby'], message: `${l.address}: nearby is only for Madison lots` });
+    } else if (!l.parcel || l.at) ctx.addIssue({ code: 'custom', path: ['listings', i, 'parcel'], message: `${l.address}: a Madison lot needs a parcel (and no \`at\`)` });
     if (l.why && !l.pick) ctx.addIssue({ code: 'custom', path: ['listings', i, 'why'], message: `${l.address}: why needs a pick` });
     if (l.acres < d.min || l.acres > d.max) {
       ctx.addIssue({ code: 'custom', path: ['listings', i, 'acres'], message: `${l.address}: ${l.acres} acres is outside ${d.min} to ${d.max}` });
