@@ -171,8 +171,17 @@ it('overlays the same neighbor series on the market and ZIP home-value charts', 
   expect(market.overlays.map(({ name }) => name)).toEqual([
     'Albemarle County', 'Culpeper County', 'Greene County', 'Orange County', 'Page County', 'Rappahannock County',
   ]);
-  expect(zip.overlays.filter(({ name }) => name !== 'Madison County')).toEqual(market.overlays);
+  // The ZIP chart also has the ZIP next door over the county line (22740, near Sperryville), first.
+  expect(zip.overlays[0]?.name).toBe('ZIP 22740 (near Sperryville)');
+  expect(zip.overlays.slice(1).filter(({ name }) => name !== 'Madison County')).toEqual(market.overlays);
   expect(zip.overlays.find(({ name }) => name === 'Madison County')?.points).toEqual(market.series?.points);
+});
+
+it('shows the ZIP next door near Sperryville on the ZIP 22727 page', () => {
+  const [n] = zipData('22727').nearby;
+  expect(n?.zip).toBe('22740');
+  expect(n?.zcta?.B01003_001?.e).toBeGreaterThan(0);
+  expect(n?.facts[0]).toMatch(/^Typical home value \$[\d,]+, against \$[\d,]+ in ZIP 22727/);
 });
 
 describe('region (#230)', () => {
