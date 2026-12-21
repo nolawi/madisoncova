@@ -3,13 +3,30 @@
 # reuse_status: verified | public-record | attribution-required | unverified | blocked
 # cadence: how often the publisher updates; poll_every: how often the scheduled refresh checks it.
 
-county:
-  name: Madison County, Virginia
-  fips: "51113"
-  state_fips: "51"
-  county_fips: "113"
-  zips: ["22727"]          # extend here; coverage checks run per ZIP
-  town: Town of Madison
+# The counties the site covers (issue #229). `home` is the county the site is about: every adapter reads it as
+# ctx.county. `edge` counties are nearby areas we also look at for land; they list only their focus ZIPs.
+# pipeline/common.py home_county() and src/lib/data homeCounty() read this block.
+region:
+  home: "51113"
+  counties:
+    "51113":
+      name: Madison County, Virginia
+      short: Madison
+      role: home
+      state_fips: "51"
+      county_fips: "113"
+      zips: ["22727"]        # focus ZIPs: /zip/ pages, Census ZCTAs, Zillow ZIP series
+      town: Town of Madison
+      parcels: vgin_parcels
+    "51157":
+      name: Rappahannock County, Virginia
+      short: Rappahannock
+      role: edge
+      state_fips: "51"
+      county_fips: "157"
+      zips: ["22740"]        # Sperryville, just over Madison's northern line
+      # Not in the statewide VGIN parcel layer (0 features for FIPS 51157, checked 2026-12-21); no free source yet.
+      parcels: null
 
 sources:
   county_verified_sales:

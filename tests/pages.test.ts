@@ -174,3 +174,12 @@ it('overlays the same neighbor series on the market and ZIP home-value charts', 
   expect(zip.overlays.filter(({ name }) => name !== 'Madison County')).toEqual(market.overlays);
   expect(zip.overlays.find(({ name }) => name === 'Madison County')?.points).toEqual(market.series?.points);
 });
+
+describe('region (#230)', () => {
+  it('builds ZIP pages for the home county only, not edge-county ZIPs', async () => {
+    const { homeCounty, regionCounties } = await import('../src/lib/data');
+    expect(homeCounty().role).toBe('home');
+    expect(regionCounties().some((c) => c.role === 'edge' && c.zips.includes('22740'))).toBe(true);
+    expect(zipPaths().map((p) => p.params.zip)).toEqual(homeCounty().zips);
+  });
+});
