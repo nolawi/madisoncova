@@ -231,6 +231,37 @@
    "sources": [
     "acs5"
    ]
+  },
+  {
+   "data_through": "2026-12-10",
+   "dataset": "parcels",
+   "imported_at": "2026-12-21T20:18:13Z",
+   "rows": 9631,
+   "source_sha256": "ea8c6374d34acb5a6b618bd24e1c0b941db740d9359db7d77f485a50604b6342",
+   "sources": [
+    "vgin_parcels",
+    "fema_nfhl"
+   ]
+  },
+  {
+   "data_through": "2026-11",
+   "dataset": "market_county",
+   "imported_at": "2026-12-21T20:18:15Z",
+   "rows": 1937,
+   "source_sha256": "4d7804dae37a88232a391ec05fdf6fd442f50c0bb43c71003c4823759f1ae670",
+   "sources": [
+    "zillow_zhvi_county"
+   ]
+  },
+  {
+   "data_through": "2026-11",
+   "dataset": "market_metro",
+   "imported_at": "2026-12-21T20:18:16Z",
+   "rows": 960,
+   "source_sha256": "fab5a59ec85742b5b9dc2910b63659458a28fc237c01cce5412c079708c54719",
+   "sources": [
+    "zillow_zhvi_metro"
+   ]
   }
  ]
 }
