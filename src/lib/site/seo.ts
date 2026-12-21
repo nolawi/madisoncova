@@ -1,4 +1,5 @@
 // Site identity (the site's own name; Log Cabin Scout is the publisher and the cabin listings), page labels for breadcrumbs, and JSON-LD builders. Section facts come from src/content/sections.yaml.
+import { regionCounties } from '../data';
 import { REGISTRY, SECTIONS } from './sections';
 import { source } from './sources';
 
@@ -68,6 +69,16 @@ const COUNTY_PLACE = {
   sameAs: [source('county').url, 'https://en.wikipedia.org/wiki/Madison_County,_Virginia'],
 };
 
+/**
+ * Places just over the county line that the site also covers (#229, #237), named the way visitors know the area
+ * (Sperryville), from pipeline/sources.yaml `region`. The site stays about Madison County; these widen its coverage.
+ */
+export const NEARBY_PLACES = regionCounties().filter((c) => c.role === 'edge' && c.place).map((c) => ({
+  name: c.place!, county: c.name,
+  schema: { '@type': 'Place', name: `${c.place}, Virginia`, address: { '@type': 'PostalAddress', addressLocality: c.place, addressRegion: 'VA', postalCode: c.zips[0], addressCountry: 'US' },
+    containedInPlace: { '@type': 'AdministrativeArea', name: c.name } },
+}));
+
 const ZIP_ADDRESS = { '@type': 'PostalAddress', addressLocality: 'Madison', addressRegion: 'VA', postalCode: '22727', addressCountry: 'US' };
 
 export interface DatasetSpec {
@@ -86,7 +97,8 @@ export function graphFor(opts: { origin: string; url: string; title: string; des
   const org = { '@id': PUBLISHER_URL + '#organization' };
   const graph: any[] = [
     { '@type': 'Organization', '@id': org['@id'], name: PUBLISHER, url: PUBLISHER_URL, logo: PUBLISHER_URL + 'logo-mark.svg', sameAs: PUBLISHER_SAME_AS },
-    { '@type': 'WebSite', '@id': site['@id'], url: origin, name: SITE_NAME, alternateName: 'Madison County, Virginia real estate guide', description: TAGLINE, inLanguage: 'en-US', publisher: org, about: COUNTY_PLACE },
+    { '@type': 'WebSite', '@id': site['@id'], url: origin, name: SITE_NAME, alternateName: 'Madison County, Virginia real estate guide', description: TAGLINE, inLanguage: 'en-US', publisher: org, about: COUNTY_PLACE,
+      ...(NEARBY_PLACES.length ? { spatialCoverage: NEARBY_PLACES.map((p) => p.schema) } : {}) },
     { '@type': 'WebPage', '@id': url + '#webpage', url, name: title, description, inLanguage: 'en-US', isPartOf: site, publisher: org, primaryImageOfPage: { '@type': 'ImageObject', url: image },
       ...(crumbs.length > 1 ? { breadcrumb: { '@id': url + '#breadcrumb' } } : {}), about: COUNTY_PLACE,
       ...(opts.citations?.length ? { citation: opts.citations.map((c) => ({ '@type': 'CreativeWork', name: c.name, url: c.url })) } : {}) },

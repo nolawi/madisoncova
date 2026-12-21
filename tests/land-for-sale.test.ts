@@ -54,7 +54,7 @@ describe('land for sale, 3 to 20 acres', () => {
     const home = homeOutline();
     const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2646, 38.6798])] }, { home });
     const l = out.listings[0];
-    expect(l).toMatchObject({ parcel: 'RAPPAHANNOCK-1', pin: [-78.2646, 38.6798], where: 'Rappahannock County, ZIP 22740', county: 'Rappahannock County, Virginia', drive: null });
+    expect(l).toMatchObject({ parcel: 'RAPPAHANNOCK-1', pin: [-78.2646, 38.6798], where: 'Near Sperryville, over the county line', county: 'Rappahannock County, Virginia', drive: null });
     expect(l.checklist.find((r) => r.check === 'Zoning')!.confirm!.url).toMatch(/rappahannockcountyva/);
     expect(l.checklist.find((r) => r.check === 'Perc test and septic')!.confirm!.url).toMatch(/rappahannock-rapidan/);
     expect(l.checklist.find((r) => r.check === 'Acreage and boundaries')!.known).toMatch(/No free parcel map for Rappahannock County/);
@@ -62,7 +62,7 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2586, 38.3794])] }, { home })).toThrow(/inside Madison County/);
     const geo = landForSaleGeo(out.listings, {}, '/parcels/');
     expect(geo[0].geometry.coordinates).toEqual([-78.2646, 38.6798]);
-    expect(geo[0].properties).toMatchObject({ precision: 'approximate', kind: expect.stringContaining('Rappahannock County') });
+    expect(geo[0].properties).toMatchObject({ precision: 'approximate', kind: expect.stringContaining('Near Sperryville') });
   });
   it('needs a pin and no parcel for an edge-county lot, and a parcel for a Madison lot', () => {
     const add = (row: string) => text.replace('listings:\n', `listings:\n  - ${row}\n`);

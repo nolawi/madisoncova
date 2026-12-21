@@ -22,6 +22,7 @@ region:
       name: Rappahannock County, Virginia
       short: Rappahannock
       role: edge
+      place: Sperryville       # how visitors know the area (#237): the site names the place, not the county
       state_fips: "51"
       county_fips: "157"
       zips: ["22740"]        # Sperryville, just over Madison's northern line
