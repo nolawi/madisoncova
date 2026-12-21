@@ -32,7 +32,7 @@ export const PARK = {
 const PARK_HATCH = 'park-hatch';
 
 /**
- * The part of ZIP 22727 toward the Blue Ridge (#102), from data/published/areas.geojson (`west`): a soft warm tint
+ * The land toward the Blue Ridge (#102), from data/published/areas.geojson (`ridge`): a soft warm tint
  * in the same orange as that area's sales, so it reads as "where we point you", not as a boundary.
  */
 export const WEST = {
@@ -131,8 +131,9 @@ function contextLayers(dark: boolean, full: boolean, quiet = false, parkLabel?: 
 function focusOverlay(map: any, base: string, dark: boolean) {
   const c = dark ? { zip: '#9fd4ab', town: '#e2b86b', text: '#e8ebe7', halo: '#1b201d' } : { zip: '#2f6b3f', town: '#9a5b00', text: '#1d2421', halo: '#ffffff' };
   ensureSource(map, 'mc-areas', { type: 'geojson', data: `${base}data/areas.geojson`, attribution: 'Census ZCTA and TIGER/Line' });
-  // The tint marks where we point you: toward the Blue Ridge, and the areas over the county line (#234, Sperryville).
-  const zip = ['==', ['get', 'layer'], 'zip'], town = ['==', ['get', 'layer'], 'town'], west = ['in', ['get', 'layer'], ['literal', ['west', 'nearby']]];
+  // The tint marks where we point you: one region toward the Blue Ridge, from the ZIP to the park and over the county
+  // line to Sperryville, all the land between included (`ridge`, data/manual/areas.yaml).
+  const zip = ['==', ['get', 'layer'], 'zip'], town = ['==', ['get', 'layer'], 'town'], west = ['==', ['get', 'layer'], 'ridge'];
   const w = dark ? WEST.dark : WEST.light;
   // Under the park: national park land inside these areas is not for sale, so it keeps its own shading.
   ensureLayer(map, { id: 'mc-west-fill', type: 'fill', source: 'mc-areas', filter: west, paint: { 'fill-color': w.fill, 'fill-opacity': w.opacity } }, 'ctx-park');

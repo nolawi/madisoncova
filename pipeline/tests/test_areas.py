@@ -180,3 +180,28 @@ def test_published_nearby_areas_match_areas_yaml():
     fc = json.loads((A.c.PUBLISHED / "areas.geojson").read_text())
     got = sorted(f["properties"]["id"] for f in fc["features"] if f["properties"]["layer"] == "nearby")
     assert got == sorted(n["id"] for n in defs.get("nearby") or [])
+
+
+def test_ridge_joins_the_areas_up_to_the_park_across_county_lines():
+    """One tinted region: the areas, all the land between them and the park, inside the listed counties, no park."""
+    from shapely.geometry import box
+    west, north = box(2, 0, 3, 1), box(2.5, 2, 3.5, 3)
+    park = box(1.0, -1, 1.7, 4)
+    counties = {"a": box(0, -1, 5, 1.5), "b": box(0, 1.5, 3.2, 4)}
+    r = A.ridge_outline([west, north], park, counties)
+    assert r.geom_type == "Polygon"  # joined, not two pieces
+    assert r.contains(box(1.75, 0.1, 2.9, 0.9)) and r.contains(box(1.75, 1.6, 2.4, 1.9))  # the land between, to the park
+    assert r.intersection(park).area == 0
+    assert not r.intersects(box(3.21, 1.6, 3.4, 1.9))  # outside every listed county: the hull's corner is cut off
+    assert r.covers(north)  # an area keeps all of itself, even past a county line
+
+
+def test_published_ridge_covers_the_tinted_areas():
+    fc = c.read_json(c.PUBLISHED / "areas.geojson")
+    if not fc or not A.load_definitions().get("ridge"):
+        pytest.skip("no ridge")
+    by = {f["properties"]["layer"]: A.shape(f["geometry"]) for f in fc["features"]}
+    ridge = by["ridge"]
+    assert ridge.geom_type == "Polygon"
+    for layer in ("west", "nearby"):
+        assert by[layer].difference(ridge.buffer(0.001)).area < 1e-6, layer
