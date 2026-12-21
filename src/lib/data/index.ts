@@ -27,10 +27,26 @@ export function loadGeo(name: string): { type: 'FeatureCollection'; features: Fe
 }
 
 const PipelineSource = z.object({ title: z.string(), url: z.string().optional(), landing_page: z.string().optional(), reuse_status: z.string().optional(), cadence: z.string().optional() }).loose();
-const PipelineConfig = z.object({ county: z.object({ zips: z.array(z.string()) }).loose(), sources: z.record(z.string(), PipelineSource) }).loose();
+const RegionCounty = z.object({ name: z.string(), short: z.string(), role: z.enum(['home', 'edge']), zips: z.array(z.string()), town: z.string().optional(), parcels: z.string().nullable() }).loose();
+const PipelineConfig = z.object({
+  region: z.object({ home: z.string(), counties: z.record(z.string(), RegionCounty) })
+    .refine((r) => r.counties[r.home]?.role === 'home', { message: 'region.home must name a county with role: home' }),
+  sources: z.record(z.string(), PipelineSource),
+}).loose();
 
-/** pipeline/sources.yaml: the county and every source the pipeline reads. */
+/** pipeline/sources.yaml: the counties the site covers (`region`) and every source the pipeline reads. */
 export const pipelineConfig = () => readYaml('pipeline/sources.yaml', PipelineConfig);
+
+export type RegionCounty = z.infer<typeof RegionCounty> & { fips: string };
+
+/** Every county in the region, home first, each with its 5-digit FIPS. */
+export function regionCounties(): RegionCounty[] {
+  const { home, counties } = pipelineConfig().region;
+  return Object.entries(counties).map(([fips, c]) => ({ ...c, fips })).sort((a, b) => Number(b.fips === home) - Number(a.fips === home));
+}
+
+/** The county the site is about (Madison). Pages for ZIPs, Census and sales cover only this county. */
+export const homeCounty = (): RegionCounty => regionCounties()[0];
 
 const Status = z.record(z.string(), z.object({ last_checked: z.string().optional(), last_success: z.string().optional(), stale: z.boolean().optional(), last_error: z.string().optional(), data_through: z.string().optional() }).loose());
 

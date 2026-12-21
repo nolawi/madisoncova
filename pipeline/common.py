@@ -31,6 +31,16 @@ def load_config() -> dict[str, Any]:
         return yaml.safe_load(fh)
 
 
+def region_counties(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Every county in sources.yaml `region`, keyed by 5-digit FIPS, each with its `fips` filled in."""
+    return {fips: {**county, "fips": fips} for fips, county in cfg["region"]["counties"].items()}
+
+
+def home_county(cfg: dict[str, Any]) -> dict[str, Any]:
+    """The county the site is about (sources.yaml `region.home`): name, fips, state_fips, county_fips, zips, town."""
+    return region_counties(cfg)[cfg["region"]["home"]]
+
+
 def now_iso() -> str:
     override = os.environ.get("MVW_NOW")  # tests pin time
     if override:

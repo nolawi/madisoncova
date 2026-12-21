@@ -61,7 +61,7 @@ def run(argv: list[str] | None = None) -> int:
             if adapter is None or scfg.get("enabled", True) is False:
                 res = {"status": "disabled", "note": scfg.get("notes", "no adapter")}
             else:
-                ctx = Context(source_id=sid, cfg=scfg, county=cfg["county"],
+                ctx = Context(source_id=sid, cfg=scfg, county=c.home_county(cfg),
                                        offline=args.offline, manual_path=manual.get(sid))
                 try:
                     res = adapter(ctx)

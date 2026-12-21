@@ -1,13 +1,14 @@
 // The ZIP page: one page per ZIP listed in pipeline/sources.yaml, with its home value series and Census estimates.
 import { countyTrendOverlays } from '../figures/home-value-trend';
-import { load, pipelineConfig } from '../data';
+import { homeCounty, load } from '../data';
 import { share } from '../figures/census';
 import { driveFigures, zipSalesByArea } from '../figures/areas';
 import { fmtDate } from '../figures/format';
 import { regionalDrive } from './regional-drive';
 import { communitySlug } from '../figures/communities';
 
-export const zipPaths = () => pipelineConfig().county.zips.map((zip) => ({ params: { zip } }));
+// Only the home county's ZIPs get a page; edge-county ZIPs (e.g. 22740, Sperryville) are map and land data only.
+export const zipPaths = () => homeCounty().zips.map((zip) => ({ params: { zip } }));
 
 export function zipData(zip: string) {
   const market = load('market_zip');

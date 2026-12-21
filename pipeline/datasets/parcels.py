@@ -18,8 +18,18 @@ from .base import Context, arcgis_pages, cached_or_fetch, publish, unchanged, un
 PARSER = "parcels-v3"
 
 
+def counties_for(source_id: str, cfg: dict[str, Any]) -> list[str]:
+    """FIPS of the region counties whose parcels come from this source (sources.yaml `region.counties.*.parcels`)."""
+    return [fips for fips, county in c.region_counties(cfg).items() if county.get("parcels") == source_id]
+
+
 def run(ctx: Context) -> dict[str, Any]:
     fips = ctx.county["fips"]
+    # Only the home county for now: an edge county's parcels need county-prefixed IDs first (#231). Rappahannock
+    # (Sperryville) is not in VGIN at all, so its `parcels` is null.
+    extra = [f for f in counties_for(ctx.source_id, c.load_config()) if f != fips]
+    if extra:
+        raise ValueError(f"parcels for edge counties {extra} are not supported yet (#231)")
     data = cached_or_fetch(ctx, ".geojson", lambda: arcgis_pages(ctx.cfg["url"], {
         "where": f"FIPS='{fips}'", "outFields": "PTM_ID,PARCELID,LASTUPDATE", "outSR": "4326",
         "maxAllowableOffset": "0.00003", "geometryPrecision": "5", "orderByFields": "OBJECTID"}))

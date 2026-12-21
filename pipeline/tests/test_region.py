@@ -1,0 +1,22 @@
+"""The region block in sources.yaml (#230): one home county, edge counties with their focus ZIPs."""
+from pipeline import common as c
+from pipeline.datasets import parcels
+
+
+def test_home_county_keeps_the_fields_adapters_read():
+    home = c.home_county(c.load_config())
+    assert home["fips"] == "51113" and home["role"] == "home"
+    assert home["state_fips"] + home["county_fips"] == home["fips"]
+    assert "22727" in home["zips"]
+
+
+def test_edge_counties_list_their_focus_zips():
+    counties = c.region_counties(c.load_config())
+    assert [f for f, x in counties.items() if x["role"] == "home"] == ["51113"]
+    assert counties["51157"]["role"] == "edge" and counties["51157"]["zips"] == ["22740"]
+    for fips, x in counties.items():
+        assert x["state_fips"] + x["county_fips"] == fips
+
+
+def test_parcels_load_only_for_counties_with_a_source():
+    assert parcels.counties_for("vgin_parcels", c.load_config()) == ["51113"]
