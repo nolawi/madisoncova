@@ -127,7 +127,7 @@ export function nearTownPerAcre(
 }
 
 type Ring = [number, number][];
-type Geometry = { type: 'Polygon'; coordinates: Ring[] } | { type: 'MultiPolygon'; coordinates: Ring[][] };
+export type Geometry = { type: 'Polygon'; coordinates: Ring[] } | { type: 'MultiPolygon'; coordinates: Ring[][] };
 
 const polygons = (g: Geometry): Ring[][] => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
 
@@ -149,7 +149,7 @@ function inRing(ring: Ring, x: number, y: number): boolean {
 }
 
 /** Whether a point is inside a polygon or multipolygon (holes respected). */
-function contains(g: Geometry, lon: number, lat: number): boolean {
+export function contains(g: Geometry, lon: number, lat: number): boolean {
   return polygons(g).some((poly) => inRing(poly[0], lon, lat) && !poly.slice(1).some((h) => inRing(h, lon, lat)));
 }
 

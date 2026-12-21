@@ -15,6 +15,8 @@ export function mapFocus() {
   const zip = fc?.features.find((f) => f.properties.layer === 'zip');
   const town = fc?.features.find((f) => f.properties.layer === 'town');
   const westShape = fc?.features.some((f) => f.properties.layer === 'west');
+  // Areas over the county line (#234), tinted like the area toward the Blue Ridge.
+  const nearby = (fc?.features ?? []).filter((f) => f.properties.layer === 'nearby').map((f) => String(f.properties.name));
   if (!areas || !zip || !town) return null;
   const outlines = { zip: zip.geometry, town: town.geometry, centerLon: areas.meta.center.lon };
   const name = (id: AreaId) => areas.meta.areas.find((a) => a.id === id)!.name;
@@ -31,7 +33,7 @@ export function mapFocus() {
     west: westShape ? {
       label: name('west'), acres: Math.round(w.acres), parcels: w.parcels, color: WEST.light.swatch, darkColor: WEST.dark.swatch,
       /** "Toward the Blue Ridge, tinted: 50,212 acres in 2,418 parcels", for the legends. */
-      text: `${name('west')}, tinted: ${fmtN(w.acres)} acres in ${fmtN(w.parcels)} parcels`,
+      text: `${name('west')}, tinted: ${fmtN(w.acres)} acres in ${fmtN(w.parcels)} parcels${nearby.length ? `; also tinted: ${nearby.join(', ')}, over the county line` : ''}`,
     } : null,
   };
 }

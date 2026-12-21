@@ -2,10 +2,10 @@
 
 Definitions:  data/manual/areas.yaml (ZIP, center point, areas, bands).
 Outlines:     data/published/areas.geojson (ZIP 22727, the Town of Madison limits and, derived from those two and
-              the center, the `west` area's shape for the maps, #102). The ZIP and town change only with a
-              new Census vintage, so they are built by hand:
+              the center, the `west` area's shape for the maps, #102; plus each `nearby` area over the county line,
+              #234: its ZIP clipped to its county). They change only with a new Census vintage, so they are built by hand:
 
-    python3 -m pipeline.areas --zcta cb_2020_us_zcta520_500k.zip --place tl_2024_51_place.zip
+    python3 -m pipeline.areas --zcta cb_2020_us_zcta520_500k.zip --place tl_2024_51_place.zip --county tl_2024_us_county.zip
 
 Tagging:      reads data/published/parcels.json, sales.json and communities.json and writes
               data/published/areas.json. It runs at the end of every refresh (pipeline/refresh.py) and on its own:
@@ -42,6 +42,9 @@ def load_definitions(path: Path | None = None) -> dict[str, Any]:
     ids = [a["id"] for a in d["areas"]]
     if ids != ["town", "west", "east", "other"]:
         raise ValueError(f"areas.yaml: areas must be town, west, east, other in that order, got {ids}")
+    for n in d.get("nearby") or []:
+        if not (n.get("id") and n.get("name") and str(n.get("zip", "")).isdigit() and len(str(n.get("county", ""))) == 5):
+            raise ValueError(f"areas.yaml: each nearby area needs id, name, zip and a 5-digit county FIPS, got {n}")
     edges = d["bands"]
     if not edges or any(b <= a for a, b in zip(edges, edges[1:])) or edges[0] <= 0:
         raise ValueError(f"areas.yaml: bands must be increasing positive miles, got {edges}")
@@ -210,9 +213,24 @@ def _round(obj: Any, nd: int = 5) -> Any:
     return obj
 
 
-def build_outlines(zcta_zip: Path, place_zip: Path, defs: dict[str, Any]) -> dict[str, Any]:
-    zgeom = next((shape(sr.shape.__geo_interface__) for sr in _reader(zcta_zip).iterShapeRecords()
-                  if sr.record["ZCTA5CE20"] == defs["zip"]), None)
+def nearby_outlines(zctas: dict[str, Any], counties: dict[str, Any], defs: dict[str, Any]) -> list[dict[str, Any]]:
+    """One feature per `nearby` area (#234): its ZIP's outline clipped to its county."""
+    feats = []
+    for n in defs.get("nearby") or []:
+        geom = zctas[n["zip"]].intersection(counties[n["county"]]).simplify(0.0003)
+        feats.append({"type": "Feature", "properties": {"layer": "nearby", "id": n["id"], "name": n["name"], "zip": n["zip"], "county": n["county"]},
+                      "geometry": _round(mapping(geom))})
+    return feats
+
+
+def build_outlines(zcta_zip: Path, place_zip: Path, defs: dict[str, Any], county_zip: Path | None = None) -> dict[str, Any]:
+    nearby = defs.get("nearby") or []
+    if nearby and county_zip is None:
+        raise SystemExit("areas.yaml lists nearby areas: give --county tl_2024_us_county.zip too")
+    want = {defs["zip"], *(n["zip"] for n in nearby)}
+    zctas = {sr.record["ZCTA5CE20"]: shape(sr.shape.__geo_interface__) for sr in _reader(zcta_zip).iterShapeRecords()
+             if sr.record["ZCTA5CE20"] in want}
+    zgeom = zctas.get(defs["zip"])
     tgeom = next((shape(sr.shape.__geo_interface__) for sr in _reader(place_zip).iterShapeRecords()
                   if sr.record["GEOID"] == "5148488"), None)
     if zgeom is None or tgeom is None:
@@ -221,6 +239,14 @@ def build_outlines(zcta_zip: Path, place_zip: Path, defs: dict[str, Any]) -> dic
         {"type": "Feature", "properties": {"layer": "zip", "name": f"ZIP {defs['zip']}"}, "geometry": _round(mapping(zgeom.simplify(0.0003)))},
         {"type": "Feature", "properties": {"layer": "town", "name": "Town of Madison"}, "geometry": _round(mapping(tgeom.simplify(0.00005)))},
     ]
+    if nearby:
+        fips = {n["county"] for n in nearby}
+        counties = {sr.record["GEOID"]: shape(sr.shape.__geo_interface__) for sr in _reader(county_zip).iterShapeRecords()
+                    if sr.record["GEOID"] in fips}
+        missing = sorted({n["zip"] for n in nearby} - set(zctas)) + sorted(fips - set(counties))
+        if missing:
+            raise RuntimeError(f"nearby outlines not found in the given files: {missing}")
+        feats += nearby_outlines(zctas, counties, defs)
     return with_west({"type": "FeatureCollection", "features": feats}, defs)
 
 
@@ -228,11 +254,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="pipeline.areas")
     ap.add_argument("--zcta", type=Path, help="Census ZCTA shapefile zip (rebuilds areas.geojson)")
     ap.add_argument("--place", type=Path, help="TIGER Virginia places shapefile zip (rebuilds areas.geojson)")
+    ap.add_argument("--county", type=Path, help="TIGER US counties shapefile zip (clips the nearby areas, #234)")
     args = ap.parse_args(argv)
     if bool(args.zcta) != bool(args.place):
         ap.error("give both --zcta and --place, or neither")
     if args.zcta:
-        fc = build_outlines(args.zcta, args.place, load_definitions())
+        fc = build_outlines(args.zcta, args.place, load_definitions(), args.county)
         c.write_if_changed(c.PUBLISHED / "areas.geojson", fc)
     res = tag()
     print(f"areas {res['status']} rows={res.get('rows')} {res.get('changes') or res.get('note') or ''}")

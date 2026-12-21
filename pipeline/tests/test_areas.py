@@ -161,3 +161,22 @@ def test_published_outlines_include_the_west_shape():
     by = {f["properties"]["layer"]: f for f in fc["features"]}
     assert "west" in by, "areas.geojson has no west shape: run python3 -m pipeline.areas"
     assert by["west"] == A.with_west(fc, A.load_definitions())["features"][-1]
+
+
+def test_nearby_areas_are_their_zip_clipped_to_their_county():
+    """#234: an area over the county line is its ZIP's outline inside its county, nothing past the county line."""
+    from shapely.geometry import box
+    defs = {"nearby": [{"id": "sperryville", "name": "Near Sperryville", "zip": "22740", "county": "51157"}]}
+    zctas = {"22740": box(0, 0, 2, 1)}
+    counties = {"51157": box(1, 0, 3, 1)}
+    (f,) = A.nearby_outlines(zctas, counties, defs)
+    assert f["properties"] == {"layer": "nearby", "id": "sperryville", "name": "Near Sperryville", "zip": "22740", "county": "51157"}
+    assert A.shape(f["geometry"]).bounds == (1, 0, 2, 1)
+
+
+def test_published_nearby_areas_match_areas_yaml():
+    import json
+    defs = A.load_definitions()
+    fc = json.loads((A.c.PUBLISHED / "areas.geojson").read_text())
+    got = sorted(f["properties"]["id"] for f in fc["features"] if f["properties"]["layer"] == "nearby")
+    assert got == sorted(n["id"] for n in defs.get("nearby") or [])

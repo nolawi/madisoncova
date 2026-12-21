@@ -1,7 +1,7 @@
 // "Room to build west of town" (issue #71): land west of the Town of Madison by tract size, beside the county's
 // verified sales of each size. Shown on the homepage as "Land west of town" (#138); the market page links to it.
 import { load, loadGeo, regionCounties, type RegionCounty } from '../data';
-import { westFigures } from '../figures/areas';
+import { contains, westFigures, type Geometry } from '../figures/areas';
 import { fmtDate, fmtDay, fmtN, usd, usdRound } from '../figures/format';
 import { landBySize } from '../figures/land';
 import { LAND } from '../site/land';
@@ -58,7 +58,7 @@ export function landBlock(base: string) {
     heading: LAND.heading, intro: LAND.intro, table: LAND.table, caveat: LAND.caveat, checked: fmtDay(LAND.checked),
     lead: room.lead, note: room.note, span: room.span, rows: room.rows, total: room.total, salesHref: room.salesHref,
     figures, official: LAND.sources.map((k) => source(k)),
-    forSale: landForSale(base, areas.parcels, LAND_FOR_SALE, { parcels: load('parcels')?.parcels, drive: load('drive')?.parcels, home: homeOutline() }),
+    forSale: landForSale(base, areas.parcels, LAND_FOR_SALE, { parcels: load('parcels')?.parcels, drive: load('drive')?.parcels, nearby: nearbyOutlines() }),
   };
 }
 
@@ -74,27 +74,17 @@ type ForSaleCopy = typeof LAND_FOR_SALE;
 interface CountyData {
   parcels?: Record<string, { a?: number; f?: string[]; fs?: number }>;
   drive?: Record<string, { min?: number }>;
-  /** The home county's outline (context.geojson), to check an edge-county lot's pin is outside it. */
-  home?: [number, number][];
+  /** The `nearby` area outlines over the county line by county FIPS (areas.geojson, #234): a pin lot must sit inside one. */
+  nearby?: Record<string, Geometry[]>;
 }
 
-/** Madison's county line as one ring, from data/published/context.geojson (the `county` feature with no county tag). */
-export function homeOutline(): [number, number][] | undefined {
-  const f = loadGeo('context')?.features.find((x) => x.properties.layer === 'county' && !x.properties.county);
-  const g = f?.geometry as { type: string; coordinates: any } | undefined;
-  if (!g) return undefined;
-  const rings: [number, number][][] = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
-  return rings.sort((a, b) => b.length - a.length)[0];
-}
-
-/** Even-odd point in ring. */
-function insideRing([x, y]: [number, number], ring: [number, number][]): boolean {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i], [xj, yj] = ring[j];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+/** The `nearby` area outlines (areas.geojson, #234) by county FIPS. */
+export function nearbyOutlines(): Record<string, Geometry[]> {
+  const out: Record<string, Geometry[]> = {};
+  for (const f of loadGeo('areas')?.features ?? []) {
+    if (f.properties.layer === 'nearby') (out[String(f.properties.county)] ??= []).push(f.geometry as Geometry);
   }
-  return inside;
+  return out;
 }
 
 /**
@@ -192,7 +182,8 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     if (edge) {
       // A lot in an edge county (#235) sits at the listing's map pin: it must be outside Madison County.
       if (!l.at) throw new Error(`land-for-sale.yaml: ${l.address}: a lot in ${edge.name} needs \`at\``);
-      if (county.home && insideRing(l.at, county.home)) throw new Error(`land-for-sale.yaml: ${l.address}: its pin is inside Madison County, not ${edge.name}`);
+      const areas = county.nearby?.[edge.fips];
+      if (areas && !areas.some((g) => contains(g, l.at![0], l.at![1]))) throw new Error(`land-for-sale.yaml: ${l.address}: its pin is outside the ${edge.place ?? edge.name} area (data/manual/areas.yaml nearby)`);
       parcel = `${edge.short.toUpperCase()}-${i + 1}`;
     } else {
       parcel = l.parcel!;
@@ -234,7 +225,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
 /** The land for sale list on its own (for the parcel lookup page), or null when the area data is missing. */
 export function landForSaleList(base: string) {
   const areas = load('areas');
-  return areas ? landForSale(base, areas.parcels, LAND_FOR_SALE, { parcels: load('parcels')?.parcels, drive: load('drive')?.parcels, home: homeOutline() }) : null;
+  return areas ? landForSale(base, areas.parcels, LAND_FOR_SALE, { parcels: load('parcels')?.parcels, drive: load('drive')?.parcels, nearby: nearbyOutlines() }) : null;
 }
 
 /** The homepage map layer for land for sale (drawn on top of the places, larger, picks ringed in gold). */
