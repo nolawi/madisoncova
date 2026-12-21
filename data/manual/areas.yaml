@@ -25,6 +25,11 @@ areas:
 nearby:
   - { id: sperryville, name: "Near Sperryville", zip: "22740", county: "51157" }
 
+# The one region the maps tint (built with the outlines): the area toward the Blue Ridge, the areas over the county line,
+# and all the land between them and Shenandoah National Park, across these counties' lines (Madison, Rappahannock,
+# Culpeper). The park itself is shaded on its own. Parcels and sales are still tagged by `areas` above.
+ridge: { name: "Toward the Blue Ridge", counties: ["51113", "51157", "51047"] }
+
 # Distance bands, in miles from the center: upper edges. Anything beyond the last edge is "<last>+".
 bands: [5, 10]
 
