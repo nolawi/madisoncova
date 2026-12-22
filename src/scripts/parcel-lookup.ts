@@ -80,7 +80,7 @@ export async function initParcelLookup(): Promise<void> {
         ensureLayer(m, { id: 'mc-flood', type: 'fill', source: 'mc-flood', paint: { 'fill-color': '#2b6cb0', 'fill-opacity': 0.35 } });
         ensureLayer(m, { id: 'mc-parcel-line', type: 'line', source: 'mc-parcels', minzoom: 12, paint: { 'line-color': dark ? '#9aa39d' : '#5d6862', 'line-width': 0.6 } });
         ensureLayer(m, { id: 'mc-sel-fill', type: 'fill', source: 'mc-parcels', paint: { 'fill-color': '#c2410c', 'fill-opacity': 0.3 }, filter: ['==', ['get', 'id'], ''] });
-        ensureLayer(m, { id: 'mc-sel-line', type: 'line', source: 'mc-parcels', paint: { 'line-color': '#c2410c', 'line-width': 2.5 }, filter: ['==', ['get', 'id'], ''] });
+        ensureLayer(m, { id: 'mc-sel-line', type: 'line', source: 'mc-parcels', paint: { 'line-color': '#c2410c', 'line-width': 4 }, filter: ['==', ['get', 'id'], ''] });
         // Lots over the county line (#235) have no parcel outline: an orange dot at the parcel's middle or the listing's map pin.
         ensureSource(m, 'mc-pins', { type: 'geojson', data: { type: 'FeatureCollection', features: pins } });
         ensureLayer(m, { id: 'mc-pin', type: 'circle', source: 'mc-pins', paint: { 'circle-radius': 9, 'circle-color': '#c2410c', 'circle-opacity': 0.85, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 }, filter: ['==', ['get', 'id'], ''] });
@@ -93,12 +93,21 @@ export async function initParcelLookup(): Promise<void> {
 
   /** The lot cards' "Open" buttons: the one showing in the detail panel is pressed. */
   const lotButtons = [...document.querySelectorAll<HTMLButtonElement>('button[data-lot-parcel]')];
-  const markLot = (n: number | null) => lotButtons.forEach((b) => {
-    const on = n !== null && b.dataset.lotN === String(n);
-    b.setAttribute('aria-pressed', String(on));
-    if (b.firstChild) b.firstChild.textContent = on ? 'Showing' : 'Open';
-    b.closest('li')?.classList.toggle('is-open', on);
-  });
+  const showing = document.getElementById('parcel-showing');
+  const markLot = (lot: Lot | null) => {
+    lotButtons.forEach((b) => {
+      const on = b.dataset.lotN === String(lot?.n);
+      b.setAttribute('aria-pressed', String(on));
+      if (b.firstChild) b.firstChild.textContent = on ? 'Showing' : 'Open';
+      b.closest('li')?.classList.toggle('is-open', on);
+    });
+    // The panel wears the same color as the open card, with the lot's name on top.
+    document.getElementById('parcel-detail')?.classList.toggle('has-lot', !!lot);
+    if (showing) {
+      showing.hidden = !lot;
+      showing.textContent = lot ? `Selected lot: ${lot.address} · ${lot.price}` : '';
+    }
+  };
 
   /** Show a parcel in the detail panel: summary (and the lot, when it is for sale), map, then the buyer checklist. */
   async function lookup(raw: string, url: 'q' | 'lot' | null) {
@@ -120,7 +129,7 @@ export async function initParcelLookup(): Promise<void> {
     }
     const sales = hist[q] ?? [];
     const lot = forSale[q]?.[0] ?? null;
-    markLot(lot?.n ?? null);
+    markLot(lot);
     if (url === 'q') history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(q)}`);
     if (url === 'lot' && lot) history.replaceState(null, '', `${location.pathname}?lot=${lot.n}`);
     const salesTxt = sales.length
@@ -199,4 +208,6 @@ export async function initParcelLookup(): Promise<void> {
   if (q0) (document.getElementById('parcel-q') as HTMLInputElement).value = q0;
   const first = q0 ?? lotButtons[0]?.dataset.lotParcel;
   if (first) void lookup(first, null);
+  // A link to one lot (?lot=2): beside the panel, bring its card into view too, so both sides of the pair show.
+  if (lotBtn && matchMedia('(min-width: 60rem)').matches) lotBtn.closest('li')?.scrollIntoView({ block: 'nearest' });
 }
