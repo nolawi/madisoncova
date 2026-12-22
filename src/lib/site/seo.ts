@@ -4,7 +4,7 @@ import { REGISTRY, SECTIONS } from './sections';
 import { source } from './sources';
 
 export const SITE_NAME = 'Madison County, VA Real Estate';
-export const TAGLINE = 'Land, homes, growth and history in Madison County, Virginia';
+export const TAGLINE = 'Land, homes, growth and history in and around Madison County, Virginia';
 export const PUBLISHER = 'Log Cabin Scout';
 export const PUBLISHER_URL = 'https://logcabinscout.com/';
 const PUBLISHER_SAME_AS = ['https://www.instagram.com/logcabinscout/'];

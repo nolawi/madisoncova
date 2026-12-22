@@ -25,7 +25,7 @@ for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push
 // Who confirms each item of a parcel's checklist, for parcels with no listing (src/scripts/parcel-lookup.ts builds the rows).
 const confirm = Object.fromEntries(['planning', 'vdhDistrict', 'clerk', 'fema', 'building', 'vofMap', 'revenue'].map((k) => { const x = source(k); return [k, { label: x.label ?? x.name, url: x.url }]; }));
 ---
-<Base title="Madison County, VA land for sale (3 to 20 acres) and parcel lookup with flood zones" description="Madison County, Virginia land for sale, 3 to 20 acres toward the Blue Ridge, and a parcel lookup by tax map ID: outline, acreage, FEMA flood zone and sales."
+<Base title="Madison County, VA land for sale (3 to 20 acres) and parcel lookup with flood zones" description="Land for sale in Madison County, Virginia and the foothills around it, 3 to 20 acres, plus a parcel lookup by tax map ID with FEMA flood zones and sales."
   schema={forSaleLd ? [forSaleLd] : []}
   datasets={[{ name: 'Madison County, Virginia parcel outlines and FEMA flood zones', description: 'Mapped parcel outlines and acreage by tax map ID, with the FEMA special flood hazard zones that touch each parcel and its verified sales.', basedOn: sources('vgin', 'nfhl', 'salesData') }]}
   related={[['sales/', 'Verified sales with parcel IDs'], ['market/', 'County housing market'], ['about/data/', 'Where parcel and flood data come from']]}>

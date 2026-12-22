@@ -1,15 +1,15 @@
-# The homepage: its title, opening and pitch ("Why build in Madison"). Say "toward the Blue Ridge", not "west of
+# The homepage: its title, opening and pitch ("Why build here"). Say "toward the Blue Ridge", not "west of
 # town" (#180). Words only. The figures are computed
 # from the published data (src/lib/pages/home.ts, src/lib/figures/areas.ts and invest.ts) so they stay current with
 # every refresh. The focus is ZIP 22727, weighted west of the Town of Madison (#48, data/manual/areas.yaml).
 # Keep claims factual: no forecasts or guarantees. Checked by src/lib/site/pitch.ts and tests/pitch.test.ts.
 # See docs/CONTENT.md.
-title: "Madison County, VA Real Estate and land for sale: build in Madison 22727"
-description: "Madison County, Virginia real estate and land for sale in Madison 22727, toward the Blue Ridge: lots, price per acre, sales and new homes, from public records."
-h1: "Build in Madison, Virginia: Blue Ridge countryside, minutes from Main Street"
-lede: "Welcome to Madison County, where the Blue Ridge meets room to breathe. Here you'll find rolling farmland, open acreage, and mountain views at a pace of life that's getting harder to find. Shenandoah National Park is in your backyard, and Charlottesville is an easy drive for dining, culture, and work. Whether you're building a dream home, starting a farm, or investing in land that keeps gaining value, Madison is ready for you. Come see why people who visit end up staying."
-heading: Why build in Madison
-intro: "From the Town of Madison, ZIP 22727 runs from the county seat into the Blue Ridge foothills toward Shenandoah National Park: big tracts and mountain views, with the courthouse, shops and schools a short drive away. These are the numbers, each from a public record."
+title: "Madison County, VA Real Estate and land for sale in the Blue Ridge foothills"
+description: "Madison County, Virginia real estate and land for sale across the Blue Ridge foothills, Sperryville to Stanardsville: lots, prices, sales and new homes."
+h1: "Build in the Blue Ridge foothills, in and around Madison, Virginia"
+lede: "Welcome to Madison County and the foothills around it, from Stanardsville to Sperryville, where the Blue Ridge meets room to breathe. Here you'll find rolling farmland, open acreage, and mountain views. Shenandoah National Park is in your backyard, and Charlottesville is an easy drive for dining, culture, and work. Whether you're building a dream home, starting a farm, or investing in land that keeps gaining value, there's room for you here. Come see why people who visit end up staying."
+heading: Why build here
+intro: "From the Town of Madison, ZIP 22727 runs from the county seat into the Blue Ridge foothills toward Shenandoah National Park: big tracts and mountain views, with the courthouse, shops and schools a short drive away. These are the numbers for Madison, each from a public record."
 communities: "Communities toward the Blue Ridge"
 cta:
   label: See land and cabins for sale

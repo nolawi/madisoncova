@@ -7,7 +7,7 @@
 #   checked: the date the words were last read against the figures.
 # Checked by src/lib/site/land.ts and tests/land.test.ts. See docs/CONTENT.md.
 heading: Land toward the Blue Ridge
-intro: "From the Town of Madison, ZIP 22727 runs toward the Blue Ridge through farms, woods and hollows, past Ruth, Criglersville and Syria. Most of that land sits in large tracts: room for an estate, a farm or a few homes, a short drive from town."
+intro: "From the Town of Madison, ZIP 22727 runs toward the Blue Ridge through farms, woods and hollows, past Ruth, Criglersville and Syria. Most of that land sits in large tracts: room for an estate, a farm or a few homes. The foothills carry on over the county line to Sperryville, Stanardsville and Dyke."
 figures:
   acres: "acres toward the Blue Ridge in ZIP 22727"
   large: "of that land is in tracts of 25 acres or more"
