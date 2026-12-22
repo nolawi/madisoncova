@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { checklistHtml, notFoundHtml, suggest, summaryHtml, type Confirm, type Lot, type Rec } from '../src/scripts/parcel-panel';
+
+const rec: Rec = { c: [-78.3, 38.4], a: 12.5 };
+const confirm: Confirm = { clerk: { label: 'Circuit Court Clerk', url: 'https://example.com/clerk' } };
+const lot: Lot = {
+  n: 1, pin: null, mapped: null, onParcel: false, where: null, address: '1 <b>Ridge</b> Rd', price: '$100,000', acres: '12', perAcre: '$8,333 an acre',
+  listed: null, url: 'https://example.com/lot', note: null, land: null, caution: null, why: null, since: null, history: ['$110,000', '$100,000'],
+  checklist: [{ check: 'Perc test', known: 'Passed', ok: true, confirm: null }],
+};
+
+describe('parcel detail panel', () => {
+  it('suggests close map IDs, same start first and then ignoring dashes', () => {
+    const index = { '21-75': rec, '21-75A': rec, '2-175': rec };
+    expect(suggest(index, '21-75')).toEqual(['21-75', '21-75A']);
+    expect(suggest(index, '2175')).toEqual(['21-75', '21-75A', '2-175']);
+    expect(suggest(index, '99')).toEqual([]);
+  });
+
+  it('says what was not found and escapes what was typed', () => {
+    const html = notFoundHtml('<img>', ['21-75']);
+    expect(html).toContain('&lt;img&gt;');
+    expect(html).not.toContain('<img>');
+    expect(html).toContain('href="?q=21-75"');
+  });
+
+  it('summarizes a parcel with its latest sale, whatever order the sales come in', () => {
+    const sales = [{ date: '2024-05-01', price: 200000, n: 1, id: 'b' }, { date: '2022-01-01', price: 100000, n: 1, id: 'a' }];
+    const html = summaryHtml({ id: '21-75', rec, lot: null, sales });
+    expect(html).toContain('12.5 mapped acres');
+    expect(html).toContain('last verified sale $200,000');
+  });
+
+  it('shows a lot for sale by its address, escaped', () => {
+    const html = summaryHtml({ id: '21-75', rec, lot, sales: [] });
+    expect(html).toContain('1 &lt;b&gt;Ridge&lt;/b&gt; Rd');
+    expect(html).toContain('on the watch list');
+  });
+
+  it('marks what the open data does not answer as a question to ask', () => {
+    const html = checklistHtml({ id: '21-75', rec, lot: null, sales: [] }, confirm, '/sales/');
+    expect(html.match(/class="is-known"/g)).toHaveLength(2); // flood zone and acreage
+    expect(html).toContain('None on the parcel (FEMA map)');
+    expect(html).toContain('Circuit Court Clerk');
+  });
+
+  it("uses a lot's own checklist, adding county sales only when it has a Madison parcel", () => {
+    const found = { id: '21-75', rec, lot, sales: [] };
+    expect(checklistHtml(found, confirm, '/sales/')).toMatch(/Perc test[\s\S]*Past sales[\s\S]*Price history/);
+    expect(checklistHtml({ ...found, lot: { ...lot, pin: [-78.2, 38.6] } }, confirm, '/sales/')).not.toContain('Past sales');
+  });
+});
