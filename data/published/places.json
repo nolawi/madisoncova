@@ -303,9 +303,10 @@
    "id": "mcva-bald-top-brewing",
    "location": {
     "community": "Madison",
-    "lat": 38.38041,
-    "lon": -78.2575,
-    "precision": "community"
+    "lat": 38.38053,
+    "lon": -78.27811,
+    "precision": "exact",
+    "source": "VGIN Virginia Address Points: 1830 Thrift Rd"
    },
    "name": "Bald Top Brewing Company",
    "sources": [
@@ -417,9 +418,10 @@
    "id": "mcva-blue-quartz-winery",
    "location": {
     "community": "Etlan",
-    "lat": 38.5254,
-    "lon": -78.2625,
-    "precision": "community"
+    "lat": 38.49288,
+    "lon": -78.28293,
+    "precision": "exact",
+    "source": "VGIN Virginia Address Points: 2585 S F T Valley Rd"
    },
    "name": "Blue Quartz Winery and Shotwell Run Brewing",
    "sources": [
@@ -874,9 +876,10 @@
    "id": "mcva-ducard-vineyards",
    "location": {
     "community": "Etlan",
-    "lat": 38.5254,
-    "lon": -78.2625,
-    "precision": "community"
+    "lat": 38.51519,
+    "lon": -78.30297,
+    "precision": "exact",
+    "source": "VGIN Virginia Address Points: 40 Gibson Hollow Ln"
    },
    "name": "DuCard Vineyards",
    "sources": [
@@ -904,9 +907,10 @@
    "id": "mcva-early-mountain-vineyards",
    "location": {
     "community": "Madison",
-    "lat": 38.38041,
-    "lon": -78.2575,
-    "precision": "community"
+    "lat": 38.35037,
+    "lon": -78.30801,
+    "precision": "exact",
+    "source": "VGIN Virginia Address Points: 6109 Wolftown-Hood Rd"
    },
    "name": "Early Mountain Vineyards",
    "sources": [
@@ -1864,6 +1868,43 @@
   {
    "access": "public",
    "collections": [
+    "wine"
+   ],
+   "id": "mcva-prince-michel",
+   "location": {
+    "community": "Leon",
+    "lat": 38.4362,
+    "lon": -78.15429,
+    "precision": "exact",
+    "source": "VGIN Virginia Address Points: 154 Winery Ln"
+   },
+   "name": "Prince Michel Vineyard & Winery and Tap 29 Brewery",
+   "sources": [
+    {
+     "accessed": "2026-12-22",
+     "reuse": "facts restated",
+     "title": "Madison County Visitor Center & Chamber: Prince Michel",
+     "url": "https://madisonva.com/venues/prince-michel/"
+    },
+    {
+     "accessed": "2026-12-22",
+     "reuse": "facts restated",
+     "title": "Virginia Wine: Prince Michel Vineyard & Winery",
+     "url": "https://www.virginiawine.org/wineries/prince-michel-vineyard-winery"
+    }
+   ],
+   "status": "verified",
+   "summary": "Winery founded in 1982 on U.S. 29 in Leon, with a tasting room and the Tap 29 brewery on site.",
+   "tags": [
+    "winery",
+    "brewery"
+   ],
+   "type": "winery",
+   "website": "https://www.princemichel.com/"
+  },
+  {
+   "access": "public",
+   "collections": [
     "developments"
    ],
    "development": {
@@ -1955,6 +1996,43 @@
     "colonial"
    ],
    "type": "church"
+  },
+  {
+   "access": "public",
+   "collections": [
+    "wine"
+   ],
+   "id": "mcva-revalation-vineyards",
+   "location": {
+    "community": "Madison",
+    "lat": 38.43905,
+    "lon": -78.23345,
+    "precision": "exact",
+    "source": "VGIN Virginia Address Points: 2710 Hebron Valley Rd"
+   },
+   "name": "Revalation Vineyards",
+   "sources": [
+    {
+     "accessed": "2026-12-22",
+     "reuse": "facts restated",
+     "title": "Madison County Visitor Center & Chamber: Revalation Vineyards",
+     "url": "https://madisonva.com/venues/revalation-vineyards/"
+    },
+    {
+     "accessed": "2026-12-22",
+     "reuse": "facts restated",
+     "title": "Virginia Wine: Revalation Vineyards",
+     "url": "https://www.virginiawine.org/wineries/revalation-vineyards"
+    }
+   ],
+   "status": "verified",
+   "summary": "Estate winery with a tasting room on Hebron Valley Road, north of the town of Madison.",
+   "tags": [
+    "winery",
+    "vineyard"
+   ],
+   "type": "winery",
+   "website": "https://revalationvineyards.com/"
   },
   {
    "access": "mixed",

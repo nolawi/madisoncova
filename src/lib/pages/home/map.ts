@@ -32,7 +32,7 @@ export function mapBlock({ places, base, areas, land, comm }: {
     focus: focus ? {
       // Lots over the county line (#235) widen the opening view, so visitors see them without panning.
       bounds: lotView(focus.bounds, lots).join(','), west: focus.west,
-      legend: `The dashed outline is ZIP ${focus.zip} and the shaded area is the ${focus.names.town}. ${lots.length ? 'Outside the ZIP, only land for sale is shown. It has the largest dots, and our picks have a gold ring.' : 'Only places inside the ZIP are shown.'}`,
+      legend: `The dashed outline is ZIP ${focus.zip} and the shaded area is the ${focus.names.town}. ${lots.length ? 'Outside the ZIP, only land for sale is shown. It has the largest icons, and our picks have a gold ring.' : 'Only places inside the ZIP are shown.'}`,
     } : null,
   };
 }

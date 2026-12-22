@@ -1,0 +1,7 @@
+---
+// A map layer's icon in a legend: the same symbol and color as on the map (scripts/map-icons.ts).
+interface Props { layer: { id: string; color: string; darkColor: string } }
+const { layer } = Astro.props;
+const icons = layer.id === 'wine' ? ['wine', 'brewery'] : [layer.id];
+---
+{icons.map((i) => <span class={`swatch i-${i}`} style={`--c:${layer.color};--cd:${layer.darkColor}`} aria-hidden="true"></span>)}

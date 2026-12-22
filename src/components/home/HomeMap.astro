@@ -1,6 +1,7 @@
 ---
 // The homepage map, its legend and the script that loads it when it scrolls into view (figures: lib/pages/home/map.ts).
 import type { mapBlock } from '../../lib/pages/home/map';
+import PlaceSwatch from '../PlaceSwatch.astro';
 import { REGISTRY } from '../../lib/site/sections';
 
 type Props = ReturnType<typeof mapBlock>;
@@ -11,11 +12,11 @@ const base = import.meta.env.BASE_URL;
   <h2 id="map-h"><a href={`${base}map/`}>Map of the area</a></h2>
   <div id="places-map" class="map map-mini" data-base={base} data-bounds={map.focus?.bounds} data-park-label={map.park.label} role="region" aria-label="Map of places and land for sale in and around Madison County" aria-describedby="mini-map-help"></div>
   <ul class="hub-legend">
-    {map.legend.map((l) => <li><span class="swatch" style={`--c:${l.color};--cd:${l.darkColor}`} aria-hidden="true"></span> {l.label} ({l.n})</li>)}
+    {map.legend.map((l) => <li><PlaceSwatch layer={l} /> {l.label} ({l.n})</li>)}
     {map.focus?.west && <li><span class="swatch swatch-area swatch-soft" style={`--c:${map.focus.west.color};--cd:${map.focus.west.darkColor}`} aria-hidden="true"></span> {map.focus.west.text}</li>}
     <li><span class="swatch swatch-area" style={`--c:${map.park.color};--cd:${map.park.darkColor}`} aria-hidden="true"></span> {map.park.legend}</li>
   </ul>
-  <p id="mini-map-help" class="stat-label">Select a dot for its page, or <a href={`${base}map/`}>open the full map</a>.</p>
+  <p id="mini-map-help" class="stat-label">Select an icon for its page, or <a href={`${base}map/`}>open the full map</a>.</p>
   <details class="map-about stat-label"><summary>About this map</summary><p>{map.focus?.legend} Use two fingers or Ctrl and scroll to zoom. The full map lets you turn layers on and off and lists every place.</p></details>
   {map.communities.length > 0 && (
     <p class="hub-communities">Communities: {map.communities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {map.communityCount}</a></p>

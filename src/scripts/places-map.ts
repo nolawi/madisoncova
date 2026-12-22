@@ -1,5 +1,6 @@
 import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 import { esc } from './html';
+import { addPlaceIcons, PLACE_ICON } from './map-icons';
 
 interface PlacesMapOptions { mapOptions?: Record<string, unknown> }
 
@@ -20,9 +21,6 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
     const west = toggles.length && !visible().includes('west-area') ? 'none' : 'visible';
     if (m.getLayer('mc-west-fill')) m.setLayoutProperty('mc-west-fill', 'visibility', west);
   };
-  const color: any[] = ['match', ['get', 'layer']];
-  for (const l of layers) color.push(l.id, dark ? l.darkColor : l.color);
-  color.push('#555');
 
   const map = await createMap({
     container: el,
@@ -33,21 +31,18 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
       ensureSource(m, 'mc-places', { type: 'geojson', data: geo });
       // ZIP 22727 first (#143): places west of town are drawn larger and on top; places outside the ZIP are faded.
       const west = ['==', ['get', 'ar'], 'west'], outside = ['==', ['get', 'ar'], 'other'];
-      // Land for sale (homepage only) is drawn largest and on top; picks get a gold ring.
-      const land = ['==', ['get', 'layer'], 'land'], pick = ['all', land, ['!=', ['get', 'pick'], 'none']];
-      ensureLayer(m, { id: 'mc-places', type: 'circle', source: 'mc-places', layout: {
-        'circle-sort-key': ['case', land, 4, ['match', ['get', 'ar'], 'west', 3, 'town', 2, 'east', 1, 0]],
-      }, paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['case', land, 8, west, 6.5, 5], 14, ['case', land, 12, west, 10, 8]],
-        'circle-color': color,
-        'circle-stroke-color': ['case', pick, dark ? '#f2c94c' : '#b7860b', dark ? '#1b201d' : '#ffffff'],
-        'circle-stroke-width': ['case', pick, 3, 2],
-        // Community-level points are drawn hollow so they do not read as a building location.
-        'circle-opacity': ['*', ['case', ['==', ['get', 'precision'], 'community'], 0.35, 1], ['case', outside, 0.4, 1]],
-        'circle-stroke-opacity': ['case', outside, 0.4, 1],
-      } });
+      // Land for sale (homepage only) is drawn largest and on top.
+      const land = ['==', ['get', 'layer'], 'land'];
+      addPlaceIcons(m, layers, dark);
+      ensureLayer(m, { id: 'mc-places', type: 'symbol', source: 'mc-places', layout: {
+        'icon-image': PLACE_ICON,
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9, ['case', land, 0.78, west, 0.72, 0.66], 14, ['case', land, 1.1, west, 1, 0.92]],
+        // Every place shows, even where icons touch.
+        'icon-allow-overlap': true, 'icon-ignore-placement': true,
+        'symbol-sort-key': ['case', land, 4, ['match', ['get', 'ar'], 'west', 3, 'town', 2, 'east', 1, 0]],
+      }, paint: { 'icon-opacity': ['case', outside, 0.75, 1] } });
       ensureLayer(m, { id: 'mc-places-label', type: 'symbol', source: 'mc-places', minzoom: 11.5, layout: {
-        'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true,
+        'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-optional': true,
       }, paint: { 'text-color': dark ? '#e8ebe7' : '#1d2421', 'text-halo-color': dark ? '#1b201d' : '#ffffff', 'text-halo-width': 1.4 } });
       applyFilter(m);
     },
@@ -57,7 +52,7 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
   const popup = (f: any, at: [number, number]) => {
     const p = f.properties;
     const note = p.precision === 'community' ? '<br><small>Shown at its community, not its exact location</small>' : p.precision === 'approximate' ? '<br><small>Approximate location</small>' : '';
-    new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(at)
+    new maplibregl.Popup({ maxWidth: '260px', offset: 13 }).setLngLat(at)
       .setHTML(`<strong>${esc(p.name)}</strong><br>${esc(p.kind)}${note}<br><a href="${esc(p.href)}"${p.external ? ' rel="noopener"' : ''}>${esc(p.linkText ?? (p.external ? 'Official record' : 'Read more'))}</a>`).addTo(map);
   };
   map.on('click', 'mc-places', (e: any) => { const f = e.features?.[0]; if (f) popup(f, f.geometry.coordinates); });
