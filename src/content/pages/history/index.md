@@ -1,10 +1,9 @@
 ---
-title: "Madison County, Virginia history and growth: population, landmarks and construction"
-description: "History and growth in Madison County, Virginia: Black population census history, historic sites and landmarks, and new home construction since 2000."
-heading: History and growth in Madison County, Virginia
+title: "Local history: Madison County, Virginia and the counties next door"
+description: "A short history of Madison County, Virginia and its neighbors: Sperryville in Rappahannock County, and Stanardsville, Lydia and Dyke in Greene County."
+heading: History of Madison County and its neighbors
 related:
-  - { path: market/, label: Housing market today }
-  - { path: zip/22727/, label: ZIP 22727 and the Town of Madison }
+  - { path: places/, label: Historic places in Madison County }
   - { path: about/data/, label: Data sources }
 ---
-Sourced pages on the people, places and building of the county and the foothills beside it, from Sperryville to Stanardsville. Each page names its sources and says what they cannot tell you.
+A few facts on each county, from Sperryville to Stanardsville, each with its source.

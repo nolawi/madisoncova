@@ -80,7 +80,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
           <ul>
             {d.facts.map((f) => <li><p>{f.text}</p>{/^https:/.test(f.href) ? <a href={f.href} rel="noopener">{f.link}</a> : <a href={`${base}${f.href}`}>{f.link}</a>}</li>)}
           </ul>
-          <p class="hub-more"><a href={`${base}history/#facts-h`}>More Madison County facts, with sources</a></p>
+          <p class="hub-more"><a href={`${base}history/`}>More local history, with sources</a></p>
         </section>
       )}
     </Fragment>

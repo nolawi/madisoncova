@@ -40,11 +40,11 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const latest = latestLines({ base, today, tracker, sales, madison });
   const agenda = lastAgenda(load('agenda_watch'));
 
-  // Live figures first, then the first written facts from src/content/facts.yaml (all of them are on /history/).
+  // Live figures first, then the first written facts from src/content/facts.yaml (all of them are on /history/, by county).
   const comm = load('communities')?.communities ?? [];
   const facts = [
     ...hubFacts({ decennial: load('decennial'), permits: load('permits'), communities: comm.length, census: { url: source('quickfacts').url, label: 'Census QuickFacts' } }),
-    ...opts.facts.slice(0, 3).map((f) => ({ text: f.text, href: f.href ?? 'history/#facts-h', link: f.link ?? 'More facts' })),
+    ...opts.facts.slice(0, 3).map((f) => ({ text: f.text, href: f.href ?? 'history/', link: f.link ?? 'More facts' })),
   ];
   const land = landBlock(base);
   const map = mapBlock({ places, base, areas, land, comm });

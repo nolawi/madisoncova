@@ -7,12 +7,12 @@
 #   name     full name (homepage, footer, structured data)
 #   nav      short label in the top menu (omit to keep it out of the menu)
 #   crumb    breadcrumb label (defaults to nav, then name)
-#   hub      true = listed on the homepage hub and in the footer
+#   hub      true = listed in the footer and the homepage's structured data
 #   image    sharing image: kicker, title, sub (rendered by `npm run og` to public/og/<key>.png), alt text
 #   official keys from src/content/sources.yaml, shown as "Official sources" on every page in the section
 #   test     extra pages for the smoke and accessibility checks
 # pages: other pages that need a breadcrumb label.
-# menu: top menu order (paths).
+# menu: top menu order (paths). History is left out on purpose: its only section link is in the footer.
 
 sections:
   - path: sales/
@@ -58,7 +58,6 @@ sections:
   - path: history/
     key: history
     name: History
-    nav: History
     hub: true
     image: { kicker: "History", title: "Madison County history", sub: "Population, landmarks and housing construction, with sources.", alt: "Madison County history: Madison County, VA Real Estate" }
     official: [censusProfile, bps, dhr, countyHistoric]
@@ -111,7 +110,7 @@ maps:
     label: Shenandoah National Park (federal)
     legend: "Shenandoah National Park: federal land, not for sale"
 
-menu: [sales/, market/, zip/22727/, parcels/, map/, growth/, history/]
+menu: [sales/, market/, zip/22727/, parcels/, map/, growth/]
 
 pages:
   history/black-population/: Black population

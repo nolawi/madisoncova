@@ -3,6 +3,7 @@
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { regionCounties } from './lib/data';
 import { day, https, placeId } from './lib/data/fields';
 
 
@@ -69,6 +70,8 @@ const facts = defineCollection({
   schema: z.object({
     id: z.string().regex(/^[a-z0-9-]+$/),
     text: z.string().min(40).max(200),
+    /** County next door the fact is about (FIPS); left out for Madison. */
+    county: z.enum(regionCounties().filter((c) => c.role === 'edge').map((c) => c.fips)).optional(),
     place: placeId.optional(),
     source: z.object({ name: z.string().min(1), url: https }).strict().optional(),
   }).strict().refine((f) => !!f.place !== !!f.source, { message: 'cite exactly one of place or source' }),

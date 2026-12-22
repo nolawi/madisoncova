@@ -7,7 +7,7 @@ import { westFigures } from '../src/lib/figures/areas';
 import { usdRound } from '../src/lib/figures/format';
 import { totals } from '../src/lib/figures/sales';
 import { homeData } from '../src/lib/pages/home';
-import { blackPopulationData, constructionData } from '../src/lib/pages/history';
+import { blackPopulationData, constructionData, historyByCounty } from '../src/lib/pages/history';
 import { marketData } from '../src/lib/pages/market';
 import { growthCaseData, growthData, mapData, placesPageData } from '../src/lib/pages/places';
 import { salesData, salesMapData } from '../src/lib/pages/sales';
@@ -130,6 +130,12 @@ describe('market and ZIP pages', () => {
 });
 
 describe('history pages', () => {
+  it('puts every fact under its county, Madison first', () => {
+    const c = historyByCounty(facts);
+    expect(c[0].name).toBe('Madison County');
+    expect(c.map((x) => x.name).sort()).toEqual(['Greene County', 'Madison County', 'Rappahannock County']);
+    expect(c.reduce((n, x) => n + x.facts.length, 0)).toBe(facts.length);
+  });
   it('summarizes building permits', () => {
     const d = constructionData()!;
     const years = load('permits')!.years;

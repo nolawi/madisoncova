@@ -1,11 +1,20 @@
-// The data-backed history pages: new construction (building permits) and the Black population (census and ACS).
+// The history pages: facts by county for /history/, and the data-backed pages on new construction (building permits) and the Black population (census and ACS).
 import { HOME, load } from '../data';
 import { moe, reliability, share } from '../figures/census';
 import { compareCost, costPerHome, costOutliers, costPoints, cleanYears, deflator, pooledCost, realPooledCost, yearSpan } from '../figures/build';
 import { fmtN, usd, usdRound } from '../figures/format';
 import { byDecade, change, decennialRows } from '../figures/history';
 import { chartWords } from '../site/charts';
+import type { Fact } from '../site/facts';
 import { source } from '../site/sources';
+import { counties } from './region';
+
+/** /history/: the facts under each county, Madison first. Counties without a fact are left out. */
+export function historyByCounty(facts: Fact[]) {
+  return counties().map((c) => ({
+    fips: c.fips, name: c.name, around: c.home ? null : c.around, facts: facts.filter((f) => (f.county ?? HOME.fips) === c.fips),
+  })).filter((c) => c.facts.length);
+}
 
 export function constructionData() {
   const permits = load('permits');
