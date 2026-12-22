@@ -45,6 +45,7 @@ ONE_ROW_PER_RECORD = [
     ("permits", "years"),
     ("population_estimates", "points"),
     ("population_projections", "points"),
+    ("population_region", "counties"),
     ("regional_drive", "routes"),
 ]
 

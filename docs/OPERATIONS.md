@@ -48,7 +48,8 @@ auto-merged), and otherwise opens a "Sales watch" issue.
 2. `data/manual/areas.yaml`: add the ZIP under `nearby`, and a new county under `ridge.counties`.
 3. Rebuild the outlines and the map context layers (first two commands above; a new county needs its own TIGER roads,
    linearwater and areawater files), then fetch its home values and Census figures:
-   `python3 -m pipeline.refresh --only zillow_zhvi_zip --only acs5`.
+   `python3 -m pipeline.refresh --only zillow_zhvi_zip --only acs5 --only census_popest`. A new county also needs its name
+   under `redfin_market_tracker.neighbors` and its code under `census_bps.neighbors` in `sources.yaml`.
 4. Add lots for sale there in `src/content/land-for-sale.yaml` with `county` and `at`.
 
 `pipeline/tests/test_region.py` and `tests/region.test.ts` fail when one of these files is missing the new area. Code reads

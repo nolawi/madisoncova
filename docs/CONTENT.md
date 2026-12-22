@@ -42,6 +42,7 @@ Link to the land for sale list with words that say what it is ("land for sale in
 | `src/content/land.yaml` | the land section after the pitch: words and source keys only; figures from `src/lib/figures/land.ts` |
 | `src/content/build.yaml` | "What gets built here": words and up to six example estates (address, status, price, acres, Zillow link, `parcel` as a tax map ID like `38-16B`). A "Re-check estate listings" issue opens when `checked` is over 30 days old. |
 | `src/content/land-for-sale.yaml` | "Land for sale now: 3 to 20 acres" in the land section: search links and lots entered by hand each month (address, price, acres, listing link, `parcel` as a tax map ID, optional `facts` such as septic, water, road, zoning and taxes, and a `caution` line). The build fails on a lot outside the acreage range or not toward the Blue Ridge. An "Update land for sale" issue opens when `checked` is over 30 days old. |
+| `src/content/growth-nearby.yaml` | "Growth next door" on `/growth/`: projects in Greene and Rappahannock from their county records, with the date of each document. Population and new-house figures are computed. |
 | `src/content/allows.yaml` | zoning minimums and permit steps, restated from the county ordinance with section numbers. Re-check when it is amended. |
 | `src/content/downtown.yaml` | the downtown auction parcels (by tax map ID; buyers not named) and the Madison Market concept. |
 | `src/content/checklist.yaml` | the "Before you buy" list on `/parcels/`, each item pointing at a source key |

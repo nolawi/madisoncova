@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GrowthNearby from '../../components/GrowthNearby.astro';
 import { growthData } from '../../lib/pages/places';
 import { getPlaces } from '../../lib/site/collections';
 import { source } from '../../lib/site/sources';
@@ -11,7 +12,7 @@ const d = growthData(await getPlaces(), base, Astro.site);
   related={[['map/', 'Map of developments and places'], ['history/construction/', 'New homes built since 2000'], ['market/', 'Housing market']]}>
   <h1>Growth and new developments in Madison County, Virginia</h1>
   <p class="lede">What is being proposed, approved and built, taken from the county's own agendas and minutes since 2024. {d.homes > 0 && <>The largest live proposal would add {d.homes} homes near the Town of Madison.</>} Proposed does not mean approved, and approved does not mean built.</p>
-  <p><a href={`${base}map/`}>See these cases on the map</a> (turn on "Developments").</p>
+  <p><a href={`${base}map/`}>See these cases on the map</a> (turn on "Developments"), or read about <a href="#region-h">growth next door</a> around Stanardsville and Sperryville.</p>
   <section aria-labelledby="sites-h">
     <h2 id="sites-h">Projects and land-use cases</h2>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sites-cap">
@@ -34,9 +35,10 @@ const d = growthData(await getPlaces(), base, Astro.site);
       {d.rules.map((p) => <li class="card"><h3><a href={p.href}>{p.name}</a></h3><p class="stat-label">{p.statusLabel}{p.case && ` · ${p.case}`}</p><p>{p.summary}</p></li>)}
     </ul>
   </section>
+  {d.nearby && <GrowthNearby {...d.nearby} />}
   <section aria-labelledby="how-h">
     <h2 id="how-h">How this list is kept</h2>
-    <p>Every case comes from county agenda packets. Dates are those of the county document, so a vote can be a few days or weeks earlier. Private individuals are not named, and small cases such as home occupations are left out.</p>
+    <p>Every Madison case comes from county agenda packets. Dates are those of the county document, so a vote can be a few days or weeks earlier. Private individuals are not named, and small cases such as home occupations are left out.</p>
     <p>Last full review: {d.checked}. To follow a case, see the <a href={source('agenda').url} rel="noopener">county Agenda Center</a>.</p>
   </section>
 </Base>

@@ -1,6 +1,7 @@
 // Pages built from place records: the map, the historic places list, the growth list and each growth case page.
 // Places come in as an argument (pages read them with getPlaces()), so these stay testable without Astro.
 import { load } from '../data';
+import { growthNearby } from './region';
 import { mapFocus, parkKey, tagPoints } from './maps';
 import { communityRows } from '../figures/communities';
 import { fmtDay } from '../figures/format';
@@ -68,6 +69,7 @@ export function growthData(places: Place[], base: string, site: URL | undefined)
   };
   const site_ = cases.filter((p) => p.development?.scope !== 'countywide');
   return {
+    nearby: growthNearby(),
     site: site_.map(row),
     rules: cases.filter((p) => p.development?.scope === 'countywide').map(row),
     homes: site_.filter((p) => p.development?.status === 'proposed').reduce((s, p) => s + (p.development?.units ?? 0), 0),

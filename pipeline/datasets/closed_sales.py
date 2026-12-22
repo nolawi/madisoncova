@@ -1,9 +1,10 @@
-"""Homes sold and median sale price per month for the home county (Redfin Data Center).
+"""Homes sold and median sale price per month for the home county and its edge counties (Redfin Data Center).
 
 Source:   Redfin's monthly county file, pipeline/sources.yaml `redfin_market_tracker`. One national CSV (about
-          230 MB), so only the home county's rows are kept and the raw file is not cached.
+          230 MB), so only those counties' rows are kept and the raw file is not cached.
 Schedule: checked weekly (a HEAD request; the file is downloaded only when it changed); Redfin updates monthly.
-Output:   data/published/closed_sales.json: one row per month from `from_month`.
+Output:   data/published/closed_sales.json: one row per month from `from_month`; `neighbors` holds
+          the same rows for each edge county, by FIPS.
 Terms:    non-commercial use only, with attribution to Redfin. If the site ever becomes commercial, disable it.
 """
 from __future__ import annotations
@@ -16,7 +17,7 @@ from .. import common as c
 from .base import Context, publish, unchanged, unchanged_digest, version_key
 
 
-PARSER = "closed-sales-v1"
+PARSER = "closed-sales-v2"
 SOLD, MEDIAN = "HOMES SOLD", "MEDIAN SALE PRICE NSA ($)"
 
 
@@ -50,6 +51,7 @@ def parse(data: bytes, region: str, from_month: str) -> list[dict[str, Any]]:
 
 def run(ctx: Context) -> dict[str, Any]:
     url = ctx.cfg["url"]
+    names: dict[str, str] = ctx.cfg.get("neighbors", {})
     if ctx.offline:
         data = ctx.get(url, ".csv")
         version = c.sha256_bytes(data)
@@ -57,17 +59,18 @@ def run(ctx: Context) -> dict[str, Any]:
         h = c.head(url)
         if h is None:
             raise c.FetchError(f"{url} not found")
-        version = version_key([url, h["etag"], h["last_modified"], h["length"], ctx.cfg["match"], ctx.cfg["from_month"]])
+        version = version_key([url, h["etag"], h["last_modified"], h["length"], ctx.cfg["match"], ctx.cfg["from_month"], names])
         prev = unchanged_digest("closed_sales", version, PARSER)
         if prev:
             return unchanged(prev)
         data = c.fetch(url, timeout=300, max_bytes=600 * 1024 * 1024)
     months = parse(data, ctx.cfg["match"], ctx.cfg["from_month"])
+    neighbors = {fips: {"name": name, "months": parse(data, name, ctx.cfg["from_month"])} for fips, name in names.items()}
     meta = {
         "dataset": "closed_sales", "parser_version": PARSER, "source_id": ctx.source_id,
         "source_title": ctx.cfg["title"], "source_url": ctx.cfg["landing_page"], "download_url": url,
         "data_from": months[0]["month"], "data_through": months[-1]["month"], "rows": len(months), "geography": "county",
         "attribution": "Data: Redfin, a national real estate brokerage (redfin.com/news/data-center). Non-commercial use only.",
     }
-    changed, _ = publish("closed_sales", {"meta": meta, "months": months}, source_ids=[ctx.source_id], source_digest=version)
+    changed, _ = publish("closed_sales", {"meta": meta, "months": months, "neighbors": neighbors}, source_ids=[ctx.source_id], source_digest=version)
     return {"status": "updated" if changed else "unchanged", "rows": len(months), "data_through": meta["data_through"]}
