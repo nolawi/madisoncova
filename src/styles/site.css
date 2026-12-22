@@ -266,6 +266,16 @@ a.card h2 { color: var(--accent); text-decoration: underline; }
 .swatch { display: inline-block; width: .85rem; height: .85rem; border-radius: 50%; background: var(--c); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .swatch { background: var(--cd); } }
 :root[data-theme="dark"] .swatch { background: var(--cd); }
+/* A place icon, as on the map (scripts/map-icons.ts): the layer's disc with the same symbol cut from the SVG file. */
+.swatch[class*=" i-"] { position: relative; width: 1.35rem; height: 1.35rem; flex: none; vertical-align: middle; }
+.swatch[class*=" i-"]::after { content: ""; position: absolute; inset: 16%; background: var(--panel); mask: var(--icon) center / contain no-repeat; }
+.swatch.i-land { --icon: url("../scripts/icons/land.svg"); }
+.swatch.i-register { --icon: url("../scripts/icons/register.svg"); }
+.swatch.i-log { --icon: url("../scripts/icons/log.svg"); }
+.swatch.i-landmark { --icon: url("../scripts/icons/landmark.svg"); }
+.swatch.i-wine { --icon: url("../scripts/icons/wine.svg"); }
+.swatch.i-brewery { --icon: url("../scripts/icons/brewery.svg"); }
+.swatch.i-development { --icon: url("../scripts/icons/development.svg"); }
 /* An area (Shenandoah National Park, #225): square, with the map's diagonal hatch; soft areas (#102) have no hatch. */
 .swatch.swatch-area { border-radius: 2px; background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / .6) 0 1px, transparent 1px 4px); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .swatch.swatch-area { background-image: repeating-linear-gradient(135deg, rgb(20 30 24 / .65) 0 1px, transparent 1px 4px); } }

@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { areaOf, bbox } from '../src/lib/figures/areas';
 import { DEFAULT_FILTERS, matches, parseFilters, serializeFilters } from '../src/lib/figures/sales';
 import { mapFocus } from '../src/lib/pages/maps';
+import { mapData } from '../src/lib/pages/places';
 import { salesData, salesMapData } from '../src/lib/pages/sales';
+import { allPlaces, LAYERS } from '../src/lib/site/places';
 
 const areas = JSON.parse(fs.readFileSync('data/published/areas.json', 'utf8'));
 
@@ -54,5 +56,21 @@ describe('maps open on ZIP 22727 (#143)', () => {
     expect(nWest).toBe(Object.values(areas.sales as Record<string, { ar: string }>).filter((t) => t.ar === 'west').length);
     expect(nZip).toBeGreaterThan(nWest);
     expect(d.tagged.filter((t) => matches(t as never, DEFAULT_FILTERS)).length).toBe(d.tagged.length);
+  });
+});
+
+describe('place icons on /map/', () => {
+  it('puts every winery and brewery at its own spot, so none hides another', () => {
+    const wine = mapData(allPlaces(), '/', 'https://example.org/').geo.features.filter((f) => f.properties.layer === 'wine');
+    expect(wine.length).toBe(allPlaces().filter((p) => ['winery', 'vineyard', 'brewery'].includes(p.type)).length);
+    expect(new Set(wine.map((f) => f.geometry.coordinates.join())).size).toBe(wine.length);
+    expect(wine.every((f) => f.properties.precision === 'exact')).toBe(true);
+  });
+  it('has an icon file and a legend rule for every layer', () => {
+    const css = fs.readFileSync('src/styles/site.css', 'utf8');
+    for (const id of [...LAYERS.map((l) => l.id), 'land', 'brewery']) {
+      expect(fs.readFileSync(`src/scripts/icons/${id}.svg`, 'utf8')).toMatch(/ d="[^"]+"/);
+      expect(css).toContain(`.swatch.i-${id} {`);
+    }
   });
 });

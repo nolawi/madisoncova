@@ -1,6 +1,7 @@
 # Wineries, vineyards and breweries in Madison County (issue #15: a simple list). Each one is listed by the
 # county's resource directory or the Madison County Visitor Center & Chamber, and links to its own website.
-# Shown at its community on the map (no exact points); summaries are factual, not reviews.
+# Each is open to the public, so the map shows its street address (VGIN address point, looked up by FULLADDR and FIPS
+# 51113); summaries are factual, not reviews.
 meta:
   collection: wine
   title: Madison County wineries, vineyards and breweries
@@ -11,7 +12,7 @@ places:
     name: Bald Top Brewing Company
     type: brewery
     access: public
-    location: { community: Madison, precision: community }
+    location: { community: Madison, precision: exact, lat: 38.38053, lon: -78.27811, source: "VGIN Virginia Address Points: 1830 Thrift Rd" }
     summary: Farm brewery on Thrift Road near the town of Madison, listed in the county's resource directory.
     tags: [brewery]
     collections: [wine]
@@ -24,7 +25,7 @@ places:
     name: Blue Quartz Winery and Shotwell Run Brewing
     type: winery
     access: public
-    location: { community: Etlan, precision: community }
+    location: { community: Etlan, precision: exact, lat: 38.49288, lon: -78.28293, source: "VGIN Virginia Address Points: 2585 S F T Valley Rd" }
     summary: Winery and brewery sharing a tasting room on F.T. Valley Road in Etlan, near Old Rag Mountain.
     tags: [winery, brewery]
     collections: [wine]
@@ -37,7 +38,7 @@ places:
     name: DuCard Vineyards
     type: winery
     access: public
-    location: { community: Etlan, precision: community }
+    location: { community: Etlan, precision: exact, lat: 38.51519, lon: -78.30297, source: "VGIN Virginia Address Points: 40 Gibson Hollow Ln" }
     summary: Winery in Etlan that grows its own grapes and makes its wine on site, listed in the county's resource directory.
     tags: [winery, vineyard]
     collections: [wine]
@@ -49,11 +50,37 @@ places:
     name: Early Mountain Vineyards
     type: winery
     access: public
-    location: { community: Madison, precision: community }
+    location: { community: Madison, precision: exact, lat: 38.35037, lon: -78.30801, source: "VGIN Virginia Address Points: 6109 Wolftown-Hood Rd" }
     summary: Vineyard and winery with a tasting room on Wolftown-Hood Road, Madison.
     tags: [winery, vineyard]
     collections: [wine]
     website: https://www.earlymountain.com/
     sources:
       - { title: "Virginia Wine: Early Mountain Vineyards", url: "https://www.virginiawine.org/wineries/early-mountain-vineyards", accessed: "2026-11-29", reuse: facts restated }
+    status: verified
+  - id: mcva-prince-michel
+    name: Prince Michel Vineyard & Winery and Tap 29 Brewery
+    type: winery
+    access: public
+    location: { community: Leon, precision: exact, lat: 38.4362, lon: -78.15429, source: "VGIN Virginia Address Points: 154 Winery Ln" }
+    summary: Winery founded in 1982 on U.S. 29 in Leon, with a tasting room and the Tap 29 brewery on site.
+    tags: [winery, brewery]
+    collections: [wine]
+    website: https://www.princemichel.com/
+    sources:
+      - { title: "Madison County Visitor Center & Chamber: Prince Michel", url: "https://madisonva.com/venues/prince-michel/", accessed: "2026-12-22", reuse: facts restated }
+      - { title: "Virginia Wine: Prince Michel Vineyard & Winery", url: "https://www.virginiawine.org/wineries/prince-michel-vineyard-winery", accessed: "2026-12-22", reuse: facts restated }
+    status: verified
+  - id: mcva-revalation-vineyards
+    name: Revalation Vineyards
+    type: winery
+    access: public
+    location: { community: Madison, precision: exact, lat: 38.43905, lon: -78.23345, source: "VGIN Virginia Address Points: 2710 Hebron Valley Rd" }
+    summary: Estate winery with a tasting room on Hebron Valley Road, north of the town of Madison.
+    tags: [winery, vineyard]
+    collections: [wine]
+    website: https://revalationvineyards.com/
+    sources:
+      - { title: "Madison County Visitor Center & Chamber: Revalation Vineyards", url: "https://madisonva.com/venues/revalation-vineyards/", accessed: "2026-12-22", reuse: facts restated }
+      - { title: "Virginia Wine: Revalation Vineyards", url: "https://www.virginiawine.org/wineries/revalation-vineyards", accessed: "2026-12-22", reuse: facts restated }
     status: verified
