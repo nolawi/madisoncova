@@ -19,7 +19,7 @@ const pages = (await getPagesIn('history/')).map((e) => [`${e.id}/`, e.data.head
   </ul>
   <section aria-labelledby="facts-h">
     <h2 id="facts-h">Did you know?</h2>
-    <p>Facts about Madison County in our own words, each with the official record it comes from.</p>
+    <p>Facts about Madison County and the foothills beside it in our own words, each with the record it comes from.</p>
     <ol class="facts-list">
       {facts.map((f) => (
         <li id={`fact-${f.id}`}>{f.text} <span class="stat-label">{f.href && <><a href={`${base}${f.href}`}>{f.link}</a> · </>}Source: <a href={f.sourceUrl} rel="noopener">{f.sourceName}</a></span></li>

@@ -1,4 +1,4 @@
-# Madison County facts, shown on the homepage ("Madison County facts") and on /history/ ("Did you know").
+# Facts on Madison County and the foothills beside it, shown on the homepage ("Madison County facts") and on /history/ ("Did you know").
 # One fact = one sentence in our own words. Cite it one of two ways:
 #   place:  the id of a verified record in data/manual/places/ (the fact links to that place and its official record)
 #   source: { name, url } for a fact that is not about one place
@@ -41,3 +41,15 @@
 - id: furniture
   text: "About a dozen chair and furniture makers worked in the county from the mid-1800s to the mid-1900s, including the Clore family."
   place: mcva-the-homeplace
+- id: sperryville-tannery
+  text: "Sperryville, laid out in 1820, grew up around a tannery the Smoot family opened in 1867; many of its workers' houses still stand."
+  source: { name: "Virginia DHR: Sperryville Historic District", url: "https://www.dhr.virginia.gov/historic-registers/078-0093/" }
+- id: stanardsville-1794
+  text: "Stanardsville was platted in 1794 and became the seat of Greene County when the county was formed in 1838."
+  source: { name: "Virginia DHR: Stanardsville Historic District", url: "https://www.dhr.virginia.gov/historic-registers/302-0012/" }
+- id: blue-ridge-school
+  text: "The architect of the West Point and Princeton chapels donated the design of the 1932 chapel at Blue Ridge School, near Dyke."
+  source: { name: "Virginia DHR: Gibson Memorial Chapel", url: "https://www.dhr.virginia.gov/historic-registers/039-0041/" }
+- id: skyline-1934
+  text: "Skyline Drive opened in September 1934 between Thornton Gap, above Sperryville, and Swift Run Gap, above Stanardsville."
+  source: { name: "National Park Service: Skyline Drive", url: "https://www.nps.gov/articles/000/skyline_drive.htm" }

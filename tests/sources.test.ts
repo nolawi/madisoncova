@@ -23,7 +23,10 @@ describe('source registry', () => {
     const files = walk('src').filter((f) => /\.(ts|astro|md|mjs)$/.test(f));
     for (const f of files) {
       const body = fs.readFileSync(f, 'utf8');
-      for (const u of SOURCE_URLS) expect(body.includes(u), `${f} repeats ${u}`).toBe(false);
+      // A written article cites single records (one register entry) that sit under a source's landing page, so in
+      // Markdown only the landing page itself counts as a repeat. Code may not hold any URL under a source.
+      const urls = f.endsWith('.md') ? new Set(body.match(/https?:\/\/[^\s"'<>)]+/g)) : null;
+      for (const u of SOURCE_URLS) expect(urls ? urls.has(u) : body.includes(u), `${f} repeats ${u}`).toBe(false);
     }
   });
   it('shows the landing page of every pipeline source that has one', () => {
