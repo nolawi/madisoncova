@@ -44,6 +44,9 @@ export function source(key: string): SourceDef {
 /** Sources by key, in the order given. */
 export const sources = (...keys: string[]) => keys.map(source);
 
+/** What a chart caption needs from a source: its name and address. */
+export const chartSource = (key: string) => ({ name: source(key).name, url: source(key).url });
+
 /** A named link list from `lists`. */
 export function sourceList(name: string): SourceDef[] {
   const keys = FILE.lists[name];

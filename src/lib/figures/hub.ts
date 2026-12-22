@@ -1,5 +1,6 @@
 // Picks what the homepage hub shows from the published data. Pure functions so they can be tested.
 import type { Place } from '../site/places';
+import { PERMITS_PAGE } from './permits';
 
 /** Places featured on the homepage, in display order. Public or well-known records with their own pages. */
 export const FEATURED_PLACES = [
@@ -80,7 +81,7 @@ export function hubFacts(d: {
   const years: any[] = d.permits?.years ?? [];
   if (years.length) {
     const units = years.reduce((s, y) => s + (y.units_total ?? 0), 0);
-    out.push({ text: `${units.toLocaleString('en-US')} new homes were authorized by building permits from ${years[0].year} to ${years.at(-1).year}.`, href: 'history/construction/', link: 'Construction since 2000' });
+    out.push({ text: `${units.toLocaleString('en-US')} new homes were authorized by building permits from ${years[0].year} to ${years.at(-1).year}.`, href: PERMITS_PAGE, link: 'Construction since 2000' });
   }
   if (d.communities) out.push({ text: `The county has ${d.communities} named communities in the federal place-name register.`, href: 'map/#communities-h', link: 'See them on the map' });
   return out;

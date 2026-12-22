@@ -1,29 +1,10 @@
-// "What gets built here": new homes permitted per year and their declared construction cost, from the Census
-// Building Permits Survey (data/published/permits.json). Pure functions.
+// What new homes cost to build, as declared on building permits (data/published/permits.json): per home, pooled over
+// years, in today's building costs and against other counties. Counts are in permits.ts. Pure functions.
 import type { Point } from './charts';
-
-interface PermitYear { year: number; units_total: number; value_total?: number; imputed?: boolean }
+import { housesImputed, type HouseYear, type PermitYear } from './permits';
 
 /** One year's declared construction cost per new home, or null without a value. */
 export const costPerHome = (y: PermitYear) => (y.value_total && y.units_total ? y.value_total / y.units_total : null);
-
-/**
- * New homes permitted from `from` to the latest year: total, yearly average, lowest and highest year, and the
- * declared construction cost per home in the first and last year. Null when no year is in range.
- */
-export function permitSummary(years: PermitYear[], from: number) {
-  const ys = years.filter((y) => y.year >= from).sort((a, b) => a.year - b.year);
-  if (!ys.length) return null;
-  const units = ys.reduce((s, y) => s + y.units_total, 0);
-  const byUnits = [...ys].sort((a, b) => a.units_total - b.units_total || a.year - b.year);
-  const first = ys[0], last = ys.at(-1)!;
-  return {
-    first: first.year, last: last.year, units, avg: units / ys.length,
-    low: { year: byUnits[0].year, units: byUnits[0].units_total },
-    high: { year: byUnits.at(-1)!.year, units: byUnits.at(-1)!.units_total },
-    costFirst: costPerHome(first), costLast: costPerHome(last),
-  };
-}
 
 /** How far (as a ratio either way) a year's cost per home may sit from its neighbours before it counts as an outlier. */
 const OUTLIER_RATIO = 2.5;
@@ -100,49 +81,6 @@ export function yearSpan(p: { from: number; to: number; years: number[] }): stri
   return `${p.from}–${p.to}${skipped.length ? ` except ${skipped.join(' and ')}` : ''}`;
 }
 
-/**
- * Recent pace of new homes against the slowest stretch before it: the average per year over the latest `n` years,
- * and the lowest `n`-year average among the earlier runs. Null without two full runs.
- */
-export function recentPace(years: PermitYear[], n = 5) {
-  const ys = [...years].sort((a, b) => a.year - b.year);
-  if (ys.length < 2 * n) return null;
-  const run = (i: number) => {
-    const r = ys.slice(i, i + n);
-    return { from: r[0].year, to: r.at(-1)!.year, avg: r.reduce((s, y) => s + y.units_total, 0) / n };
-  };
-  const recent = run(ys.length - n);
-  let low = run(0);
-  for (let i = 1; i + n <= ys.length - n; i++) if (run(i).avg < low.avg) low = run(i);
-  return { recent, low, ratio: low.avg ? recent.avg / low.avg : null };
-}
-
-/** "about double", "about triple" or "52% above" for a ratio of two paces. */
-export function paceWords(ratio: number): string {
-  const near = Math.round(ratio);
-  if (near >= 2 && near <= 3 && Math.abs(ratio - near) <= 0.15) return `about ${near === 2 ? 'double' : 'triple'}`;
-  const pct = Math.round((ratio - 1) * 100);
-  return pct >= 0 ? `${pct}% above` : `${-pct}% below`;
-}
-
-interface Est { e: number | null; m?: number | null }
-
-/**
- * Share of homes built in 2000 or later, from ACS B25034 (year structure built, 2020 vintage tables: _002 2020 or
- * later, _003 2010–2019, _004 2000–2009). Returns the estimate, its parts and the margin of the newer count.
- */
-export function newerShare(b: Record<string, Est | undefined>) {
-  const total = b.B25034_001?.e, parts = ['B25034_004', 'B25034_003', 'B25034_002'].map((k) => b[k]?.e ?? null);
-  if (!total || parts.some((p) => p === null)) return null;
-  const [d2000, d2010, d2020] = parts as number[];
-  const newer = d2000 + d2010 + d2020;
-  const moes = ['B25034_002', 'B25034_003', 'B25034_004'].map((k) => b[k]?.m ?? 0);
-  return {
-    total, newer, d2000, d2010, d2020, pct: Math.round((newer / total) * 100),
-    moe: Math.round(Math.sqrt(moes.reduce((s, m) => s + m * m, 0))),
-  };
-}
-
 interface IndexYear { year: number; fisher: number }
 
 /**
@@ -174,18 +112,21 @@ export function realPooledCost(ys: PermitYear[], d: ReturnType<typeof deflator>)
   return units ? value / units : null;
 }
 
-interface CompareYear { year: number; units_1: number; value_1: number; reported_1: number }
+/** Virginia's key in permits.json `compare`: its state FIPS. Every other key is a 5-digit county FIPS. */
+export const STATE = '51';
+
+type CompareYear = HouseYear & { value_1: number };
 
 /**
  * Cost per new single-family house for each place over the latest `n` years: a county's years that the Census
  * imputed are skipped (Virginia always mixes both, so it keeps every year and says how much was reported).
  */
-export function compareCost(places: Record<string, { name: string; years: CompareYear[] }>, state: string, n = 3) {
+export function compareCost(places: Record<string, { name: string; years: CompareYear[] }>, n = 3) {
   const all = Object.values(places).flatMap((p) => p.years.map((y) => y.year));
   if (!all.length) return null;
   const last = Math.max(...all), from = last - n + 1;
   const rows = Object.entries(places).map(([k, p]) => {
-    const ys = p.years.filter((y) => y.year >= from && (k === state || y.reported_1 >= y.units_1) && y.units_1 > 0);
+    const ys = p.years.filter((y) => y.year >= from && (k === STATE || !housesImputed(y)) && y.units_1 > 0);
     const units = ys.reduce((s, y) => s + y.units_1, 0);
     const value = ys.reduce((s, y) => s + y.value_1, 0);
     const reported = ys.reduce((s, y) => s + Math.min(y.reported_1, y.units_1), 0);

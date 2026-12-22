@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PlaceSources from '../../components/PlaceSources.astro';
 import { fmtDay } from '../../lib/figures/format';
+import { PERMITS_PAGE } from '../../lib/figures/permits';
 import { growthCaseData, growthPaths } from '../../lib/pages/places';
 import { getPlaces } from '../../lib/site/collections';
 import { placeSchema, type Place } from '../../lib/site/places';
@@ -12,7 +13,7 @@ const base = import.meta.env.BASE_URL;
 const { d, url, statusLabel, stale, staleDays, description } = growthCaseData(p, base, Astro.site, new Date().toISOString().slice(0, 10));
 ---
 <Base crumb={p.name} title={`${p.name}, Madison County, Virginia`} description={description} schema={[placeSchema(p, url)]}
-  related={[['growth/', 'All growth and developments'], ['map/', 'Map of developments'], ['history/construction/', 'New homes built since 2000']]}>
+  related={[['growth/', 'All growth and developments'], ['map/', 'Map of developments'], [PERMITS_PAGE, 'New homes built since 2000']]}>
   <article>
     <h1>{p.name}</h1>
     <p class="stat-label"><span class={`badge status-${d.status}`}>{statusLabel}</span> · {d.kind}{d.case && <> · county case {d.case}</>}</p>

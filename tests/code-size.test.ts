@@ -5,7 +5,7 @@ import { areaOf, render, splice, tally } from '../scripts/code-size.mjs';
 
 describe('code size', () => {
   it('sorts files into areas and skips generated data, lockfiles and images', () => {
-    expect(areaOf('src/lib/figures/build.ts')).toBe('Site code');
+    expect(areaOf('src/lib/figures/permits.ts')).toBe('Site code');
     expect(areaOf('src/content/build.yaml')).toBe('Content');
     expect(areaOf('pipeline/places.py')).toBe('Pipeline');
     expect(areaOf('pipeline/tests/test_places.py')).toBe('Tests');

@@ -7,7 +7,7 @@ import { westFigures } from '../src/lib/figures/areas';
 import { usdRound } from '../src/lib/figures/format';
 import { totals } from '../src/lib/figures/sales';
 import { homeData } from '../src/lib/pages/home';
-import { blackPopulationData, constructionData, historyByCounty } from '../src/lib/pages/history';
+import { blackPopulationData, historyByCounty } from '../src/lib/pages/history';
 import { marketData } from '../src/lib/pages/market';
 import { growthCaseData, growthData, mapData, placesPageData } from '../src/lib/pages/places';
 import { salesData, salesMapData } from '../src/lib/pages/sales';
@@ -135,17 +135,6 @@ describe('history pages', () => {
     expect(c[0].name).toBe('Madison County');
     expect(c.map((x) => x.name).sort()).toEqual(['Greene County', 'Madison County', 'Rappahannock County']);
     expect(c.reduce((n, x) => n + x.facts.length, 0)).toBe(facts.length);
-  });
-  it('summarizes building permits', () => {
-    const d = constructionData()!;
-    const years = load('permits')!.years;
-    expect(d.total).toBe(years.reduce((s, y) => s + y.units_total, 0).toLocaleString('en-US'));
-    expect(d.chart.points).toHaveLength(years.length);
-    expect(d.real?.lead).toMatch(/building costs/);
-    expect(d.compare?.rows.find((r) => r.highlight)?.label).toBe('Madison');
-    expect(d.compare?.lead).toMatch(/Virginia average/);
-    expect(d.chart.points.filter((p) => p.flag === 'imputed').length).toBe(years.filter((y) => y.imputed).length);
-    expect(d.peak.units_total).toBe(Math.max(...years.map((y) => y.units_total)));
   });
   it('states the census counts and survey estimates', () => {
     const d = blackPopulationData();

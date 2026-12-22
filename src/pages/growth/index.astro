@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import GrowthNearby from '../../components/GrowthNearby.astro';
+import { PERMITS_PAGE } from '../../lib/figures/permits';
 import { growthData } from '../../lib/pages/places';
 import { getPlaces } from '../../lib/site/collections';
 import { source } from '../../lib/site/sources';
@@ -9,7 +10,7 @@ const base = import.meta.env.BASE_URL;
 const d = growthData(await getPlaces(), base, Astro.site);
 ---
 <Base schema={[d.schema]} title="Growth and new developments in Madison County, Virginia" description="Rezonings, new neighborhoods, businesses, event venues, parks and zoning changes in Madison County, Virginia, from county Board and Planning Commission records."
-  related={[['map/', 'Map of developments and places'], ['history/construction/', 'New homes built since 2000'], ['market/', 'Housing market']]}>
+  related={[['map/', 'Map of developments and places'], [PERMITS_PAGE, 'New homes built since 2000'], ['market/', 'Housing market']]}>
   <h1>Growth and new developments in Madison County, Virginia</h1>
   <p class="lede">What is being proposed, approved and built, taken from the county's own agendas and minutes since 2024. {d.homes > 0 && <>The largest live proposal would add {d.homes} homes near the Town of Madison.</>} Proposed does not mean approved, and approved does not mean built.</p>
   <p><a href={`${base}map/`}>See these cases on the map</a> (turn on "Developments"), or read about <a href="#region-h">growth next door</a> around Stanardsville and Sperryville.</p>

@@ -1,5 +1,5 @@
 // Words and example estates for the homepage "What gets built here" section, from src/content/build.yaml.
-// Permit figures come from figures/build.ts.
+// Permit figures come from figures/permits.ts.
 import { z } from 'astro/zod';
 import { day, placeId, taxMapId } from '../data/fields';
 import { checkYaml, readYaml } from '../data/files';

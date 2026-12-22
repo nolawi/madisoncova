@@ -2,11 +2,12 @@
 import { HOME, load, type Dataset } from '../../data';
 import { COMPARE } from '../../data/manual';
 import { driveFigures, westFigures } from '../../figures/areas';
-import { compareCost, costPoints, costTrend, yearSpan } from '../../figures/build';
+import { compareCost, costPoints, costTrend, STATE, yearSpan } from '../../figures/build-cost';
 import { communityRows } from '../../figures/communities';
 import type { compareRows } from '../../figures/compare';
 import { fmtN, homeValue, listNames, monthYear, pct, usdRound } from '../../figures/format';
 import { growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../../figures/invest';
+import { PERMITS_PAGE } from '../../figures/permits';
 import type { Place } from '../../site/places';
 import { PITCH } from '../../site/pitch';
 import { roomToBuild } from '../land';
@@ -142,14 +143,14 @@ function costTile(base: string): Tile | null {
   const pts = costPoints(years, 2000);
   const shown = pts.filter((p) => p.v !== null);
   // One figure and one short line (#157): the year-by-year detail, the rise since 2015 and the inflation-adjusted
-  // change stay on /history/construction/, where the tile links.
-  const cmp = permits?.compare ? compareCost(permits.compare, '51') : null;
-  const va = cmp?.rows.find((r) => r.k === '51')?.cost ?? null;
+  // change stay on the permits page, where the tile links.
+  const cmp = permits?.compare ? compareCost(permits.compare) : null;
+  const va = cmp?.rows.find((r) => r.k === STATE)?.cost ?? null;
   const vsVa = va ? Math.round((t.recent.cost / va - 1) * 100) : null;
   return {
     figure: usdRound(t.recent.cost), label: `to build a new home here, ${yearSpan(t.recent)} average`,
     detail: `${vsVa !== null && vsVa !== 0 ? `${Math.abs(vsVa)}% ${vsVa > 0 ? 'above' : 'below'} the Virginia average. ` : ''}House only, as declared on building permits.`,
-    href: `${base}history/construction/#cost-h`, link: 'Cost per home by year',
+    href: `${base}${PERMITS_PAGE}#cost-h`, link: 'Cost per home by year',
     spark: shown.length > 1 ? {
       points: pts,
       label: `Cost per new home by year, from ${usdRound(shown[0].v!)} in ${shown[0].x} to ${usdRound(shown.at(-1)!.v!)} in ${shown.at(-1)!.x}`,

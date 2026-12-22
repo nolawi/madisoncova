@@ -1,0 +1,28 @@
+---
+// New homes authorized and their declared cost: one table by decade, one with every year.
+import type { permitsData } from '../../lib/pages/permits';
+
+type Props = Pick<NonNullable<ReturnType<typeof permitsData>>, 'decades' | 'newestFirst'>;
+const { decades, newestFirst } = Astro.props;
+---
+<h2>By decade</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-labelledby="dec-cap">
+  <table class="stack">
+    <caption id="dec-cap">New housing units authorized, totals and yearly average by decade, and declared construction cost per home (reported years only, outliers left out)</caption>
+    <thead><tr><th scope="col">Decade</th><th scope="col" class="num">Years in data</th><th scope="col" class="num">Units</th><th scope="col" class="num">Average per year</th><th scope="col" class="num">Cost per home</th><th scope="col" class="num">In today's building costs</th></tr></thead>
+    <tbody>{decades.map((x) => (
+      <tr><th scope="row">{x.decade}</th><td class="num" data-label="Years">{x.yearsText}</td><td class="num" data-label="Units">{x.unitsText}</td><td class="num" data-label="Average">{x.avg}</td><td class="num" data-label="Cost per home">{x.costText}{x.costNote && <span class="stat-label"> ({x.costNote})</span>}</td><td class="num" data-label="Today's costs">{x.realText}</td></tr>
+    ))}</tbody>
+  </table>
+</div>
+
+<h2>Every year</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-labelledby="yr-cap">
+  <table class="stack">
+    <caption id="yr-cap">New privately owned housing units authorized by building permits</caption>
+    <thead><tr><th scope="col">Year</th><th scope="col" class="num">All units</th><th scope="col" class="num">Single-family</th><th scope="col" class="num">Cost per home</th><th scope="col">Reporting</th></tr></thead>
+    <tbody>{newestFirst.map((y) => (
+      <tr><th scope="row">{y.year}</th><td class="num" data-label="All units">{y.units_total}</td><td class="num" data-label="Single-family">{y.units_1}</td><td class="num" data-label="Cost per home">{y.costText}{y.outlier && <span class="badge warn"> outlier</span>}</td><td data-label="Reporting">{y.imputed ? <span class="badge warn">imputed</span> : 'reported'}</td></tr>
+    ))}</tbody>
+  </table>
+</div>
