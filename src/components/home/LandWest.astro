@@ -1,8 +1,8 @@
 ---
-import HomeDetails from './home/HomeDetails.astro';
-import LandLots from './LandLots.astro';
 // "Land west of town" on the homepage (issue #138): headline figures and land west of town by tract size.
-import type { landBlock } from '../lib/pages/land';
+import type { landBlock } from '../../lib/pages/land';
+import LandLots from '../LandLots.astro';
+import HomeDetails from './HomeDetails.astro';
 
 type Props = NonNullable<ReturnType<typeof landBlock>>;
 const { heading, intro, table, caveat, checked, lead, note, span, rows, total, salesHref, figures, official, forSale } = Astro.props;

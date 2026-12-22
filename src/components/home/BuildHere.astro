@@ -1,8 +1,8 @@
 ---
-import HomeDetails from './home/HomeDetails.astro';
 // "What gets built here" on the homepage: new-home permits and example estates, each linking to Zillow (no photos).
-import type { buildBlock } from '../lib/pages/home/build';
-import Bars from './charts/Bars.astro';
+import type { buildBlock } from '../../lib/pages/home/build';
+import Bars from '../charts/Bars.astro';
+import HomeDetails from './HomeDetails.astro';
 
 type Props = ReturnType<typeof buildBlock>;
 const { heading, intro, note, checked, stats, homes, examples, official, lcs } = Astro.props;

@@ -1,7 +1,7 @@
 ---
-import HomeDetails from './home/HomeDetails.astro';
 // "What the county allows" on the homepage (issue #80): zoning minimums by district and the steps to build.
-import type { allowsBlock } from '../lib/pages/home/allows';
+import type { allowsBlock } from '../../lib/pages/home/allows';
+import HomeDetails from './HomeDetails.astro';
 
 type Props = ReturnType<typeof allowsBlock>;
 const { heading, intro, note, checked, districts, steps, ordinance, cta } = Astro.props;

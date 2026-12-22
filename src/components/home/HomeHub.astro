@@ -1,0 +1,85 @@
+---
+// The homepage hub: one short block per section of the site, each linking to its page.
+import type { homeData } from '../../lib/pages/home';
+import { PUBLISHER_URL } from '../../lib/site/seo';
+import CompareBars from '../CompareBars.astro';
+import HomeDetails from './HomeDetails.astro';
+import HomePopulation from './HomePopulation.astro';
+
+type Props = Pick<ReturnType<typeof homeData>, 'sold' | 'market' | 'growth' | 'services' | 'population' | 'historic'>;
+const { sold, market, growth, services, population, historic } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<div class="hub-grid">
+  <section class="hub-block" aria-labelledby="sold-h">
+    <h2 id="sold-h"><a href={`${base}sales/`}>What sold</a></h2>
+    {sold && <p><span class="stat">{sold.count}</span> <span class="stat-label">verified sales, {sold.span}</span></p>}
+    {sold && <p>Median price {sold.median}. Filter by price, acreage and year, and see each sale on the map.</p>}
+  </section>
+  <section class="hub-block" aria-labelledby="market-h">
+    <h2 id="market-h"><a href={`${base}market/`}>Housing market</a></h2>
+    {market.tenYear !== null && <p><span class="stat">{market.tenYear}</span> <span class="stat-label">typical home value over 10 years</span></p>}
+    {market.rank && <p>{market.rank}</p>}
+    <HomeDetails kind="more">
+      <CompareBars market={market.data} focus={market.focus} periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
+    </HomeDetails>
+  </section>
+  <section class="hub-block" aria-labelledby="growth-h">
+    <h2 id="growth-h"><a href={`${base}growth/`}>Growth and new developments</a></h2>
+    <p class="stat-label">{growth.cases} land-use cases and plans from county records, {growth.live} still being decided.</p>
+    <HomeDetails kind="more">
+      <ul class="hub-tracker">
+        {growth.tracker.map((r) => (
+          <li>
+            <a href={r.href}>{r.name}</a>
+            <span class={`badge status-${r.status}`}>{r.statusLabel}</span>
+            <span class="stat-label">{r.when}: {r.text}</span>
+          </li>
+        ))}
+      </ul>
+    </HomeDetails>
+  </section>
+  <section class="hub-block" aria-labelledby="parcels-h">
+    <h2 id="parcels-h"><a href={`${base}parcels/`}>Land for sale and parcel lookup</a></h2>
+    <form action={`${base}parcels/`} method="get" class="hub-search">
+      <label for="hub-q">Tax map ID</label>
+      <span><input id="hub-q" name="q" autocomplete="off" placeholder="e.g. 21-75A" required /> <button type="submit">Look up</button></span>
+    </form>
+  </section>
+  <section class="hub-block" aria-labelledby="broadband-h">
+    <h2 id="broadband-h">{services.broadband.heading}</h2>
+    <p><span class="stat">{services.broadband.figure}</span> {services.broadband.detail}</p>
+    <p class="stat-label">{services.asOfLabel} {services.broadband.asOf}. {services.revisedLabel} {services.broadband.revision}. {services.broadband.sourcePrefix} <a href={services.broadband.source.url}>{services.broadband.source.name}</a>.</p>
+    <p><a href={services.broadband.map.url}>{services.broadband.mapLabel}</a></p>
+  </section>
+  <section class="hub-block" aria-labelledby="schools-h">
+    <h2 id="schools-h">{services.schools.heading}</h2>
+    <p><span class="stat">{services.schools.figure}</span> {services.schools.detail}</p>
+    <p class="stat-label">{services.asOfLabel} {services.schools.asOf}.</p>
+    <p><a href={services.schools.source.url}>{services.schools.sourceLabel}</a></p>
+  </section>
+  {population && <HomePopulation {...population} />}
+  <section class="hub-block" aria-labelledby="history-h">
+    <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
+    <ul>
+      <li><a href={`${base}history/landmarks/`}>Historic sites and landmarks</a></li>
+      <li><a href={`${base}history/black-population/`}>Black population of the county</a></li>
+      <li><a href={`${base}history/construction/`}>New homes built since 2000</a></li>
+    </ul>
+  </section>
+  <section class="hub-block" aria-labelledby="places-h">
+    <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
+    <p class="stat-label">{historic.register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
+    <HomeDetails kind="more">
+      <ul class="hub-places">
+        {historic.featured.map((p) => (
+          <li><a href={p.href} rel="noopener">{p.name}</a> <span class="stat-label">{p.kind}</span></li>
+        ))}
+      </ul>
+    </HomeDetails>
+  </section>
+</div>
+<section class="hub-block hub-cabins" aria-labelledby="lcs-h">
+  <h2 id="lcs-h"><a href={PUBLISHER_URL}>Log cabins for sale</a></h2>
+  <p>Log cabins are one part of the county's market. Log Cabin Scout tracks log cabins for sale and past listings.</p>
+</section>

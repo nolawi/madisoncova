@@ -20,6 +20,7 @@ import { homeLandSales } from './home/land-sales';
 import { latestLines, sentence } from './home/latest';
 import { mapBlock } from './home/map';
 import { pitchBlock } from './home/pitch';
+import { populationBlock } from './home/population';
 import { landBlock } from './land';
 import { topSaleCards } from './sales';
 
@@ -108,6 +109,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     pitch, map, land, landSales, services, latest, facts, sold, growth, historic, hubList,
     build: buildBlock(places, base),
     allows: allowsBlock(),
+    population: populationBlock(),
     downtown: downtownBlock(base, drive?.communities ?? [], acre, salesSpan),
     topSales: topSaleCards(base, 3),
     agenda: agenda ? fmtDay(agenda) : null,
