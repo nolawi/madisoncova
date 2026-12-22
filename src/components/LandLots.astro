@@ -22,6 +22,7 @@ const groups = [
 <ul class="lot-cards">
   {g.lots.map((l) => (
     <li class:list={['lot-card', l.pick && 'is-pick', l.pick === 'top' && 'is-top']} id={`lot-${l.n}`}>
+      {!mapHref && <p class="lot-showing"><span class="on-wide">Showing on the right <span aria-hidden="true">→</span></span><span class="on-narrow">Showing below <span aria-hidden="true">↓</span></span></p>}
       {l.why && <p class="lot-why"><span aria-hidden="true">★ </span>{l.why}</p>}
       <p class="lot-figures"><span class="lot-price">{l.price}</span> <span class="lot-acres">{l.acres} acres</span></p>
       <p class="lot-meta">{l.perAcre}{l.listed && ` · ${l.listed}`}{l.drive && ` · ${l.drive}`}{l.where && ` · ${l.where}`}</p>

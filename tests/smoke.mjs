@@ -254,6 +254,7 @@ try {
     await second.click();
     await page.waitForFunction((n) => document.getElementById('pr-h')?.textContent.includes(n), name);
     if ((await second.getAttribute('aria-pressed')) !== 'true' || (await lots.first().getAttribute('aria-pressed')) !== 'false') fail('one lot open at a time');
+    if ((await page.locator('.lot-showing:visible').count()) !== 1 || !(await page.textContent('#parcel-showing')).includes(name)) fail('open lot marked on its card and on the panel');
     if (!(await page.textContent('#parcel-check')).includes('Buyer checklist')) fail('lot checklist in the panel');
     if (!new URL(page.url()).search.startsWith('?lot=')) fail('lot in the URL');
     if (label === 'mobile' && !(await page.isVisible('#parcel-back'))) fail('back to the lot list on phones');
