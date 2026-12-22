@@ -25,6 +25,11 @@ const Listing = z.object({
   parcel: z.string().regex(/^[0-9]+[A-Z]?(-[0-9A-Z]+)+$/).optional(),
   county: z.string().regex(/^\d{5}$/).optional(),
   at: z.tuple([z.number().min(-84).max(-75), z.number().min(36).max(40)]).optional(),
+  /** A lot in an edge county that is in VGIN (Greene): what python3 -m pipeline.lot_check prints for its tax map IDs. */
+  record: z.object({
+    parcels: z.array(z.string().regex(/^[0-9A-Z]+(-[0-9A-Z]+)+$/)).min(1).max(6), acres: z.number().positive(),
+    flood: z.object({ zones: z.array(z.string()).min(1), share: z.number().positive().max(1) }).strict().optional(),
+  }).strict().optional(),
   url: Https,
   note: z.string().min(5).max(120).optional(),
   nearby: z.literal(true).optional(),
@@ -42,7 +47,7 @@ const LandForSale = z.object({
   min: z.number().positive(),
   max: z.number().positive(),
   checked: Day,
-  searches: z.array(z.object({ label: z.string().min(5).max(60), url: Https }).strict()).min(1).max(5),
+  searches: z.array(z.object({ label: z.string().min(5).max(60), url: Https }).strict()).min(1).max(6),
   listings: z.array(Listing).max(30),
 }).strict().superRefine((d, ctx) => {
   const region = regionCounties();
@@ -58,6 +63,7 @@ const LandForSale = z.object({
       if (!l.at || l.parcel) ctx.addIssue({ code: 'custom', path: ['listings', i, 'at'], message: `${l.address}: a lot in ${county.name} needs \`at\` (the listing's map pin) and no parcel` });
       if (l.nearby) ctx.addIssue({ code: 'custom', path: ['listings', i, 'nearby'], message: `${l.address}: nearby is only for Madison lots` });
     } else if (!l.parcel || l.at) ctx.addIssue({ code: 'custom', path: ['listings', i, 'parcel'], message: `${l.address}: a Madison lot needs a parcel (and no \`at\`)` });
+    if (l.record && county?.role !== 'edge') ctx.addIssue({ code: 'custom', path: ['listings', i, 'record'], message: `${l.address}: record is only for a lot over the county line` });
     if (l.why && !l.pick) ctx.addIssue({ code: 'custom', path: ['listings', i, 'why'], message: `${l.address}: why needs a pick` });
     if (l.acres < d.min || l.acres > d.max) {
       ctx.addIssue({ code: 'custom', path: ['listings', i, 'acres'], message: `${l.address}: ${l.acres} acres is outside ${d.min} to ${d.max}` });

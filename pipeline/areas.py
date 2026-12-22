@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from shapely.geometry import Point, box, mapping, shape
+from shapely.geometry import Point, Polygon, box, mapping, shape
 from shapely.ops import unary_union
 from shapely.prepared import prep
 
@@ -250,11 +250,19 @@ def ridge_outline(parts: list[Any], park, counties: dict[str, Any]):
     return unary_union([core, between]).buffer(0)
 
 
+def fill_slivers(geom, min_area: float = 1e-5):
+    """The polygon without its sliver holes (under about 25 acres): gaps where a ZIP outline and the park edge, drawn at
+    different scales, nearly touch. Left in, they round to broken rings in the published file."""
+    if geom.geom_type != "Polygon":
+        return geom
+    return Polygon(geom.exterior, [r for r in geom.interiors if Polygon(r).area >= min_area])
+
+
 def ridge_feature(fc: dict[str, Any], defs: dict[str, Any], park, counties: dict[str, Any]) -> dict[str, Any]:
     """The `ridge` feature, with its acres outside the park (park land is not for sale)."""
     by = {f["properties"]["layer"]: f for f in fc["features"]}
     parts = [shape(by["west"]["geometry"])] + [shape(f["geometry"]) for f in fc["features"] if f["properties"]["layer"] == "nearby"]
-    geom = ridge_outline(parts, park, counties).simplify(0.0003)
+    geom = fill_slivers(ridge_outline(parts, park, counties)).simplify(0.0003)
     r = defs["ridge"]
     return {"type": "Feature", "properties": {"layer": "ridge", "name": r["name"], "acres": acres_of(geom.difference(park)), "counties": list(r["counties"])},
             "geometry": _round(mapping(geom))}

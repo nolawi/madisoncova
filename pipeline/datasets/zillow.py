@@ -27,7 +27,9 @@ def _zhvi(ctx: Context, dataset: str, match_list: list[dict[str, str]], geograph
             raise c.FetchError(f"{url} not found")
         version = version_key([url, h["etag"], h["last_modified"], h["length"]])
         prev = unchanged_digest(dataset, version, PARSER)
-        if prev:
+        have = (c.read_json(c.PUBLISHED / f"{dataset}.json") or {}).get("series", {})
+        # A ZIP or county newly added to the config needs the file again even when Zillow has not changed it.
+        if prev and all("-".join(m.values()) in have for m in match_list):
             return unchanged(prev)
         data = c.fetch(url, timeout=300)
     series = {}

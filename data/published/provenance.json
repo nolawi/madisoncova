@@ -231,6 +231,26 @@
    "sources": [
     "acs5"
    ]
+  },
+  {
+   "data_through": "2024-12-31",
+   "dataset": "census",
+   "imported_at": "2026-12-22T00:46:59Z",
+   "rows": 212,
+   "source_sha256": "ffb898325f61016bf582c484ab19a0a6fb53b9574c08fe3fdef25d9243de16d6",
+   "sources": [
+    "acs5"
+   ]
+  },
+  {
+   "data_through": "2026-11",
+   "dataset": "market_zip",
+   "imported_at": "2026-12-22T00:48:37Z",
+   "rows": 757,
+   "source_sha256": "e37ede0474a356bcb9e2f1710a101f0367f869b7213d23f7ca2c0d36c601f9dc",
+   "sources": [
+    "zillow_zhvi_zip"
+   ]
   }
  ]
 }

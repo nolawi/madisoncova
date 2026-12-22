@@ -71,7 +71,7 @@ const COUNTY_PLACE = {
 
 /**
  * Places just over the county line that the site also covers (#229, #237), named the way visitors know the area
- * (Sperryville), from pipeline/sources.yaml `region`. The site stays about Madison County; these widen its coverage.
+ * (Sperryville, Stanardsville), from pipeline/sources.yaml `region`. The site stays about Madison County; these widen its coverage.
  */
 export const NEARBY_PLACES = regionCounties().filter((c) => c.role === 'edge' && c.place).map((c) => ({
   name: c.place!, county: c.name,

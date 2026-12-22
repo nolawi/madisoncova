@@ -7,7 +7,7 @@ import { fmtDate, fmtN, homeValue, monthYear, usd } from '../figures/format';
 import { regionalDrive } from './regional-drive';
 import { communitySlug } from '../figures/communities';
 
-// Only the home county's ZIPs get a page; edge-county ZIPs (e.g. 22740, Sperryville) are map and land data only.
+// Only the home county's ZIPs get a page; edge-county ZIPs (e.g. 22740, Sperryville, and 22973, Stanardsville) are map and land data only.
 export const zipPaths = () => homeCounty().zips.map((zip) => ({ params: { zip } }));
 
 export function zipData(zip: string) {
@@ -28,11 +28,11 @@ export function zipData(zip: string) {
     ...zipSalesByArea(areas, sales.transactions),
     span: `${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}`,
   } : null;
-  // Next door over the county line (#236): on the focus ZIP's page, each edge ZIP (22740, near Sperryville) gets a line
+  // Next door over the county line (#236): on the focus ZIP's page, each edge ZIP (22740, near Sperryville; 22973, near Stanardsville) gets a line
   // on the home value chart, a Census column and a short comparison. They have no page of their own.
   const focusZip = areas?.meta.zip === zip;
   const nearby = focusZip ? regionCounties().filter((c) => c.role === 'edge').flatMap((c) => c.zips.map((z) => ({
-    zip: z, name: `ZIP ${z} (near ${c.place ?? c.short})`, place: c.place ?? c.short,
+    zip: z, name: `ZIP ${z} (near ${c.place ?? c.short})`, place: c.place ?? c.short, side: c.side ?? null,
     series: market?.series[z]?.available ? market.series[z] : null, zcta: census?.geos[`zcta-${z}`] ?? null,
   }))).filter((n) => n.series || n.zcta).map((n) => ({ ...n, facts: nearbyFacts(n, zip, market?.series[zip]) })) : [];
   const zipOverlays = nearby.flatMap((n) => n.series?.points?.length ? [{ name: n.name, points: n.series.points }] : []);

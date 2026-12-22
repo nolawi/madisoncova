@@ -178,10 +178,12 @@ try {
       if (!(w < TOWN[0] && TOWN[0] < e && s < TOWN[1] && TOWN[1] < n)) fail(`${label} ${path}: map does not show the town (${w},${s},${e},${n})`);
       // Framed on its start box (data-bounds): one side fits it closely. That box is ZIP 22727 (about 0.30 by 0.24
       // degrees; the county 0.35 by 0.35), and on the homepage the ZIP grown to take in every lot for sale, so lots
-      // over the county line near Sperryville are in view too. The whole box must be in view.
+      // over the county line near Sperryville and Stanardsville are in view too. The whole box must be in view.
       const [bw, bs, be, bn] = (await mp.getAttribute(sel, 'data-bounds')).split(',').map(Number);
       if (path !== '/' && (be - bw > 0.34 || bn - bs > 0.28)) fail(`${label} ${path}: start box is not ZIP 22727 (${bw},${bs},${be},${bn})`);
-      if (e - w > (be - bw) + 0.04 && n - s > (bn - bs) + 0.04) fail(`${label} ${path}: map does not open framed on its start box (${(e - w).toFixed(2)} by ${(n - s).toFixed(2)} degrees)`);
+      // The frame's padding is in pixels, so its size in degrees grows with the box: allow 0.04 degrees or 12%.
+      const slack = (side) => Math.max(0.04, side * 0.12);
+      if (e - w > (be - bw) + slack(be - bw) && n - s > (bn - bs) + slack(bn - bs)) fail(`${label} ${path}: map does not open framed on its start box (${(e - w).toFixed(2)} by ${(n - s).toFixed(2)} degrees)`);
       const tol = 0.005;
       if (!(w <= bw + tol && s <= bs + tol && e >= be - tol && n >= bn - tol)) fail(`${label} ${path}: start box not fully in view (${w},${s},${e},${n})`);
       if ((await mp.getAttribute(sel, 'data-focus')) !== '1') fail(`${label} ${path}: ZIP 22727 outline not drawn`);

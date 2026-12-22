@@ -27,13 +27,16 @@
 #     nearby: true for a lot just past the ZIP 22727 line toward the Blue Ridge (e.g. Syria, 22743). The build then
 #       checks the parcel is outside ZIP 22727 instead, and the site marks the lot "just outside ZIP 22727".
 #     county: for a lot over the county line, its 5-digit FIPS from pipeline/sources.yaml `region` (e.g. "51157",
-#       Rappahannock, near Sperryville). Leave out for Madison. An edge county has no free parcel data (#231), so such a
-#       lot has no `parcel`; give `at` instead.
+#       Rappahannock, near Sperryville, or "51079", Greene, near Stanardsville). Leave out for Madison. The site's parcel
+#       lookup is Madison only (#231), so such a lot has no `parcel`; give `at` instead.
 #     at: [longitude, latitude] of the listing's own map pin (LandSearch shows it), for a lot with `county`. The build
-#       checks the pin is outside Madison County; the map marks the lot approximate.
+#       checks the pin is inside that county's nearby area; the map marks the lot approximate unless it has a `record`.
+#     record: for a lot with `county` in a county the state parcel layer covers (Greene): its tax map IDs, mapped acres
+#       and FEMA flood zones. `python3 -m pipeline.lot_check 51079 <tax map id>...` prints this line and `at`. Use that
+#       `at`, not the listing's pin: some listing pins in Greene were miles off.
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
 heading: "Madison County land for sale, 3 to 20 acres"
-intro: "Madison County, Virginia lots of 3 to 20 acres for sale toward the Blue Ridge, in ZIP 22727 and just past it, plus a few over the county line near Sperryville. Starred lots are our picks; the rest are a watch list. Refreshed monthly."
+intro: "Madison County, Virginia lots of 3 to 20 acres for sale toward the Blue Ridge, in and around ZIP 22727, plus some near Sperryville and Stanardsville. Starred lots are our picks; the rest are a watch list. Refreshed monthly."
 empty: "None were listed toward the Blue Ridge when we last checked. The listing searches show what is on the market today."
 note: "Listing facts restated from the listing sites and checked on the date shown; prices and status change. Photos and descriptions stay on the listing sites."
 min: 3
@@ -45,6 +48,7 @@ searches:
   - { label: "LandWatch: land for sale in Madison County", url: "https://www.landwatch.com/virginia-land-for-sale/madison-county" }
   - { label: "LandSearch: land for sale in Madison County", url: "https://www.landsearch.com/properties/madison-county-va" }
   - { label: "LandSearch: land in Rappahannock (Sperryville)", url: "https://www.landsearch.com/properties/rappahannock-county-va" }
+  - { label: "LandSearch: land in Greene (Stanardsville, Lydia)", url: "https://www.landsearch.com/properties/greene-county-va" }
 listings:
   - address: "S Ft Valley Rd, Lot 1"
     price: 309000
@@ -178,3 +182,101 @@ listings:
       land: "Wooded lot"
       taxes: 149
     caution: "The listing says part of the lot may be in a floodplain. Check FEMA's map and a survey."
+  - address: "Red Bird Dr, Lots 44 and 45, near Lydia"
+    price: 125000
+    acres: 15.98
+    listed: 2026-10-16
+    county: "51079"
+    at: [-78.4885, 38.3516]
+    record: { parcels: [19A-34-44, 19A-34-45], acres: 14.92 }
+    url: "https://www.landsearch.com/properties/44-and-45-red-bird-dr-stanardsville-va-22973/5628675"
+    pick: star
+    why: "About $7,800 an acre, with a three-bedroom septic approval"
+    history:
+      - { date: 2026-10-16, event: listed, price: 125000 }
+      - { date: 2026-10-19, event: removed, price: 125000 }
+      - { date: 2026-11-14, event: relisted, price: 125000 }
+    note: "Two lots sold together in Dogwood Valley, on the mountain by Lydia. Listed as bordering the national park."
+    facts:
+      septic: "Approved for a three-bedroom conventional system, per the listing"
+      access: "Red Bird Dr off McMullen Mill Rd; driveway already in"
+      land: "Mountain land with a clearing for a house and long views"
+    caution: "It went under contract in October and came back in November: ask why. Also ask who keeps up the road and whether there are association dues."
+  - address: "Chapman Rd, Lot 5"
+    price: 170000
+    acres: 5.86
+    listed: 2026-11-04
+    county: "51079"
+    at: [-78.4914, 38.2377]
+    record: { parcels: [57-7-5], acres: 5.62, flood: { zones: [A], share: 0.282 } }
+    url: "https://www.landsearch.com/properties/chapman-rd-stanardsville-va-22973/5665033"
+    pick: star
+    why: "Under $200,000, on the river, and perked for four bedrooms"
+    history:
+      - { date: 2026-11-04, event: listed, price: 170000 }
+    note: "Wooded river lot south of Stanardsville, off Celt Rd."
+    facts:
+      septic: "Perked for a four-bedroom home, per the listing"
+      zoning: "A-1 Agricultural"
+      land: "Wooded, on the Buffalo River, with a bluff to build on above the water"
+      taxes: 618
+      taxYear: 2025
+    caution: "FEMA maps over a quarter of the lot as flood zone. Make sure the house site and septic field are on the bluff."
+  - address: "Top Ridge Rd"
+    price: 65000
+    acres: 3
+    listed: 2026-01-07
+    county: "51079"
+    at: [-78.4546, 38.3155]
+    record: { parcels: [27A-10-17], acres: 3.11 }
+    url: "https://www.landsearch.com/properties/1402-top-ridge-rd-stanardsville-va-22973/4973249"
+    pick: star
+    why: "The lowest price on the list"
+    history:
+      - { date: 2026-01-07, event: listed, price: 65000 }
+      - { date: 2026-07-08, event: removed, price: 65000 }
+      - { date: 2026-07-09, event: relisted, price: 65000 }
+    note: "Ridge lot in a private community just north of Stanardsville."
+    facts:
+      water: "No well yet"
+      power: "Electric and fiber internet available"
+      access: "Private dirt road with a shared driveway already in"
+      zoning: "C-1"
+      land: "High on the ridge, with views toward the national park"
+    caution: "The listing says soil work is done but the papers are still to come. See the septic approval before you make an offer."
+  - address: "Lexington Ct, Parker Mountain"
+    price: 399000
+    acres: 19.38
+    listed: 2026-08-19
+    county: "51079"
+    at: [-78.5042, 38.2908]
+    record: { parcels: [35A-A-7], acres: 19.33 }
+    url: "https://www.landsearch.com/properties/118-lexington-ct-stanardsville-va-22973/5497024"
+    history:
+      - { date: 2026-08-19, event: listed, price: 599000 }
+      - { date: 2026-09-28, event: cut, price: 589000 }
+      - { date: 2026-10-29, event: cut, price: 575000 }
+      - { date: 2026-11-20, event: cut, price: 399000 }
+    note: "Mountain lot about two miles off US 33, with the driveway built and a house site cleared."
+    facts:
+      septic: "Health department papers on file for a four-bedroom gravity system, per the listing"
+      power: "Electric box and fiber near the entrance"
+      access: "Engineered gravel driveway up Parker Mountain"
+      land: "Two-acre cleared house site at about 1,100 feet, with wide views"
+      taxes: 1199
+    caution: "The listing shows association dues of $850 a year and does not mention water."
+  - address: "Evelyns Way, Lot 7"
+    price: 275000
+    acres: 10.15
+    listed: 2026-01-07
+    county: "51079"
+    at: [-78.4792, 38.2887]
+    record: { parcels: [36A-1-7], acres: 10.17 }
+    url: "https://www.homes.com/property/lot-7-evelyns-way-stanardsville-va/j2ped3j4kds6x/"
+    note: "One of four 10-acre lots for sale in Haywoods Preserve, near Stanardsville, $275,000 to $299,000."
+    facts:
+      zoning: "A-1 Agricultural"
+      land: "Open country at the foot of the mountains, with views"
+      taxes: 1500
+      taxYear: 2025
+    caution: "The listing is unclear on septic. If you compare Lot 2, FEMA maps about a quarter of it as flood zone."
