@@ -75,7 +75,7 @@ export function hubFacts(d: {
   const p20 = pop('2020'), p10 = pop('2010');
   if (p20 && p10) {
     const ch = Math.round(((p20 - p10) / p10) * 1000) / 10;
-    out.push({ text: `${p20.toLocaleString('en-US')} people lived in the county at the 2020 Census, ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch)}% from 2010.`, href: d.census?.url ?? 'history/#facts-h', link: d.census?.label ?? 'More facts' });
+    out.push({ text: `${p20.toLocaleString('en-US')} people lived in the county at the 2020 Census, ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch)}% from 2010.`, href: d.census?.url ?? 'history/', link: d.census?.label ?? 'More facts' });
   }
   const years: any[] = d.permits?.years ?? [];
   if (years.length) {

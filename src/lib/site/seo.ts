@@ -23,7 +23,7 @@ export function imageFor(rel: string): [string, string] {
   return (sec && SECTION_IMAGES[sec.key]) || [DEFAULT_IMAGE, DEFAULT_IMAGE_ALT];
 }
 
-/** Sections on the homepage hub and in every footer, in hub order: [path, name]. */
+/** Sections in every footer and the homepage's structured data, in order: [path, name]. */
 export const HUB_SECTIONS: [string, string][] = SECTIONS.filter((x) => x.hub).map((x) => [x.path, x.name]);
 
 /** Top menu: [path, label]. */

@@ -1,7 +1,9 @@
-# Facts on Madison County and the foothills beside it, shown on the homepage ("Madison County facts") and on /history/ ("Did you know").
+# Facts on Madison County and the foothills beside it, shown on the homepage ("Madison County facts") and on /history/, by county.
+# Keep it to about three per county: /history/ is a short page, and longer stories go in src/content/pages/history/.
 # One fact = one sentence in our own words. Cite it one of two ways:
 #   place:  the id of a verified record in data/manual/places/ (the fact links to that place and its official record)
 #   source: { name, url } for a fact that is not about one place
+#   county: 5-digit FIPS of a county next door (leave out for Madison County)
 # Order is the display order; the homepage shows the first few after the live Census and permit figures.
 # Checked by src/content.config.ts and tests/facts.test.ts. See docs/CONTENT.md.
 
@@ -14,42 +16,27 @@
 - id: camp-hoover
   text: "President Herbert Hoover's summer retreat, Camp Hoover on the Rapidan, is in the county's part of Shenandoah National Park."
   place: mcva-camp-hoover
-- id: courthouse
-  text: "The 1830 courthouse was built by master builders who learned their style building Jefferson's University of Virginia."
-  place: mcva-madison-county-courthouse
-- id: madison-brothers
-  text: "Two of President James Madison's brothers built homes here: Francis at Greenway around 1780 and William at The Residence around 1793."
-  place: mcva-greenway
-- id: woodberry
-  text: "Woodberry Forest School was founded in 1870 at The Residence, the house built for William Madison."
-  place: mcva-the-residence
-- id: cliff-kill
-  text: "Big Meadows has Virginia's only known prehistoric cliff kill site, where hunters drove game over a cliff thousands of years ago."
-  place: mcva-cliff-kill-site
-- id: round-barn
-  text: "A twelve-sided round barn built in 1913 still stands near Wolftown, one of three raised by the same builder in the upper Rapidan valley."
-  place: mcva-hoffman-round-barn
-- id: corbin-cabin
-  text: "George Corbin was evicted from his Nicholson Hollow log home in 1938 for the national park; the cabin is now rented to hikers."
-  place: mcva-corbin-cabin
-- id: graves-mill
-  text: "The Graves Mill gristmill of about 1798 was also the first voting place for its part of the county."
-  place: mcva-graves-mill
-- id: james-city
-  text: "The village of James City was caught between Union and Confederate artillery in a cavalry fight on October 10, 1863."
-  place: mcva-james-city-historic-district
-- id: furniture
-  text: "About a dozen chair and furniture makers worked in the county from the mid-1800s to the mid-1900s, including the Clore family."
-  place: mcva-the-homeplace
 - id: sperryville-tannery
   text: "Sperryville, laid out in 1820, grew up around a tannery the Smoot family opened in 1867; many of its workers' houses still stand."
+  county: "51157"
   source: { name: "Virginia DHR: Sperryville Historic District", url: "https://www.dhr.virginia.gov/historic-registers/078-0093/" }
+- id: rappahannock-1833
+  text: "Rappahannock County was cut from Culpeper County in 1833, forty years after Madison County was."
+  county: "51157"
+  source: { name: "Library of Virginia: Rappahannock County formation", url: "https://old.lva.virginia.gov/WHATWEHAVE/local/county_formation/locality_maps_bioR.htm" }
+- id: scrabble-school
+  text: "Scrabble School, opened in the early 1920s for Black children, was the county's first school built with help from the Rosenwald Fund."
+  county: "51157"
+  source: { name: "Virginia DHR: Scrabble School", url: "https://www.dhr.virginia.gov/historic-registers/078-5107/" }
 - id: stanardsville-1794
   text: "Stanardsville was platted in 1794 and became the seat of Greene County when the county was formed in 1838."
+  county: "51079"
   source: { name: "Virginia DHR: Stanardsville Historic District", url: "https://www.dhr.virginia.gov/historic-registers/302-0012/" }
+- id: jewel-church
+  text: "Women of the Episcopal church gave jewelry to help build St. James at Lydia, consecrated in 1912 and known as the Jewel Church."
+  county: "51079"
+  source: { name: "Crozet Gazette: The Precious Mountain Jewels of Lydia", url: "https://www.crozetgazette.com/2015/01/06/secrets-of-the-blue-ridge-the-precious-mountain-jewels-of-lydia/" }
 - id: blue-ridge-school
   text: "The architect of the West Point and Princeton chapels donated the design of the 1932 chapel at Blue Ridge School, near Dyke."
+  county: "51079"
   source: { name: "Virginia DHR: Gibson Memorial Chapel", url: "https://www.dhr.virginia.gov/historic-registers/039-0041/" }
-- id: skyline-1934
-  text: "Skyline Drive opened in September 1934 between Thornton Gap, above Sperryville, and Swift Run Gap, above Stanardsville."
-  source: { name: "National Park Service: Skyline Drive", url: "https://www.nps.gov/articles/000/skyline_drive.htm" }

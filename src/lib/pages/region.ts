@@ -9,7 +9,7 @@ import { GROWTH_NEARBY } from '../site/growth-nearby';
 import { source } from '../site/sources';
 
 /** Each county with the places visitors know it by: "Stanardsville and Dyke" for Greene. */
-const counties = () => regionCounties().map((c) => ({
+export const counties = () => regionCounties().map((c) => ({
   fips: c.fips, short: c.short, name: `${c.short} County`, home: c.role === 'home',
   around: c.places ? listNames(c.zips.map((z) => c.places![z])) : c.town ?? null,
 }));

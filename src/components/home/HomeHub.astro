@@ -59,14 +59,6 @@ const base = import.meta.env.BASE_URL;
     <p><a href={services.schools.source.url}>{services.schools.sourceLabel}</a></p>
   </section>
   {population && <HomePopulation {...population} />}
-  <section class="hub-block" aria-labelledby="history-h">
-    <h2 id="history-h"><a href={`${base}history/`}>History</a></h2>
-    <ul>
-      <li><a href={`${base}history/landmarks/`}>Historic sites and landmarks</a></li>
-      <li><a href={`${base}history/black-population/`}>Black population of the county</a></li>
-      <li><a href={`${base}history/construction/`}>New homes built since 2000</a></li>
-    </ul>
-  </section>
   <section class="hub-block" aria-labelledby="places-h">
     <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
     <p class="stat-label">{historic.register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
