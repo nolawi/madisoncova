@@ -3,20 +3,32 @@ import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import SalesMap from '../../components/SalesMap.astro';
 import TopSales from '../../components/TopSales.astro';
-import { salesData } from '../../lib/pages/sales';
+import { recentCounts, salesData } from '../../lib/pages/sales';
 import { usd } from '../../lib/figures/format';
 import { sources } from '../../lib/site/sources';
 
 const { sales, span, top, totals: t, years, perYear, description, rows, tagged, areaNames, unclassified } = salesData(import.meta.env.BASE_URL);
+const recent = recentCounts(import.meta.env.BASE_URL);
 ---
 <Base title="What sold in Madison County, Virginia? Verified home and land sales" description={description}
   datasets={[{ name: 'Verified home and land sales, Madison County, Virginia', description: 'Arm\'s-length sales verified by the county for reassessment, grouped by deed instrument, with price, date, acreage and parcel IDs.', basedOn: sources('salesData', 'vgin'), temporalCoverage: sales ? `${sales.meta.data_from}/${sales.meta.data_through}` : undefined }]}
   related={[['parcels/', 'Land for sale in Madison County, 3 to 20 acres, and parcel lookup'], ['market/', 'County housing market'], ['zip/22727/', 'ZIP 22727 home values']]}>
   <h1>What sold in Madison County, Virginia?</h1>
   <p class="lede">
-    Historical verified sales that the county reassessor used for the 2025 general reassessment.
-    Each row is one sale. A sale that covered several parcels is counted once, with its parcels listed.
+    {recent && <>How many homes sold in {recent.title}, then every </>}{!recent && 'Every '}sale the county verified for its 2025 general reassessment, with price, date and acreage.
   </p>
+  {recent && (
+    <section aria-labelledby="recent-h">
+      <h2 id="recent-h">Homes sold in {recent.title}</h2>
+      <div class="cards">
+        {recent.years.map((y) => <div class="card"><div class="stat-label">{y.label}</div><div class="stat">{y.sold}</div><div class="stat-label">homes sold</div></div>)}
+      </div>
+      <p>These are county totals, not individual sales. <a href={recent.href}>Homes sold and median price by month</a>.</p>
+      <Provenance meta={recent.meta} sourceIds={['redfin_market_tracker']} />
+    </section>
+  )}
+  <h2>Individual sales, {span}</h2>
+  <p>The county posted this list for its last reassessment and has not posted a newer one, so sales after {recent?.listEnds ?? 'that'} are not listed one by one. Each row is one sale. A sale that covered several parcels is counted once, with its parcels listed.</p>
   <Provenance meta={sales?.meta} sourceIds={['county_verified_sales']} />
   {sales && (
     <>

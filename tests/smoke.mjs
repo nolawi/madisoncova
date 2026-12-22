@@ -144,8 +144,7 @@ try {
     ok(`${label}: breadcrumbs match the page`);
 
     // Source link + provenance present.
-    const src = await page.getAttribute('.provenance a', 'href');
-    if (!src?.includes('madisonco.virginia.gov')) fail('source link');
+    if (!(await page.locator('.provenance a[href*="madisonco.virginia.gov"]').count())) fail('source link');
     ok(`${label}: county source link present`);
 
     if (label === 'desktop') {

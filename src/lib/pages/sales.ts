@@ -3,7 +3,8 @@ import { load, loadGeo } from '../data';
 import { TOP_SALES } from '../data/manual';
 import { source } from '../site/sources';
 import { mapFocus, parkKey } from './maps';
-import { acres, fmtDate, fmtN, usd } from '../figures/format';
+import { acres, fmtDate, fmtN, listNames, monthYear, usd } from '../figures/format';
+import { soldByMonth } from '../figures/closed-sales';
 import { apply, DEFAULT_FILTERS, instrumentKey, pricePerAcre, topSales, totals } from '../figures/sales';
 
 /** Plain-language notes for the data-quality flags the pipeline sets on a sale. */
@@ -48,6 +49,22 @@ export function salesData(base: string) {
       instrument: x.instrument ? `${x.instrument.year} #${x.instrument.number}` : null,
       flags: x.flags.map((f) => ({ text: FLAG_TEXT[f] ?? f, warn: f !== 'acreage_incomplete' })),
     })),
+  };
+}
+
+/** County totals for the years after the individual sales list ends, oldest first, or null when there are none. */
+export function recentCounts(base: string) {
+  const data = load('closed_sales');
+  const ends = load('sales')?.meta.data_through;
+  if (!data || !ends) return null;
+  const years = (soldByMonth(data)?.years ?? []).filter((y) => y.year > ends.slice(0, 4)).reverse();
+  if (!years.length) return null;
+  return {
+    title: listNames(years.map((y) => y.year)),
+    years: years.map((y) => ({ sold: y.sold, label: y.through ? `${y.year}, through ${monthYear(y.through).split(' ')[0]}` : y.year })),
+    listEnds: fmtDate(ends),
+    href: `${base}market/#sold-h`,
+    meta: data.meta,
   };
 }
 

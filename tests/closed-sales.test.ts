@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { load } from '../src/lib/data';
 import { soldByMonth } from '../src/lib/figures/closed-sales';
+import { recentCounts } from '../src/lib/pages/sales';
 
 const month = (m: string, sold: number, median: number | null) => ({ month: m, sold, median });
 
@@ -14,6 +15,11 @@ describe('homes sold by month', () => {
   });
   it('covers 2025 in the published data', () => {
     expect(load('closed_sales')!.months.filter((m) => m.month.startsWith('2025'))).toHaveLength(12);
+  });
+  it('gives the sales page the years after the county list ends', () => {
+    const r = recentCounts('/')!;
+    expect(r.years[0]).toMatchObject({ label: '2025' });
+    expect(r.years.every((y) => !y.label.startsWith('2024'))).toBe(true);
   });
   it('returns null without data', () => expect(soldByMonth(null)).toBeNull());
 });
