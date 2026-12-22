@@ -89,10 +89,6 @@ def fetch(url: str, *, timeout: float = 60, retries: int = 3, backoff: float = 2
     raise FetchError(f"fetch failed for {url}: {last}")
 
 
-def fetch_json(url: str, **kw) -> Any:
-    return json.loads(fetch(url, **kw).decode("utf-8"))
-
-
 def cache_raw(source_id: str, data: bytes, suffix: str) -> Path:
     """Store a raw copy by digest (idempotent)."""
     d = RAW / source_id

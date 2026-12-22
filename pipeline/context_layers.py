@@ -25,8 +25,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import io
-import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +32,7 @@ from shapely.geometry import Point, mapping, shape
 from shapely.ops import unary_union
 
 from .common import ROOT, home_county, load_config, now_iso, region_counties, write_if_changed
+from .geo import is_shenandoah, read_shapefile, round_coords
 
 TIGER_URL = "https://www2.census.gov/geo/tiger/TIGER2024/"
 GNIS_URL = "https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_VA_Text.zip"
@@ -41,30 +40,11 @@ GNIS_URL = "https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/Dome
 ROAD_CLASSES = {"S1100": "primary", "S1200": "secondary", "S1400": "local"}
 
 
-def _reader(zpath: Path):
-    import shapefile  # pyshp
-
-    zf = zipfile.ZipFile(zpath)
-    stem = [n[:-4] for n in zf.namelist() if n.endswith(".shp")][0]
-    return shapefile.Reader(shp=io.BytesIO(zf.read(stem + ".shp")), dbf=io.BytesIO(zf.read(stem + ".dbf")),
-                            shx=io.BytesIO(zf.read(stem + ".shx")))
-
-
-def _round(obj: Any, nd: int = 5) -> Any:
-    if isinstance(obj, float):
-        return round(obj, nd)
-    if isinstance(obj, (list, tuple)):
-        return [_round(x, nd) for x in obj]
-    if isinstance(obj, dict):
-        return {k: _round(v, nd) for k, v in obj.items()}
-    return obj
-
-
 def _feature(geom, props: dict[str, Any], tol: float) -> dict[str, Any] | None:
     g = geom.simplify(tol, preserve_topology=True) if tol else geom
     if g.is_empty:
         return None
-    return {"type": "Feature", "properties": props, "geometry": _round(mapping(g))}
+    return {"type": "Feature", "properties": props, "geometry": round_coords(mapping(g))}
 
 
 def short_road_name(name: str) -> str:
@@ -77,7 +57,7 @@ def short_road_name(name: str) -> str:
 
 def _county_shapes(tiger: Path, fips: list[str]) -> dict[str, Any]:
     out = {}
-    for sr in _reader(tiger / "tl_2024_us_county.zip").iterShapeRecords():
+    for sr in read_shapefile(tiger / "tl_2024_us_county.zip").iterShapeRecords():
         if sr.record["GEOID"] in fips:
             out[sr.record["GEOID"]] = shape(sr.shape.__geo_interface__)
     missing = sorted(set(fips) - set(out))
@@ -88,7 +68,7 @@ def _county_shapes(tiger: Path, fips: list[str]) -> dict[str, Any]:
 
 def _zcta_shapes(zcta_zip: Path, zips: set[str]) -> dict[str, Any]:
     out = {}
-    for sr in _reader(zcta_zip).iterShapeRecords():
+    for sr in read_shapefile(zcta_zip).iterShapeRecords():
         if sr.record["ZCTA5CE20"] in zips:
             out[sr.record["ZCTA5CE20"]] = shape(sr.shape.__geo_interface__)
     missing = sorted(zips - set(out))
@@ -150,8 +130,8 @@ def build(tiger: Path, gnis_txt: Path, zcta_zip: Path | None = None, cfg: dict[s
             feats.append(_feature(line, {"layer": "county", "name": names[f], "county": f}, 0.0002))
     feats.extend(_county_labels(names, counties, views, home))
 
-    for sr in _reader(tiger / "tl_2024_51_arealm.zip").iterShapeRecords():
-        if sr.record["MTFCC"] == "K2181" and "Shenandoah" in sr.record["FULLNAME"]:
+    for sr in read_shapefile(tiger / "tl_2024_51_arealm.zip").iterShapeRecords():
+        if is_shenandoah(sr.record):
             park = shape(sr.shape.__geo_interface__).buffer(0).intersection(view)
             feats.append(_feature(park, {"layer": "park", "name": "Shenandoah National Park"}, 0.0003))
 
@@ -159,7 +139,7 @@ def build(tiger: Path, gnis_txt: Path, zcta_zip: Path | None = None, cfg: dict[s
     order = [home] + sorted(f for f in views if f != home)
     water = []
     for f in order:
-        for sr in _reader(tiger / f"tl_2024_{f}_areawater.zip").iterShapeRecords():
+        for sr in read_shapefile(tiger / f"tl_2024_{f}_areawater.zip").iterShapeRecords():
             g = shape(sr.shape.__geo_interface__).buffer(0)
             water.append(g if f == home else g.intersection(clip[f]))
     water = [w for w in water if not w.is_empty]
@@ -169,7 +149,7 @@ def build(tiger: Path, gnis_txt: Path, zcta_zip: Path | None = None, cfg: dict[s
     streams: dict[str, list] = {}
     edge_streams: dict[tuple[str, str], list] = {}
     for f in order:
-        for sr in _reader(tiger / f"tl_2024_{f}_linearwater.zip").iterShapeRecords():
+        for sr in read_shapefile(tiger / f"tl_2024_{f}_linearwater.zip").iterShapeRecords():
             name = sr.record["FULLNAME"].strip()
             if not name:
                 continue
@@ -189,7 +169,7 @@ def build(tiger: Path, gnis_txt: Path, zcta_zip: Path | None = None, cfg: dict[s
 
     for f in order:
         roads: dict[tuple[str, str], list] = {}
-        for sr in _reader(tiger / f"tl_2024_{f}_roads.zip").iterShapeRecords():
+        for sr in read_shapefile(tiger / f"tl_2024_{f}_roads.zip").iterShapeRecords():
             cls = ROAD_CLASSES.get(sr.record["MTFCC"])
             if not cls:
                 continue

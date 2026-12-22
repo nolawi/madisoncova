@@ -9,7 +9,7 @@ import datetime as dt
 import io
 import re
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Iterable
 
 EXPECTED_HEADER = ["MRECNO", "MAP-#", "PRICE", "MONTH", "DAY", "YEAR", "INST. YR.", "INST. #",
@@ -31,7 +31,6 @@ class SaleRow:
     inst_year: int | None   # 4-digit
     inst_no: str | None
     acreage: float | None
-    problems: list[str] = field(default_factory=list)
 
 
 def _money(s: Any) -> int | None:

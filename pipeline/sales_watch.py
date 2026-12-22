@@ -65,7 +65,7 @@ def try_parse(data: bytes, published_through: str | None, min_rows: int) -> dict
             rows, _ = county_sales.parse_xlsx(data)
         else:
             return {"parsed": False, "note": "not a PDF or XLSX"}
-        txs = county_sales.build_transactions(rows, "51113")
+        txs = county_sales.build_transactions(rows, c.home_county(c.load_config())["fips"])
         errors = county_sales.validate(rows, txs, min_rows=min_rows)
         summary = county_sales.summarize(txs, rows)
     except Exception as exc:  # any layout change: a person looks at it
