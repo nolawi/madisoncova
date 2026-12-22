@@ -16,20 +16,19 @@ from __future__ import annotations
 
 import argparse
 import heapq
-import io
 import math
 import sys
-import zipfile
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from shapely.geometry import MultiPoint, Point
+from shapely.geometry import Point
 from shapely.strtree import STRtree
 
 from . import areas as A
 from . import common as c
+from .geo import read_shapefile
 
 ROADS_URL = "https://www2.census.gov/geo/tiger/TIGER2024/ROADS/tl_2024_51113_roads.zip"
 # Typical speeds (mph) by TIGER road class, set below posted limits on purpose (curves, stops, slow traffic). S1200 secondary highways (US 29, VA 231), S1400 local roads (most
@@ -96,14 +95,8 @@ class Router:
 
 
 def read_roads(zpath: Path, speeds: dict[str, int] = SPEEDS) -> list[tuple[list[tuple[float, float]], float]]:
-    import shapefile  # pyshp
-
-    zf = zipfile.ZipFile(zpath)
-    stem = [n[:-4] for n in zf.namelist() if n.endswith(".shp")][0]
-    r = shapefile.Reader(shp=io.BytesIO(zf.read(stem + ".shp")), dbf=io.BytesIO(zf.read(stem + ".dbf")),
-                         shx=io.BytesIO(zf.read(stem + ".shx")))
     out = []
-    for sr in r.iterShapeRecords():
+    for sr in read_shapefile(zpath).iterShapeRecords():
         mph = speeds.get(sr.record["MTFCC"])
         if mph:
             ends = [*sr.shape.parts, len(sr.shape.points)]

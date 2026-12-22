@@ -20,10 +20,8 @@ center). A sale is placed by its largest mapped parcel. `summary` totals parcels
 from __future__ import annotations
 
 import argparse
-import io
 import math
 import sys
-import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +32,7 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 
 from . import common as c
+from .geo import is_shenandoah, read_shapefile, round_coords
 
 PARSER = "areas-v1"
 BIG_ACRES = 100
@@ -121,7 +120,7 @@ def with_west(fc: dict[str, Any], defs: dict[str, Any]) -> dict[str, Any]:
     zip_geom, town_geom = outlines_from(fc)
     west = west_outline(zip_geom, town_geom, defs["center"]["lon"])
     name = next((a["name"] for a in defs["areas"] if a["id"] == "west" and a.get("name")), "west")
-    feat = {"type": "Feature", "properties": {"layer": "west", "name": name}, "geometry": _round(mapping(west))}
+    feat = {"type": "Feature", "properties": {"layer": "west", "name": name}, "geometry": round_coords(mapping(west))}
     return {**fc, "features": [f for f in fc["features"] if f["properties"].get("layer") != "west"] + [feat]}
 
 
@@ -201,25 +200,6 @@ def tag(published: Path | None = None, definitions: Path | None = None) -> dict[
     return {"status": "updated", "rows": meta["rows"], "changes": {k: v["all"]["parcels"] for k, v in body["summary"].items()}}
 
 
-def _reader(zpath: Path):
-    import shapefile  # pyshp
-
-    zf = zipfile.ZipFile(zpath)
-    stem = [n[:-4] for n in zf.namelist() if n.endswith(".shp")][0]
-    return shapefile.Reader(shp=io.BytesIO(zf.read(stem + ".shp")), dbf=io.BytesIO(zf.read(stem + ".dbf")),
-                            shx=io.BytesIO(zf.read(stem + ".shx")))
-
-
-def _round(obj: Any, nd: int = 5) -> Any:
-    if isinstance(obj, float):
-        return round(obj, nd)
-    if isinstance(obj, (list, tuple)):
-        return [_round(x, nd) for x in obj]
-    if isinstance(obj, dict):
-        return {k: _round(v, nd) for k, v in obj.items()}
-    return obj
-
-
 def polygons_only(geom):
     """The polygons of a clipped shape: where two outlines share an edge, the clip also leaves stray points, lines and slivers."""
     if geom.geom_type == "Polygon":
@@ -233,7 +213,7 @@ def nearby_outlines(zctas: dict[str, Any], counties: dict[str, Any], defs: dict[
     for n in defs.get("nearby") or []:
         geom = polygons_only(zctas[n["zip"]].intersection(counties[n["county"]])).simplify(0.0003)
         feats.append({"type": "Feature", "properties": {"layer": "nearby", "id": n["id"], "name": n["name"], "zip": n["zip"], "county": n["county"]},
-                      "geometry": _round(mapping(geom))})
+                      "geometry": round_coords(mapping(geom))})
     return feats
 
 
@@ -275,7 +255,7 @@ def ridge_feature(fc: dict[str, Any], defs: dict[str, Any], park, counties: dict
     geom = fill_slivers(polygons_only(set_precision(make_valid(geom), 1e-5)))
     r = defs["ridge"]
     return {"type": "Feature", "properties": {"layer": "ridge", "name": r["name"], "acres": acres_of(geom.difference(park)), "counties": list(r["counties"])},
-            "geometry": _round(mapping(geom))}
+            "geometry": round_coords(mapping(geom))}
 
 
 def build_outlines(zcta_zip: Path, place_zip: Path, defs: dict[str, Any], county_zip: Path | None = None,
@@ -287,19 +267,19 @@ def build_outlines(zcta_zip: Path, place_zip: Path, defs: dict[str, Any], county
     if ridge and arealm_zip is None:
         raise SystemExit("areas.yaml lists a ridge: give --arealm tl_2024_51_arealm.zip too (Shenandoah National Park)")
     want = {defs["zip"], *(n["zip"] for n in nearby)}
-    zctas = {sr.record["ZCTA5CE20"]: shape(sr.shape.__geo_interface__) for sr in _reader(zcta_zip).iterShapeRecords()
+    zctas = {sr.record["ZCTA5CE20"]: shape(sr.shape.__geo_interface__) for sr in read_shapefile(zcta_zip).iterShapeRecords()
              if sr.record["ZCTA5CE20"] in want}
     zgeom = zctas.get(defs["zip"])
-    tgeom = next((shape(sr.shape.__geo_interface__) for sr in _reader(place_zip).iterShapeRecords()
+    tgeom = next((shape(sr.shape.__geo_interface__) for sr in read_shapefile(place_zip).iterShapeRecords()
                   if sr.record["GEOID"] == "5148488"), None)
     if zgeom is None or tgeom is None:
         raise RuntimeError("ZIP or town outline not found in the given files")
     feats = [
-        {"type": "Feature", "properties": {"layer": "zip", "name": f"ZIP {defs['zip']}"}, "geometry": _round(mapping(zgeom.simplify(0.0003)))},
-        {"type": "Feature", "properties": {"layer": "town", "name": "Town of Madison"}, "geometry": _round(mapping(tgeom.simplify(0.00005)))},
+        {"type": "Feature", "properties": {"layer": "zip", "name": f"ZIP {defs['zip']}"}, "geometry": round_coords(mapping(zgeom.simplify(0.0003)))},
+        {"type": "Feature", "properties": {"layer": "town", "name": "Town of Madison"}, "geometry": round_coords(mapping(tgeom.simplify(0.00005)))},
     ]
     fips = {n["county"] for n in nearby} | {str(f) for f in (ridge or {}).get("counties", [])}
-    counties = {sr.record["GEOID"]: shape(sr.shape.__geo_interface__) for sr in _reader(county_zip).iterShapeRecords()
+    counties = {sr.record["GEOID"]: shape(sr.shape.__geo_interface__) for sr in read_shapefile(county_zip).iterShapeRecords()
                 if sr.record["GEOID"] in fips} if fips else {}
     missing = sorted({n["zip"] for n in nearby} - set(zctas)) + sorted(fips - set(counties))
     if missing:
@@ -307,8 +287,8 @@ def build_outlines(zcta_zip: Path, place_zip: Path, defs: dict[str, Any], county
     feats += nearby_outlines(zctas, counties, defs)
     fc = with_west({"type": "FeatureCollection", "features": feats}, defs)
     if ridge:
-        park = next((shape(sr.shape.__geo_interface__).buffer(0) for sr in _reader(arealm_zip).iterShapeRecords()
-                     if sr.record["MTFCC"] == "K2181" and "Shenandoah" in sr.record["FULLNAME"]), None)
+        park = next((shape(sr.shape.__geo_interface__).buffer(0) for sr in read_shapefile(arealm_zip).iterShapeRecords()
+                     if is_shenandoah(sr.record)), None)
         if park is None:
             raise RuntimeError("Shenandoah National Park not found in the arealm file")
         feat = ridge_feature(fc, defs, park, {f: counties[str(f)] for f in ridge["counties"]})
