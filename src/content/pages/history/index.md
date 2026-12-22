@@ -7,4 +7,4 @@ related:
   - { path: zip/22727/, label: ZIP 22727 and the Town of Madison }
   - { path: about/data/, label: Data sources }
 ---
-Sourced pages on the county's people, places and building. Each page names its sources and says what they cannot tell you.
+Sourced pages on the people, places and building of the county and the foothills beside it, from Sperryville to Stanardsville. Each page names its sources and says what they cannot tell you.

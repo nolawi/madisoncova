@@ -62,7 +62,7 @@ sections:
     hub: true
     image: { kicker: "History", title: "Madison County history", sub: "Population, landmarks and housing construction, with sources.", alt: "Madison County history: Madison County, VA Real Estate" }
     official: [censusProfile, bps, dhr, countyHistoric]
-    test: [/history/, /history/black-population/, /history/landmarks/, /history/construction/]
+    test: [/history/, /history/black-population/, /history/landmarks/, /history/construction/, /history/foothills/]
   - path: parcels/
     key: parcels
     name: Land for sale and parcel lookup
@@ -117,3 +117,4 @@ pages:
   history/black-population/: Black population
   history/landmarks/: Historic sites
   history/construction/: New construction
+  history/foothills/: Sperryville to Stanardsville
