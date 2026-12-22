@@ -52,7 +52,7 @@ describe('homepage facts', () => {
   });
   it('links every fact to a shipped page', () => {
     for (const f of hubFacts({ places: allPlaces(), communities: 1, decennial: { counts: { '2010': { P1_001: 1 }, '2020': { P1_001: 2 } } }, permits: { years: [{ year: 2000, units_total: 1 }] } })) {
-      expect(f.href).toMatch(/^(history|places|map)\/|^https:\/\//);
+      expect(f.href).toMatch(/^(history|places|map|permits)\/|^https:\/\//);
       expect(f.href).not.toMatch(/black-population/);
     }
   });

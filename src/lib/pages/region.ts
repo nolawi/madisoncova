@@ -6,7 +6,6 @@ import { STATUS_LABEL } from '../figures/growth';
 import { housePace } from '../figures/permits';
 import { populationGrowth, soldByYear } from '../figures/region';
 import { GROWTH_NEARBY } from '../site/growth-nearby';
-import { housesByCountyChart } from './permits';
 
 /** Each county with the places visitors know it by: "Stanardsville and Dyke" for Greene. */
 export const counties = () => regionCounties().map((c) => ({
@@ -62,7 +61,6 @@ export function growthNearby() {
       name: r.name, around: r.around, home: r.home, from: fmtN(r.pop.from), to: fmtN(r.pop.to), change: pct(r.pop.pct) || '0%',
       before: pace(r.before), now: pace(r.now),
     })),
-    chart: housesByCountyChart(rows),
     meta: pop.meta,
     rules: rows.flatMap((r) => GROWTH_NEARBY.rules[r.fips] ?? []),
     projects: GROWTH_NEARBY.projects.map((p) => ({ ...p, statusLabel: STATUS_LABEL[p.status], date: fmtDay(p.date) })),

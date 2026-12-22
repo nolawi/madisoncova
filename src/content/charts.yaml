@@ -18,4 +18,4 @@ cost-per-home-compare:
   caption: Declared construction value of new single-family houses divided by their number, pooled over the latest three years. Counties' imputed years are left out; Virginia is the sum of all its counties and cities.
 houses-region:
   title: New houses authorized each year, by county
-  caption: New single-family houses authorized by building permits, whole counties.
+  caption: New single-family houses authorized by building permits, whole counties including their towns.

@@ -39,6 +39,14 @@ sections:
     image: { kicker: "Growth", title: "New developments in Madison County", sub: "Rezonings, new neighborhoods and plans from county records.", alt: "New developments in Madison County: Madison County, VA Real Estate" }
     official: [agenda, planning, zoning]
     test: [/growth/, /growth/fishback-road-neighborhood/]
+  - path: permits/
+    key: permits
+    name: Building permits
+    nav: Permits
+    hub: true
+    image: { kicker: "Building permits", title: "New houses by county", sub: "Permits in Madison, Greene, Rappahannock, Culpeper and Orange.", alt: "New houses by county, from building permits: Madison County, VA Real Estate" }
+    official: [bps, building, rappCounty, greeneCounty]
+    test: [/permits/]
   - path: places/
     key: places
     name: Historic places
@@ -61,7 +69,7 @@ sections:
     hub: true
     image: { kicker: "History", title: "Madison County history", sub: "Population, landmarks and housing construction, with sources.", alt: "Madison County history: Madison County, VA Real Estate" }
     official: [censusProfile, bps, dhr, countyHistoric]
-    test: [/history/, /history/black-population/, /history/landmarks/, /history/construction/, /history/foothills/]
+    test: [/history/, /history/black-population/, /history/landmarks/, /history/foothills/]
   - path: parcels/
     key: parcels
     name: Land for sale and parcel lookup
@@ -110,10 +118,9 @@ maps:
     label: Shenandoah National Park (federal)
     legend: "Shenandoah National Park: federal land, not for sale"
 
-menu: [sales/, market/, zip/22727/, parcels/, map/, growth/]
+menu: [sales/, market/, zip/22727/, parcels/, map/, growth/, permits/]
 
 pages:
   history/black-population/: Black population
   history/landmarks/: Historic sites
-  history/construction/: New construction
   history/foothills/: Sperryville to Stanardsville

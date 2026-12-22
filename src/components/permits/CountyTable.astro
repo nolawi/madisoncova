@@ -1,0 +1,19 @@
+---
+// New houses by county: the latest full years, then the current year so far beside the same months a year earlier.
+import type { permitsData } from '../../lib/pages/permits';
+
+type Props = NonNullable<NonNullable<ReturnType<typeof permitsData>>['table']>;
+const { years, ytd, rows } = Astro.props;
+---
+<div class="table-wrap" tabindex="0" role="region" aria-labelledby="county-cap">
+  <table class="stack">
+    <caption id="county-cap">New single-family houses authorized{ytd && ', with this year so far'}</caption>
+    <thead><tr><th scope="col">County</th>{years.map((y) => <th scope="col" class="num">{y}</th>)}
+      {ytd && <><th scope="col" class="num">{ytd.before}</th><th scope="col" class="num">{ytd.now}</th></>}</tr></thead>
+    <tbody>{rows.map((r) => (
+      <tr class={r.home ? 'is-focus' : undefined}><th scope="row">{r.name}</th>{r.years.map((v, i) => <td class="num" data-label={years[i]}>{v}</td>)}
+        {ytd && <><td class="num" data-label={ytd.before}>{r.before}</td><td class="num" data-label={ytd.now}>{r.now}</td></>}</tr>
+    ))}</tbody>
+  </table>
+</div>
+<p class="provenance">* Partly or fully estimated by the Census Bureau because the county had not reported every month.</p>

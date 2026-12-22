@@ -131,7 +131,7 @@ export function lineGeometry(series: Series[], fmt: ValueFormat = 'num', opts: {
       }
       const last = [...pts].reverse().find((p) => p.v !== null);
       return {
-        name: s.name, slot: (si % 4) + 1, highlight: !!s.highlight, d,
+        name: s.name, slot: (si % 5) + 1, highlight: !!s.highlight, d,
         marks: pts.filter((p) => p.v !== null).map((p) => ({
           cx: x(String(p.x)), cy: y(p.v!), flag: p.flag,
           title: `${s.name}, ${xLabel(p.x)}: ${fmtFull(p.v, fmt)}${p.flag ? ` (${p.flag})` : ''}${p.note ? `. ${p.note}` : ''}`,
