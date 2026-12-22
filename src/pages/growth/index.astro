@@ -36,7 +36,7 @@ const d = growthData(await getPlaces(), base, Astro.site);
   </section>
   <section aria-labelledby="how-h">
     <h2 id="how-h">How this list is kept</h2>
-    <p>Every case comes from a county document: Board of Supervisors, Planning Commission and Preliminary Development Review Committee agenda packets, which include staff reports and the minutes of earlier meetings. Dates are the date of the county document that records each step, so a vote can be a few days or weeks earlier. News stories are used only as leads. Business and public applicants are named; private individuals are not, and small cases such as home occupations are left out.</p>
-    <p>A weekly check of the county's agenda feeds flags new land-use items for review. Last full review: {d.checked}. To follow a case yourself, see the <a href={source('agenda').url} rel="noopener">county Agenda Center</a>.</p>
+    <p>Every case comes from county agenda packets. Dates are those of the county document, so a vote can be a few days or weeks earlier. Private individuals are not named, and small cases such as home occupations are left out.</p>
+    <p>Last full review: {d.checked}. To follow a case, see the <a href={source('agenda').url} rel="noopener">county Agenda Center</a>.</p>
   </section>
 </Base>

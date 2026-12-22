@@ -20,7 +20,7 @@ const related = entry.data.related.map((r) => [r.path, r.label] as [string, stri
     {entry.data.sources.length > 0 && (
       <section aria-labelledby="src-h">
         <h2 id="src-h">Sources</h2>
-        <ul>{entry.data.sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a> <span class="stat-label">accessed {s.accessed}; {s.reuse}</span></li>)}</ul>
+        <ul>{entry.data.sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a> <span class="stat-label">accessed {s.accessed}</span></li>)}</ul>
       </section>
     )}
   </article>

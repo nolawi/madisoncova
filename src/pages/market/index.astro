@@ -7,7 +7,7 @@ import MarketPanel from '../../components/MarketPanel.astro';
 import Provenance from '../../components/Provenance.astro';
 import RegionalCompare from '../../components/RegionalCompare.astro';
 import { marketData } from '../../lib/pages/market';
-import { sources } from '../../lib/site/sources';
+import { source, sources } from '../../lib/site/sources';
 
 const base = import.meta.env.BASE_URL;
 const { market, series, overlays, census, month, metros, tax, broadband, broadbandMeta, land } = marketData(base);
@@ -39,7 +39,7 @@ const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v}
             {metros.rows.map((m) => <tr><th scope="row">{m.name}</th><td>{m.value}</td><td>{m.diff}</td></tr>)}
           </tbody>
         </table></div>
-        <p class="provenance">{metros.attribution} Metro areas are Census-defined metropolitan areas.</p>
+        <p class="provenance">Source: <a href={source('zillow').url}>Zillow Home Value Index</a>. Metro areas as the Census defines them.</p>
       </>
     ) : <p class="notice">Metro home values have not been imported yet.</p>}
   </section>
@@ -64,7 +64,7 @@ const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v}
           {broadband.rows.map((r) => <tr class={r.focus ? 'is-focus' : undefined}><th scope="row">{r.state ? r.name : `${r.name} County`}</th><td>{pctx(r.first)}</td><td>{pctx(r.last)}</td><td>{pts(r.change)}</td></tr>)}
         </tbody>
       </table></div>
-      <p class="provenance">{broadbandMeta?.note}</p>
+      <p class="provenance">Any type of subscription, from a five-year survey with 90% margins of error. Neighboring periods share years. This counts subscriptions, not where service is available.</p>
       <Provenance meta={broadbandMeta ?? undefined} sourceIds={['acs5_broadband']} />
     </section>
   )}

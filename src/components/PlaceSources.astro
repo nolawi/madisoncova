@@ -7,7 +7,7 @@ const { sources, status } = Astro.props;
 ---
 <section aria-labelledby="src-h">
   <h2 id="src-h">Sources</h2>
-  <ul>{sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a> <span class="stat-label">(checked {fmtDay(s.accessed)}; {s.reuse})</span></li>)}</ul>
+  <ul>{sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a> <span class="stat-label">(checked {fmtDay(s.accessed)})</span></li>)}</ul>
   {status === 'needs-check' && <p class="notice">This entry still needs checking against its source.</p>}
-  <p class="provenance">Summaries on this site are written in our own words from the sources listed. Read the source for the full record.</p>
+  <p class="provenance">Summaries are ours; see the source for the full record.</p>
 </section>

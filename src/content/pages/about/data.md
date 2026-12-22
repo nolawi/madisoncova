@@ -7,7 +7,7 @@ related:
   - { path: market/, label: County housing market }
   - { path: history/, label: History and growth }
 ---
-Each dataset is fetched by a scheduled script, validated, and published only when it changes. If a source fails, the last valid snapshot stays up and is labeled stale. "Last checked" is when we looked; "data through" is the latest period the data covers.
+Data refreshes on a schedule. If a source fails, the last good copy stays up, marked stale. "Last checked" is when we looked; "data through" is the latest period covered.
 
 <h2 id="privacy">Privacy</h2>
 

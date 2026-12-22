@@ -25,11 +25,8 @@ const { Content } = await render(page.entry);
   <h2>Find out more</h2>
   <ul>{sourceList('historyMore').map((l) => <li><a href={l.url} rel="noopener">{linkText(l)}</a></li>)}</ul>
   {meta && (
-    <dl class="provenance" aria-label="Data provenance">
-      <dt>Source:</dt><dd><a href={meta.source_url} rel="noopener">Madison County, Virginia: Historic Sites & Landmarks</a></dd>
-      <dt>Checked:</dt><dd>{fmtDate(meta.checked)}</dd>
-    </dl>
+    <p class="provenance">Source: <a href={meta.source_url} rel="noopener">Madison County historic sites and landmarks</a>. Checked {fmtDate(meta.checked)}.</p>
   )}
-  <p class="provenance">Facts restated in our own words. No images reused. Private homes and archaeological sites are never located on this site.</p>
+  <p class="provenance">Private homes and archaeological sites are never located on this site.</p>
   <p><a href={`${base}history/`}>More on Madison County history and growth</a></p>
 </Base>

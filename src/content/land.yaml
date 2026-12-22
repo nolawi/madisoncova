@@ -13,6 +13,6 @@ figures:
   large: "of that land is in tracts of 25 acres or more"
   perAcre: "median price per acre toward the Blue Ridge, 25 acres or more"
 table: "Land toward the Blue Ridge by tract size"
-caveat: "Verified sales are the subset of recorded deeds the county reassessor screened, so more land changed hands than this shows, and prices include any buildings. No public list of land for sale covers the county. Acreage is mapped from VGIN parcel outlines and each parcel is placed by its center point."
+caveat: "Verified sales are a screened subset of deeds, so more land changed hands than this shows, and prices include any buildings. Acreage is mapped from state parcel outlines."
 sources: [gis, vgin, salesData]
 checked: 2026-12-03

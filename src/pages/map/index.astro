@@ -42,7 +42,7 @@ const d = mapData(await getPlaces(), base, new URL(base, Astro.site).toString())
       </>
     ))}
   </section>
-  <p class="provenance">Base maps: © OpenStreetMap contributors (via OpenFreeMap), or USGS The National Map. County line, park boundary, roads and streams: U.S. Census Bureau TIGER/Line 2024. Community names and many building points: USGS Geographic Names Information System. All public domain except OpenStreetMap (ODbL).</p>
+  <p class="provenance">Base maps: © OpenStreetMap contributors (ODbL, via OpenFreeMap) or USGS. Lines: Census TIGER/Line 2024. Names and many building points: USGS GNIS.</p>
 </Base>
 <script>
   import { initPlacesMap } from '../../scripts/places-map';

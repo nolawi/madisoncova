@@ -70,8 +70,6 @@ ul.cards { list-style: none; padding: 0; }
 .notice { background: var(--warn-bg); color: var(--warn-fg); padding: .75rem 1rem; border-radius: 8px; margin: 1rem 0; }
 .notice.stale { background: var(--stale-bg); color: var(--stale-fg); }
 .provenance { font-size: .88rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: .8rem; margin: 1rem 0; }
-.provenance dt { font-weight: 600; display: inline; }
-.provenance dd { display: inline; margin: 0 1rem 0 .25rem; }
 form.filters { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .75rem 1rem; margin: 1rem 0; }
 form.filters .filters-main, form.filters .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem 1rem; }
 form.filters .filters-main { grid-template-columns: minmax(150px, 1.6fr) minmax(150px, 1.3fr) minmax(140px, 1fr) auto; }
