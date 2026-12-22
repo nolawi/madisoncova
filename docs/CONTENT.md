@@ -75,6 +75,8 @@ explains any field it rejects; the rules that matter most:
 | read a published dataset | a schema in `src/lib/data/schemas.ts`, read with `load(name)` |
 | compute a figure | a pure function in `src/lib/figures/`, with a test in `tests/` |
 | show something on a page | the page's loader in `src/lib/pages/`; the page only renders it |
+| change or add a homepage section | its loader in `src/lib/pages/home/` (one file per larger section), put together in `src/lib/pages/home.ts` |
+| change how lots for sale are shown | `src/lib/pages/land-for-sale.ts` |
 | add a chart | points or rows from the loader, words in `charts.yaml`, one of the shared components in `src/components/charts/` (`Bars`, `Lines`, `HBars`, `Sparkline`). Colors are the `--s1`..`--s4` tokens; never pick one by hand. |
 | add a color | a token in `src/styles/site.css`, with its dark value written in both dark-mode blocks |
 | add a data source | see `docs/OPERATIONS.md` |

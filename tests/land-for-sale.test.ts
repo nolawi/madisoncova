@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { landBlock, landForSale, landForSaleGeo, landForSaleList, landForSaleSchema, mappedParcel, nearbyOutlines, priceHistory } from '../src/lib/pages/land';
+import { landBlock } from '../src/lib/pages/land';
+import { landForSale, landForSaleGeo, landForSaleList, landForSaleSchema, mappedParcel, nearbyOutlines, priceHistory } from '../src/lib/pages/land-for-sale';
 import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');

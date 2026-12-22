@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { nearTownPerAcre } from '../src/lib/figures/areas';
-import { downtownBlock } from '../src/lib/pages/home';
+import { downtownBlock } from '../src/lib/pages/home/downtown';
 import { DOWNTOWN, parseDowntown } from '../src/lib/site/downtown';
 
 describe('downtown Madison is changing (#79)', () => {
