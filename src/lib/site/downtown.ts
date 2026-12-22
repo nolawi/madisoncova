@@ -1,13 +1,14 @@
 // Words for the homepage "Downtown Madison is changing" section (issue #79), from src/content/downtown.yaml.
 import { z } from 'astro/zod';
+import { day, sourceKey, taxMapId } from '../data/fields';
 import { checkYaml, readYaml } from '../data/files';
 
 const Parcel = z.object({
-  parcel: z.string().regex(/^[0-9]+[A-Z]?(-[0-9A-Z]+)+$/),
+  parcel: taxMapId,
   address: z.string().min(1).max(60),
   what: z.string().min(10).max(200),
   result: z.string().min(1).max(60).optional(),
-  source: z.string().regex(/^[a-zA-Z][a-zA-Z0-9]*$/),
+  source: sourceKey,
 }).strict();
 const Downtown = z.object({
   heading: z.string().min(1).max(60),
@@ -16,7 +17,7 @@ const Downtown = z.object({
   market: z.object({
     name: z.string().min(1).max(40),
     tagline: z.string().min(1).max(80),
-    source: z.string().regex(/^[a-zA-Z][a-zA-Z0-9]*$/),
+    source: sourceKey,
     summary: z.string().min(40).max(300),
     uses: z.array(z.string().min(5).max(100)).min(1).max(8),
     status: z.string().min(20).max(300),
@@ -27,7 +28,7 @@ const Downtown = z.object({
     note: z.string().min(20).max(300),
   }).strict(),
   note: z.string().min(20).max(240),
-  checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  checked: day,
 }).strict();
 type DowntownCopy = z.infer<typeof Downtown>;
 

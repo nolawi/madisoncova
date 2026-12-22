@@ -3,9 +3,8 @@
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { day, https, placeId } from './lib/data/fields';
 
-const https = z.string().regex(/^https:\/\/\S+$/, 'an https URL');
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'a YYYY-MM-DD date');
 
 const source = z.object({ title: z.string().min(1), url: https, accessed: day, reuse: z.string().min(1) });
 const location = z.object({
@@ -25,7 +24,7 @@ const development = z.object({
 const places = defineCollection({
   loader: file('data/published/places.json', { parser: (text) => JSON.parse(text).places }),
   schema: z.object({
-    id: z.string().regex(/^mcva-[a-z0-9]+(-[a-z0-9]+)*$/),
+    id: placeId,
     name: z.string().min(1),
     type: z.enum(['historic-home', 'farm', 'barn', 'mill', 'church', 'school', 'civic', 'district', 'archaeological', 'landmark',
       'log-structure', 'community', 'park', 'winery', 'vineyard', 'brewery', 'development']),
@@ -70,7 +69,7 @@ const facts = defineCollection({
   schema: z.object({
     id: z.string().regex(/^[a-z0-9-]+$/),
     text: z.string().min(40).max(200),
-    place: z.string().regex(/^mcva-[a-z0-9]+(-[a-z0-9]+)*$/).optional(),
+    place: placeId.optional(),
     source: z.object({ name: z.string().min(1), url: https }).strict().optional(),
   }).strict().refine((f) => !!f.place !== !!f.source, { message: 'cite exactly one of place or source' }),
 });

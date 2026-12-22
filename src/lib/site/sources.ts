@@ -1,17 +1,17 @@
 // Loads and checks src/content/sources.yaml: every official source and outside link the site shows, by key.
 import { z } from 'astro/zod';
+import { https, sourceKey } from '../data/fields';
 import { checkYaml, readYaml } from '../data/files';
 
-const Key = z.string().regex(/^[a-z][A-Za-z0-9]*$/, 'a camelCase key');
 const Source = z.object({
   name: z.string().min(1),
   label: z.string().min(1).optional(),
-  url: z.string().regex(/^https:\/\/\S+$/, 'an https URL'),
+  url: https,
   note: z.string().min(1),
 }).strict();
 const File = z.object({
-  sources: z.record(Key, Source),
-  lists: z.record(Key, z.array(z.string()).min(1)).default({}),
+  sources: z.record(sourceKey, Source),
+  lists: z.record(sourceKey, z.array(z.string()).min(1)).default({}),
 }).strict().superRefine((f, ctx) => {
   const seen = new Map<string, string>();
   for (const [k, s] of Object.entries(f.sources)) {

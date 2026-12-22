@@ -2,9 +2,9 @@
 // from src/content/land-for-sale.yaml. Placing each lot and the price per acre happen in src/lib/pages/land-for-sale.ts.
 import { z } from 'astro/zod';
 import { regionCounties } from '../data';
+import { day, taxMapId } from '../data/fields';
 import { checkYaml, readYaml } from '../data/files';
 
-const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const Https = z.string().regex(/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/\S*$/);
 const Fact = z.string().min(3).max(110);
 /** Facts restated from the listing description, in our own words. Each is optional: leave out what the listing does not say. */
@@ -13,7 +13,7 @@ const Facts = z.object({
   zoning: Fact.optional(), land: Fact.optional(), taxes: z.number().int().nonnegative().optional(), taxYear: z.number().int().min(2000).max(2100).optional(),
 }).strict();
 const Step = z.object({
-  date: Day,
+  date: day,
   event: z.enum(['listed', 'cut', 'raised', 'removed', 'relisted']),
   price: z.number().int().positive(),
 }).strict();
@@ -21,8 +21,8 @@ const Listing = z.object({
   address: z.string().min(3).max(60),
   price: z.number().int().positive(),
   acres: z.number().positive(),
-  listed: Day.optional(),
-  parcel: z.string().regex(/^[0-9]+[A-Z]?(-[0-9A-Z]+)+$/).optional(),
+  listed: day.optional(),
+  parcel: taxMapId.optional(),
   county: z.string().regex(/^\d{5}$/).optional(),
   at: z.tuple([z.number().min(-84).max(-75), z.number().min(36).max(40)]).optional(),
   /** A lot in an edge county that is in VGIN (Greene): what python3 -m pipeline.lot_check prints for its tax map IDs. */
@@ -46,7 +46,7 @@ const LandForSale = z.object({
   note: z.string().min(20).max(240),
   min: z.number().positive(),
   max: z.number().positive(),
-  checked: Day,
+  checked: day,
   searches: z.array(z.object({ label: z.string().min(5).max(60), url: Https }).strict()).min(1).max(6),
   listings: z.array(Listing).max(30),
 }).strict().superRefine((d, ctx) => {

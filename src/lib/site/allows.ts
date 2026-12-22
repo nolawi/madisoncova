@@ -1,9 +1,9 @@
 // Words for the homepage "What the county allows" section (issue #80), from src/content/allows.yaml: zoning rules
 // for building a home in the main rural districts and the steps to a building permit, each with its source key.
 import { z } from 'astro/zod';
+import { day, sourceKey } from '../data/fields';
 import { checkYaml, readYaml } from '../data/files';
 
-const Key = z.string().regex(/^[a-zA-Z][a-zA-Z0-9]*$/);
 const District = z.object({
   code: z.string().regex(/^[A-Z]-\d$/),
   name: z.string().min(1).max(40),
@@ -15,17 +15,17 @@ const District = z.object({
   subdivide: z.string().min(1).max(80),
   section: z.string().min(1).max(60),
 }).strict();
-const Step = z.object({ step: z.string().min(1).max(40), detail: z.string().min(20).max(260), source: Key, also: z.array(Key).max(3).optional() }).strict();
-const Cta = z.object({ label: z.string().min(1).max(30), text: z.string().min(20).max(160), source: Key }).strict();
+const Step = z.object({ step: z.string().min(1).max(40), detail: z.string().min(20).max(260), source: sourceKey, also: z.array(sourceKey).max(3).optional() }).strict();
+const Cta = z.object({ label: z.string().min(1).max(30), text: z.string().min(20).max(160), source: sourceKey }).strict();
 const Allows = z.object({
   heading: z.string().min(1).max(60),
   intro: z.string().min(40).max(320),
   districts: z.array(District).min(1).max(6),
   steps: z.array(Step).min(1).max(8),
   note: z.string().min(20).max(320),
-  ordinance: Key,
+  ordinance: sourceKey,
   cta: Cta,
-  checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  checked: day,
 }).strict();
 type AllowsCopy = z.infer<typeof Allows>;
 

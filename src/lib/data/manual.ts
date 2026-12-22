@@ -1,9 +1,10 @@
 // Hand-kept data in data/manual (besides places, which the pipeline publishes): tax rates, distance points and
 // the links for the highest-sales cards.
 import { z } from 'astro/zod';
+import { day, https } from './fields';
 import { checkYaml, readYaml } from './files';
 
-const Src = z.object({ name: z.string().min(1), url: z.string().regex(/^https:\/\/\S+$/) }).strict();
+const Src = z.object({ name: z.string().min(1), url: https }).strict();
 const Pt = z.object({ name: z.string().min(1), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).strict();
 const Compare = z.object({
   tax: z.object({ year: z.number().int().min(2000), source: Src, rates: z.record(z.string().regex(/^\d{2}-\d{3}$/), z.number().positive().max(5)) }).strict(),
@@ -20,7 +21,7 @@ const TopSales = z.object({
   highlight: z.number().int().positive(),
   zillow: z.record(z.string().regex(/^\d{4}-\d+$/), ZillowUrl),
   extra: z.array(z.object({
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    date: day,
     price: z.number().int().positive(),
     acres: z.number().positive().optional(),
     parcels: z.array(z.string().min(1)).min(1),
