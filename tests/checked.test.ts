@@ -18,9 +18,9 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 /** Hand-entered facts that must say when they were checked, and the component that shows them. */
 const REQUIRED: [file: string, key: string, component?: string][] = [
-  ['src/content/build.yaml', 'checked', 'src/components/BuildHere.astro'],
-  ['src/content/downtown.yaml', 'checked', 'src/components/Downtown.astro'],
-  ['src/content/allows.yaml', 'checked', 'src/components/CountyAllows.astro'],
+  ['src/content/build.yaml', 'checked', 'src/components/home/BuildHere.astro'],
+  ['src/content/downtown.yaml', 'checked', 'src/components/home/Downtown.astro'],
+  ['src/content/allows.yaml', 'checked', 'src/components/home/CountyAllows.astro'],
   ...yamlFiles('data/manual/places').map((f): [string, string] => [f, 'meta.checked']),
 ];
 

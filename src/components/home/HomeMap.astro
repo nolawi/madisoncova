@@ -1,0 +1,38 @@
+---
+// The homepage map, its legend and the script that loads it when it scrolls into view (figures: lib/pages/home/map.ts).
+import type { mapBlock } from '../../lib/pages/home/map';
+import { REGISTRY } from '../../lib/site/sections';
+
+type Props = ReturnType<typeof mapBlock>;
+const map = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<section class="hub-block hub-map" aria-labelledby="map-h">
+  <h2 id="map-h"><a href={`${base}map/`}>Map of the area</a></h2>
+  <div id="places-map" class="map map-mini" data-base={base} data-bounds={map.focus?.bounds} data-park-label={map.park.label} role="region" aria-label="Map of places and land for sale in and around Madison County" aria-describedby="mini-map-help"></div>
+  <ul class="hub-legend">
+    {map.legend.map((l) => <li><span class="swatch" style={`--c:${l.color};--cd:${l.darkColor}`} aria-hidden="true"></span> {l.label} ({l.n})</li>)}
+    {map.focus?.west && <li><span class="swatch swatch-area swatch-soft" style={`--c:${map.focus.west.color};--cd:${map.focus.west.darkColor}`} aria-hidden="true"></span> {map.focus.west.text}</li>}
+    <li><span class="swatch swatch-area" style={`--c:${map.park.color};--cd:${map.park.darkColor}`} aria-hidden="true"></span> {map.park.legend}</li>
+  </ul>
+  <p id="mini-map-help" class="stat-label">Select a dot for its page, or <a href={`${base}map/`}>open the full map</a>.</p>
+  <details class="map-about stat-label"><summary>About this map</summary><p>{map.focus?.legend} Use two fingers or Ctrl and scroll to zoom. The full map lets you turn layers on and off and lists every place.</p></details>
+  {map.communities.length > 0 && (
+    <p class="hub-communities">Communities: {map.communities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {map.communityCount}</a></p>
+  )}
+  <p><a href={`${base}zip/22727/`}>{REGISTRY.home.zipLink}</a></p>
+  <script type="application/json" id="places-geo" set:html={JSON.stringify(map.geo)} />
+  <script type="application/json" id="places-layers" set:html={JSON.stringify(map.layers)} />
+</section>
+<script>
+  import { initPlacesMap } from '../../scripts/places-map';
+  // Load the map library only when the map scrolls into view, so the homepage stays light.
+  const el = document.getElementById('places-map');
+  if (el) {
+    const start = () => initPlacesMap({ mapOptions: { cooperativeGestures: true } });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '200px' });
+      io.observe(el);
+    } else start();
+  }
+</script>
