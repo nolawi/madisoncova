@@ -7,8 +7,7 @@
 // failed, or CNAME or DNS drift, never gets there. Then, once, every page in PAGES must answer 200 with what it should
 // hold, robots.txt must not block crawlers, and on https the http address must redirect to https.
 // Exits 1 on any failure; with --out the failures are also written as a markdown report for an issue.
-import fs from 'node:fs';
-import path from 'node:path';
+import { flag, sleep, writeReport } from './lib/report.mjs';
 
 const USER_AGENT = 'madisoncova-live-check/1.0 (+https://madisoncova.logcabinscout.com/)';
 const TIMEOUT_MS = Number(process.env.LIVE_CHECK_TIMEOUT_MS || 20_000);
@@ -26,13 +25,10 @@ const PAGES = [
 ];
 
 const args = process.argv.slice(2);
-const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : null; };
-const out = flag('--out');
-const sha = flag('--sha');
+const out = flag(args, '--out');
+const sha = flag(args, '--sha');
 const site = (process.env.LIVE_SITE_URL || process.env.PUBLIC_SITE_URL || '').replace(/\/?$/, '/');
 if (site === '/') { console.error('Set LIVE_SITE_URL or PUBLIC_SITE_URL.'); process.exit(2); }
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** One GET: { status, body, location } or { error }. Never throws. */
 async function get(url, redirect = 'follow') {
@@ -84,16 +80,12 @@ console.log(`Checked ${checked} things on ${site}: ${failures.length} failed.`);
 for (const [url, why] of failures) console.log(`  FAILED ${url}: ${why}`);
 
 if (out) {
-  if (failures.length) {
-    const report = [
-      `The live site check (\`scripts/check-live.mjs\`, #111) found ${failures.length} problem${failures.length === 1 ? '' : 's'} on ${site}.`,
-      '', '| URL | Result |', '|---|---|',
-      ...failures.map(([url, why]) => `| ${url} | ${why} |`),
-      '', 'Check the latest "Deploy public site" run and the Pages settings (custom domain, HTTPS). '
-        + 'This issue is updated by each weekly run and closed when a run passes.',
-    ].join('\n') + '\n';
-    fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
-    fs.writeFileSync(out, report);
-  } else if (fs.existsSync(out)) fs.rmSync(out);
+  writeReport(out, failures.length ? [
+    `The live site check (\`scripts/check-live.mjs\`, #111) found ${failures.length} problem${failures.length === 1 ? '' : 's'} on ${site}.`,
+    '', '| URL | Result |', '|---|---|',
+    ...failures.map(([url, why]) => `| ${url} | ${why} |`),
+    '', 'Check the latest "Deploy public site" run and the Pages settings (custom domain, HTTPS). '
+      + 'This issue is updated by each weekly run and closed when a run passes.',
+  ] : null);
 }
 process.exit(failures.length ? 1 : 0);

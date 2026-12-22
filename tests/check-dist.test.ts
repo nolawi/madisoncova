@@ -1,18 +1,10 @@
 // scripts/check-dist.mjs (issue #118) on a tiny fake build: passes a clean one, names each kind of problem.
 import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { tempFiles } from './lib/local';
 
-function dist(pages: Record<string, string>): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dist-'));
-  for (const [p, body] of Object.entries(pages)) {
-    fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true });
-    fs.writeFileSync(path.join(dir, p), `<html><body><main>${body}</main></body></html>`);
-  }
-  return dir;
-}
+const dist = (pages: Record<string, string>) =>
+  tempFiles(Object.fromEntries(Object.entries(pages).map(([p, body]) => [p, `<html><body><main>${body}</main></body></html>`])));
 function run(dir: string): { ok: boolean; out: string } {
   try {
     return { ok: true, out: execFileSync('node', ['scripts/check-dist.mjs', dir], { encoding: 'utf8', env: { ...process.env, PUBLIC_SITE_URL: 'https://x.test', PUBLIC_BASE_PATH: '/' }, stdio: 'pipe' }) };

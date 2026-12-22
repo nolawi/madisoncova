@@ -1,19 +1,18 @@
 // scripts/check-links.mjs (issue #112) against a local server: reports dead and moved links, skips the rest.
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
-import http from 'node:http';
-import type { AddressInfo } from 'node:net';
-import os from 'node:os';
+import type http from 'node:http';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { localServer, tempFiles } from './lib/local';
 
 const run = promisify(execFile);
 let server: http.Server;
 let origin = '';
 
 beforeAll(async () => {
-  server = http.createServer((req, res) => {
+  ({ server, origin } = await localServer((req, res) => {
     const routes: Record<string, [number, Record<string, string>?]> = {
       '/ok': [200],
       '/head-refused': [req.method === 'HEAD' ? 405 : 200],
@@ -24,20 +23,10 @@ beforeAll(async () => {
     };
     const [status, headers] = routes[req.url ?? ''] ?? [404];
     res.writeHead(status, headers).end();
-  });
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
-  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  }));
 });
 afterAll(() => { server.close(); });
 
-function files(entries: Record<string, string>): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'links-'));
-  for (const [p, body] of Object.entries(entries)) {
-    fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true });
-    fs.writeFileSync(path.join(dir, p), body);
-  }
-  return dir;
-}
 async function check(dir: string) {
   const out = path.join(dir, 'report.md');
   const env = { ...process.env, PUBLIC_SITE_URL: 'https://site.test', LINK_CHECK_PAUSE_MS: '0', LINK_CHECK_TIMEOUT_MS: '5000' };
@@ -47,7 +36,7 @@ async function check(dir: string) {
 
 describe('external link check', () => {
   it('reports dead links and links that moved host, with the file each is in', async () => {
-    const dir = files({
+    const dir = tempFiles({
       'dist/index.html': `<a href="${origin}/ok">a</a> <a href="${origin}/gone">b</a> <a href="${origin}/other-host">c</a>`
         + ' <a href="https://site.test/sales/">own site</a> <a href="/sales/">internal</a>',
       'content/sources.yaml': `a: { url: "${origin}/missing" }\nb: ${origin}/head-refused\nc: ${origin}/same-host\nd: ${origin}/busy\n`
@@ -63,7 +52,7 @@ describe('external link check', () => {
   }, 30_000);
 
   it('writes no report, and removes an old one, when every link works', async () => {
-    const dir = files({ 'a.json': JSON.stringify({ url: `${origin}/ok` }), 'report.md': 'old' });
+    const dir = tempFiles({ 'a.json': JSON.stringify({ url: `${origin}/ok` }), 'report.md': 'old' });
     const { stdout, report } = await check(dir);
     expect(stdout).toMatch(/Checked 1 external links on 1 hosts: 0 dead/);
     expect(report).toBeNull();
