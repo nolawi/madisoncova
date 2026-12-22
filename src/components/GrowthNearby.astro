@@ -1,0 +1,35 @@
+---
+// Growth next door: population and new houses in Madison and the counties beside it, then projects from their records.
+import type { growthNearby } from '../lib/pages/region';
+import Lines from './charts/Lines.astro';
+import Provenance from './Provenance.astro';
+type Props = NonNullable<ReturnType<typeof growthNearby>>;
+const { popYear, now, before, imputed, lead, rows, chart, meta, rules, projects, note, checked } = Astro.props;
+---
+<section aria-labelledby="region-h">
+  <h2 id="region-h">Growth next door: Stanardsville, Dyke and Sperryville</h2>
+  <p>{lead} {rules.map((r) => <>{r.text} (<a href={r.source.url} rel="noopener">{r.source.name}</a>.)</>)}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="region-cap">
+    <table class="stack">
+      <caption id="region-cap">Population and new houses by county</caption>
+      <thead><tr><th scope="col">County</th><th scope="col" class="num">People, 2020</th><th scope="col" class="num">People, {popYear}</th><th scope="col" class="num">Change</th>
+        <th scope="col" class="num">New houses a year, {before}</th><th scope="col" class="num">New houses a year, {now}</th></tr></thead>
+      <tbody>{rows.map((r) => (
+        <tr class={r.home ? 'is-focus' : undefined}><th scope="row">{r.name}{r.around && <div class="stat-label">{r.around}</div>}</th>
+          <td class="num" data-label="People, 2020">{r.from}</td><td class="num" data-label={`People, ${popYear}`}>{r.to}</td><td class="num" data-label="Change">{r.change}</td>
+          <td class="num" data-label={`New houses a year, ${before}`}>{r.before}</td><td class="num" data-label={`New houses a year, ${now}`}>{r.now}</td></tr>
+      ))}</tbody>
+    </table>
+  </div>
+  <p class="provenance">{imputed && '* Includes years the Census Bureau filled in because the county did not report. '}People are Census Bureau estimates, so Madison's figure differs a little from the University of Virginia estimate on the homepage.</p>
+  <Lines id={chart.id} series={chart.series} label={chart.label} title={chart.title} caption={chart.caption} source={chart.source} zero />
+  <h3>Projects next door</h3>
+  <ul class="cards">
+    {projects.map((p) => (
+      <li class="card"><h4>{p.name}</h4><p class="stat-label"><span class={`badge status-${p.status}`}>{p.statusLabel}</span> · {p.where}</p><p>{p.text}</p>
+        <p class="stat-label"><a href={p.source.url} rel="noopener">{p.source.name}</a>, {p.date}</p></li>
+    ))}
+  </ul>
+  <p class="provenance">{note} Checked {checked}.</p>
+  <Provenance meta={meta} sourceIds={['census_popest', 'census_bps']} />
+</section>

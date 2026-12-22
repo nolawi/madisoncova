@@ -54,6 +54,8 @@ const AreaCell = z.object({ parcels: z.number().int(), acres: num, parcels_100ac
 
 const Cell = z.object({ e: num.nullable(), m: num.nullable().optional(), m_note: z.string().optional() });
 
+const SoldMonths = z.array(z.object({ month, sold: z.number().int().nonnegative(), median: num.nullable() })).min(1);
+
 const Population = z.object({
   meta: Meta.extend({ released: day, data_through: day }),
   points: z.array(z.object({
@@ -74,8 +76,8 @@ export const DATASETS = {
   market_county: Market,
   market_zip: Market,
   market_metro: Market,
-  // Homes sold and median price per month, home county (Redfin).
-  closed_sales: z.object({ meta: Meta, months: z.array(z.object({ month, sold: z.number().int().nonnegative(), median: num.nullable() })).min(1) }),
+  // Homes sold and median price per month: the home county, and each edge county by FIPS (Redfin).
+  closed_sales: z.object({ meta: Meta, months: SoldMonths, neighbors: z.record(z.string(), z.object({ name: z.string(), months: SoldMonths })) }),
   census: z.object({ meta: Meta.extend({ geographies: z.record(z.string(), z.string()) }), geos: z.record(z.string(), z.record(z.string(), Cell)) }),
   decennial: z.object({ meta: Meta, counts: z.record(z.string().regex(/^\d{4}$/), z.record(z.string(), num)) }),
   permits: z.object({
@@ -89,6 +91,11 @@ export const DATASETS = {
   }),
   population_estimates: Population,
   population_projections: Population,
+  // Census Bureau estimates for every county in the region, by FIPS: one method, for comparing them.
+  population_region: z.object({
+    meta: Meta,
+    counties: z.record(z.string(), z.object({ base: z.number().int().positive(), points: z.array(z.object({ year: z.number().int(), population: z.number().int().positive() })).min(2) })),
+  }),
   build_prices: z.object({
     meta: Meta.extend({ base: z.string() }),
     years: z.array(z.object({ year: z.number().int(), fisher: num, laspeyres: num })).min(1),

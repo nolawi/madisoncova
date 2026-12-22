@@ -22,7 +22,7 @@ const { heading, intro, note, checked, stats, homes, examples, official, lcs } =
   <HomeDetails kind="more">
     {homes && (
       <div class="build-homes">
-        <Bars id={homes.id} points={homes.points} label={homes.label} title={homes.title} caption={homes.caption} source={homes.source} valueName="New homes" height={160} />
+        <Bars id={homes.id} points={homes.points} label={homes.label} title={homes.title} caption={homes.caption} source={homes.source} table={false} height={160} />
         <p class="build-decades"><a href={homes.href}>{homes.link}</a></p>
       </div>
     )}

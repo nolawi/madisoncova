@@ -1,0 +1,105 @@
+{
+ "counties": {
+  "51079": {
+   "base": 20548,
+   "points": [
+    {
+     "population": 20601,
+     "year": 2020
+    },
+    {
+     "population": 20998,
+     "year": 2021
+    },
+    {
+     "population": 21021,
+     "year": 2022
+    },
+    {
+     "population": 21355,
+     "year": 2023
+    },
+    {
+     "population": 21702,
+     "year": 2024
+    },
+    {
+     "population": 21958,
+     "year": 2025
+    }
+   ]
+  },
+  "51113": {
+   "base": 13842,
+   "points": [
+    {
+     "population": 13862,
+     "year": 2020
+    },
+    {
+     "population": 13964,
+     "year": 2021
+    },
+    {
+     "population": 14003,
+     "year": 2022
+    },
+    {
+     "population": 14108,
+     "year": 2023
+    },
+    {
+     "population": 14224,
+     "year": 2024
+    },
+    {
+     "population": 14237,
+     "year": 2025
+    }
+   ]
+  },
+  "51157": {
+   "base": 7351,
+   "points": [
+    {
+     "population": 7322,
+     "year": 2020
+    },
+    {
+     "population": 7435,
+     "year": 2021
+    },
+    {
+     "population": 7444,
+     "year": 2022
+    },
+    {
+     "population": 7448,
+     "year": 2023
+    },
+    {
+     "population": 7443,
+     "year": 2024
+    },
+    {
+     "population": 7439,
+     "year": 2025
+    }
+   ]
+  }
+ },
+ "meta": {
+  "data_from": "2020-04-01",
+  "data_through": "2025-07-01",
+  "dataset": "population_region",
+  "geography": "county",
+  "imported_at": "2026-12-22T17:25:02Z",
+  "note": "Estimates, restated each year. `base` is the April 1, 2020 estimates base.",
+  "parser_version": "popest-v1",
+  "rows": 3,
+  "source_id": "census_popest",
+  "source_sha256": "82c796dc2b249648860e1401d2a1e603c54581dc8356fd3238db756c6205e9cc",
+  "source_title": "Census Bureau county population estimates, April 1, 2020 to July 1, 2025",
+  "source_url": "https://www.census.gov/programs-surveys/popest.html"
+ }
+}

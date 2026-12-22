@@ -1,4 +1,4 @@
-"""American Community Survey 5-year estimates for the county and its ZCTAs.
+"""American Community Survey 5-year estimates for the county, its ZCTAs and the edge counties.
 
 Source:   Census table-based summary files, pipeline/sources.yaml `acs5`.
 Schedule: checked monthly; the Census Bureau releases each December.
@@ -32,8 +32,11 @@ def _latest_acs_year(ctx: Context) -> int:
 def run(ctx: Context) -> dict[str, Any]:
     st, co = ctx.county["state_fips"], ctx.county["county_fips"]
     # Every focus ZIP in the region (#236): ZCTA 22740 (Sperryville) beside 22727.
-    zips = c.focus_zips(c.load_config())
-    geo_ids = {f"0500000US{st}{co}": "county"} | {f"860Z200US{z}": f"zcta-{z}" for z in zips}
+    cfg = c.load_config()
+    zips = c.focus_zips(cfg)
+    edges = {f: x["name"] for f, x in c.region_counties(cfg).items() if x["role"] == "edge"}
+    geo_ids = {f"0500000US{st}{co}": "county"} | {f"860Z200US{z}": f"zcta-{z}" for z in zips} \
+        | {f"0500000US{f}": f"county-{f}" for f in edges}
     tmpl = ctx.cfg["url"]
     year = _latest_acs_year(ctx) if not ctx.offline else int(ctx.cfg.get("offline_year", 2024))
     urls = [tmpl.format(year=year, table=t) for t in ctx.cfg["tables"]]
@@ -62,7 +65,8 @@ def run(ctx: Context) -> dict[str, Any]:
         "vintage": year, "period": f"{year - 4}-{year}", "data_through": f"{year}-12-31",
         "rows": sum(len(v) for v in geos.values()), "tables": ctx.cfg["tables"],
         "geographies": {"county": f"Madison County, Virginia (FIPS {st}{co})",
-                        **{f"zcta-{z}": f"ZCTA {z} (Census approximation of ZIP {z}, 2020 boundaries)" for z in zips}},
+                        **{f"zcta-{z}": f"ZCTA {z} (Census approximation of ZIP {z}, 2020 boundaries)" for z in zips},
+                        **{f"county-{f}": f"{name} (FIPS {f})" for f, name in edges.items()}},
         "note": ("ACS figures are survey estimates with 90% margins of error, pooled over five years. "
                  "They are not counts. Decennial census figures are enumerations."),
     }

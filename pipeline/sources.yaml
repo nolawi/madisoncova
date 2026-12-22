@@ -150,6 +150,7 @@ sources:
     geography: county
     dataset: closed_sales
     match: "Madison County, VA"
+    neighbors: {"51079": "Greene County, VA", "51157": "Rappahannock County, VA"}   # the edge counties in `region`
     from_month: "2022-01"   # the county's verified list starts here too
     min_rows: 24
     notes: >-
@@ -285,6 +286,20 @@ sources:
     reuse_status: public-record (text facts; images not reused)
     geography: county
     dataset: landmarks
+
+  census_popest:
+    title: Census Bureau county population estimates, April 1, 2020 to July 1, 2025
+    owner: U.S. Census Bureau
+    url: https://www2.census.gov/programs-surveys/popest/datasets/2020-{year}/counties/totals/co-est{year}-alldata.csv
+    landing_page: https://www.census.gov/programs-surveys/popest.html
+    vintage: 2025   # raise when the next vintage is out (each spring); every vintage restates the earlier years
+    format: csv
+    cadence: annual (March)
+    poll_every: monthly
+    reuse_status: public-domain
+    geography: county (every county in `region`)
+    dataset: population_region
+    notes: Used to compare the counties with one method. Madison's own population chart uses the Cooper Center figures.
 
   cooper_population_estimates:
     title: Weldon Cooper Center Virginia population estimates

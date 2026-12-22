@@ -12,7 +12,7 @@
 #     drive.json, and links the parcel lookup. Examples west of town are listed first.
 # Checked by src/lib/site/build.ts and tests/build.test.ts. See docs/CONTENT.md.
 heading: What gets built here
-intro: "Madison County builds family homes and large estates, including some on hundreds of acres."
+intro: "Madison County builds family homes and large estates, including some on hundreds of acres. More new houses go up to the south, in Greene County, and fewer to the north, near Sperryville and across Rappahannock County."
 note: "Listing facts from Zillow; prices and status change. Permit counts and declared costs from the Census Building Permits Survey; costs leave out land."
 checked: 2026-11-30
 # lcs: one line pointing readers who want a log home to Log Cabin Scout, the publisher (#84).

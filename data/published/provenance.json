@@ -281,6 +281,36 @@
    "sources": [
     "redfin_market_tracker"
    ]
+  },
+  {
+   "data_through": "2026-11",
+   "dataset": "closed_sales",
+   "imported_at": "2026-12-22T17:24:42Z",
+   "rows": 59,
+   "source_sha256": "3dbb475e698e1f9a2909a953efc2d65c413938fdc10b402e6e4087e3568b27b6",
+   "sources": [
+    "redfin_market_tracker"
+   ]
+  },
+  {
+   "data_through": "2024-12-31",
+   "dataset": "census",
+   "imported_at": "2026-12-22T17:25:02Z",
+   "rows": 371,
+   "source_sha256": "ca59f50460d27b7b83c076f6c90c6ddb766470f8fb0036ec7093bde7f54c3bff",
+   "sources": [
+    "acs5"
+   ]
+  },
+  {
+   "data_through": "2025-07-01",
+   "dataset": "population_region",
+   "imported_at": "2026-12-22T17:25:02Z",
+   "rows": 3,
+   "source_sha256": "82c796dc2b249648860e1401d2a1e603c54581dc8356fd3238db756c6205e9cc",
+   "sources": [
+    "census_popest"
+   ]
   }
  ]
 }

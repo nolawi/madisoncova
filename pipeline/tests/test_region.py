@@ -34,6 +34,19 @@ def test_focus_zips_and_their_published_figures():
         assert market[z]["available"] and f"zcta-{z}" in census
 
 
+def test_every_edge_county_has_sales_population_permits_and_census_figures():
+    """The market, growth and home pages set each edge county beside the home county."""
+    import json
+    load = lambda n: json.loads((c.PUBLISHED / f"{n}.json").read_text())  # noqa: E731
+    closed, pop, permits, census = load("closed_sales"), load("population_region"), load("permits"), load("census")
+    for fips, x in c.region_counties(c.load_config()).items():
+        assert fips in pop["counties"] and fips in permits["compare"], x["name"]
+        if x["role"] == "edge":
+            assert [m["month"] for m in closed["neighbors"][fips]["months"]] == [m["month"] for m in closed["months"]]
+            assert closed["neighbors"][fips]["name"].startswith(x["short"])
+            assert f"county-{fips}" in census["geos"]
+
+
 def test_every_edge_zip_has_a_place_name_and_a_map_area():
     """Adding a ZIP over the county line means editing sources.yaml and areas.yaml together (docs/OPERATIONS.md)."""
     from pipeline import areas

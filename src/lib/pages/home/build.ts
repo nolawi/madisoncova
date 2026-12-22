@@ -7,6 +7,7 @@ import { chartWords } from '../../site/charts';
 import { slugOf, type Place } from '../../site/places';
 import { PUBLISHER_URL } from '../../site/seo';
 import { source } from '../../site/sources';
+import { builtNearby } from '../region';
 import { BUILD_FROM, type Tile } from './tile';
 
 /**
@@ -35,6 +36,7 @@ export function buildBlock(places: Place[], base: string) {
       href: `${base}zip/${HOME.zip}/`, link: `ZIP ${HOME.zip}`,
     });
   }
+  stats.push(...builtNearby(base));
   // New homes per year from the slowest stretch to now, headlined by the recent pace against that low; the full
   // run since 2000 stays on the construction history page.
   const pace = recentPace(years.filter((y) => y.year >= 2000));
