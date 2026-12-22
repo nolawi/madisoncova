@@ -1,6 +1,6 @@
 # The homepage "What gets built here" section (issue #69): the case for building and investing in Madison County,
 # with recent estates as examples and the county's new-home permits. Words and examples only: the permit figures
-# are computed from data/published/permits.json (src/lib/figures/build.ts), so they update with every refresh.
+# are computed from data/published/permits.json (src/lib/figures/permits.ts), so they update with every refresh.
 #
 # examples: estates that show what is being built and bought here. Each one links to its Zillow page.
 #   Restate a few facts (price, date, acres, square feet, year built) in our own words, with the date you checked

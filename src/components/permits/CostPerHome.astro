@@ -1,0 +1,33 @@
+---
+// What a new home costs to build, as declared on building permits: by year, in today's building costs and against the neighbors.
+import type { permitsData } from '../../lib/pages/permits';
+import Bars from '../charts/Bars.astro';
+import HBars from '../charts/HBars.astro';
+import Lines from '../charts/Lines.astro';
+
+type Props = Pick<NonNullable<ReturnType<typeof permitsData>>, 'cost' | 'real' | 'compare'>;
+const { cost, real, compare } = Astro.props;
+---
+<h2 id="cost-h">Cost per new home</h2>
+<p>
+  What builders declare on the permit for the house itself, not the land: {cost.recent && <>{cost.recent.cost} a home on average in {cost.recent.span} ({cost.recent.units} homes). </>}
+  Declared values are usually below the final cost, and single years swing with a few dozen homes, so the averages below pool whole years.
+  {cost.outliers.length > 0 && <> {cost.outliers.join(' and ')} {cost.outliers.length > 1 ? 'look' : 'looks'} like value booked in the wrong year and {cost.outliers.length > 1 ? 'are' : 'is'} left out of the chart and the averages.</>}
+</p>
+<Bars {...cost} format="usd" table={false} />
+
+{real && (
+  <>
+    <h3 id="cost-real-h">In today's building costs</h3>
+    {real.lead && <p>{real.lead}</p>}
+    <Lines id={real.id} series={real.series} label={real.label} title={real.title} caption={real.caption} source={real.source} format="usd" />
+  </>
+)}
+
+{compare && (
+  <>
+    <h3 id="cost-compare-h">Against the neighbors</h3>
+    {compare.lead && <p>{compare.lead}</p>}
+    <HBars id={compare.id} rows={compare.rows} label={compare.label} title={compare.title} caption={compare.caption} source={compare.source} format="usd" valueName="Cost per house" width={420} labelWidth={110} />
+  </>
+)}

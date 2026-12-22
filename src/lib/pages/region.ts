@@ -1,12 +1,12 @@
 // The home county beside the counties next door (pipeline/sources.yaml `region`), for the market, growth and home pages.
 import { edgeZips, HOME, load, regionCounties } from '../data';
-import { newerShare } from '../figures/build';
+import { newerShare } from '../figures/census';
 import { fmtDay, fmtN, homeValue, listNames, monthYear, pct, usd } from '../figures/format';
 import { STATUS_LABEL } from '../figures/growth';
-import { housePace, populationGrowth, soldByYear } from '../figures/region';
-import { chartWords } from '../site/charts';
+import { housePace } from '../figures/permits';
+import { populationGrowth, soldByYear } from '../figures/region';
 import { GROWTH_NEARBY } from '../site/growth-nearby';
-import { source } from '../site/sources';
+import { housesByCountyChart } from './permits';
 
 /** Each county with the places visitors know it by: "Stanardsville and Dyke" for Greene. */
 export const counties = () => regionCounties().map((c) => ({
@@ -62,13 +62,7 @@ export function growthNearby() {
       name: r.name, around: r.around, home: r.home, from: fmtN(r.pop.from), to: fmtN(r.pop.to), change: pct(r.pop.pct) || '0%',
       before: pace(r.before), now: pace(r.now),
     })),
-    chart: {
-      ...chartWords('houses-region'), id: 'houses-region',
-      label: `Line chart of new single-family houses authorized per year in ${listNames(rows.map((r) => r.name))}, ${first.years[0].year} to ${first.now.to}.`,
-      series: rows.map((r) => ({ name: r.short, highlight: r.home,
-        points: r.years.map((y) => ({ x: y.year, v: y.units_1, flag: y.reported_1 < y.units_1 ? ('imputed' as const) : undefined })) })),
-      source: { name: source('bps').name, url: source('bps').url },
-    },
+    chart: housesByCountyChart(rows),
     meta: pop.meta,
     rules: rows.flatMap((r) => GROWTH_NEARBY.rules[r.fips] ?? []),
     projects: GROWTH_NEARBY.projects.map((p) => ({ ...p, statusLabel: STATUS_LABEL[p.status], date: fmtDay(p.date) })),

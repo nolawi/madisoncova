@@ -2,14 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import Bars from '../../components/charts/Bars.astro';
-import Lines from '../../components/charts/Lines.astro';
-import HBars from '../../components/charts/HBars.astro';
-import { constructionData } from '../../lib/pages/history';
+import CostPerHome from '../../components/permits/CostPerHome.astro';
+import PermitTables from '../../components/permits/PermitTables.astro';
+import { permitsData } from '../../lib/pages/permits';
 import { getPage } from '../../lib/site/collections';
 import { sources } from '../../lib/site/sources';
 
 const base = import.meta.env.BASE_URL;
-const d = constructionData();
+const d = permitsData();
 const page = await getPage('history/construction');
 ---
 <Base title={page.data.title} description={page.data.description}
@@ -24,51 +24,8 @@ const page = await getPage('history/construction');
       </p>
       <Bars {...d.chart} table={false} />
 
-      <h2 id="cost-h">Cost per new home</h2>
-      <p>
-        What builders declare on the permit for the house itself, not the land: {d.cost.recent && <>{d.cost.recent.cost} a home on average in {d.cost.recent.span} ({d.cost.recent.units} homes). </>}
-        Declared values are usually below the final cost, and single years swing with a few dozen homes, so the averages below pool whole years.
-        {d.cost.outliers.length > 0 && <> {d.cost.outliers.join(' and ')} {d.cost.outliers.length > 1 ? 'look' : 'looks'} like value booked in the wrong year and {d.cost.outliers.length > 1 ? 'are' : 'is'} left out of the chart and the averages.</>}
-      </p>
-      <Bars {...d.cost} format="usd" table={false} />
-
-      {d.real && (
-        <>
-          <h3 id="cost-real-h">In today's building costs</h3>
-          {d.real.lead && <p>{d.real.lead}</p>}
-          <Lines id={d.real.id} series={d.real.series} label={d.real.label} title={d.real.title} caption={d.real.caption} source={d.real.source} format="usd" />
-        </>
-      )}
-
-      {d.compare && (
-        <>
-          <h3 id="cost-compare-h">Against the neighbors</h3>
-          {d.compare.lead && <p>{d.compare.lead}</p>}
-          <HBars id={d.compare.id} rows={d.compare.rows} label={d.compare.label} title={d.compare.title} caption={d.compare.caption} source={d.compare.source} format="usd" valueName="Cost per house" width={420} labelWidth={110} />
-        </>
-      )}
-
-      <h2>By decade</h2>
-      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dec-cap">
-        <table class="stack">
-          <caption id="dec-cap">New housing units authorized, totals and yearly average by decade, and declared construction cost per home (reported years only, outliers left out)</caption>
-          <thead><tr><th scope="col">Decade</th><th scope="col" class="num">Years in data</th><th scope="col" class="num">Units</th><th scope="col" class="num">Average per year</th><th scope="col" class="num">Cost per home</th><th scope="col" class="num">In today's building costs</th></tr></thead>
-          <tbody>{d.decades.map((x) => (
-            <tr><th scope="row">{x.decade}</th><td class="num" data-label="Years">{x.yearsText}</td><td class="num" data-label="Units">{x.unitsText}</td><td class="num" data-label="Average">{x.avg}</td><td class="num" data-label="Cost per home">{x.costText}{x.costNote && <span class="stat-label"> ({x.costNote})</span>}</td><td class="num" data-label="Today's costs">{x.realText}</td></tr>
-          ))}</tbody>
-        </table>
-      </div>
-
-      <h2>Every year</h2>
-      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="yr-cap">
-        <table class="stack">
-          <caption id="yr-cap">New privately owned housing units authorized by building permits</caption>
-          <thead><tr><th scope="col">Year</th><th scope="col" class="num">All units</th><th scope="col" class="num">Single-family</th><th scope="col" class="num">Cost per home</th><th scope="col">Reporting</th></tr></thead>
-          <tbody>{d.newestFirst.map((y) => (
-            <tr><th scope="row">{y.year}</th><td class="num" data-label="All units">{y.units_total}</td><td class="num" data-label="Single-family">{y.units_1}</td><td class="num" data-label="Cost per home">{y.costText}{y.costFlag === 'outlier' && <span class="badge warn"> outlier</span>}</td><td data-label="Reporting">{y.imputed ? <span class="badge warn">imputed</span> : 'reported'}</td></tr>
-          ))}</tbody>
-        </table>
-      </div>
+      <CostPerHome cost={d.cost} real={d.real} compare={d.compare} />
+      <PermitTables decades={d.decades} newestFirst={d.newestFirst} />
       <ul>
         <li>Permits are authorizations, not completed homes. Some permitted homes are built later or never.</li>
         <li>Coverage: {d.coverage}.</li>

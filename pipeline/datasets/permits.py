@@ -11,7 +11,7 @@ import datetime
 from typing import Any
 
 from .. import common as c
-from ..parsers import market_census as mc
+from ..parsers import building_permits as bp
 from .base import Context, publish, unchanged, unchanged_digest, version_key
 
 
@@ -39,9 +39,9 @@ def run(ctx: Context) -> dict[str, Any]:
         raw = c.fetch(urls[y], timeout=90)
         c.cache_raw(ctx.source_id, raw, f"-{y}.txt")
         text = raw.decode("latin-1")
-        r = mc.bps_county(text, st, co)
+        r = bp.county_units(text, st, co)
         rows.append(r if r else {"year": y, "missing": True})
-        sf = mc.bps_single_family(text, st, keys)
+        sf = bp.single_family(text, st, keys)
         for k in keys:
             if k in sf:
                 compare[f"{st}{k}"]["years"].append({"year": y, **sf[k]})

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { load, regionCounties } from '../src/lib/data';
-import { housePace, populationGrowth, soldByYear } from '../src/lib/figures/region';
+import { populationGrowth, soldByYear } from '../src/lib/figures/region';
 import { builtNearby, growthNearby, marketNearby } from '../src/lib/pages/region';
 import { parseGrowthNearby } from '../src/lib/site/growth-nearby';
 
@@ -15,12 +15,6 @@ describe('region figures', () => {
   });
   it('measures population growth from the 2020 base', () => {
     expect(populationGrowth({ base: 1000, points: [{ year: 2020, population: 1001 }, { year: 2025, population: 1069 }] })).toEqual({ from: 1000, to: 1069, year: 2025, diff: 69, pct: 6.9 });
-  });
-  it('averages houses over full runs only and counts imputed years', () => {
-    const ys = [[2023, 10, 0], [2024, 20, 20], [2025, 30, 30]].map(([year, units_1, reported_1]) => ({ year: year!, units_1: units_1!, reported_1: reported_1! }));
-    expect(housePace(ys, 3)).toEqual({ from: 2023, to: 2025, avg: 20, imputed: 1 });
-    expect(housePace(ys, 2, 2024)).toEqual({ from: 2023, to: 2024, avg: 15, imputed: 1 });
-    expect(housePace(ys, 3, 2024)).toBeNull();
   });
 });
 

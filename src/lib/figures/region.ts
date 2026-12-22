@@ -1,4 +1,4 @@
-// Figures that compare the home county with the counties next door: homes sold, population and new houses. Pure functions.
+// Figures that compare the home county with the counties next door: homes sold and population. New houses are in permits.ts. Pure functions.
 import { MIN_FOR_MEDIAN } from './closed-sales';
 
 interface SoldMonth { month: string; sold: number; median: number | null }
@@ -19,16 +19,4 @@ export function populationGrowth(c: { base: number; points: { year: number; popu
   const last = c.points.at(-1)!;
   const diff = last.population - c.base;
   return { from: c.base, to: last.population, year: last.year, diff, pct: Math.round((diff / c.base) * 1000) / 10 };
-}
-
-interface HouseYear { year: number; units_1: number; reported_1: number }
-
-/** New single-family houses a year over the `n` years ending `to` (default: the latest), and how many of those years were imputed. */
-export function housePace(years: HouseYear[], n = 5, to = Math.max(...years.map((y) => y.year))) {
-  const ys = years.filter((y) => y.year > to - n && y.year <= to);
-  if (ys.length < n) return null;
-  return {
-    from: to - n + 1, to, avg: ys.reduce((s, y) => s + y.units_1, 0) / n,
-    imputed: ys.filter((y) => y.reported_1 < y.units_1).length,
-  };
 }
