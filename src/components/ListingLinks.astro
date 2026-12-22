@@ -20,7 +20,6 @@ const links = scope === 'county'
 ---
 <section aria-labelledby="listings-h">
   <h2 id="listings-h">Homes and land for sale now</h2>
-  <p>Active listings change daily and belong to the listing services, so this site links to them rather than copying them. Asking prices are not sale prices. Showing listings or photos here would need a feed with public display rights.</p>
+  <p>Listings change daily, so this site links to them. Asking prices are not sale prices.</p>
   <ul>{links.map(([label, href]) => <li><a href={href} rel="noopener nofollow">{label}</a></li>)}</ul>
-  <p class="stat-label">Inventory (homes for sale) is not shown as a number: no source with verified Madison County coverage and reuse terms is configured yet.</p>
 </section>

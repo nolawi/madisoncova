@@ -23,7 +23,7 @@ const COLORS: Record<string, [string, string]> = { west: ['#c2410c', '#f0a35e'],
       <div id="sales-map" data-base={import.meta.env.BASE_URL} data-bounds={focus?.bounds} data-park-label={park.label} class="map" role="region" aria-label="Map of Madison County parcels in the filtered sales list, centered on ZIP 22727" aria-describedby="sales-map-help"></div>
       <p id="sales-map-help" class="stat-label">{focus && <>{focus.legend} </>}Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Every parcel on the map is also listed in the sales table.</p>
       <script type="application/json" id="sales-geo" set:html={JSON.stringify(geo)} />
-      <p class="provenance">{attribution} Base map: OpenStreetMap contributors via OpenFreeMap, or USGS The National Map (topographic); county line, park boundary, roads, streams and place names from Census TIGER/Line and USGS GNIS.</p>
+      <p class="provenance">{attribution} Base map: © OpenStreetMap contributors (OpenFreeMap) or USGS. Lines and names: Census TIGER/Line, USGS GNIS.</p>
     </>
   ) : (
     <p class="notice">The map is hidden because too few sale parcels matched a parcel boundary to draw it reliably. Every sale remains in the table.</p>

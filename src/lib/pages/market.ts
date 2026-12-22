@@ -24,7 +24,6 @@ export function marketData(base = '/') {
     metros: value && metro ? {
       county: homeValue(value),
       rows: metroRows(metro, value).map((m) => ({ name: m.name, value: homeValue(m.value), diff: more(m.diff) })),
-      attribution: metro.meta.attribution ?? '',
     } : null,
     tax: {
       year: COMPARE.tax.year, source: COMPARE.tax.source,

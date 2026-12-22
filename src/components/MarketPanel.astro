@@ -26,11 +26,11 @@ const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateStrin
         ))}
       </div>
       <LineChart id={id} series={[{ name: place, points: series.points }, ...overlays]} label={`Monthly Zillow Home Value Index for ${place}${overlays.length ? ' and comparison areas' : ''}. Smoothed and seasonally adjusted.`} />
-      <p class="provenance"><strong>Definition:</strong> {meta.definition} {meta.attribution}</p>
+      <p class="provenance">Zillow's smoothed, seasonally adjusted estimate of the typical home value (35th to 65th percentile), not an average of sale prices.</p>
     </>
   )}
   {sourceId === 'zillow_zhvi_zip' && overlays.length > 0 && !thin && (
-    <p class="provenance">{compareNote ?? 'Comparison lines represent whole counties. The highlighted line represents the ZIP.'}</p>
+    <p class="provenance">{compareNote ?? 'The highlighted line is the ZIP; the others are whole counties.'}</p>
   )}
   <Provenance meta={meta} sourceIds={sourceId === 'zillow_zhvi_zip' && overlays.length && !thin ? [sourceId, 'zillow_zhvi_county'] : [sourceId]} />
 </section>

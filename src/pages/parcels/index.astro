@@ -67,9 +67,9 @@ const confirm = Object.fromEntries(['planning', 'vdhDistrict', 'clerk', 'fema', 
     <details>
     <summary>What these map details mean</summary>
     <ul>
-      <li><strong>Mapped acreage</strong> is calculated from the parcel outline in the Virginia parcel layer. It often differs from the deeded or assessed acreage, and it is not a survey.</li>
+      <li><strong>Mapped acreage</strong> is measured from the state's parcel outline. It often differs from the deeded or assessed acreage, and it is not a survey.</li>
       <li><strong>Flood indication</strong> means the parcel outline overlaps a FEMA Special Flood Hazard Area (zones A or AE) on the National Flood Hazard Layer{fm?.effective && <> (latest panel effective {fmtDate(fm.effective)})</>}. Boundaries are generalized for the web. Only the effective FIRM, an elevation certificate or a survey can determine flood status. {fm && <>{fm.parcels_touching_sfha.toLocaleString('en-US')} of {(parcels!.meta.rows ?? 0).toLocaleString('en-US')} parcels show an indication.</>}</li>
-      <li><strong>Zoning</strong> is not shown on this site. The county publishes a zoning layer only in its GIS viewer, and a reusable zoning feed and its terms have not been verified. Zoning districts, split zoning, buildability and permits are determined by the county; see the official links below.</li>
+      <li><strong>Zoning</strong> is not shown on this site. See the county's GIS viewer, and ask the county about districts, buildability and permits.</li>
     </ul>
     </details>
     <details class="checklist">
@@ -85,9 +85,9 @@ const confirm = Object.fromEntries(['planning', 'vdhDistrict', 'clerk', 'fema', 
     </details>
   </section>
 
-  <Provenance meta={parcels?.meta} sourceIds={['vgin_parcels']} extra={[['Parcels', `${parcels?.meta.rows ?? 0}`]]} />
+  <Provenance meta={parcels?.meta} sourceIds={['vgin_parcels']} />
   <Provenance meta={flood?.meta} sourceIds={['fema_nfhl']} />
-  <p class="provenance">{parcels?.meta.attribution} {flood?.meta.attribution} No basemap tiles are used.</p>
+  <p class="provenance">For reference only: not a survey or a flood determination.</p>
 
   <script type="application/json" id="parcel-sales" set:html={JSON.stringify(history)} />
   <script type="application/json" id="parcel-forsale" set:html={JSON.stringify(forSaleByParcel)} />

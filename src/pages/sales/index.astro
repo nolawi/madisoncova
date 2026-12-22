@@ -17,7 +17,7 @@ const { sales, span, top, totals: t, years, perYear, description, rows, tagged, 
     Historical verified sales that the county reassessor used for the 2025 general reassessment.
     Each row is one sale. A sale that covered several parcels is counted once, with its parcels listed.
   </p>
-  <Provenance meta={sales?.meta} sourceIds={['county_verified_sales']} extra={[['Records', `${sales?.meta.rows ?? 0} parcel rows grouped into ${t.count} sales`]]} />
+  <Provenance meta={sales?.meta} sourceIds={['county_verified_sales']} />
   {sales && (
     <>
       <p class="notice">
@@ -100,7 +100,7 @@ const { sales, span, top, totals: t, years, perYear, description, rows, tagged, 
       <p id="sales-unclassified" class="empty" hidden>Land-use classifications are unavailable for these records. Choose All to view the verified sales.</p>
       <script type="application/json" id="sales-data" set:html={JSON.stringify(tagged)} />
       <SalesMap />
-      <p class="provenance">Sale prices are as listed by the county. Instrument numbers refer to the recording year and instrument number in the Madison County Circuit Court land records.</p>
+      <p class="provenance">Prices as listed by the county. Instrument numbers are from the Circuit Court land records.</p>
     </>
   )}
   <script>

@@ -76,7 +76,7 @@ const base = import.meta.env.BASE_URL;
             ))}
           </tbody>
         </table></div>
-        <p class="stat-label">Sales counts in brackets. Medians from fewer than {byArea.minSales} sales show as "too few". The county's list is a screened subset of deeds with thin coverage before August 2024, and the area comes from each parcel's center on the Census ZIP outline. Every sale is on <a href={`${base}sales/`}>What sold</a>.</p>
+        <p class="stat-label">Sales counts in brackets. Medians from fewer than {byArea.minSales} sales show as "too few". The county's list is a screened subset of deeds, thin before August 2024. Every sale is on <a href={`${base}sales/`}>What sold</a>.</p>
       </>
     ) : <p class="notice"><span class="badge warn">Coverage: not available</span> Sales are not split by this ZIP. See <a href={`${base}sales/`}>all county sales</a>.</p>}
   </section>
