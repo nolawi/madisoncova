@@ -1,6 +1,7 @@
 import { fmtDate, usd } from '../lib/figures/format';
 import { normalizeParcelQuery } from '../lib/figures/sales';
 import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
+import { esc } from './html';
 
 interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }
 type Hist = Record<string, { date: string | null; price: number | null; n: number; id: string }[]>;
@@ -15,8 +16,6 @@ function checkTable(rows: Row[], caption: string): string {
     <thead><tr><th scope="col">Check</th><th scope="col">What we know</th><th scope="col">Confirm with</th></tr></thead>
     <tbody>${rows.map((r) => `<tr class="${r.ok ? 'is-known' : 'is-ask'}"><th scope="row"><span class="lot-check-mark" aria-hidden="true">${r.ok ? '✓' : '?'}</span>${esc(r.check)}</th><td>${r.html ? r.known : esc(r.known)}</td><td>${r.confirm ? `<a href="${esc(r.confirm.url)}" rel="noopener">${esc(r.confirm.label)}</a>` : 'The listing agent'}</td></tr>`).join('')}</tbody></table>`;
 }
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
 function suggest(index: Record<string, Rec>, q: string, n = 8): string[] {
   const keys = Object.keys(index);

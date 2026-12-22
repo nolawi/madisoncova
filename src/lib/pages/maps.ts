@@ -4,7 +4,7 @@ import { edgeZips, load, loadGeo } from '../data';
 import { areaOf, bbox } from '../figures/areas';
 import { fmtN, listNames } from '../figures/format';
 import { REGISTRY } from '../site/sections';
-import { PARK, WEST } from '../../scripts/basemap';
+import { PARK, WEST } from '../../scripts/map-style';
 
 type AreaId = 'town' | 'west' | 'east' | 'other';
 

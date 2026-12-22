@@ -1,6 +1,5 @@
 import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+import { esc } from './html';
 
 interface PlacesMapOptions { mapOptions?: Record<string, unknown> }
 

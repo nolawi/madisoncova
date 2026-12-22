@@ -105,7 +105,7 @@ home:
   official: [county, quickfacts, censusProfile, agenda, dhr]
   test: [/]
 
-# Words for the shared maps (src/scripts/basemap.ts). The park is shaded as federal land on every map (#225).
+# Words for the shared maps (src/scripts/map-style.ts). The park is shaded as federal land on every map (#225).
 maps:
   park:
     label: Shenandoah National Park (federal)
