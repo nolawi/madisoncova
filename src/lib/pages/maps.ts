@@ -30,7 +30,7 @@ export function mapFocus() {
     bounds: bbox(zip.geometry),
     names: { town: name('town'), west: name('west'), east: name('east'), other: name('other') },
     areaOf: (lon: number, lat: number): AreaId => areaOf(outlines, lon, lat),
-    legend: `Centered on ZIP ${areas.meta.zip} (dashed outline), with the ${name('town')} limits shaded${ridge ? ` and the land ${lowerFirst(name('west'))} tinted orange, ${reach}` : ''}. Zoom out for the rest of Madison County.`,
+    legend: `Centered on ZIP ${areas.meta.zip} (dashed outline), with the ${name('town')} limits shaded${ridge ? ` and the land ${lowerFirst(name('west'))} tinted orange, ${reach}` : ''}. Zoom out for the whole area.`,
     /** The tinted region toward the Blue Ridge (#102), one shape across county lines; null before it is built. */
     west: ridge ? {
       label: name('west'), acres, color: WEST.light.swatch, darkColor: WEST.dark.swatch,

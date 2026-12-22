@@ -36,8 +36,8 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
   <HomeSections>
     <Fragment slot="map">
       <section class="hub-block hub-map" aria-labelledby="map-h">
-        <h2 id="map-h"><a href={`${base}map/`}>Map of ZIP 22727</a></h2>
-        <div id="places-map" class="map map-mini" data-base={base} data-bounds={d.map.focus?.bounds} data-park-label={d.map.park.label} role="region" aria-label="Map of places in ZIP 22727, Madison County" aria-describedby="mini-map-help"></div>
+        <h2 id="map-h"><a href={`${base}map/`}>Map of the area</a></h2>
+        <div id="places-map" class="map map-mini" data-base={base} data-bounds={d.map.focus?.bounds} data-park-label={d.map.park.label} role="region" aria-label="Map of places and land for sale in and around Madison County" aria-describedby="mini-map-help"></div>
         <ul class="hub-legend">
           {d.map.legend.map((l) => <li><span class="swatch" style={`--c:${l.color};--cd:${l.darkColor}`} aria-hidden="true"></span> {l.label} ({l.n})</li>)}
           {d.map.focus?.west && <li><span class="swatch swatch-area swatch-soft" style={`--c:${d.map.focus.west.color};--cd:${d.map.focus.west.darkColor}`} aria-hidden="true"></span> {d.map.focus.west.text}</li>}
@@ -198,7 +198,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
       <li><strong>ZIP 22727</strong>: a U.S. Postal Service delivery area. It covers much of the county but not all of it, and it crosses no exact county line.</li>
       <li><strong>ZCTA 22727</strong>: the Census Bureau's area approximating ZIP 22727, used for Census statistics.</li>
       <li><strong>Town of Madison</strong>: the small incorporated town and county seat, a separate and much smaller area.</li>
-      <li><strong>Toward the Blue Ridge</strong>: the part of ZCTA 22727 outside the town limits, on the mountain side of a north-south line through the town's center (Ruth, Criglersville, Syria, Graves Mill, Banco and Wolftown). Parcels are placed by their center point; drive estimates use the road network.</li>
+      <li><strong>Toward the Blue Ridge</strong>: the part of ZCTA 22727 outside the town limits, on the mountain side of a north-south line through the town's center (Ruth, Criglersville, Syria, Graves Mill, Banco and Wolftown). Parcels are placed by their center point; drive estimates use the road network. The tinted area on the maps is wider: it goes over the county line to Sperryville, Stanardsville and Dyke.</li>
     </ul>
   </HomeDetails>
 </Base>

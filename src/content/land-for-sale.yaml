@@ -35,8 +35,8 @@
 #       and FEMA flood zones (for a lot not split off yet, the bigger parcel it comes from). `python3 -m pipeline.lot_check 51079 <tax map id>...` prints this line and `at`. Use that
 #       `at`, not the listing's pin: some listing pins in Greene were miles off.
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
-heading: "Madison County land for sale, 3 to 20 acres"
-intro: "Madison County, Virginia lots of 3 to 20 acres for sale toward the Blue Ridge, in and around ZIP 22727, plus some near Sperryville, Stanardsville and Dyke. Starred lots are our picks; the rest are a watch list. Refreshed monthly."
+heading: "Madison County and Blue Ridge land for sale, 3 to 20 acres"
+intro: "Lots of 3 to 20 acres for sale across the Blue Ridge foothills: Madison County, Virginia, and near Sperryville, Stanardsville and Dyke. Starred lots are our picks; the rest are a watch list. Refreshed monthly."
 empty: "None were listed toward the Blue Ridge when we last checked. The listing searches show what is on the market today."
 note: "Listing facts restated from the listing sites and checked on the date shown; prices and status change. Photos and descriptions stay on the listing sites."
 min: 3
