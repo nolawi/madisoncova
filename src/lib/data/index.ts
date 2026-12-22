@@ -55,6 +55,18 @@ export const edgeZips = () => regionCounties().filter((c) => c.role === 'edge')
 /** The county the site is about (Madison). Pages for ZIPs, Census and sales cover only this county. */
 export const homeCounty = (): RegionCounty => regionCounties()[0];
 
+const home = homeCounty();
+/** The home county and its focus ZIP as the datasets key them. Use these instead of typing the codes into code. */
+export const HOME = {
+  /** 5-digit county FIPS (permits, Census places). */
+  fips: home.fips,
+  /** The same FIPS as the Zillow files write it, e.g. 51-113 (market_county, tax rates). */
+  marketKey: `${home.fips.slice(0, 2)}-${home.fips.slice(2)}`,
+  zip: home.zips[0],
+  /** The focus ZIP's Census key (census `geos`). */
+  zcta: `zcta-${home.zips[0]}`,
+} as const;
+
 const Status = z.record(z.string(), z.object({ last_checked: z.string().optional(), last_success: z.string().optional(), stale: z.boolean().optional(), last_error: z.string().optional(), data_through: z.string().optional() }).loose());
 
 /** Refresh status from .cache/state (present in CI refresh builds, absent in plain clones). Never fails the build. */

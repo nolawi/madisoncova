@@ -1,5 +1,5 @@
 // Site identity (the site's own name; Log Cabin Scout is the publisher and the cabin listings), page labels for breadcrumbs, and JSON-LD builders. Section facts come from src/content/sections.yaml.
-import { edgeZips } from '../data';
+import { edgeZips, HOME } from '../data';
 import { REGISTRY, SECTIONS } from './sections';
 import { source } from './sources';
 
@@ -62,7 +62,7 @@ export function fullTitle(title: string): string {
 const COUNTY_PLACE = {
   '@type': 'AdministrativeArea',
   name: 'Madison County, Virginia',
-  identifier: { '@type': 'PropertyValue', propertyID: 'FIPS', value: '51113' },
+  identifier: { '@type': 'PropertyValue', propertyID: 'FIPS', value: HOME.fips },
   // The county's internal point in the Census 2024 Gazetteer (38.412059, -78.276961), rounded.
   geo: { '@type': 'GeoCoordinates', latitude: 38.41, longitude: -78.28 },
   containedInPlace: { '@type': 'State', name: 'Virginia', containedInPlace: { '@type': 'Country', name: 'United States' } },
@@ -79,7 +79,7 @@ export const NEARBY_PLACES = edgeZips().map(({ zip, place, county }) => ({
     containedInPlace: { '@type': 'AdministrativeArea', name: county.name } },
 }));
 
-const ZIP_ADDRESS = { '@type': 'PostalAddress', addressLocality: 'Madison', addressRegion: 'VA', postalCode: '22727', addressCountry: 'US' };
+const ZIP_ADDRESS = { '@type': 'PostalAddress', addressLocality: 'Madison', addressRegion: 'VA', postalCode: HOME.zip, addressCountry: 'US' };
 
 export interface DatasetSpec {
   name: string;

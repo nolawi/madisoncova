@@ -1,6 +1,6 @@
 // "Land for sale now: 3 to 20 acres" (src/content/land-for-sale.yaml): the lots with their prices and buyer checklists,
 // their points on the homepage map and their JSON-LD. Shown on the homepage and the parcel lookup page.
-import { load, loadGeo, regionCounties, type RegionCounty } from '../data';
+import { HOME, load, loadGeo, regionCounties, type RegionCounty } from '../data';
 import { contains, type Geometry } from '../figures/areas';
 import { fmtDate, fmtDay, listNames, usd, usdRound } from '../figures/format';
 import { LAND_FOR_SALE } from '../site/land-for-sale';
@@ -253,7 +253,7 @@ export function landForSaleSchema(forSale: Pick<ReturnType<typeof landForSale>, 
           about: {
             '@type': 'Place', name: l.address,
             address: { '@type': 'PostalAddress', streetAddress: l.address, addressRegion: 'VA', addressCountry: 'US',
-              ...(l.county ? { ...(l.place ? { addressLocality: l.place } : {}), ...(l.zip ? { postalCode: l.zip } : {}) } : l.nearby ? {} : { addressLocality: 'Madison', postalCode: '22727' }) },
+              ...(l.county ? { ...(l.place ? { addressLocality: l.place } : {}), ...(l.zip ? { postalCode: l.zip } : {}) } : l.nearby ? {} : { addressLocality: 'Madison', postalCode: HOME.zip }) },
             ...(c ? { geo: { '@type': 'GeoCoordinates', longitude: c[0], latitude: c[1] } } : {}),
             containedInPlace: { '@type': 'AdministrativeArea', name: l.county ?? 'Madison County, Virginia' },
             additionalProperty: [

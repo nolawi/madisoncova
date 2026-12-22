@@ -1,5 +1,5 @@
 // The data-backed history pages: new construction (building permits) and the Black population (census and ACS).
-import { load } from '../data';
+import { HOME, load } from '../data';
 import { moe, reliability, share } from '../figures/census';
 import { compareCost, costPerHome, costOutliers, costPoints, cleanYears, deflator, pooledCost, realPooledCost, yearSpan } from '../figures/build';
 import { fmtN, usd, usdRound } from '../figures/format';
@@ -66,9 +66,9 @@ export function constructionData() {
       ...chartWords('cost-per-home-compare'), id: 'cost-per-home-compare',
       span: `${cmp.from}–${cmp.to}`,
       label: `Bar chart of declared construction cost per new single-family house, ${cmp.from} to ${cmp.to}, Madison against neighboring counties and Virginia.`,
-      rows: cmp.rows.map((r) => ({ label: r.name, v: r.cost === null ? null : Math.round(r.cost / 100) * 100, highlight: r.k === '51113',
+      rows: cmp.rows.map((r) => ({ label: r.name, v: r.cost === null ? null : Math.round(r.cost / 100) * 100, highlight: r.k === HOME.fips,
         note: `${fmtN(r.units)} houses${r.years < 3 ? ` in ${r.years} reported year${r.years === 1 ? '' : 's'}` : ''}${r.k === '51' ? `, ${r.reportedPct}% reported by the localities` : ''}` })),
-      table: cmp.rows.map((r) => ({ name: r.name, cost: r.cost === null ? '—' : usd(r.cost), units: fmtN(r.units), years: r.years, focus: r.k === '51113' })),
+      table: cmp.rows.map((r) => ({ name: r.name, cost: r.cost === null ? '—' : usd(r.cost), units: fmtN(r.units), years: r.years, focus: r.k === HOME.fips })),
       lead: compareLead(cmp),
       source: { name: source('bps').name, url: source('bps').url },
     } : null,
@@ -96,10 +96,10 @@ function realLead(clean: Parameters<typeof cleanYears>[0], defl: ReturnType<type
 
 /** The sentence comparing Madison's cost per new house with Virginia's and its rank among the places shown. */
 function compareLead(cmp: NonNullable<ReturnType<typeof compareCost>>): string | null {
-  const m = cmp.rows.find((r) => r.k === '51113'), va = cmp.rows.find((r) => r.k === '51');
+  const m = cmp.rows.find((r) => r.k === HOME.fips), va = cmp.rows.find((r) => r.k === '51');
   if (!m?.cost || !va?.cost) return null;
   const counties = cmp.rows.filter((r) => r.k !== '51' && r.cost !== null);
-  const rank = counties.findIndex((r) => r.k === '51113') + 1;
+  const rank = counties.findIndex((r) => r.k === HOME.fips) + 1;
   const diff = Math.round((m.cost / va.cost - 1) * 100);
   return `From ${cmp.from} to ${cmp.to}, a new single-family house in Madison County was declared at ${usdRound(m.cost)}, ${Math.abs(diff)}% ${diff >= 0 ? 'above' : 'below'} the Virginia average of ${usdRound(va.cost)}, the ${['', 'highest', 'second highest', 'third highest'][rank] ?? `number ${rank}`} of the ${counties.length} counties shown.`;
 }
@@ -123,7 +123,7 @@ export function blackPopulationData() {
     } : null,
     acs: census ? {
       meta: census.meta,
-      rows: [['Madison County', census.geos.county], ['ZIP 22727 area (ZCTA)', census.geos['zcta-22727']]].map(([label, g]) => {
+      rows: [['Madison County', census.geos.county], [`ZIP ${HOME.zip} area (ZCTA)`, census.geos[HOME.zcta]]].map(([label, g]) => {
         const geo = g as NonNullable<typeof census.geos.county>;
         const s = share(geo.B02001_003, geo.B02001_001);
         const r = reliability(geo.B02001_003);

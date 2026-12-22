@@ -41,6 +41,19 @@ auto-merged), and otherwise opens a "Sales watch" issue.
 | regional drive times | Download the 2024 county ZIPs in `tiger_regional_roads.counties`, then run `python3 -m pipeline.regional_drive --roads-dir <directory>` |
 | drive times to town (`pipeline/drive_times.py`) | `python3 -m pipeline.drive_times --roads <roads zip>` |
 
+**Add a nearby area** (a ZIP over the county line, like Sperryville or Dyke; it gets map and land data, not a page):
+
+1. `pipeline/sources.yaml` `region`: add the county (role `edge`, `side`, `offices` and, if it differs, `health`: keys in
+   `src/content/sources.yaml`) or add the ZIP to a county already there, with the name visitors know it by in `places`.
+2. `data/manual/areas.yaml`: add the ZIP under `nearby`, and a new county under `ridge.counties`.
+3. Rebuild the outlines and the map context layers (first two commands above; a new county needs its own TIGER roads,
+   linearwater and areawater files), then fetch its home values and Census figures:
+   `python3 -m pipeline.refresh --only zillow_zhvi_zip --only acs5`.
+4. Add lots for sale there in `src/content/land-for-sale.yaml` with `county` and `at`.
+
+`pipeline/tests/test_region.py` and `tests/region.test.ts` fail when one of these files is missing the new area. Code reads
+the home county and ZIP from `HOME` in `src/lib/data`; don't type `51113`, `51-113` or `22727` into a loader.
+
 ## Public site
 
 https://madisoncova.logcabinscout.com/ is served by GitHub Pages from the `gh-pages` branch (DNS: `CNAME madisoncova →
