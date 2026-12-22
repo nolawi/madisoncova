@@ -1,5 +1,5 @@
 // Site identity (the site's own name; Log Cabin Scout is the publisher and the cabin listings), page labels for breadcrumbs, and JSON-LD builders. Section facts come from src/content/sections.yaml.
-import { regionCounties } from '../data';
+import { edgeZips } from '../data';
 import { REGISTRY, SECTIONS } from './sections';
 import { source } from './sources';
 
@@ -71,12 +71,12 @@ const COUNTY_PLACE = {
 
 /**
  * Places just over the county line that the site also covers (#229, #237), named the way visitors know the area
- * (Sperryville, Stanardsville), from pipeline/sources.yaml `region`. The site stays about Madison County; these widen its coverage.
+ * (Sperryville, Stanardsville, Dyke), from pipeline/sources.yaml `region`. The site stays about Madison County; these widen its coverage.
  */
-export const NEARBY_PLACES = regionCounties().filter((c) => c.role === 'edge' && c.place).map((c) => ({
-  name: c.place!, county: c.name,
-  schema: { '@type': 'Place', name: `${c.place}, Virginia`, address: { '@type': 'PostalAddress', addressLocality: c.place, addressRegion: 'VA', postalCode: c.zips[0], addressCountry: 'US' },
-    containedInPlace: { '@type': 'AdministrativeArea', name: c.name } },
+export const NEARBY_PLACES = edgeZips().map(({ zip, place, county }) => ({
+  name: place, county: county.name,
+  schema: { '@type': 'Place', name: `${place}, Virginia`, address: { '@type': 'PostalAddress', addressLocality: place, addressRegion: 'VA', postalCode: zip, addressCountry: 'US' },
+    containedInPlace: { '@type': 'AdministrativeArea', name: county.name } },
 }));
 
 const ZIP_ADDRESS = { '@type': 'PostalAddress', addressLocality: 'Madison', addressRegion: 'VA', postalCode: '22727', addressCountry: 'US' };

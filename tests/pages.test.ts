@@ -172,14 +172,14 @@ it('overlays the same neighbor series on the market and ZIP home-value charts', 
     'Albemarle County', 'Culpeper County', 'Greene County', 'Orange County', 'Page County', 'Rappahannock County',
   ]);
   // The ZIP chart also has the ZIPs next door over the county line, first.
-  expect(zip.overlays.slice(0, 2).map(({ name }) => name).sort()).toEqual(['ZIP 22740 (near Sperryville)', 'ZIP 22973 (near Stanardsville)']);
-  expect(zip.overlays.slice(2).filter(({ name }) => name !== 'Madison County')).toEqual(market.overlays);
+  expect(zip.overlays.slice(0, 3).map(({ name }) => name).sort()).toEqual(['ZIP 22740 (near Sperryville)', 'ZIP 22935 (near Dyke)', 'ZIP 22973 (near Stanardsville)']);
+  expect(zip.overlays.slice(3).filter(({ name }) => name !== 'Madison County')).toEqual(market.overlays);
   expect(zip.overlays.find(({ name }) => name === 'Madison County')?.points).toEqual(market.series?.points);
 });
 
-it('shows the ZIPs next door near Sperryville and Stanardsville on the ZIP 22727 page', () => {
+it('shows the ZIPs next door near Sperryville, Stanardsville and Dyke on the ZIP 22727 page', () => {
   const { nearby } = zipData('22727');
-  expect(nearby.map((n) => [n.zip, n.side]).sort()).toEqual([['22740', 'north'], ['22973', 'south']]);
+  expect(nearby.map((n) => [n.zip, n.side]).sort()).toEqual([['22740', 'north'], ['22935', 'south'], ['22973', 'south']]);
   for (const n of nearby) {
     expect(n.zcta?.B01003_001?.e).toBeGreaterThan(0);
     expect(n.facts[0]).toMatch(/^Typical home value \$[\d,]+, against \$[\d,]+ in ZIP 22727/);

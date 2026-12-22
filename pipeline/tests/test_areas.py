@@ -178,6 +178,8 @@ def test_published_nearby_areas_match_areas_yaml():
     import json
     defs = A.load_definitions()
     fc = json.loads((A.c.PUBLISHED / "areas.geojson").read_text())
+    # The site only reads polygons: a clip can leave stray points where a ZIP follows the county line (22935, Dyke).
+    assert all(f["geometry"]["type"] in ("Polygon", "MultiPolygon") for f in fc["features"])
     got = sorted(f["properties"]["id"] for f in fc["features"] if f["properties"]["layer"] == "nearby")
     assert got == sorted(n["id"] for n in defs.get("nearby") or [])
 

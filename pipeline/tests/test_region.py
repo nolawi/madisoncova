@@ -14,7 +14,7 @@ def test_edge_counties_list_their_focus_zips():
     counties = c.region_counties(c.load_config())
     assert [f for f, x in counties.items() if x["role"] == "home"] == ["51113"]
     assert counties["51157"]["role"] == "edge" and counties["51157"]["zips"] == ["22740"]
-    assert counties["51079"]["role"] == "edge" and counties["51079"]["zips"] == ["22973"]
+    assert counties["51079"]["role"] == "edge" and counties["51079"]["zips"] == ["22973", "22935"]
     for fips, x in counties.items():
         assert x["state_fips"] + x["county_fips"] == fips
 
@@ -27,7 +27,7 @@ def test_focus_zips_and_their_published_figures():
     """#236: every focus ZIP in the region, home first, has a Zillow series and Census ZCTA figures."""
     import json
     zips = c.focus_zips(c.load_config())
-    assert zips[0] == "22727" and {"22740", "22973"} <= set(zips)
+    assert zips[0] == "22727" and {"22740", "22973", "22935"} <= set(zips)
     market = json.loads((c.PUBLISHED / "market_zip.json").read_text())["series"]
     census = json.loads((c.PUBLISHED / "census.json").read_text())["geos"]
     for z in zips:
