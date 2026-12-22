@@ -1,0 +1,314 @@
+{
+ "meta": {
+  "attribution": "Data: Redfin, a national real estate brokerage (redfin.com/news/data-center). Non-commercial use only.",
+  "data_from": "2022-01",
+  "data_through": "2026-11",
+  "dataset": "closed_sales",
+  "download_url": "https://redfin-public-data.s3.us-west-2.amazonaws.com/redfin_data_center/housing_market/monthly/all_counties.csv",
+  "geography": "county",
+  "imported_at": "2026-12-22T13:18:39Z",
+  "parser_version": "closed-sales-v1",
+  "rows": 59,
+  "source_id": "redfin_market_tracker",
+  "source_sha256": "a864eb37cf2db4b7e85286266eb9263d48d0244619506744a4d6bb44014fbd77",
+  "source_title": "Redfin Data Center, monthly housing market data by county",
+  "source_url": "https://www.redfin.com/news/data-center/downloads/"
+ },
+ "months": [
+  {
+   "median": 295000,
+   "month": "2022-01",
+   "sold": 10
+  },
+  {
+   "median": 267500,
+   "month": "2022-02",
+   "sold": 14
+  },
+  {
+   "median": 375000,
+   "month": "2022-03",
+   "sold": 14
+  },
+  {
+   "median": 295000,
+   "month": "2022-04",
+   "sold": 8
+  },
+  {
+   "median": 426945,
+   "month": "2022-05",
+   "sold": 22
+  },
+  {
+   "median": 350000,
+   "month": "2022-06",
+   "sold": 11
+  },
+  {
+   "median": 413690,
+   "month": "2022-07",
+   "sold": 12
+  },
+  {
+   "median": 346520,
+   "month": "2022-08",
+   "sold": 8
+  },
+  {
+   "median": 382450,
+   "month": "2022-09",
+   "sold": 9
+  },
+  {
+   "median": 310000,
+   "month": "2022-10",
+   "sold": 13
+  },
+  {
+   "median": 360500,
+   "month": "2022-11",
+   "sold": 16
+  },
+  {
+   "median": 437000,
+   "month": "2022-12",
+   "sold": 6
+  },
+  {
+   "median": 310000,
+   "month": "2023-01",
+   "sold": 4
+  },
+  {
+   "median": 354500,
+   "month": "2023-02",
+   "sold": 10
+  },
+  {
+   "median": 402500,
+   "month": "2023-03",
+   "sold": 5
+  },
+  {
+   "median": 315000,
+   "month": "2023-04",
+   "sold": 15
+  },
+  {
+   "median": 448500,
+   "month": "2023-05",
+   "sold": 15
+  },
+  {
+   "median": 330000,
+   "month": "2023-06",
+   "sold": 11
+  },
+  {
+   "median": 415000,
+   "month": "2023-07",
+   "sold": 13
+  },
+  {
+   "median": 375000,
+   "month": "2023-08",
+   "sold": 15
+  },
+  {
+   "median": 424900,
+   "month": "2023-09",
+   "sold": 13
+  },
+  {
+   "median": 310000,
+   "month": "2023-10",
+   "sold": 13
+  },
+  {
+   "median": 392450,
+   "month": "2023-11",
+   "sold": 10
+  },
+  {
+   "median": 500000,
+   "month": "2023-12",
+   "sold": 5
+  },
+  {
+   "median": 300000,
+   "month": "2024-01",
+   "sold": 8
+  },
+  {
+   "median": 375000,
+   "month": "2024-02",
+   "sold": 5
+  },
+  {
+   "median": 425000,
+   "month": "2024-03",
+   "sold": 17
+  },
+  {
+   "median": 427000,
+   "month": "2024-04",
+   "sold": 20
+  },
+  {
+   "median": 429900,
+   "month": "2024-05",
+   "sold": 15
+  },
+  {
+   "median": 459500,
+   "month": "2024-06",
+   "sold": 14
+  },
+  {
+   "median": 414250,
+   "month": "2024-07",
+   "sold": 10
+  },
+  {
+   "median": 542450,
+   "month": "2024-08",
+   "sold": 15
+  },
+  {
+   "median": 446500,
+   "month": "2024-09",
+   "sold": 13
+  },
+  {
+   "median": 376250,
+   "month": "2024-10",
+   "sold": 18
+  },
+  {
+   "median": 327500,
+   "month": "2024-11",
+   "sold": 8
+  },
+  {
+   "median": 475000,
+   "month": "2024-12",
+   "sold": 12
+  },
+  {
+   "median": 378900,
+   "month": "2025-01",
+   "sold": 9
+  },
+  {
+   "median": 345000,
+   "month": "2025-02",
+   "sold": 9
+  },
+  {
+   "median": 327500,
+   "month": "2025-03",
+   "sold": 8
+  },
+  {
+   "median": 553450,
+   "month": "2025-04",
+   "sold": 8
+  },
+  {
+   "median": 370000,
+   "month": "2025-05",
+   "sold": 14
+  },
+  {
+   "median": 508000,
+   "month": "2025-06",
+   "sold": 13
+  },
+  {
+   "median": 409000,
+   "month": "2025-07",
+   "sold": 16
+  },
+  {
+   "median": 404900,
+   "month": "2025-08",
+   "sold": 6
+  },
+  {
+   "median": 402950,
+   "month": "2025-09",
+   "sold": 16
+  },
+  {
+   "median": 450000,
+   "month": "2025-10",
+   "sold": 13
+  },
+  {
+   "median": 414500,
+   "month": "2025-11",
+   "sold": 20
+  },
+  {
+   "median": 377500,
+   "month": "2025-12",
+   "sold": 11
+  },
+  {
+   "median": 385000,
+   "month": "2026-01",
+   "sold": 10
+  },
+  {
+   "median": 453250,
+   "month": "2026-02",
+   "sold": 14
+  },
+  {
+   "median": 470000,
+   "month": "2026-03",
+   "sold": 7
+  },
+  {
+   "median": 500000,
+   "month": "2026-04",
+   "sold": 9
+  },
+  {
+   "median": 482000,
+   "month": "2026-05",
+   "sold": 12
+  },
+  {
+   "median": 454000,
+   "month": "2026-06",
+   "sold": 17
+  },
+  {
+   "median": 406250,
+   "month": "2026-07",
+   "sold": 14
+  },
+  {
+   "median": 505000,
+   "month": "2026-08",
+   "sold": 13
+  },
+  {
+   "median": 300000,
+   "month": "2026-09",
+   "sold": 12
+  },
+  {
+   "median": 432500,
+   "month": "2026-10",
+   "sold": 6
+  },
+  {
+   "median": 416106,
+   "month": "2026-11",
+   "sold": 11
+  }
+ ]
+}

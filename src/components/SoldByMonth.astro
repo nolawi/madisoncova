@@ -1,0 +1,29 @@
+---
+// Homes sold and median price by month from Redfin: the current counts, beside the county's older verified list.
+import Provenance from './Provenance.astro';
+import { load } from '../lib/data';
+import { MIN_FOR_MEDIAN, soldByMonth } from '../lib/figures/closed-sales';
+import { monthYear, usd } from '../lib/figures/format';
+const data = load('closed_sales');
+const sold = soldByMonth(data);
+const monthName = (m: number) => new Date(Date.UTC(2000, m - 1, 1)).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+---
+{sold && (
+  <section aria-labelledby="sold-h">
+    <h2 id="sold-h">Homes sold by month</h2>
+    <p>Homes sold: {sold.years.map((y) => `${y.sold} in ${y.year}${y.through ? ` (through ${monthYear(y.through)})` : ''}`).join(', ')}. Counts come mostly from agent listings, so private sales can be missing. Medians need at least {MIN_FOR_MEDIAN} sales and move a lot from month to month in a county this small.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sold-cap">
+      <table>
+        <caption id="sold-cap">Homes sold and median sale price, Madison County</caption>
+        <thead><tr><th scope="col">Month</th>{sold.years.map((y) => <><th scope="col" class="num">{y.year} sold</th><th scope="col" class="num">{y.year} median</th></>)}</tr></thead>
+        <tbody>
+          {sold.rows.map((r) => (
+            <tr><th scope="row">{monthName(r.month)}</th>{r.cells.map((c) => <><td class="num">{c ? c.sold : '—'}</td><td class="num">{c?.median ? usd(c.median) : '—'}</td></>)}</tr>
+          ))}
+          <tr class="is-focus"><th scope="row">Total</th>{sold.years.map((y) => <><td class="num">{y.sold}</td><td class="num">—</td></>)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <Provenance meta={data?.meta} sourceIds={['redfin_market_tracker']} />
+  </section>
+)}

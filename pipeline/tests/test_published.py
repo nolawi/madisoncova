@@ -39,6 +39,7 @@ SOURCE_BACKED = _source_backed()
 ONE_ROW_PER_RECORD = [
     ("areas", "parcels"),
     ("build_prices", "years"),
+    ("closed_sales", "months"),
     ("drive", "parcels"),
     ("parcels", "parcels"),
     ("permits", "years"),

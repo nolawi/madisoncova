@@ -66,6 +66,7 @@ sources:
   # Housing market
   zillowHomes: { name: "Zillow: homes for sale in Madison County, VA", url: "https://www.zillow.com/madison-county-va/", note: "Active listings (link only)" }
   zillowSold: { name: "Zillow: recently sold homes in Madison County, VA", url: "https://www.zillow.com/madison-county-va/sold/", note: "Sold listings with photos (link only)" }
+  redfin: { name: "Redfin Data Center", url: "https://www.redfin.com/news/data-center/downloads/", note: "Homes sold and median sale price by month" }
   zillow: { name: "Zillow Research housing data", url: "https://www.zillow.com/research/data/", note: "Home Value Index used for the market figures" }
 
   # History
