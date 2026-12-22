@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALLOWS, parseAllows } from '../src/lib/site/allows';
-import { allowsBlock } from '../src/lib/pages/home';
+import { allowsBlock } from '../src/lib/pages/home/allows';
 
 describe('what the county allows', () => {
   it('loads the copy with the three rural districts and every step linked to an official source', () => {

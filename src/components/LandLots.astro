@@ -1,8 +1,8 @@
 ---
-// Lots for sale as short cards (src/content/land-for-sale.yaml via landForSale in src/lib/pages/land.ts): price, acreage
+// Lots for sale as short cards (src/content/land-for-sale.yaml via landForSale in src/lib/pages/land-for-sale.ts): price, acreage
 // and the note. On the parcel lookup page each card has an "Open" button that shows the lot in the page's one detail
 // panel (map, buyer checklist, price history; src/scripts/parcel-lookup.ts); elsewhere it links to that page.
-import type { landForSale } from '../lib/pages/land';
+import type { landForSale } from '../lib/pages/land-for-sale';
 
 type Lot = ReturnType<typeof landForSale>['listings'][number];
 /** `picks`: how many picks there are in all, when `lots` is only the first few. */

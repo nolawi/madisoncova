@@ -4,6 +4,8 @@ import { z } from 'astro/zod';
 import { readJson, readText, readYaml } from './files';
 import { DATASETS, type Dataset, type DatasetName } from './schemas';
 
+export type { Dataset };
+
 
 const cache = new Map<string, unknown>();
 

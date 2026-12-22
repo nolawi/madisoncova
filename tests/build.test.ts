@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cleanYears, compareCost, costOutliers, deflator, realPooledCost, costPoints, costTrend, newerShare, paceWords, permitSummary, recentPace, yearSpan } from '../src/lib/figures/build';
-import { buildBlock } from '../src/lib/pages/home';
+import { buildBlock } from '../src/lib/pages/home/build';
 import { BUILD, parseBuild } from '../src/lib/site/build';
 import { allPlaces } from '../src/lib/site/places';
 

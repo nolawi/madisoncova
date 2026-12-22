@@ -1,5 +1,5 @@
 // Words, search links and hand-entered listings for "Land for sale now: 3 to 20 acres" in the homepage land section,
-// from src/content/land-for-sale.yaml. Placing each lot and the price per acre happen in src/lib/pages/land.ts.
+// from src/content/land-for-sale.yaml. Placing each lot and the price per acre happen in src/lib/pages/land-for-sale.ts.
 import { z } from 'astro/zod';
 import { regionCounties } from '../data';
 import { checkYaml, readYaml } from '../data/files';
