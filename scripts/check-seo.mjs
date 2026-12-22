@@ -5,24 +5,19 @@
 // parcel page title losing its search phrase, or the land for sale list without its JSON-LD or sitemap date.
 import fs from 'node:fs';
 import path from 'node:path';
+import { basePath, builtPages, DIST, site } from './lib/dist.mjs';
+import { decode } from './lib/text.mjs';
 
-const DIST = process.argv[2] || 'dist';
-const site = (process.env.PUBLIC_SITE_URL || 'https://madison-va-watch.invalid').replace(/\/$/, '');
-const basePath = process.env.PUBLIC_BASE_PATH || '/';
 const origin = site + basePath;
 const indexable = process.env.PUBLIC_INDEXABLE === '1';
 const errors = [];
 const err = (f, m) => errors.push(`${f}: ${m}`);
 
-const files = [];
-(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html')) files.push(p); } })(DIST);
-
-const attr = (html, re) => html.match(re)?.[1]?.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+const built = builtPages();
+const attr = (html, re) => { const v = html.match(re)?.[1]; return v === undefined ? v : decode(v); };
 const titles = new Map(), descs = new Map(), pages = new Map();
-for (const f of files) {
-  const rel = path.relative(DIST, f);
-  const html = fs.readFileSync(f, 'utf8');
-  if (/http-equiv="refresh"/.test(html)) continue; // redirect stubs
+for (const { rel, html, redirect } of built) {
+  if (redirect) continue;
   const title = attr(html, /<title>([^<]*)<\/title>/);
   const desc = attr(html, /<meta name="description" content="([^"]*)"/);
   const canonical = attr(html, /<link rel="canonical" href="([^"]*)"/);
@@ -117,4 +112,4 @@ const cname = path.join(DIST, 'CNAME');
 if (fs.existsSync(cname) && basePath === '/' && `https://${fs.readFileSync(cname, 'utf8').trim()}` !== site) err('CNAME', `does not match ${site}`);
 
 if (errors.length) { console.error(`check-seo: ${errors.length} problem(s)\n  ` + errors.join('\n  ')); process.exit(1); }
-console.log(`check-seo: ${files.length} pages ok on ${origin} (${indexable ? 'public' : 'preview'} build)`);
+console.log(`check-seo: ${built.length} pages ok on ${origin} (${indexable ? 'public' : 'preview'} build)`);

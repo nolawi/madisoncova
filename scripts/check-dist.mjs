@@ -6,19 +6,15 @@
 //  - a share ("NN% of ...") below 0 or above 100.
 import fs from 'node:fs';
 import path from 'node:path';
+import { basePath, builtPages, DIST, site } from './lib/dist.mjs';
+import { decode } from './lib/text.mjs';
 
-const DIST = process.argv[2] || 'dist';
-const site = (process.env.PUBLIC_SITE_URL || 'https://madison-va-watch.invalid').replace(/\/$/, '');
-const basePath = process.env.PUBLIC_BASE_PATH || '/';
 const errors = [];
 let links = 0, anchors = 0;
 const err = (f, m) => errors.push(`${f}: ${m}`);
 
-const files = [];
-(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html')) files.push(p); } })(DIST);
-
-const decode = (s) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;|&#160;/g, ' ');
-const html = new Map(files.map((f) => [f, fs.readFileSync(f, 'utf8')]));
+const pages = builtPages();
+const html = new Map(pages.map((p) => [p.file, p.html]));
 const idCache = new Map();
 /** Element ids (and named anchors) in a built page. */
 const ids = (f) => {
@@ -37,11 +33,9 @@ function target(p) {
   return null;
 }
 
-for (const f of files) {
-  const rel = path.relative(DIST, f);
-  const page = html.get(f);
-  if (/http-equiv="refresh"/.test(page)) continue; // redirect stubs
-  const self = '/' + path.relative(DIST, f).replace(/index\.html$/, '').replace(/\\/g, '/');
+for (const { file: f, rel, html: page, redirect } of pages) {
+  if (redirect) continue;
+  const self = '/' + rel.replace(/index\.html$/, '').replace(/\\/g, '/');
 
   // Links: <a href> only; scripts and stylesheets are the bundler's job.
   for (const m of page.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
@@ -69,5 +63,5 @@ for (const f of files) {
   }
 }
 
-if (errors.length) { console.error(errors.join('\n')); console.error(`\ncheck-dist: ${errors.length} problem(s) in ${files.length} pages`); process.exit(1); }
-console.log(`check-dist: ${files.length} pages, ${links} internal links (${anchors} with #anchors) and the figures in the text ok`);
+if (errors.length) { console.error(errors.join('\n')); console.error(`\ncheck-dist: ${errors.length} problem(s) in ${pages.length} pages`); process.exit(1); }
+console.log(`check-dist: ${pages.length} pages, ${links} internal links (${anchors} with #anchors) and the figures in the text ok`);

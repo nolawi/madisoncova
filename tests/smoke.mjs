@@ -1,32 +1,19 @@
 // Browser smoke test against a built site: `npm run build && npm run smoke`.
 // Desktop + mobile, keyboard filters, URL persistence, empty state, map, source links.
 import { chromium, devices } from 'playwright';
-import { spawn } from 'node:child_process';
-import fs from 'node:fs';
-import { parse as parseYaml } from 'yaml';
-// Pages to visit come from src/content/sections.yaml (home.test and each section's test list).
-const REG = parseYaml(fs.readFileSync(new URL('../src/content/sections.yaml', import.meta.url), 'utf8'));
-const REGISTRY_PAGES = [...(REG.home.test ?? ['/']), ...REG.sections.flatMap((s) => s.test ?? [])];
+import { previewSite, REGISTRY_PAGES } from './lib/preview.mjs';
+
 // The parcel page is exercised in detail above; sales has its own checks too.
 const PAGES = process.env.SMOKE_PAGES ? process.env.SMOKE_PAGES.split(',') : REGISTRY_PAGES.filter((p) => !p.startsWith('/parcels/'));
 
-const PORT = 4329;
-const BASE = `http://127.0.0.1:${PORT}`;
 const shots = process.env.SMOKE_SHOTS || '';
-const server = spawn('node_modules/.bin/astro', ['preview', '--ignore-lock', '--host', '127.0.0.1', '--port', String(PORT)], { stdio: 'ignore' });
-const fail = (m) => { console.error('FAIL', m); server.kill(); process.exit(1); };
+const site = previewSite(4329);
+const BASE = site.base;
+const fail = (m) => { console.error('FAIL', m); site.stop(); process.exit(1); };
 const ok = (m) => console.log('ok  ', m);
 
-async function waitUp() {
-  for (let i = 0; i < 60; i++) {
-    try { if ((await fetch(BASE + '/')).ok) return; } catch { /* server not up yet */ }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  fail('preview server did not start');
-}
-
 try {
-  await waitUp();
+  await site.ready();
   const browser = await chromium.launch();
   const errors = [];
   for (const [label, opts] of [['desktop', { viewport: { width: 1280, height: 900 } }], ['mobile', devices['Pixel 7']]]) {
@@ -281,5 +268,5 @@ try {
 } catch (e) {
   fail(e.stack || e);
 } finally {
-  server.kill();
+  site.stop();
 }

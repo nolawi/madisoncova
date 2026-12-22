@@ -11,7 +11,9 @@
 // update one issue). Anything else that fails (timeouts, 403, 5xx) is listed in the log as "could not check".
 // Polite: one request at a time per host with a short pause, a plain user agent, HEAD first, then GET.
 import fs from 'node:fs';
-import path from 'node:path';
+import { walk } from './lib/dist.mjs';
+import { flag, sleep, writeReport } from './lib/report.mjs';
+import { decode } from './lib/text.mjs';
 
 /** Hosts that refuse automated requests (Zillow answers bots with 403): only the URL's shape is checked. */
 const BOT_BLOCKED = ['zillow.com'];
@@ -21,26 +23,15 @@ const PAUSE_MS = Number(process.env.LINK_CHECK_PAUSE_MS ?? 500);
 const HOSTS_AT_ONCE = 6;
 
 const args = process.argv.slice(2);
-const outAt = args.indexOf('--out');
-const out = outAt >= 0 ? args.splice(outAt, 2)[1] : null;
+const out = flag(args, '--out');
 const roots = args.length ? args : ['dist', 'src/content', 'data/manual'];
 const site = (process.env.PUBLIC_SITE_URL || '').replace(/\/$/, '');
 
-const decode = (s) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 const bare = (host) => host.replace(/^www\./, '');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/** Every file under the given paths (a path may be a file). */
-function walk(p, acc = []) {
-  if (!fs.existsSync(p)) return acc;
-  if (fs.statSync(p).isFile()) { acc.push(p); return acc; }
-  for (const e of fs.readdirSync(p, { withFileTypes: true })) walk(path.join(p, e.name), acc);
-  return acc;
-}
 
 /** url -> files that link to it. */
 const found = new Map();
-for (const file of roots.flatMap((r) => walk(r))) {
+for (const file of roots.flatMap(walk)) {
   let text = /\.(html|ya?ml|json)$/.test(file) ? fs.readFileSync(file, 'utf8') : '';
   if (/\.ya?ml$/.test(file)) text = text.replace(/^\s*#.*$/gm, ''); // examples in comments are not links
   const urls = file.endsWith('.html')
@@ -115,18 +106,14 @@ console.log(`Checked ${results.size} external links on ${byHost.size} hosts: ${d
 for (const [url, r] of [...dead, ...moved]) console.log(`  ${r.kind.toUpperCase()} ${url}: ${r.detail}`);
 for (const [url, r] of unchecked) console.log(`  could not check ${url}: ${r.detail}`);
 
-if (out) {
-  if (dead.length || moved.length) {
-    const rows = (items) => items.map(([url, r]) => `| ${url} | ${r.detail} | ${where(url)} |`).join('\n');
-    const report = [
-      `The weekly link check (\`scripts/check-links.mjs\`, #112) found ${dead.length} dead link${dead.length === 1 ? '' : 's'}`
-        + ` and ${moved.length} that moved to another host, out of ${results.size} external links.`,
-      ...(dead.length ? ['', '## Dead (404, 410 or host not found)', '', '| Link | Result | Found in |', '|---|---|---|', rows(dead)] : []),
-      ...(moved.length ? ['', '## Moved to another host', '', '| Link | Result | Found in |', '|---|---|---|', rows(moved)] : []),
-      '', 'Fix the link in the file named, or replace it with the official page it moved to. This issue is updated by each weekly run and closed when a run finds nothing.',
-      ...(unchecked.length ? ['', `${unchecked.length} other link${unchecked.length === 1 ? '' : 's'} could not be checked (timeouts, 403 or 5xx); see the run log.`] : []),
-    ].join('\n') + '\n';
-    fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
-    fs.writeFileSync(out, report);
-  } else if (fs.existsSync(out)) fs.rmSync(out);
-}
+if (out && (dead.length || moved.length)) {
+  const rows = (items) => items.map(([url, r]) => `| ${url} | ${r.detail} | ${where(url)} |`).join('\n');
+  writeReport(out, [
+    `The weekly link check (\`scripts/check-links.mjs\`, #112) found ${dead.length} dead link${dead.length === 1 ? '' : 's'}`
+      + ` and ${moved.length} that moved to another host, out of ${results.size} external links.`,
+    ...(dead.length ? ['', '## Dead (404, 410 or host not found)', '', '| Link | Result | Found in |', '|---|---|---|', rows(dead)] : []),
+    ...(moved.length ? ['', '## Moved to another host', '', '| Link | Result | Found in |', '|---|---|---|', rows(moved)] : []),
+    '', 'Fix the link in the file named, or replace it with the official page it moved to. This issue is updated by each weekly run and closed when a run finds nothing.',
+    ...(unchecked.length ? ['', `${unchecked.length} other link${unchecked.length === 1 ? '' : 's'} could not be checked (timeouts, 403 or 5xx); see the run log.`] : []),
+  ]);
+} else if (out) writeReport(out, null);

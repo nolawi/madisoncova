@@ -1,12 +1,12 @@
 // scripts/check-live.mjs (issue #111) against a local server: waits for the build stamp, then checks the key pages.
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
-import http from 'node:http';
-import type { AddressInfo } from 'node:net';
+import type http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { localServer } from './lib/local';
 
 const run = promisify(execFile);
 let server: http.Server;
@@ -25,7 +25,7 @@ const healthy = (): Record<string, [number, string]> => ({
 });
 
 beforeAll(async () => {
-  server = http.createServer((req, res) => {
+  ({ server, origin } = await localServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
     if (url.pathname === '/build.txt') {
       buildPolls += 1;
@@ -34,9 +34,7 @@ beforeAll(async () => {
     }
     const [status, body] = pages[url.pathname] ?? [404, 'not found'];
     res.writeHead(status).end(body);
-  });
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
-  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  }));
 });
 afterAll(() => { server.close(); });
 
