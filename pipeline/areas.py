@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from shapely import make_valid, set_precision
 from shapely.geometry import Point, Polygon, box, mapping, shape
 from shapely.ops import unary_union
 from shapely.prepared import prep
@@ -219,11 +220,18 @@ def _round(obj: Any, nd: int = 5) -> Any:
     return obj
 
 
+def polygons_only(geom):
+    """The polygons of a clipped shape: where two outlines share an edge, the clip also leaves stray points, lines and slivers."""
+    if geom.geom_type == "Polygon":
+        return geom
+    return unary_union([g for g in geom.geoms if g.geom_type in ("Polygon", "MultiPolygon") and g.area > 1e-6])
+
+
 def nearby_outlines(zctas: dict[str, Any], counties: dict[str, Any], defs: dict[str, Any]) -> list[dict[str, Any]]:
     """One feature per `nearby` area (#234): its ZIP's outline clipped to its county."""
     feats = []
     for n in defs.get("nearby") or []:
-        geom = zctas[n["zip"]].intersection(counties[n["county"]]).simplify(0.0003)
+        geom = polygons_only(zctas[n["zip"]].intersection(counties[n["county"]])).simplify(0.0003)
         feats.append({"type": "Feature", "properties": {"layer": "nearby", "id": n["id"], "name": n["name"], "zip": n["zip"], "county": n["county"]},
                       "geometry": _round(mapping(geom))})
     return feats
@@ -263,6 +271,8 @@ def ridge_feature(fc: dict[str, Any], defs: dict[str, Any], park, counties: dict
     by = {f["properties"]["layer"]: f for f in fc["features"]}
     parts = [shape(by["west"]["geometry"])] + [shape(f["geometry"]) for f in fc["features"] if f["properties"]["layer"] == "nearby"]
     geom = fill_slivers(ridge_outline(parts, park, counties)).simplify(0.0003)
+    # Snap to the 5 decimals the file keeps, repairing any place where simplifying made the outline cross itself.
+    geom = fill_slivers(polygons_only(set_precision(make_valid(geom), 1e-5)))
     r = defs["ridge"]
     return {"type": "Feature", "properties": {"layer": "ridge", "name": r["name"], "acres": acres_of(geom.difference(park)), "counties": list(r["counties"])},
             "geometry": _round(mapping(geom))}

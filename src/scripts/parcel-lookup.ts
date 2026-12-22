@@ -5,7 +5,7 @@ import { createMap, ensureLayer, ensureSource, isDark } from './basemap';
 interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }
 type Hist = Record<string, { date: string | null; price: number | null; n: number; id: string }[]>;
 interface Row { check: string; known: string; ok: boolean; confirm: { label: string; url: string } | null; html?: boolean }
-interface Lot { n: number; pin: [number, number] | null; mapped: string | null; where: string | null; address: string; price: string; acres: string; perAcre: string; listed: string | null; url: string; note: string | null; land: string | null; caution: string | null; why: string | null; since: string | null; history: string[]; checklist: Row[] }
+interface Lot { n: number; pin: [number, number] | null; mapped: string | null; onParcel: boolean; where: string | null; address: string; price: string; acres: string; perAcre: string; listed: string | null; url: string; note: string | null; land: string | null; caution: string | null; why: string | null; since: string | null; history: string[]; checklist: Row[] }
 type ForSale = Record<string, Lot[]>;
 type Confirm = Record<string, { label: string; url: string }>;
 
@@ -149,7 +149,7 @@ export async function initParcelLookup(): Promise<void> {
         ${lot ? `
           ${lot.why ? `<p class="lot-why"><span aria-hidden="true">★ </span>${esc(lot.why)}</p>` : ''}
           <p class="lot-figures"><span class="lot-price">${esc(lot.price)}</span> <span class="lot-acres">${esc(lot.acres)} acres</span></p>
-          <p class="lot-meta">${lot.pin ? `${esc(lot.where ?? '')} · ${lot.mapped ? `parcel ${esc(lot.mapped)}` : 'map pin from the listing'}` : `Parcel ${esc(q)}`} · ${lot.why ? 'a pick' : 'on the watch list'} · ${esc(lot.perAcre)}${lot.listed ? ` · ${esc(lot.listed)}` : ''}</p>
+          <p class="lot-meta">${lot.pin ? `${esc(lot.where ?? '')} · ${lot.mapped ? `${lot.onParcel ? 'parcel' : 'part of parcel'} ${esc(lot.mapped)}` : 'map pin from the listing'}` : `Parcel ${esc(q)}`} · ${lot.why ? 'a pick' : 'on the watch list'} · ${esc(lot.perAcre)}${lot.listed ? ` · ${esc(lot.listed)}` : ''}</p>
           ${lot.note ? `<p>${esc(lot.note)}</p>` : ''}
           ${lot.land ? `<p class="lot-land">${esc(lot.land)}</p>` : ''}
           ${lot.since ? `<p class="lot-since">${esc(lot.since)}</p>` : ''}

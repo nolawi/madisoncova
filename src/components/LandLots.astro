@@ -5,8 +5,9 @@
 import type { landForSale } from '../lib/pages/land';
 
 type Lot = ReturnType<typeof landForSale>['listings'][number];
-interface Props { lots: Lot[]; level: 3 | 4; mapHref?: string }
-const { lots, level, mapHref } = Astro.props;
+/** `picks`: how many picks there are in all, when `lots` is only the first few. */
+interface Props { lots: Lot[]; level: 3 | 4; mapHref?: string; picks?: number }
+const { lots, level, mapHref, picks } = Astro.props;
 const H = `h${level}` as 'h3' | 'h4';
 // Picks (starred) first, then the watch list of comparables (src/content/land-for-sale.yaml `pick`).
 const groups = [
@@ -16,7 +17,7 @@ const groups = [
 ---
 {groups.map((g) => (
 <div class={`lot-group lot-group-${g.id}`}>
-<H class="lot-group-h">{g.title} <span class="lot-count">({g.lots.length})</span></H>
+<H class="lot-group-h">{g.title} <span class="lot-count">({g.lots.length}{g.id === 'picks' && picks && picks > g.lots.length && ` of ${picks}`})</span></H>
 <p class="lot-group-lead">{g.lead}</p>
 <ul class="lot-cards">
   {g.lots.map((l) => (

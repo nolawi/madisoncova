@@ -1,9 +1,9 @@
 // The ZIP page: one page per ZIP listed in pipeline/sources.yaml, with its home value series and Census estimates.
 import { countyTrendOverlays } from '../figures/home-value-trend';
-import { homeCounty, load, regionCounties } from '../data';
+import { edgeZips, homeCounty, load } from '../data';
 import { share } from '../figures/census';
 import { driveFigures, zipSalesByArea } from '../figures/areas';
-import { fmtDate, fmtN, homeValue, monthYear, usd } from '../figures/format';
+import { fmtDate, fmtN, homeValue, listNames, monthYear, usd } from '../figures/format';
 import { regionalDrive } from './regional-drive';
 import { communitySlug } from '../figures/communities';
 
@@ -31,14 +31,14 @@ export function zipData(zip: string) {
   // Next door over the county line (#236): on the focus ZIP's page, each edge ZIP (22740, near Sperryville; 22973, near Stanardsville) gets a line
   // on the home value chart, a Census column and a short comparison. They have no page of their own.
   const focusZip = areas?.meta.zip === zip;
-  const nearby = focusZip ? regionCounties().filter((c) => c.role === 'edge').flatMap((c) => c.zips.map((z) => ({
-    zip: z, name: `ZIP ${z} (near ${c.place ?? c.short})`, place: c.place ?? c.short, side: c.side ?? null,
+  const nearby = focusZip ? edgeZips().map(({ zip: z, place, county: c }) => ({
+    zip: z, name: `ZIP ${z} (near ${place})`, place, side: c.side ?? null,
     series: market?.series[z]?.available ? market.series[z] : null, zcta: census?.geos[`zcta-${z}`] ?? null,
-  }))).filter((n) => n.series || n.zcta).map((n) => ({ ...n, facts: nearbyFacts(n, zip, market?.series[zip]) })) : [];
+  })).filter((n) => n.series || n.zcta).map((n) => ({ ...n, facts: nearbyFacts(n, zip, market?.series[zip]) })) : [];
   const zipOverlays = nearby.flatMap((n) => n.series?.points?.length ? [{ name: n.name, points: n.series.points }] : []);
   return {
     market, overlays: [...zipOverlays, ...countyTrendOverlays(load('market_county'))], census, zcta, county, minutes, byArea, nearby,
-    compareNote: zipOverlays.length ? `Comparison lines represent whole counties, plus ${zipOverlays.map((o) => o.name).join(' and ')} just over the county line. The highlighted line represents this ZIP.` : undefined,
+    compareNote: zipOverlays.length ? `Comparison lines represent whole counties, plus ${listNames(zipOverlays.map((o) => o.name))} just over the county line. The highlighted line represents this ZIP.` : undefined,
     regional: focusZip ? regionalDrive() : null,
     series: market?.series[zip] ?? null,
     popShare: zcta && county ? share(zcta.B01003_001, county.B01003_001) : null,

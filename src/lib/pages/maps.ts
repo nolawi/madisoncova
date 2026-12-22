@@ -1,6 +1,6 @@
 // What every map shares (issue #143): the ZIP 22727 frame the maps open on, the outlines drawn on top, the area of
 // any point, and the words for the legend line under each map. Read at build time from data/published/areas.*.
-import { load, loadGeo, regionCounties } from '../data';
+import { edgeZips, load, loadGeo } from '../data';
 import { areaOf, bbox } from '../figures/areas';
 import { fmtN, listNames } from '../figures/format';
 import { REGISTRY } from '../site/sections';
@@ -15,9 +15,9 @@ export function mapFocus() {
   const zip = fc?.features.find((f) => f.properties.layer === 'zip');
   const town = fc?.features.find((f) => f.properties.layer === 'town');
   // The one tinted region: toward the Blue Ridge from the ZIP to the national park and over the county line to the
-  // places past it (Sperryville, Stanardsville), all the land between included (data/manual/areas.yaml `ridge`).
+  // places past it (Sperryville, Stanardsville, Dyke), all the land between included (data/manual/areas.yaml `ridge`).
   const ridge = fc?.features.find((f) => f.properties.layer === 'ridge');
-  const places = regionCounties().filter((c) => c.role === 'edge' && c.place).map((c) => c.place!);
+  const places = edgeZips().map((z) => z.place);
   if (!areas || !zip || !town) return null;
   const outlines = { zip: zip.geometry, town: town.geometry, centerLon: areas.meta.center.lon };
   const name = (id: AreaId) => areas.meta.areas.find((a) => a.id === id)!.name;
@@ -34,7 +34,7 @@ export function mapFocus() {
     /** The tinted region toward the Blue Ridge (#102), one shape across county lines; null before it is built. */
     west: ridge ? {
       label: name('west'), acres, color: WEST.light.swatch, darkColor: WEST.dark.swatch,
-      /** "Toward the Blue Ridge, tinted: about 212,000 acres from ZIP 22727 to the national park, reaching Sperryville and Stanardsville". */
+      /** "Toward the Blue Ridge, tinted: about 212,000 acres from ZIP 22727 to the national park, reaching Sperryville, Stanardsville and Dyke". */
       text: `${name('west')}, tinted: about ${fmtN(acres)} acres ${reach}`,
     } : null,
   };

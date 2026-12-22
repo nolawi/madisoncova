@@ -76,6 +76,11 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(row('Flood zone')).toMatchObject({ ok: true, known: 'Zone A on about 28% of the parcel (FEMA map)' });
     expect(row('Acreage and boundaries').known).toMatch(/5\.62 acres \(parcel 57-7-5/);
     expect(landForSaleGeo([l], {}, '/parcels/')[0].properties.precision).toBe('exact');
+    // Each ZIP in a county has its own place name, and a lot split from a bigger parcel is only roughly placed.
+    const dyke = lot({ parcel: undefined, county: '51079', at: [-78.5849, 38.2784], acres: 8, record: { parcels: ['33-4-1'], acres: 78.64 } });
+    const [d] = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [dyke] }, { nearby: nearbyOutlines() }).listings;
+    expect(d).toMatchObject({ place: 'Dyke', zip: '22935', where: 'Near Dyke, over the county line' });
+    expect(landForSaleGeo([d], {}, '/parcels/')[0].properties.precision).toBe('approximate');
     expect(() => parseLandForSale(text.replace('    parcel: 22-22\n', '    parcel: 22-22\n    record: { parcels: [22-22], acres: 5 }\n'))).toThrow(/record is only for/);
   });
   it('needs a pin and no parcel for an edge-county lot, and a parcel for a Madison lot', () => {
@@ -117,6 +122,8 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(out.listings.map((l) => [l.address, l.n, l.pick])).toEqual([['Top', 1, 'top'], ['Star', 2, 'star'], ['Watch', 3, null]]);
     expect(out.listings[0].why).toBe('Perc tested');
     expect(out.summary).toBe('2 starred picks ($900,000 and $500,000) and 1 more on the watch list.');
+    const three = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [lot({ price: 65000, pick: 'star' }), lot({ price: 199900, pick: 'star' }), lot({ price: 99000, pick: 'star' })] });
+    expect(three.summary).toBe('3 starred picks ($65,000 to $199,900) and 0 more on the watch list.');
   });
   it('sums up a price history from the first asking price', () => {
     const h = priceHistory([

@@ -23,7 +23,7 @@ region:
       short: Rappahannock
       role: edge
       side: north
-      place: Sperryville       # how visitors know the area (#237): the site names the place, not the county
+      places: { "22740": Sperryville }   # how visitors know each ZIP (#237): the site names the place, not the county
       state_fips: "51"
       county_fips: "157"
       zips: ["22740"]        # Sperryville, just over Madison's northern line
@@ -35,10 +35,11 @@ region:
       short: Greene
       role: edge
       side: south
-      place: Stanardsville    # its post office also serves Lydia and the mountain land up to the park
+      # Stanardsville's post office also serves Lydia and the mountain land up to the park.
+      places: { "22973": Stanardsville, "22935": Dyke }
       state_fips: "51"
       county_fips: "079"
-      zips: ["22973"]        # Stanardsville and Lydia, just over Madison's southern line
+      zips: ["22973", "22935"]   # just over Madison's southern line; 22935 also runs into Albemarle, which is not drawn
       # In VGIN (11,899 features for FIPS 51079, checked 2026-12-22), but not loaded: the parcel lookup and its IDs are
       # Madison's only (#231). Lots for sale there are checked against VGIN one at a time: python3 -m pipeline.lot_check
       parcels: null

@@ -25,6 +25,7 @@ areas:
 nearby:
   - { id: sperryville, name: "Near Sperryville", zip: "22740", county: "51157" }
   - { id: stanardsville, name: "Near Stanardsville and Lydia", zip: "22973", county: "51079" }
+  - { id: dyke, name: "Near Dyke", zip: "22935", county: "51079" }
 
 # The one region the maps tint (built with the outlines): the area toward the Blue Ridge, the areas over the county line,
 # and all the land between them and Shenandoah National Park, across these counties' lines (Madison, Rappahannock,

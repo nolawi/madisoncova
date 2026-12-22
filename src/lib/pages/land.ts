@@ -2,7 +2,7 @@
 // verified sales of each size. Shown on the homepage as "Land west of town" (#138); the market page links to it.
 import { load, loadGeo, regionCounties, type RegionCounty } from '../data';
 import { contains, westFigures, type Geometry } from '../figures/areas';
-import { fmtDate, fmtDay, fmtN, usd, usdRound } from '../figures/format';
+import { fmtDate, fmtDay, fmtN, listNames, usd, usdRound } from '../figures/format';
 import { landBySize } from '../figures/land';
 import { LAND } from '../site/land';
 import { LAND_FOR_SALE } from '../site/land-for-sale';
@@ -75,14 +75,16 @@ interface CountyData {
   parcels?: Record<string, { a?: number; f?: string[]; fs?: number }>;
   drive?: Record<string, { min?: number }>;
   /** The `nearby` area outlines over the county line by county FIPS (areas.geojson, #234): a pin lot must sit inside one. */
-  nearby?: Record<string, Geometry[]>;
+  nearby?: Record<string, NearbyArea[]>;
 }
 
-/** The `nearby` area outlines (areas.geojson, #234) by county FIPS. */
-export function nearbyOutlines(): Record<string, Geometry[]> {
-  const out: Record<string, Geometry[]> = {};
+interface NearbyArea { zip: string; outline: Geometry }
+
+/** The `nearby` area outlines (areas.geojson, #234) by county FIPS, each with its ZIP. */
+export function nearbyOutlines(): Record<string, NearbyArea[]> {
+  const out: Record<string, NearbyArea[]> = {};
   for (const f of loadGeo('areas')?.features ?? []) {
-    if (f.properties.layer === 'nearby') (out[String(f.properties.county)] ??= []).push(f.geometry as Geometry);
+    if (f.properties.layer === 'nearby') (out[String(f.properties.county)] ??= []).push({ zip: String(f.properties.zip), outline: f.geometry as Geometry });
   }
   return out;
 }
@@ -184,11 +186,14 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
   const listings = copy.listings.map((l, i) => {
     const edge = l.county && l.county !== region[0].fips ? region.find((c) => c.fips === l.county) ?? null : null;
     let parcel: string;
+    let zip: string | null = null;
     if (edge) {
       // A lot in an edge county (#235) sits at the listing's map pin: it must be outside Madison County.
       if (!l.at) throw new Error(`land-for-sale.yaml: ${l.address}: a lot in ${edge.name} needs \`at\``);
       const areas = county.nearby?.[edge.fips];
-      if (areas && !areas.some((g) => contains(g, l.at![0], l.at![1]))) throw new Error(`land-for-sale.yaml: ${l.address}: its pin is outside the ${edge.place ?? edge.name} area (data/manual/areas.yaml nearby)`);
+      const area = areas?.find((a) => contains(a.outline, l.at![0], l.at![1]));
+      if (areas && !area) throw new Error(`land-for-sale.yaml: ${l.address}: its pin is outside the ${listNames(edge.zips.map((z) => edge.places?.[z] ?? z))} area (data/manual/areas.yaml nearby)`);
+      zip = area?.zip ?? edge.zips[0];
       parcel = `${edge.short.toUpperCase()}-${i + 1}`;
     } else {
       parcel = l.parcel!;
@@ -203,13 +208,16 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     const min = edge ? undefined : county.drive?.[parcel]?.min;
     const checklist = lotChecklist(l.facts ?? {}, parcel, l.acres, p, edge, l.record);
     // Visitors look for the area, not the county (#237): "Near Sperryville, over the county line".
-    const where = edge ? `Near ${edge.place ?? edge.name.split(',')[0]}, over the county line` : l.nearby ? 'just outside ZIP 22727' : null;
+    const place = edge ? edge.places?.[zip!] ?? null : null;
+    const where = edge ? `Near ${place ?? edge.name.split(',')[0]}, over the county line` : l.nearby ? 'just outside ZIP 22727' : null;
     return {
       pick: l.pick ?? null, why: l.why ?? null, ...priceHistory(l.history ?? [], l.price, copy.checked),
       checklist, land: l.facts?.land ?? null, drive: min !== undefined ? `About ${Math.round(min)} min to town` : null,
       caution: l.caution ?? null, priceN: l.price,
       address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel, nearby: l.nearby === true,
-      where, pin: l.at ?? null, mapped: l.record ? l.record.parcels.join(' and ') : null, county: edge?.name ?? null, place: edge ? edge.place ?? null : null, zip: edge?.zips[0] ?? null,
+      where, pin: l.at ?? null, mapped: l.record ? l.record.parcels.join(' and ') : null,
+      /** The lot is its whole mapped parcel, so its place on the map is exact (not split from a bigger one). */
+      onParcel: !!l.record && l.record.acres <= l.acres * 1.15, county: edge?.name ?? null, place, zip,
       price: usd(l.price), acres: l.acres.toLocaleString('en-US', { maximumFractionDigits: 2 }),
       perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null, listedOn: l.listed ?? null, acresN: l.acres,
       parcelHref: `${base}parcels/?q=${encodeURIComponent(parcel)}`,
@@ -218,9 +226,11 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     .map((l, i) => ({ ...l, n: i + 1 }));
   const n = listings.length;
   const picks = listings.filter((l) => l.pick);
+  const prices = picks.map((l) => l.priceN).sort((a, b) => a - b);
+  const pickPrices = picks.length > 2 ? `${usd(prices[0])} to ${usd(prices.at(-1))}` : listNames(picks.map((l) => l.price));
   const summary = !n ? copy.empty
     : picks.length
-      ? `${picks.length} starred pick${picks.length === 1 ? '' : 's'} (${picks.map((l) => l.price).join(' and ')}) and ${n - picks.length} more on the watch list.`
+      ? `${picks.length} starred pick${picks.length === 1 ? '' : 's'} (${pickPrices}) and ${n - picks.length} more on the watch list.`
       : `${n} lot${n === 1 ? '' : 's'} listed when we last checked, from ${listings[0].perAcre}.`;
   return {
     heading: copy.heading, intro: copy.intro, note: copy.note, summary,
@@ -259,7 +269,7 @@ export function landForSaleGeo(lots: ReturnType<typeof landForSale>['listings'],
     const at: [number, number] = shared
       ? [+(p.c[0] + 0.0029 * Math.cos(angle)).toFixed(5), +(p.c[1] + 0.00225 * Math.sin(angle)).toFixed(5)]
       : p.c;
-    const split = (!!l.pin && !l.mapped) || shared || (p.a !== undefined && p.a > Number(l.acres.replace(/,/g, '')) * 1.15);
+    const split = (!!l.pin && !l.onParcel) || shared || (p.a !== undefined && p.a > Number(l.acres.replace(/,/g, '')) * 1.15);
     return [{
       type: 'Feature' as const,
       properties: {

@@ -27,7 +27,7 @@ export function loadGeo(name: string): { type: 'FeatureCollection'; features: Fe
 }
 
 const PipelineSource = z.object({ title: z.string(), url: z.string().optional(), landing_page: z.string().optional(), reuse_status: z.string().optional(), cadence: z.string().optional() }).loose();
-const RegionCounty = z.object({ name: z.string(), short: z.string(), role: z.enum(['home', 'edge']), zips: z.array(z.string()), town: z.string().optional(), place: z.string().optional(), parcels: z.string().nullable(),
+const RegionCounty = z.object({ name: z.string(), short: z.string(), role: z.enum(['home', 'edge']), zips: z.array(z.string()), town: z.string().optional(), places: z.record(z.string(), z.string()).optional(), parcels: z.string().nullable(),
   side: z.enum(['north', 'south', 'east', 'west']).optional(), offices: z.string().optional(), health: z.string().optional() }).loose();
 const PipelineConfig = z.object({
   region: z.object({ home: z.string(), counties: z.record(z.string(), RegionCounty) })
@@ -45,6 +45,10 @@ export function regionCounties(): RegionCounty[] {
   const { home, counties } = pipelineConfig().region;
   return Object.entries(counties).map(([fips, c]) => ({ ...c, fips })).sort((a, b) => Number(b.fips === home) - Number(a.fips === home));
 }
+
+/** Every focus ZIP over the county line with the place visitors know it by ("Sperryville"), in sources.yaml order. */
+export const edgeZips = () => regionCounties().filter((c) => c.role === 'edge')
+  .flatMap((c) => c.zips.map((zip) => ({ zip, place: c.places?.[zip] ?? c.short, county: c })));
 
 /** The county the site is about (Madison). Pages for ZIPs, Census and sales cover only this county. */
 export const homeCounty = (): RegionCounty => regionCounties()[0];

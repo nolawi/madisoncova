@@ -27,16 +27,16 @@
 #     nearby: true for a lot just past the ZIP 22727 line toward the Blue Ridge (e.g. Syria, 22743). The build then
 #       checks the parcel is outside ZIP 22727 instead, and the site marks the lot "just outside ZIP 22727".
 #     county: for a lot over the county line, its 5-digit FIPS from pipeline/sources.yaml `region` (e.g. "51157",
-#       Rappahannock, near Sperryville, or "51079", Greene, near Stanardsville). Leave out for Madison. The site's parcel
+#       Rappahannock, near Sperryville, or "51079", Greene, near Stanardsville or Dyke). Leave out for Madison. The site's parcel
 #       lookup is Madison only (#231), so such a lot has no `parcel`; give `at` instead.
 #     at: [longitude, latitude] of the listing's own map pin (LandSearch shows it), for a lot with `county`. The build
 #       checks the pin is inside that county's nearby area; the map marks the lot approximate unless it has a `record`.
 #     record: for a lot with `county` in a county the state parcel layer covers (Greene): its tax map IDs, mapped acres
-#       and FEMA flood zones. `python3 -m pipeline.lot_check 51079 <tax map id>...` prints this line and `at`. Use that
+#       and FEMA flood zones (for a lot not split off yet, the bigger parcel it comes from). `python3 -m pipeline.lot_check 51079 <tax map id>...` prints this line and `at`. Use that
 #       `at`, not the listing's pin: some listing pins in Greene were miles off.
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
 heading: "Madison County land for sale, 3 to 20 acres"
-intro: "Madison County, Virginia lots of 3 to 20 acres for sale toward the Blue Ridge, in and around ZIP 22727, plus some near Sperryville and Stanardsville. Starred lots are our picks; the rest are a watch list. Refreshed monthly."
+intro: "Madison County, Virginia lots of 3 to 20 acres for sale toward the Blue Ridge, in and around ZIP 22727, plus some near Sperryville, Stanardsville and Dyke. Starred lots are our picks; the rest are a watch list. Refreshed monthly."
 empty: "None were listed toward the Blue Ridge when we last checked. The listing searches show what is on the market today."
 note: "Listing facts restated from the listing sites and checked on the date shown; prices and status change. Photos and descriptions stay on the listing sites."
 min: 3
@@ -280,3 +280,43 @@ listings:
       taxes: 1500
       taxYear: 2025
     caution: "The listing is unclear on septic. If you compare Lot 2, FEMA maps about a quarter of it as flood zone."
+  - address: "Wyatt Mountain Rd, Lot D"
+    price: 149000
+    acres: 8
+    listed: 2026-03-04
+    county: "51079"
+    at: [-78.5849, 38.2783]
+    record: { parcels: [33-4-1], acres: 78.82 }
+    url: "https://www.landsearch.com/properties/1376d-wyatt-mountain-rd-dyke-va-22935/5085022"
+    pick: star
+    why: "Under $200,000, high on the mountain"
+    history:
+      - { date: 2026-03-04, event: listed, price: 160000 }
+      - { date: 2026-03-16, event: removed, price: 160000 }
+      - { date: 2026-04-29, event: relisted, price: 160000 }
+      - { date: 2026-08-24, event: cut, price: 149000 }
+    note: "All woods at about 1,900 feet, beside the Stone Mountain estate it comes from."
+    facts:
+      zoning: "C-1 Conservation"
+      land: "Mature forest; some clearing could open long mountain views"
+    caution: "No septic, water or power in the listing, and the state map still shows it inside a 79-acre parcel. Ask for the plat."
+  - address: "Wyatt Mountain Rd, Lot C"
+    price: 165000
+    acres: 8
+    listed: 2026-03-04
+    county: "51079"
+    at: [-78.5883, 38.2789]
+    record: { parcels: [33-4-1], acres: 78.82 }
+    url: "https://www.landsearch.com/properties/1376c-wyatt-mountain-rd-dyke-va-22935/5085021"
+    pick: star
+    why: "Under $200,000, with a house site already cleared"
+    history:
+      - { date: 2026-03-04, event: listed, price: 180000 }
+      - { date: 2026-06-03, event: removed, price: 180000 }
+      - { date: 2026-07-15, event: relisted, price: 180000 }
+      - { date: 2026-08-24, event: cut, price: 165000 }
+    note: "Next to Lot D, with mountain views from the cleared site."
+    facts:
+      zoning: "C-1 Conservation"
+      land: "Cleared house site with woods behind it, at about 1,900 feet"
+    caution: "No septic, water or power in the listing, and the state map still shows it inside a 79-acre parcel. Ask for the plat."
