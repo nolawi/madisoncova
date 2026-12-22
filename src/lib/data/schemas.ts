@@ -74,6 +74,8 @@ export const DATASETS = {
   market_county: Market,
   market_zip: Market,
   market_metro: Market,
+  // Homes sold and median price per month, home county (Redfin).
+  closed_sales: z.object({ meta: Meta, months: z.array(z.object({ month, sold: z.number().int().nonnegative(), median: num.nullable() })).min(1) }),
   census: z.object({ meta: Meta.extend({ geographies: z.record(z.string(), z.string()) }), geos: z.record(z.string(), z.record(z.string(), Cell)) }),
   decennial: z.object({ meta: Meta, counts: z.record(z.string().regex(/^\d{4}$/), z.record(z.string(), num)) }),
   permits: z.object({

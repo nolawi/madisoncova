@@ -139,16 +139,23 @@ sources:
       - "Richmond, VA"
 
   redfin_market_tracker:
-    title: Redfin Data Center market tracker (county and ZIP)
+    title: Redfin Data Center, monthly housing market data by county
     owner: Redfin
-    url: https://redfin-public-data.s3.us-west-2.amazonaws.com/redfin_market_tracker/county_market_tracker.tsv000.gz
+    url: https://redfin-public-data.s3.us-west-2.amazonaws.com/redfin_data_center/housing_market/monthly/all_counties.csv
+    landing_page: https://www.redfin.com/news/data-center/downloads/
+    format: csv
     cadence: monthly
-    poll_every: monthly
-    reuse_status: blocked
+    poll_every: weekly
+    reuse_status: attribution-required
     geography: county
-    dataset: market
-    notes: Download URL returned HTTP 403 on 2026-11-29. Kept as a candidate; adapter disabled.
-    enabled: false
+    dataset: closed_sales
+    match: "Madison County, VA"
+    from_month: "2022-01"   # the county's verified list starts here too
+    min_rows: 24
+    notes: >-
+      Non-commercial use only, with attribution to Redfin (downloads page, checked 2026-12-22). the owner confirmed the
+      site is not commercial (2026-12-22); disable this source if that changes. The older redfin_market_tracker
+      files on the same host return HTTP 403. The ZIP file is not used: its rows look like rolling three-month figures.
 
   acs5:
     title: American Community Survey 5-year estimates (table-based summary file)

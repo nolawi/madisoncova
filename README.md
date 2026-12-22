@@ -58,7 +58,7 @@ The pipeline never imports site code, and the site never fetches sources: it onl
 
 - County sales come from one PDF, a screened subset (2022 to 2024, about 170 sales). Nothing newer is posted; a
   monthly check (`pipeline/sales_watch.py`) watches for it.
-- Redfin downloads return 403. Census counts before 2010 need an NHGIS account.
+- Redfin gives monthly sale counts and medians only, not individual sales, and allows non-commercial use only. Census counts before 2010 need an NHGIS account.
 - Zoning exists only in the county's own viewer; there is no reusable feed.
 
 ## Code size

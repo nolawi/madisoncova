@@ -271,6 +271,16 @@
    "sources": [
     "acs5"
    ]
+  },
+  {
+   "data_through": "2026-11",
+   "dataset": "closed_sales",
+   "imported_at": "2026-12-22T13:18:39Z",
+   "rows": 59,
+   "source_sha256": "a864eb37cf2db4b7e85286266eb9263d48d0244619506744a4d6bb44014fbd77",
+   "sources": [
+    "redfin_market_tracker"
+   ]
   }
  ]
 }

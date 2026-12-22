@@ -1,6 +1,7 @@
 ---
-// Closed sales per quarter from the county's verified sales file (the only closed-sale source in use).
-import { usd } from '../lib/figures/format';
+// Closed sales per quarter from the county's verified sales file. SoldByMonth.astro has the current counts.
+import { MIN_FOR_MEDIAN as MIN } from '../lib/figures/closed-sales';
+import { fmtDate, usd } from '../lib/figures/format';
 import { load } from '../lib/data';
 import { totals, type Transaction } from '../lib/figures/sales';
 const sales = load('sales');
@@ -11,12 +12,11 @@ for (const t of sales?.transactions ?? []) {
   q.set(key, [...(q.get(key) ?? []), t]);
 }
 const rows = [...q.entries()].sort().map(([k, v]) => ({ k, ...totals(v) }));
-const MIN = 10;
 const base = import.meta.env.BASE_URL;
 ---
 <section aria-labelledby="closed-h">
   <h2 id="closed-h">Closed sales by quarter (verified reassessment sales)</h2>
-  <p>From the county's verified sales list, a screened subset that is sparse before August 2024, so low counts reflect the list, not the market. Medians need at least {MIN} sales. <a href={`${base}sales/`}>Browse every sale</a>.</p>
+  <p>From the county's verified sales list for its last reassessment, which ends {fmtDate(sales?.meta.data_through ?? null)}. It is a screened subset, sparse before August 2024, so low counts reflect the list, not the market. Medians need at least {MIN} sales. <a href={`${base}sales/`}>Browse every sale</a>.</p>
   <div class="table-wrap" tabindex="0" role="region" aria-labelledby="closed-cap">
     <table>
       <caption id="closed-cap">Verified sales per calendar quarter, Madison County</caption>
