@@ -201,8 +201,6 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const lots = land && land.forSale.listings.length ? landForSaleGeo(land.forSale.listings, load('parcels')?.parcels ?? {}, land.forSale.mapHref) : [];
   const mapLayers = lots.length ? [LAND_LAYER, ...LAYERS] : LAYERS;
   const geo = { type: 'FeatureCollection' as const, features: [...tagged, ...lots] };
-  // Lots over the county line (#235) widen the opening view, so visitors see them without panning.
-  const edgePlaces = [...new Set((land?.forSale.listings ?? []).flatMap((l) => (l.pin && l.place ? [l.place] : [])))];
   const communities = communityRows(comm, places);
   const commArea = (name: string) => areas?.communities[name]?.ar ?? 'other';
   const map = {
@@ -213,8 +211,9 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
       .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })),
     communityCount: communities.length,
     focus: focus ? {
+      // Lots over the county line (#235) widen the opening view, so visitors see them without panning.
       bounds: lotView(focus.bounds, lots).join(','), west: focus.west,
-      legend: `${edgePlaces.length ? `Opens on ZIP ${focus.zip} and the land for sale near ${listNames(edgePlaces)}, over the county line. ` : ''}${focus.legend} Only places inside ZIP ${focus.zip} are shown here; places ${focus.names.west.charAt(0).toLowerCase()}${focus.names.west.slice(1)} are drawn larger.${lots.length ? ' Land for sale is drawn largest, and our picks have a gold ring.' : ''}`,
+      legend: `The dashed outline is ZIP ${focus.zip} and the shaded area is the ${focus.names.town}. ${lots.length ? 'Outside the ZIP, only land for sale is shown. It has the largest dots, and our picks have a gold ring.' : 'Only places inside the ZIP are shown.'}`,
     } : null,
   };
 

@@ -285,9 +285,10 @@ ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
 .hub-search span { display: flex; gap: .4rem; flex-wrap: wrap; }
 .hub-search input { font: inherit; padding: .45rem .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); min-height: 44px; flex: 1 1 8rem; min-width: 0; }
 .hub-cabins { margin-bottom: 1.5rem; }
-.map-mini { height: 340px; margin: .4rem 0; }
+.map-mini { height: 560px; margin: .4rem 0; }
 .hub-map { margin: 1rem 0 1.5rem; }
-@media (max-width: 639px) { .hub-map .map-mini { height: 280px; } }
+.map-about summary { cursor: pointer; color: var(--accent); min-height: 24px; }
+@media (max-width: 639px) { .hub-map .map-mini { height: 420px; } }
 .hub-legend { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .9rem; }
 .hub-facts { margin: 1.5rem 0; }
 .hub-facts h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
