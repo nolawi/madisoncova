@@ -55,7 +55,7 @@ const base = import.meta.env.BASE_URL;
   {nearby.map((n) => (
     <section aria-labelledby={`near-${n.zip}-h`}>
       <h2 id={`near-${n.zip}-h`}>Next door: near {n.place} (ZIP {n.zip})</h2>
-      <p>Just over the county line to the north, ZIP {n.zip} is the {n.place} post office's area, in the Blue Ridge foothills. Some of the <a href={`${base}parcels/`}>land for sale</a> we track is there.</p>
+      <p>Just over the county line{n.side && ` to the ${n.side}`}, ZIP {n.zip} is the {n.place} post office's area, in the Blue Ridge foothills. Some of the <a href={`${base}parcels/`}>land for sale</a> we track is there.</p>
       <ul>{n.facts.map((f) => <li>{f}</li>)}</ul>
     </section>
   ))}

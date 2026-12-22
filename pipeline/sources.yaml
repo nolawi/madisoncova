@@ -22,12 +22,28 @@ region:
       name: Rappahannock County, Virginia
       short: Rappahannock
       role: edge
+      side: north
       place: Sperryville       # how visitors know the area (#237): the site names the place, not the county
       state_fips: "51"
       county_fips: "157"
       zips: ["22740"]        # Sperryville, just over Madison's northern line
       # Not in the statewide VGIN parcel layer (0 features for FIPS 51157, checked 2026-12-21); no free source yet.
       parcels: null
+      offices: rappCounty      # src/content/sources.yaml: who confirms zoning, deeds, permits and taxes for a lot there
+    "51079":
+      name: Greene County, Virginia
+      short: Greene
+      role: edge
+      side: south
+      place: Stanardsville    # its post office also serves Lydia and the mountain land up to the park
+      state_fips: "51"
+      county_fips: "079"
+      zips: ["22973"]        # Stanardsville and Lydia, just over Madison's southern line
+      # In VGIN (11,899 features for FIPS 51079, checked 2026-12-22), but not loaded: the parcel lookup and its IDs are
+      # Madison's only (#231). Lots for sale there are checked against VGIN one at a time: python3 -m pipeline.lot_check
+      parcels: null
+      offices: greeneCounty
+      health: blueRidgeHealth  # Greene is in another health district than Madison and Rappahannock (vdhDistrict)
 
 sources:
   county_verified_sales:

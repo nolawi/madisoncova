@@ -2,7 +2,7 @@
 // any point, and the words for the legend line under each map. Read at build time from data/published/areas.*.
 import { load, loadGeo, regionCounties } from '../data';
 import { areaOf, bbox } from '../figures/areas';
-import { fmtN } from '../figures/format';
+import { fmtN, listNames } from '../figures/format';
 import { REGISTRY } from '../site/sections';
 import { PARK, WEST } from '../../scripts/basemap';
 
@@ -15,7 +15,7 @@ export function mapFocus() {
   const zip = fc?.features.find((f) => f.properties.layer === 'zip');
   const town = fc?.features.find((f) => f.properties.layer === 'town');
   // The one tinted region: toward the Blue Ridge from the ZIP to the national park and over the county line to the
-  // places past it (Sperryville), all the land between included (data/manual/areas.yaml `ridge`).
+  // places past it (Sperryville, Stanardsville), all the land between included (data/manual/areas.yaml `ridge`).
   const ridge = fc?.features.find((f) => f.properties.layer === 'ridge');
   const places = regionCounties().filter((c) => c.role === 'edge' && c.place).map((c) => c.place!);
   if (!areas || !zip || !town) return null;
@@ -23,7 +23,7 @@ export function mapFocus() {
   const name = (id: AreaId) => areas.meta.areas.find((a) => a.id === id)!.name;
   const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
   const acres = Math.round(Number(ridge?.properties.acres ?? 0) / 1000) * 1000;
-  const reach = `from ZIP ${areas.meta.zip} to the national park${places.length ? ` and up to ${places.join(' and ')}` : ''}`;
+  const reach = `from ZIP ${areas.meta.zip} to the national park${places.length ? `, reaching ${listNames(places)}` : ''}`;
   return {
     zip: areas.meta.zip,
     /** [west, south, east, north] of the ZIP outline, for the maps' opening view. */
@@ -34,7 +34,7 @@ export function mapFocus() {
     /** The tinted region toward the Blue Ridge (#102), one shape across county lines; null before it is built. */
     west: ridge ? {
       label: name('west'), acres, color: WEST.light.swatch, darkColor: WEST.dark.swatch,
-      /** "Toward the Blue Ridge, tinted: about 143,000 acres from ZIP 22727 to the national park and up to Sperryville". */
+      /** "Toward the Blue Ridge, tinted: about 212,000 acres from ZIP 22727 to the national park, reaching Sperryville and Stanardsville". */
       text: `${name('west')}, tinted: about ${fmtN(acres)} acres ${reach}`,
     } : null,
   };

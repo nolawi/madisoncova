@@ -102,6 +102,8 @@ export function mappedParcel(parcel: string, mapped: number, listed: number): st
 /** One line of a lot's buyer checklist: what we know, whether it is settled, and who confirms it. */
 export interface CheckRow { check: string; known: string; ok: boolean; confirm: { label: string; url: string } | null }
 
+const floodWords = (zones?: string[], share = 0) => (zones?.length ? `Zone ${zones.join(', ')} on about ${Math.round(share * 100)}% of the parcel (FEMA map)` : 'None on the parcel (FEMA map)');
+
 const NOT_STATED = 'Not stated in the listing';
 
 /**
@@ -109,11 +111,13 @@ const NOT_STATED = 'Not stated in the listing';
  * listing says or the county map shows for each, marked settled or "ask", with the office that gives the official answer.
  */
 function lotChecklist(f: NonNullable<ForSaleCopy['listings'][number]['facts']>, parcel: string, listed: number,
-  p?: { a?: number; f?: string[]; fs?: number }, edge: RegionCounty | null = null): CheckRow[] {
-  // A lot in an edge county (Rappahannock): its own county offices confirm zoning, deeds, permits and taxes, and it
-  // has no county parcel map or flood check here. The health district (well and septic) covers both counties.
+  p?: { a?: number; f?: string[]; fs?: number }, edge: RegionCounty | null = null,
+  record?: ForSaleCopy['listings'][number]['record']): CheckRow[] {
+  // A lot in an edge county: its own county offices confirm zoning, deeds, permits and taxes, and its own health
+  // district well and septic (sources.yaml `region` offices and health). `record` holds its parcel's mapped acreage and
+  // flood zones when the state parcel layer has that county (Greene); Rappahannock has no free parcel map.
   const from = (k: string) => {
-    const s = source(edge && EDGE_OFFICE.has(k) ? 'rappCounty' : k);
+    const s = source((edge && EDGE_OFFICE.has(k) && edge.offices) || (k === 'vdhDistrict' && edge?.health) || k);
     return { label: s.label ?? s.name, url: s.url };
   };
   if (edge) {
@@ -124,8 +128,9 @@ function lotChecklist(f: NonNullable<ForSaleCopy['listings'][number]['facts']>, 
       { check: 'Well or water', known: f.water ?? NOT_STATED, ok: f.water !== undefined, confirm: from('vdhDistrict') },
       { check: 'Electric', known: f.power ?? NOT_STATED, ok: f.power !== undefined, confirm: null },
       { check: 'Road access', known: f.access ?? NOT_STATED, ok: f.access !== undefined, confirm: from('clerk') },
-      { check: 'Flood zone', ok: false, confirm: from('fema'), known: 'Not checked here: look the lot up on the FEMA map' },
-      { check: 'Acreage and boundaries', ok: false, confirm: from('clerk'), known: `${noMap}: ask for the survey or plat` },
+      { check: 'Flood zone', ok: !!record, confirm: from('fema'), known: record ? floodWords(record.flood?.zones, record.flood?.share) : 'Not checked here: look the lot up on the FEMA map' },
+      { check: 'Acreage and boundaries', ok: !!record, confirm: from('clerk'),
+        known: record ? mappedParcel(record.parcels.join(' and '), record.acres, listed) : `${noMap}: ask for the survey or plat` },
       { check: 'Building permit', ok: false, confirm: from('building'), known: 'Needed before you build a house, well or septic' },
       { check: 'Conservation easement', ok: false, confirm: from('vofMap'), known: 'Not checked: look the lot up on the VOF map' },
       { check: 'Taxes', ok: f.taxes !== undefined, confirm: from('revenue'),
@@ -141,7 +146,7 @@ function lotChecklist(f: NonNullable<ForSaleCopy['listings'][number]['facts']>, 
     said(f.power, 'Electric', null),
     said(f.access, 'Road access', from('clerk')),
     { check: 'Flood zone', ok: !!p, confirm: from('fema'),
-      known: !p ? 'Not on the county map' : p.f?.length ? `Zone ${p.f.join(', ')} on about ${Math.round((p.fs ?? 0) * 100)}% of the parcel (FEMA map)` : 'None on the parcel (FEMA map)' },
+      known: p ? floodWords(p.f, p.fs) : 'Not on the county map' },
     { check: 'Acreage and boundaries', ok: !!p?.a, confirm: from('clerk'), known: p?.a ? mappedParcel(parcel, p.a, listed) : 'Not on the county map' },
     { check: 'Building permit', ok: false, confirm: from('building'), known: 'Needed before you build a house, well or septic' },
     { check: 'Conservation easement', ok: false, confirm: from('vofMap'), known: 'Not checked: look the parcel up on the VOF map' },
@@ -150,7 +155,7 @@ function lotChecklist(f: NonNullable<ForSaleCopy['listings'][number]['facts']>, 
   ];
 }
 
-/** Madison offices that a Rappahannock lot asks of its own county instead (src/content/sources.yaml `rappCounty`). */
+/** Madison offices that a lot over the county line asks of its own county instead (pipeline/sources.yaml `offices`). */
 const EDGE_OFFICE = new Set(['planning', 'clerk', 'building', 'revenue']);
 
 /** Picks first (the top pick, then starred), then the watch list; each group cheapest per acre first. */
@@ -196,7 +201,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     const perAcre = l.price / l.acres;
     const p = edge ? undefined : county.parcels?.[parcel];
     const min = edge ? undefined : county.drive?.[parcel]?.min;
-    const checklist = lotChecklist(l.facts ?? {}, parcel, l.acres, p, edge);
+    const checklist = lotChecklist(l.facts ?? {}, parcel, l.acres, p, edge, l.record);
     // Visitors look for the area, not the county (#237): "Near Sperryville, over the county line".
     const where = edge ? `Near ${edge.place ?? edge.name.split(',')[0]}, over the county line` : l.nearby ? 'just outside ZIP 22727' : null;
     return {
@@ -204,7 +209,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
       checklist, land: l.facts?.land ?? null, drive: min !== undefined ? `About ${Math.round(min)} min to town` : null,
       caution: l.caution ?? null, priceN: l.price,
       address: l.address, url: l.url, note: l.note ?? null, perAcreN: perAcre, parcel, nearby: l.nearby === true,
-      where, pin: l.at ?? null, county: edge?.name ?? null, place: edge ? edge.place ?? null : null, zip: edge?.zips[0] ?? null,
+      where, pin: l.at ?? null, mapped: l.record ? l.record.parcels.join(' and ') : null, county: edge?.name ?? null, place: edge ? edge.place ?? null : null, zip: edge?.zips[0] ?? null,
       price: usd(l.price), acres: l.acres.toLocaleString('en-US', { maximumFractionDigits: 2 }),
       perAcre: `${usdRound(perAcre)} per acre`, listed: l.listed ? `Listed ${fmtDate(l.listed)}` : null, listedOn: l.listed ?? null, acresN: l.acres,
       parcelHref: `${base}parcels/?q=${encodeURIComponent(parcel)}`,
@@ -243,7 +248,7 @@ export function landForSaleGeo(lots: ReturnType<typeof landForSale>['listings'],
   for (const l of lots) perParcel.set(l.parcel, (perParcel.get(l.parcel) ?? 0) + 1);
   const seen = new Map<string, number>();
   return lots.flatMap((l) => {
-    // An edge-county lot (#235) has no parcel: it sits at the listing's own pin, marked approximate.
+    // An edge-county lot (#235) has no parcel: it sits at its parcel's middle when we know it, else at the listing's own pin, marked approximate.
     const p = l.pin ? { c: l.pin, a: undefined } : centers[l.parcel];
     if (!p?.c) return [];
     const k = seen.get(l.parcel) ?? 0;
@@ -254,7 +259,7 @@ export function landForSaleGeo(lots: ReturnType<typeof landForSale>['listings'],
     const at: [number, number] = shared
       ? [+(p.c[0] + 0.0029 * Math.cos(angle)).toFixed(5), +(p.c[1] + 0.00225 * Math.sin(angle)).toFixed(5)]
       : p.c;
-    const split = !!l.pin || shared || (p.a !== undefined && p.a > Number(l.acres.replace(/,/g, '')) * 1.15);
+    const split = (!!l.pin && !l.mapped) || shared || (p.a !== undefined && p.a > Number(l.acres.replace(/,/g, '')) * 1.15);
     return [{
       type: 'Feature' as const,
       properties: {

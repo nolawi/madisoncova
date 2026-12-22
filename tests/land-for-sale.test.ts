@@ -64,6 +64,20 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(geo[0].geometry.coordinates).toEqual([-78.2646, 38.6798]);
     expect(geo[0].properties).toMatchObject({ precision: 'approximate', kind: expect.stringContaining('Near Sperryville') });
   });
+  it('uses the county parcel and health district for a lot near Stanardsville (Greene)', () => {
+    const at: [number, number] = [-78.4914, 38.2377];
+    const record = { parcels: ['57-7-5'], acres: 5.62, flood: { zones: ['A'], share: 0.282 } };
+    const greene = lot({ parcel: undefined, county: '51079', at, acres: 5.86, record });
+    const [l] = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [greene] }, { nearby: nearbyOutlines() }).listings;
+    expect(l).toMatchObject({ parcel: 'GREENE-1', mapped: '57-7-5', where: 'Near Stanardsville, over the county line' });
+    const row = (check: string) => l.checklist.find((r) => r.check === check)!;
+    expect(row('Zoning').confirm!.url).toMatch(/greenecountyva/);
+    expect(row('Perc test and septic').confirm!.url).toMatch(/vdh\.virginia\.gov\/blue-ridge/);
+    expect(row('Flood zone')).toMatchObject({ ok: true, known: 'Zone A on about 28% of the parcel (FEMA map)' });
+    expect(row('Acreage and boundaries').known).toMatch(/5\.62 acres \(parcel 57-7-5/);
+    expect(landForSaleGeo([l], {}, '/parcels/')[0].properties.precision).toBe('exact');
+    expect(() => parseLandForSale(text.replace('    parcel: 22-22\n', '    parcel: 22-22\n    record: { parcels: [22-22], acres: 5 }\n'))).toThrow(/record is only for/);
+  });
   it('needs a pin and no parcel for an edge-county lot, and a parcel for a Madison lot', () => {
     const add = (row: string) => text.replace('listings:\n', `listings:\n  - ${row}\n`);
     expect(() => parseLandForSale(add('{ address: "Lot 1", price: 1, acres: 5, county: "51157", url: "https://a.com/" }'))).toThrow(/needs `at`/);

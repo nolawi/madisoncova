@@ -202,6 +202,6 @@ def test_published_ridge_covers_the_tinted_areas():
         pytest.skip("no ridge")
     by = {f["properties"]["layer"]: A.shape(f["geometry"]) for f in fc["features"]}
     ridge = by["ridge"]
-    assert ridge.geom_type == "Polygon"
+    assert ridge.geom_type == "Polygon" and ridge.is_valid
     for layer in ("west", "nearby"):
         assert by[layer].difference(ridge.buffer(0.001)).area < 1e-6, layer

@@ -132,7 +132,7 @@ function focusOverlay(map: any, base: string, dark: boolean) {
   const c = dark ? { zip: '#9fd4ab', town: '#e2b86b', text: '#e8ebe7', halo: '#1b201d' } : { zip: '#2f6b3f', town: '#9a5b00', text: '#1d2421', halo: '#ffffff' };
   ensureSource(map, 'mc-areas', { type: 'geojson', data: `${base}data/areas.geojson`, attribution: 'Census ZCTA and TIGER/Line' });
   // The tint marks where we point you: one region toward the Blue Ridge, from the ZIP to the park and over the county
-  // line to Sperryville, all the land between included (`ridge`, data/manual/areas.yaml).
+  // line to Sperryville and Stanardsville, all the land between included (`ridge`, data/manual/areas.yaml).
   const zip = ['==', ['get', 'layer'], 'zip'], town = ['==', ['get', 'layer'], 'town'], west = ['==', ['get', 'layer'], 'ridge'];
   const w = dark ? WEST.dark : WEST.light;
   // Under the park: national park land inside these areas is not for sale, so it keeps its own shading.
