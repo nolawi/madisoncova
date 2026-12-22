@@ -1,5 +1,5 @@
 // The homepage's "Why build here" block: the headline tiles and the communities toward the Blue Ridge.
-import { load, type Dataset } from '../../data';
+import { HOME, load, type Dataset } from '../../data';
 import { COMPARE } from '../../data/manual';
 import { driveFigures, westFigures } from '../../figures/areas';
 import { compareCost, costPoints, costTrend, yearSpan } from '../../figures/build';
@@ -11,7 +11,7 @@ import type { Place } from '../../site/places';
 import { PITCH } from '../../site/pitch';
 import { roomToBuild } from '../land';
 import { regionalDrive } from '../regional-drive';
-import { BUILD_FROM, FOCUS, type Tile } from './tile';
+import { BUILD_FROM, type Tile } from './tile';
 
 const county = (rs: { name: string }[]) => listNames(rs.map((r) => r.name.replace(' County', '')));
 const ORD = ['', 'fastest', 'second fastest', 'third fastest'];
@@ -38,9 +38,9 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
     .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}`, minutes: minutesOf.get(c.name) ?? null })) : [];
   if (west) {
     tiles.push({
-      figure: `${fmtN(west.acres)} acres`, label: 'toward the Blue Ridge in ZIP 22727',
+      figure: `${fmtN(west.acres)} acres`, label: `toward the Blue Ridge in ZIP ${HOME.zip}`,
       detail: `${fmtN(west.parcels)} parcels.${drive?.share != null ? ` ${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : ''}`,
-      href: `${base}zip/22727/`, link: 'ZIP 22727',
+      href: `${base}zip/${HOME.zip}/`, link: `ZIP ${HOME.zip}`,
     });
     // Room to build (#71): large tracts beside how few of them sold, linking to the land section below (#138).
     const room = roomToBuild(base);
@@ -80,7 +80,7 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
   }
   const cost = costTile(base);
   if (cost) tiles.push(cost);
-  const gap = valueGap(rows, FOCUS);
+  const gap = valueGap(rows, HOME.marketKey);
   if (gap) {
     const parts = [gap.higher.length ? `Below ${county(gap.higher)}` : '', gap.lower.length ? `above ${county(gap.lower)}` : ''].filter(Boolean);
     tiles.push({
@@ -89,7 +89,7 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
       href: `${base}market/#region-h`, link: 'Compare counties',
     });
   }
-  const rank = growthRank(rows, FOCUS);
+  const rank = growthRank(rows, HOME.marketKey);
   if (rank) {
     tiles.push({
       figure: pct(rank.pct), label: 'typical home value over 10 years',
@@ -106,7 +106,7 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
     });
   }
   const taxes = taxRows(COMPARE.tax.rates, rows);
-  const myTax = taxes.find((x) => x.k === FOCUS);
+  const myTax = taxes.find((x) => x.k === HOME.marketKey);
   if (myTax) {
     tiles.push({
       figure: `$${myTax.rate.toFixed(2)}`, label: `real estate tax per $100, ${COMPARE.tax.year}`,
@@ -122,7 +122,7 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
     tiles.push({
       figure: charlottesville.estimates[0], label: `${regional.from} ${regional.origins[0]} to ${charlottesville.name}`,
       detail: `${regional.method} ${regional.computed} ${regional.built}.`,
-      href: `${base}zip/22727/#regional-drive-h`, link: regional.link,
+      href: `${base}zip/${HOME.zip}/#regional-drive-h`, link: regional.link,
     });
   }
 

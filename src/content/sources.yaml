@@ -1,4 +1,4 @@
-# Every official source and outside link the site shows, in one place (src/lib/sources.ts).
+# Every official source and outside link the site shows, in one place (src/lib/site/sources.ts).
 # Pages, the "Official sources" asides, Dataset structured data and link lists refer to these by key,
 # so a URL lives here once and never drifts. See docs/CONTENT.md.
 #

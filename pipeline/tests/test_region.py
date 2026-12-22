@@ -32,3 +32,15 @@ def test_focus_zips_and_their_published_figures():
     census = json.loads((c.PUBLISHED / "census.json").read_text())["geos"]
     for z in zips:
         assert market[z]["available"] and f"zcta-{z}" in census
+
+
+def test_every_edge_zip_has_a_place_name_and_a_map_area():
+    """Adding a ZIP over the county line means editing sources.yaml and areas.yaml together (docs/OPERATIONS.md)."""
+    from pipeline import areas
+    cfg, defs = c.load_config(), areas.load_definitions()
+    edges = {f: x for f, x in c.region_counties(cfg).items() if x["role"] == "edge"}
+    assert {(z, f) for f, x in edges.items() for z in x["zips"]} == {(n["zip"], n["county"]) for n in defs["nearby"]}
+    for f, x in edges.items():
+        assert set(x["places"]) == set(x["zips"]), f"{x['name']}: name every ZIP in `places`"
+        assert f in defs["ridge"]["counties"], f"{x['name']}: add {f} to `ridge.counties` in areas.yaml"
+    assert defs["zip"] == c.home_county(cfg)["zips"][0]

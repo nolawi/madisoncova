@@ -127,7 +127,7 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
           {d.market.tenYear !== null && <p><span class="stat">{d.market.tenYear}</span> <span class="stat-label">typical home value over 10 years</span></p>}
           {d.market.rank && <p>{d.market.rank}</p>}
           <HomeDetails kind="more">
-            <CompareBars market={d.market.data} focus="51-113" periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
+            <CompareBars market={d.market.data} focus={d.market.focus} periods={['change_10y', 'change_5y']}><a href={`${base}market/#region-h`}>Full comparison and table</a>.</CompareBars>
           </HomeDetails>
         </section>
         <section class="hub-block" aria-labelledby="growth-h">

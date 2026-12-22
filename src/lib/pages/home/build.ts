@@ -1,5 +1,5 @@
 // The homepage's "What gets built here" section.
-import { load } from '../../data';
+import { HOME, load } from '../../data';
 import { newerShare, paceWords, permitSummary, recentPace } from '../../figures/build';
 import { fmtDate, fmtDay, fmtN, usd, usdRound } from '../../figures/format';
 import { BUILD } from '../../site/build';
@@ -26,13 +26,13 @@ export function buildBlock(places: Place[], base: string) {
   }
   // ZIP 22727 against the county: the share of today's homes built in 2000 or later (ACS, #99).
   const census = load('census');
-  const zip = census?.geos['zcta-22727'] ? newerShare(census.geos['zcta-22727']) : null;
+  const zip = census?.geos[HOME.zcta] ? newerShare(census.geos[HOME.zcta]) : null;
   const cty = census?.geos.county ? newerShare(census.geos.county) : null;
   if (zip && cty) {
     stats.push({
-      figure: `${zip.pct}%`, label: `of homes in ZIP 22727 were built in 2000 or later`,
+      figure: `${zip.pct}%`, label: `of homes in ZIP ${HOME.zip} were built in 2000 or later`,
       detail: `About ${fmtN(zip.newer)} of ${fmtN(zip.total)} (± ${fmtN(zip.moe)}): ${fmtN(zip.d2000)} from the 2000s, ${fmtN(zip.d2010)} from the 2010s, ${fmtN(zip.d2020)} since 2020. County-wide: ${cty.pct}%. Census ACS ${census!.meta.period} estimates.`,
-      href: `${base}zip/22727/`, link: 'ZIP 22727',
+      href: `${base}zip/${HOME.zip}/`, link: `ZIP ${HOME.zip}`,
     });
   }
   // New homes per year from the slowest stretch to now, headlined by the recent pace against that low; the full

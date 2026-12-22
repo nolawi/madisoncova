@@ -1,6 +1,6 @@
 // Everything the homepage shows, put together in one place so the page only renders and tests can check every figure.
 // Each larger section has its own loader in ./home/; this file loads the shared data once and adds the small ones.
-import { load } from '../data';
+import { HOME, load } from '../data';
 import { driveFigures, nearTownPerAcre } from '../figures/areas';
 import { compareRows, EXCLUDED_FROM_COMPARE } from '../figures/compare';
 import { fmtDate, fmtDay, fmtN, pct, usd } from '../figures/format';
@@ -20,7 +20,6 @@ import { homeLandSales } from './home/land-sales';
 import { latestLines, sentence } from './home/latest';
 import { mapBlock } from './home/map';
 import { pitchBlock } from './home/pitch';
-import { FOCUS } from './home/tile';
 import { landBlock } from './land';
 import { topSaleCards } from './sales';
 
@@ -28,7 +27,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const { places, base, origin, today } = opts;
   const sales = load('sales');
   const market = load('market_county');
-  const madison = market?.series[FOCUS]?.trailing ?? null;
+  const madison = market?.series[HOME.marketKey]?.trailing ?? null;
   const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
   const salesSpan = sales ? `${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}` : '';
   const areas = load('areas');
@@ -52,10 +51,10 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const t = sales ? totals(sales.transactions) : null;
   const sold = t ? { count: t.count, median: usd(t.median), span: salesSpan } : null;
 
-  const valueRank = rows.findIndex((r) => r.k === FOCUS) + 1;
-  const top10y = !!madison && rows.every((r) => r.k === FOCUS || (r.t.change_10y?.pct ?? -Infinity) < (madison.change_10y?.pct ?? -Infinity));
+  const valueRank = rows.findIndex((r) => r.k === HOME.marketKey) + 1;
+  const top10y = !!madison && rows.every((r) => r.k === HOME.marketKey || (r.t.change_10y?.pct ?? -Infinity) < (madison.change_10y?.pct ?? -Infinity));
   const marketBlock = {
-    data: market,
+    data: market, focus: HOME.marketKey,
     tenYear: madison ? pct(madison.change_10y?.pct) : null,
     rank: rows.length > 1 && valueRank > 0
       ? `Compared with ${rows.length - 1} nearby counties: rank ${valueRank} of ${rows.length} by typical value${top10y ? ', with the biggest 10-year rise among them' : ''}.`
