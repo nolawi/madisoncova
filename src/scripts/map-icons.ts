@@ -1,5 +1,5 @@
 // The place icons on the maps: a disc in the layer's color with a symbol for the kind of place. The symbols are the SVG
-// files in ./icons, which the legends use too (`.swatch.i-*` in site.css), so the map and its key always match.
+// files in ./icons, which the legends use too (`.swatch.i-*` in styles/maps.css), so the map and its key always match.
 import brewery from './icons/brewery.svg?raw';
 import development from './icons/development.svg?raw';
 import land from './icons/land.svg?raw';

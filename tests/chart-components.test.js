@@ -100,7 +100,7 @@ describe('shared charts rendered by Astro', () => {
   });
 
   it('uses chart CSS classes and theme tokens for SVG color', async () => {
-    const css = fs.readFileSync('src/styles/site.css', 'utf8');
+    const css = fs.readFileSync('src/styles/charts.css', 'utf8');
     for (const selector of ['.vz-line', '.vz-bar', '.vz-pt']) {
       const escaped = selector.replace('.', '\\.');
       expect(css).toMatch(new RegExp(`${escaped}\\s*\\{[^}]*var\\(--`));

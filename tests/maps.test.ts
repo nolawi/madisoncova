@@ -67,7 +67,7 @@ describe('place icons on /map/', () => {
     expect(wine.every((f) => f.properties.precision === 'exact')).toBe(true);
   });
   it('has an icon file and a legend rule for every layer', () => {
-    const css = fs.readFileSync('src/styles/site.css', 'utf8');
+    const css = fs.readFileSync('src/styles/maps.css', 'utf8');
     for (const id of [...LAYERS.map((l) => l.id), 'land', 'brewery']) {
       expect(fs.readFileSync(`src/scripts/icons/${id}.svg`, 'utf8')).toMatch(/ d="[^"]+"/);
       expect(css).toContain(`.swatch.i-${id} {`);
