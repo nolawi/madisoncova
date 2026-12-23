@@ -1,14 +1,24 @@
 ---
-// What a new home costs to build, as declared on building permits: by year, in today's building costs and against the neighbors.
+// What a new home costs to build, as declared on building permits: every county by year, then Madison by year, in today's
+// building costs and against the neighbors.
 import type { permitsData } from '../../lib/pages/permits';
 import Bars from '../charts/Bars.astro';
 import HBars from '../charts/HBars.astro';
 import Lines from '../charts/Lines.astro';
 
-type Props = Pick<NonNullable<ReturnType<typeof permitsData>>, 'cost' | 'real' | 'compare'>;
-const { cost, real, compare } = Astro.props;
+type Data = NonNullable<ReturnType<typeof permitsData>>;
+type Props = Pick<Data, 'cost' | 'real' | 'compare'> & { byCounty: Data['houseCosts'] };
+const { byCounty, cost, real, compare } = Astro.props;
 ---
 <h2 id="cost-h">Cost per new home</h2>
+{byCounty && (
+  <>
+    <Lines id={byCounty.id} series={byCounty.series} label={byCounty.label} title={byCounty.title} caption={byCounty.caption} source={byCounty.source} format="usd" zero height={340} />
+    {byCounty.leftOut && <p class="stat-label">Left out because the figure is far out of line with the years around it and is probably an error in the source: {byCounty.leftOut}.</p>}
+  </>
+)}
+
+<h3 id="cost-madison-h">In Madison County</h3>
 <p>
   What builders declare on the permit for the house itself, not the land: {cost.recent && <>{cost.recent.cost} a home on average in {cost.recent.span} ({cost.recent.units} homes). </>}
   Declared values are usually below the final cost, and single years swing with a few dozen homes, so the averages below pool whole years.

@@ -1,11 +1,13 @@
 ---
 // New homes authorized and their declared cost: one table by decade, one with every year.
+// Folded: the charts above show the same figures.
 import type { permitsData } from '../../lib/pages/permits';
 
 type Props = Pick<NonNullable<ReturnType<typeof permitsData>>, 'decades' | 'newestFirst'>;
 const { decades, newestFirst } = Astro.props;
 ---
-<h2>By decade</h2>
+<details class="vz-table">
+<summary>Show Madison County by decade as a table</summary>
 <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dec-cap">
   <table class="stack">
     <caption id="dec-cap">New housing units authorized, totals and yearly average by decade, and declared construction cost per home (reported years only, outliers left out)</caption>
@@ -15,8 +17,10 @@ const { decades, newestFirst } = Astro.props;
     ))}</tbody>
   </table>
 </div>
+</details>
 
-<h2>Every year</h2>
+<details class="vz-table">
+<summary>Show Madison County for every year as a table</summary>
 <div class="table-wrap" tabindex="0" role="region" aria-labelledby="yr-cap">
   <table class="stack">
     <caption id="yr-cap">New privately owned housing units authorized by building permits</caption>
@@ -26,3 +30,4 @@ const { decades, newestFirst } = Astro.props;
     ))}</tbody>
   </table>
 </div>
+</details>

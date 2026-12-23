@@ -4,7 +4,7 @@ import { HOME, load, regionCounties } from '../data';
 import { cleanYears, compareCost, costOutliers, costPerHome, costPoints, deflator, pooledCost, realPooledCost, STATE, yearSpan } from '../figures/build-cost';
 import type { Point, Series } from '../figures/charts';
 import { fmtN, listNames, monthYear, usd, usdRound } from '../figures/format';
-import { byDecade, housesImputed, PERMITS_PAGE, paceWords, recentPace, type HouseYear } from '../figures/permits';
+import { byDecade, housesImputed, PERMITS_PAGE, paceWords, recentPace, type HouseYear, type PermitYear } from '../figures/permits';
 import { chartWords } from '../site/charts';
 import { chartSource } from '../site/sources';
 
@@ -31,7 +31,7 @@ export function permitsData() {
     peak: by((a, b) => a > b), low: by((a, b) => a < b),
     chart: {
       ...chartWords('permits-by-year'), id: 'permits-by-year',
-      label: `Bar chart of new housing units authorized per year, ${first} to ${last}. The tables below list every value.`,
+      label: `Bar chart of new housing units authorized per year, ${first} to ${last}. The tables at the end of the page list every value.`,
       points: homePoints(years), source: chartSource('bps'), valueName: 'Units',
     },
     cost: costChart(years),
@@ -45,20 +45,22 @@ export function permitsData() {
 
 /**
  * The counties side by side: the chart of new houses per year, and a table of the latest full years with the current
- * year so far beside the same months a year earlier. Madison first, then the counties the site covers, then the rest.
+ * year so far beside the same months a year earlier, and the chart of cost per house. Madison first, then the counties
+ * the site covers, then the rest.
  */
 function countyHouses(permits: Permits) {
   const region = regionCounties().map((c) => c.fips);
   const rank = (k: string) => (region.includes(k) ? region.indexOf(k) : region.length);
   const counties = Object.entries(permits.compare ?? {}).filter(([k]) => k !== STATE).sort(([a], [b]) => rank(a) - rank(b))
     .map(([fips, c]) => ({ fips, short: c.name, name: `${c.name} County`, home: fips === HOME.fips, years: c.years }));
-  if (!counties.length) return { houses: null, table: null };
+  if (!counties.length) return { houses: null, table: null, houseCosts: null };
   const ytd = permits.ytd;
   const cell = (n: number, reported: number) => `${fmtN(n)}${reported < n ? '*' : ''}`;
   const month = ytd && monthYear(ytd.through).slice(0, 3);
   const span = ytd && (month === 'Jan' ? 'Jan' : `Jan–${month}`);
   return {
     houses: housesByCountyChart(counties),
+    houseCosts: costByCountyChart(counties),
     table: {
       years: counties[0].years.slice(-3).map((y) => y.year),
       ytd: ytd && { now: `${span} ${ytd.year}`, before: `${span} ${ytd.year - 1}` },
@@ -76,7 +78,7 @@ function costChart(years: Years) {
   const recent = pooledCost(cleanYears(years).slice(-3));
   return {
     ...chartWords('cost-per-home'), id: 'cost-per-home',
-    label: `Bar chart of declared construction cost per new home by year, ${years[0].year} to ${years.at(-1)!.year}. The table below lists every value.`,
+    label: `Bar chart of declared construction cost per new home by year, ${years[0].year} to ${years.at(-1)!.year}. The tables at the end of the page list every value.`,
     points: costPoints(years), source: chartSource('bps'), valueName: 'Cost per home',
     outliers: [...costOutliers(years)].sort(),
     recent: recent ? { cost: usdRound(recent.cost), span: yearSpan(recent), units: fmtN(recent.units) } : null,
@@ -156,6 +158,25 @@ export function housesByCountyChart(counties: { short: string; name: string; hom
     series: counties.map((c): Series => ({ name: c.short, highlight: c.home,
       points: c.years.map((y) => ({ x: y.year, v: y.units_1, flag: housesImputed(y) ? 'imputed' : undefined })) })),
     source: chartSource('bps'),
+  };
+}
+
+/**
+ * "Cost per new house each year, by county": one line per county given, the home county highlighted. Years that look
+ * booked in the wrong year are gaps, named in `leftOut` for the text beside the chart.
+ */
+export function costByCountyChart(counties: { short: string; name: string; home: boolean; years: (HouseYear & { value_1: number })[] }[]) {
+  const span = counties[0].years;
+  const costs = counties.map((c) => {
+    const years = c.years.map((y): PermitYear => ({ year: y.year, units_total: y.units_1, value_total: y.value_1, imputed: housesImputed(y) }));
+    return { ...c, points: costPoints(years), outliers: [...costOutliers(years)].sort() };
+  });
+  return {
+    ...chartWords('cost-region'), id: 'cost-region',
+    label: `Line chart of declared construction cost per new single-family house by year in ${listNames(counties.map((c) => c.name))}, ${span[0].year} to ${span.at(-1)!.year}.`,
+    series: costs.map((c): Series => ({ name: c.short, highlight: c.home, points: c.points })),
+    source: chartSource('bps'),
+    leftOut: costs.filter((c) => c.outliers.length).map((c) => `${c.short} ${listNames(c.outliers.map(String))}`).join('; '),
   };
 }
 

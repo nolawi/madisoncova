@@ -31,7 +31,7 @@ const page = await getPage('permits');
       </p>
       <Bars {...d.chart} table={false} />
 
-      <CostPerHome cost={d.cost} real={d.real} compare={d.compare} />
+      <CostPerHome byCounty={d.houseCosts} cost={d.cost} real={d.real} compare={d.compare} />
       <PermitTables decades={d.decades} newestFirst={d.newestFirst} />
       <h2>About these figures</h2>
       <ul>
