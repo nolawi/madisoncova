@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { load } from '../src/lib/data';
 import { byDecade, housePace, paceWords, permitSummary, recentPace } from '../src/lib/figures/permits';
-import { housesByCountyChart, permitsData } from '../src/lib/pages/permits';
+import { costByCountyChart, housesByCountyChart, permitsData } from '../src/lib/pages/permits';
 
 describe('permit figures', () => {
   it('sums permits from a year on, with the low and high', () => {
@@ -77,5 +77,16 @@ describe('permits page', () => {
     expect(c.series.map((s) => [s.name, s.highlight])).toEqual([['Madison', true], ['Orange', false]]);
     expect(c.series[1]!.points).toEqual([{ x: 2024, v: 410, flag: undefined }, { x: 2025, v: 339, flag: 'imputed' }]);
     expect(c.label).toMatch(/Madison County and Orange County, 2024 to 2025/);
+  });
+  it('charts cost per house by county, leaving misbooked years as gaps and naming them', () => {
+    const y = (year: number, cost: number, reported_1 = 10) => ({ year, units_1: 10, value_1: cost * 10, reported_1 });
+    const c = costByCountyChart([
+      { short: 'Madison', name: 'Madison County', home: true, years: [y(2021, 200_000), y(2022, 210_000, 0), y(2023, 220_000)] },
+      { short: 'Greene', name: 'Greene County', home: false, years: [y(2021, 200_000), y(2022, 20_000), y(2023, 220_000)] },
+    ]);
+    expect(c.series[0]!.points.map((p) => [p.v, p.flag])).toEqual([[200_000, undefined], [210_000, 'imputed'], [220_000, undefined]]);
+    expect(c.series[1]!.points.map((p) => p.v)).toEqual([200_000, null, 220_000]);
+    expect(c.leftOut).toBe('Greene 2022');
+    expect(permitsData()!.houseCosts!.series.map((s) => s.name)).toEqual(permitsData()!.houses!.series.map((s) => s.name));
   });
 });

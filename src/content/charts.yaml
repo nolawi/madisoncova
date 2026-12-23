@@ -16,6 +16,9 @@ cost-per-home-real:
 cost-per-home-compare:
   title: Cost per new single-family house, Madison and its neighbors
   caption: Declared construction value of new single-family houses divided by their number, pooled over the latest three years. Counties' imputed years are left out; Virginia is the sum of all its counties and cities.
+cost-region:
+  title: Cost per new house each year, by county
+  caption: Declared construction value of new single-family houses divided by their number, whole counties including their towns. The house as builders declare it on the permit, not the land; usually below the final cost.
 houses-region:
   title: New houses authorized each year, by county
   caption: New single-family houses authorized by building permits, whole counties including their towns.
