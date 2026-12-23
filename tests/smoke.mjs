@@ -44,7 +44,7 @@ try {
     if (await root.getAttribute('data-theme') !== 'light') fail(`${label}: explicit light theme`);
     await theme.selectOption('dark');
     if (await root.getAttribute('data-theme') !== 'dark') fail(`${label}: explicit dark theme`);
-    await page.goto(`${BASE}/history/construction/`);
+    await page.goto(`${BASE}/permits/`);
     if (await theme.inputValue() !== 'dark') fail(`${label}: theme preference lost on navigation`);
     await page.reload();
     if (await root.getAttribute('data-initial-theme') !== 'dark' || await root.getAttribute('data-theme-ready-state') !== 'loading') {

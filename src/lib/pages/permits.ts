@@ -1,9 +1,9 @@
 // Building permits: new homes a year, what they cost to build, and the counties side by side. The page on permits, the
 // homepage and the growth page take their permit charts and tables from here.
-import { HOME, load } from '../data';
+import { HOME, load, regionCounties } from '../data';
 import { cleanYears, compareCost, costOutliers, costPerHome, costPoints, deflator, pooledCost, realPooledCost, STATE, yearSpan } from '../figures/build-cost';
 import type { Point, Series } from '../figures/charts';
-import { fmtN, listNames, usd, usdRound } from '../figures/format';
+import { fmtN, listNames, monthYear, usd, usdRound } from '../figures/format';
 import { byDecade, housesImputed, PERMITS_PAGE, paceWords, recentPace, type HouseYear } from '../figures/permits';
 import { chartWords } from '../site/charts';
 import { chartSource } from '../site/sources';
@@ -26,7 +26,7 @@ export function permitsData() {
   const prices = load('build_prices');
   const defl = prices ? deflator(prices.years) : null;
   return {
-    meta: permits.meta, first, last,
+    meta: permits.meta, first, last, ...countyHouses(permits),
     total: years.reduce((s, y) => s + y.units_total, 0).toLocaleString('en-US'),
     peak: by((a, b) => a > b), low: by((a, b) => a < b),
     chart: {
@@ -40,6 +40,34 @@ export function permitsData() {
     decades: decadeRows(years, defl),
     newestFirst: yearRows(years),
     coverage: `the county reported in ${years.length - imputed.length} of ${years.length} years${imputed.length ? `; ${imputed.join(' and ')} were imputed by the Census Bureau` : ''}`,
+  };
+}
+
+/**
+ * The counties side by side: the chart of new houses per year, and a table of the latest full years with the current
+ * year so far beside the same months a year earlier. Madison first, then the counties the site covers, then the rest.
+ */
+function countyHouses(permits: Permits) {
+  const region = regionCounties().map((c) => c.fips);
+  const rank = (k: string) => (region.includes(k) ? region.indexOf(k) : region.length);
+  const counties = Object.entries(permits.compare ?? {}).filter(([k]) => k !== STATE).sort(([a], [b]) => rank(a) - rank(b))
+    .map(([fips, c]) => ({ fips, short: c.name, name: `${c.name} County`, home: fips === HOME.fips, years: c.years }));
+  if (!counties.length) return { houses: null, table: null };
+  const ytd = permits.ytd;
+  const cell = (n: number, reported: number) => `${fmtN(n)}${reported < n ? '*' : ''}`;
+  const month = ytd && monthYear(ytd.through).slice(0, 3);
+  const span = ytd && (month === 'Jan' ? 'Jan' : `Jan–${month}`);
+  return {
+    houses: housesByCountyChart(counties),
+    table: {
+      years: counties[0].years.slice(-3).map((y) => y.year),
+      ytd: ytd && { now: `${span} ${ytd.year}`, before: `${span} ${ytd.year - 1}` },
+      rows: counties.map((c) => {
+        const t = ytd?.counties[c.fips];
+        return { name: c.name, home: c.home, years: c.years.slice(-3).map((y) => cell(y.units_1, y.reported_1)),
+          before: t ? cell(t.before_1, t.before_reported_1) : '—', now: t ? cell(t.units_1, t.reported_1) : '—' };
+      }),
+    },
   };
 }
 

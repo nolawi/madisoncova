@@ -311,6 +311,16 @@
    "sources": [
     "census_popest"
    ]
+  },
+  {
+   "data_through": "2025-12-31",
+   "dataset": "permits",
+   "imported_at": "2026-12-22T18:59:55Z",
+   "rows": 26,
+   "source_sha256": "3e4a72003c600b19240e8f1ae5a7c35579e535eaa9e9eeb7f6dd06b1d7734979",
+   "sources": [
+    "census_bps"
+   ]
   }
  ]
 }

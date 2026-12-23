@@ -2,7 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import Bars from '../../components/charts/Bars.astro';
+import Lines from '../../components/charts/Lines.astro';
 import CostPerHome from '../../components/permits/CostPerHome.astro';
+import CountyTable from '../../components/permits/CountyTable.astro';
 import PermitTables from '../../components/permits/PermitTables.astro';
 import { permitsData } from '../../lib/pages/permits';
 import { getPage } from '../../lib/site/collections';
@@ -10,7 +12,7 @@ import { sources } from '../../lib/site/sources';
 
 const base = import.meta.env.BASE_URL;
 const d = permitsData();
-const page = await getPage('history/construction');
+const page = await getPage('permits');
 ---
 <Base title={page.data.title} description={page.data.description}
   datasets={[{ name: 'New housing units authorized by building permits, Madison County, Virginia, 2000 onward', description: 'Annual housing units authorized by building permits, by structure type, with imputed years flagged.', basedOn: sources('bps') }, { name: 'Construction cost per new home, Madison County, Virginia, with neighbors and in today\'s building costs', description: 'Declared construction value per new home by year and decade, restated with the Census construction price index, against neighboring counties and Virginia.', basedOn: sources('bps', 'cpiuc') }]}
@@ -18,7 +20,12 @@ const page = await getPage('history/construction');
   <h1>{page.data.heading}</h1>
   {d ? (
     <>
-      <p class="lede">
+      {d.houses && <Lines {...d.houses} zero height={340} />}
+      {d.table && <CountyTable {...d.table} />}
+      <p>Planning to build in Madison County? See <a href={`${base}#allows-h`}>what the county allows and the steps to a building permit</a>.</p>
+
+      <h2 id="madison-h">Madison County since {d.first}</h2>
+      <p>
         Building permits authorized {d.total} new homes from {d.first} to {d.last}.
         The peak was {d.peak.units_total} in {d.peak.year}; the low was {d.low.units_total} in {d.low.year}, after the 2008 housing crash. Nearly all are single-family houses.
       </p>
@@ -26,13 +33,14 @@ const page = await getPage('history/construction');
 
       <CostPerHome cost={d.cost} real={d.real} compare={d.compare} />
       <PermitTables decades={d.decades} newestFirst={d.newestFirst} />
+      <h2>About these figures</h2>
       <ul>
         <li>Permits are authorizations, not completed homes. Some permitted homes are built later or never.</li>
-        <li>Coverage: {d.coverage}.</li>
-        <li>Counts cover the whole county, including the Town of Madison. Manufactured (mobile) homes are not counted by this survey.</li>
+        <li>Coverage in Madison: {d.coverage}.</li>
+        <li>Orange County's 2015 figure (9 houses) is far below the years around it and may be an error in the source. It is shown as published.</li>
+        <li>Counts cover whole counties, including their towns. The county chart and table count single-family houses; the Madison figures count all homes. Manufactured (mobile) homes are not counted by this survey.</li>
       </ul>
       <Provenance meta={d.meta} sourceIds={['census_bps', 'census_price_uc']} />
     </>
   ) : <p class="notice">Building permit data has not been imported yet.</p>}
-  <p><a href={`${base}history/`}>More on Madison County history and growth</a></p>
 </Base>

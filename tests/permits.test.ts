@@ -56,6 +56,18 @@ describe('permits page', () => {
     expect(d.chart.points.filter((p) => p.flag === 'imputed').length).toBe(years.filter((y) => y.imputed).length);
     expect(d.peak.units_total).toBe(Math.max(...years.map((y) => y.units_total)));
   });
+  it('sets five counties side by side, Madison first, with the same months of last year', () => {
+    const { houses, table } = permitsData()!, permits = load('permits')!;
+    expect(houses!.series.map((s) => s.name).sort()).toEqual(['Culpeper', 'Greene', 'Madison', 'Orange', 'Rappahannock']);
+    expect(houses!.series[0]).toMatchObject({ name: 'Madison', highlight: true });
+    expect(table!.rows).toHaveLength(5);
+    expect(table!.years.at(-1)).toBe(permits.years.at(-1)!.year);
+    if (permits.ytd) {
+      expect(permits.ytd.year).toBe(table!.years.at(-1)! + 1);
+      expect(table!.rows[0]!.now.replace('*', '')).toBe(String(permits.ytd.counties['51113']!.units_1));
+      expect(table!.ytd!.before).toMatch(new RegExp(`${permits.ytd.year - 1}$`));
+    }
+  });
   it('draws one line per county, the home county highlighted and filled-in years flagged', () => {
     const y = (year: number, units_1: number, reported_1 = units_1) => ({ year, units_1, reported_1 });
     const c = housesByCountyChart([

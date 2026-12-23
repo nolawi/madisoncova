@@ -31,7 +31,6 @@ describe('pages', () => {
     const latest = m.sold!.years[0]!;
     const greene = load('closed_sales')!.neighbors['51079']!.months.filter((x) => x.month.startsWith(latest)).reduce((s, x) => s + x.sold, 0);
     expect(m.sold!.rows.find((r) => r.name === 'Greene County')!.counts[0]).toBe(String(greene));
-    expect(g.chart.series).toHaveLength(n);
   });
   it('gives the homepage one tile per county next door, linking to the growth page', () => {
     const tiles = builtNearby('/');

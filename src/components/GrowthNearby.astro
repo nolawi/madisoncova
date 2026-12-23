@@ -1,10 +1,10 @@
 ---
 // Growth next door: population and new houses in Madison and the counties beside it, then projects from their records.
+import { PERMITS_PAGE } from '../lib/figures/permits';
 import type { growthNearby } from '../lib/pages/region';
-import Lines from './charts/Lines.astro';
 import Provenance from './Provenance.astro';
 type Props = NonNullable<ReturnType<typeof growthNearby>>;
-const { popYear, now, before, imputed, lead, rows, chart, meta, rules, projects, note, checked } = Astro.props;
+const { popYear, now, before, imputed, lead, rows, meta, rules, projects, note, checked } = Astro.props;
 ---
 <section aria-labelledby="region-h">
   <h2 id="region-h">Growth next door: Stanardsville, Dyke and Sperryville</h2>
@@ -22,7 +22,7 @@ const { popYear, now, before, imputed, lead, rows, chart, meta, rules, projects,
     </table>
   </div>
   <p class="provenance">{imputed && '* Includes years the Census Bureau filled in because the county did not report. '}People are Census Bureau estimates, so Madison's figure differs a little from the University of Virginia estimate on the homepage.</p>
-  <Lines id={chart.id} series={chart.series} label={chart.label} title={chart.title} caption={chart.caption} source={chart.source} zero />
+  <p><a href={`${import.meta.env.BASE_URL}${PERMITS_PAGE}`}>New houses authorized each year, by county</a></p>
   <h3>Projects next door</h3>
   <ul class="cards">
     {projects.map((p) => (

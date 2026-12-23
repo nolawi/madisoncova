@@ -2,7 +2,7 @@
 // (data/published/permits.json). What they cost is in build-cost.ts. Pure functions.
 
 /** Site path of the page on building permits, for every link to it. */
-export const PERMITS_PAGE = 'history/construction/';
+export const PERMITS_PAGE = 'permits/';
 
 /** One year in the home county: all housing units, with their declared value. */
 export interface PermitYear { year: number; units_total: number; value_total?: number; imputed?: boolean }

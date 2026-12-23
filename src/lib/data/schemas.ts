@@ -88,6 +88,11 @@ export const DATASETS = {
       name: z.string(),
       years: z.array(z.object({ year: z.number().int(), units_1: num, value_1: num, reported_1: num })),
     })).optional(),
+    // Houses so far in the year after the last full one, beside the same months a year earlier, keyed by county FIPS (#269).
+    ytd: z.object({
+      year: z.number().int(), through: z.string().regex(/^\d{4}-\d{2}$/),
+      counties: z.record(z.string(), z.object({ units_1: num, reported_1: num, before_1: num, before_reported_1: num })),
+    }).nullable(),
   }),
   population_estimates: Population,
   population_projections: Population,

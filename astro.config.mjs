@@ -14,6 +14,8 @@ const redirects = Object.fromEntries(places.filter((p) => p.type !== 'developmen
   const slug = p.id.replace(/^mcva-/, '');
   return [`/places/${slug}/`, `${base}places/#${slug}`];
 }));
+// New construction moved from the history pages to the permits page (#271).
+redirects['/history/construction/'] = `${base}permits/`;
 
 // Sitemap <lastmod> for the pages that carry the hand-entered land for sale list (#223): the day the list was last
 // checked (`checked:` in src/content/land-for-sale.yaml), so a monthly refresh is picked up quickly.
@@ -29,7 +31,7 @@ export default defineConfig({
   output: 'static',
   // Redirect pages stay out of the sitemap.
   integrations: [sitemap({
-    filter: (page) => !/\/places\/[^/]+\/$/.test(new URL(page).pathname),
+    filter: (page) => !/\/(places\/[^/]+|history\/construction)\/$/.test(new URL(page).pathname),
     serialize: (item) => (landPages.has(item.url) ? { ...item, lastmod: landChecked } : item),
   })],
   build: { format: 'directory' },

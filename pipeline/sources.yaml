@@ -225,6 +225,7 @@ sources:
     title: Census Building Permits Survey, county annual
     owner: U.S. Census Bureau
     url: https://www2.census.gov/econ/bps/County/co{year}a.txt
+    ytd_url: https://www2.census.gov/econ/bps/County/co{yy}{mm}y.txt   # January to that month, posted about four weeks later
     landing_page: https://www.census.gov/construction/bps/
     cadence: monthly / annual
     poll_every: monthly
