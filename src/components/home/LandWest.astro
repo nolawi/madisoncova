@@ -1,6 +1,7 @@
 ---
 // "Land west of town" on the homepage (issue #138): headline figures and land west of town by tract size.
 import type { landBlock } from '../../lib/pages/land';
+import DataTable from '../DataTable.astro';
 import LandLots from '../LandLots.astro';
 import HomeDetails from './HomeDetails.astro';
 
@@ -32,13 +33,10 @@ const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
   <HomeDetails kind="more">
     <h3 id="land-table-h">{table}</h3>
     <p>{lead}</p>
-    <div class="table-wrap" role="region" aria-labelledby="land-table-h"><table class="stack land-table">
-      <thead><tr><th scope="col">Tract size</th><th scope="col" class="num">Parcels</th><th scope="col" class="num">Acres</th><th scope="col" class="num">Share of the land</th><th scope="col" class="num">{salesCol}</th></tr></thead>
-      <tbody>
-        {rows.map((r) => <tr><th scope="row">{r.label}</th><td class="num" data-label="Parcels">{r.parcels}</td><td class="num" data-label="Acres">{r.acres}</td><td class="num" data-label="Share of the land">{r.share}</td><td class="num" data-label="Verified sales">{r.sales}</td></tr>)}
-        <tr class="is-focus"><th scope="row">All land toward the Blue Ridge</th><td class="num" data-label="Parcels">{total.parcels}</td><td class="num" data-label="Acres">{total.acres}</td><td class="num" data-label="Share of the land">100%</td><td class="num" data-label="Verified sales">{total.sales}</td></tr>
-      </tbody>
-    </table></div>
+    <DataTable labelledby="land-table-h" stack class="land-table"
+      columns={[{ label: 'Tract size' }, { label: 'Parcels', num: true }, { label: 'Acres', num: true }, { label: 'Share of the land', num: true }, { label: salesCol, short: 'Verified sales', num: true }]}
+      rows={[...rows.map((r) => ({ cells: [r.label, r.parcels, r.acres, r.share, r.sales] })),
+        { focus: true, cells: ['All land toward the Blue Ridge', total.parcels, total.acres, '100%', total.sales] }]} />
   </HomeDetails>
   <HomeDetails kind="figures">
     <p class="pitch-note">{note} {caveat} <a href={salesHref}>Every verified sale</a>. Sources: {official.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.label ?? s.name}</a></>)}. Checked {checked}.</p>

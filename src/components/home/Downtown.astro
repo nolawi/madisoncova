@@ -2,6 +2,7 @@
 // "Downtown Madison is changing" on the homepage (issue #79): the 2026 downtown auction, public facts only, the
 // published Madison Market concept for the building, and what land near town sells for per acre.
 import type { downtownBlock } from '../../lib/pages/home/downtown';
+import DataTable from '../DataTable.astro';
 import HomeDetails from './HomeDetails.astro';
 
 type Props = ReturnType<typeof downtownBlock>;
@@ -32,17 +33,9 @@ const { heading, intro, note, checked, rows, near, market, land } = Astro.props;
       <>
         <h3 id="downtown-land-h">{land.heading}</h3>
         <p>{land.intro}</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="land-cap">
-          <table>
-            <caption id="land-cap">Median price per acre, verified sales in ZIP 22727, {land.span}</caption>
-            <thead><tr><th scope="col">Where</th><th scope="col" class="num">Under 5 acres</th><th scope="col" class="num">5 to 25 acres</th></tr></thead>
-            <tbody>{land.rows.map((r, i) => (
-              <tr class={i === land.bands ? 'group-start' : undefined}><th scope="row">{r.label}</th>
-                {[r.small, r.mid].map((c) => <td class="num">{c.value ?? '—'} <span class="stat-label">({c.n} sales)</span></td>)}
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
+        <DataTable id="land-cap" caption={`Median price per acre, verified sales in ZIP 22727, ${land.span}`}
+          columns={[{ label: 'Where' }, { label: 'Under 5 acres', num: true }, { label: '5 to 25 acres', num: true }]}
+          rows={land.rows.map((r, i) => ({ groupStart: i === land.bands, cells: [r.label, ...[r.small, r.mid].map((c) => ({ text: c.value ?? '—', note: `(${c.n} sales)` }))] }))} />
         <p>{land.note}</p>
         <HomeDetails kind="figures">
           <p>Drive times use the sale’s representative parcel and typical speeds on Census TIGER/Line roads. Medians from fewer than {land.minSales} sales are not shown. <a href={land.salesHref}>Browse every sale</a>.</p>

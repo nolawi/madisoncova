@@ -1,4 +1,5 @@
 ---
+import DataTable from '../../components/DataTable.astro';
 import Base from '../../layouts/Base.astro';
 import GrowthNearby from '../../components/GrowthNearby.astro';
 import { PERMITS_PAGE } from '../../lib/figures/permits';
@@ -16,19 +17,9 @@ const d = growthData(await getPlaces(), base, Astro.site);
   <p><a href={`${base}map/`}>See these cases on the map</a> (turn on "Developments"), or read about <a href="#region-h">growth next door</a> around Stanardsville and Sperryville.</p>
   <section aria-labelledby="sites-h">
     <h2 id="sites-h">Projects and land-use cases</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sites-cap">
-      <table class="stack">
-        <caption id="sites-cap">Cases by status, most active first</caption>
-        <thead><tr><th scope="col">Project</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Latest county record</th></tr></thead>
-        <tbody>
-          {d.site.map((p) => (
-            <tr><th scope="row"><a href={p.href}>{p.name}</a></th><td data-label="Type">{p.kind}</td>
-              <td data-label="Status"><span class={`badge status-${p.status}`}>{p.statusLabel}</span></td>
-              <td data-label="Latest record">{p.latest ?? '—'}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable id="sites-cap" stack caption="Cases by status, most active first"
+      columns={[{ label: 'Project' }, { label: 'Type' }, { label: 'Status' }, { label: 'Latest county record', short: 'Latest record' }]}
+      rows={d.site.map((p) => ({ cells: [{ text: p.name, href: p.href }, p.kind, { badge: { text: p.statusLabel, kind: `status-${p.status}` } }, p.latest ?? '—'] }))} />
   </section>
   <section aria-labelledby="rules-h">
     <h2 id="rules-h">Countywide plans and rule changes</h2>

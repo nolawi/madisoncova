@@ -1,4 +1,5 @@
 ---
+import DataTable from './DataTable.astro';
 import { homeValue } from '../lib/figures/format';
 
 interface Props { series: { name: string; points: [string, number][] }[]; label: string; id: string }
@@ -50,11 +51,8 @@ const yearly = months.filter((m) => m.endsWith('-12') || latest.has(m));
   </ul>}
   <details>
     <summary>Show the data as a table (December of each year and the latest month for each area)</summary>
-    <div class="table-wrap" tabindex="0" role="region" aria-label={`${label} Data table`}>
-      <table><thead><tr><th scope="col">Month</th>{lines.map((line) => <th scope="col" class="num">{line.name}</th>)}</tr></thead>
-        <tbody>{yearly.map((month) => <tr><th scope="row">{month}</th>{lines.map((line) => <td class="num">{homeValue(line.values.get(month))}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
+    <DataTable label={`${label} Data table`} columns={[{ label: 'Month' }, ...lines.map((line) => ({ label: line.name, num: true }))]}
+      rows={yearly.map((month) => ({ cells: [month, ...lines.map((line) => homeValue(line.values.get(month)))] }))} />
   </details>
 </figure>
 <style>
