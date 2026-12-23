@@ -1,22 +1,23 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
 import Provenance from '../../components/Provenance.astro';
 import SalesMap from '../../components/SalesMap.astro';
 import TopSales from '../../components/TopSales.astro';
 import { recentCounts, salesData } from '../../lib/pages/sales';
 import { usd } from '../../lib/figures/format';
+import { getPage } from '../../lib/site/collections';
 import { sources } from '../../lib/site/sources';
 
-const { sales, span, top, totals: t, years, perYear, description, rows, tagged, areaNames, unclassified } = salesData(import.meta.env.BASE_URL);
+const { sales, span, top, totals: t, years, perYear, rows, tagged, areaNames, unclassified } = salesData(import.meta.env.BASE_URL);
 const recent = recentCounts(import.meta.env.BASE_URL);
+const page = await getPage('sales', { count: t.count, span, recent: recent?.title });
 ---
-<Base title="What sold in Madison County, Virginia? Verified home and land sales" description={description}
+<Base title={page.data.title} description={page.data.description}
   datasets={[{ name: 'Verified home and land sales, Madison County, Virginia', description: 'Arm\'s-length sales verified by the county for reassessment, grouped by deed instrument, with price, date, acreage and parcel IDs.', basedOn: sources('salesData', 'vgin'), temporalCoverage: sales ? `${sales.meta.data_from}/${sales.meta.data_through}` : undefined }]}
-  related={[['parcels/', 'Land for sale in Madison County, 3 to 20 acres, and parcel lookup'], ['market/', 'County housing market'], ['zip/22727/', 'ZIP 22727 home values']]}>
-  <h1>What sold in Madison County, Virginia?</h1>
-  <p class="lede">
-    {recent && <>How many homes sold in {recent.title}, then every </>}{!recent && 'Every '}sale the county verified for its 2025 general reassessment, with price, date and acreage.
-  </p>
+  related={page.related}>
+  <h1>{page.data.heading}</h1>
+  <Intro parts={page.intro} />
   {recent && (
     <section aria-labelledby="recent-h">
       <h2 id="recent-h">Homes sold in {recent.title}</h2>

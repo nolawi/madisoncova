@@ -1,11 +1,13 @@
 ---
 import RegionalDrive from '../../components/RegionalDrive.astro';
 import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
 import CensusTable from '../../components/CensusTable.astro';
 import ListingLinks from '../../components/ListingLinks.astro';
 import MarketPanel from '../../components/MarketPanel.astro';
 import Provenance from '../../components/Provenance.astro';
 import { zipData, zipPaths } from '../../lib/pages/zip';
+import { getPage } from '../../lib/site/collections';
 import { sources } from '../../lib/site/sources';
 
 export const getStaticPaths = zipPaths;
@@ -13,12 +15,13 @@ const { zip } = Astro.params as { zip: string };
 const { market, census, zcta, county, series, overlays, popShare, minutes, byArea, regional, nearby, compareNote } = zipData(zip);
 const money = (v: number | null) => (v === null ? 'too few' : `$${Math.round(v).toLocaleString('en-US')}`);
 const base = import.meta.env.BASE_URL;
+const page = await getPage('zip', { zip });
 ---
-<Base title={`ZIP ${zip} Madison, Virginia: home values and Census data`} description={`Home value trend and Census estimates for ZIP ${zip} (Madison, Virginia), with how the ZIP differs from Madison County and the Town of Madison.`}
+<Base title={page.data.title} description={page.data.description}
   datasets={[{ name: `ZIP ${zip} (Madison, Virginia) home values and Census estimates`, description: `Monthly home value index and American Community Survey estimates for ZIP ${zip} and its Census ZCTA.`, basedOn: sources('zillow', 'acs'), spatial: 'zip' }]}
-  related={[['parcels/', 'Land for sale in Madison County, toward the Blue Ridge'], ['market/', 'Madison County housing market'], ['sales/', 'Verified sales in the county'], ['history/black-population/', 'Black population, county and ZIP']]}>
-  <h1>ZIP {zip}: Madison, Virginia</h1>
-  <p class="lede">ZIP {zip} is the Madison post office's delivery area. It is not the same as Madison County or the Town of Madison.</p>
+  related={page.related}>
+  <h1>{page.data.heading}</h1>
+  <Intro parts={page.intro} />
   <section aria-labelledby="geo-h">
     <h2 id="geo-h">Which area is this?</h2>
     <ul>
