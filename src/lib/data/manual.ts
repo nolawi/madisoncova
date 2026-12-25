@@ -8,6 +8,12 @@ const Src = z.object({ name: z.string().min(1), url: https }).strict();
 const Pt = z.object({ name: z.string().min(1), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).strict();
 const Compare = z.object({
   tax: z.object({ year: z.number().int().min(2000), source: Src, rates: z.record(z.string().regex(/^\d{2}-\d{3}$/), z.number().positive().max(5)) }).strict(),
+  home_tax: z.object({
+    source: Src, checked: day,
+    rates: z.record(z.string().regex(/^20\d{2}$/), z.number().positive().max(5)).refine((r) => Object.keys(r).length > 1, 'needs two years or more'),
+    note: z.string().min(10).max(120).optional(),
+    example: z.number().int().positive(),
+  }).strict(),
   distances: z.object({ source: Src, from: Pt, to: z.array(Pt).min(1) }).strict(),
 }).strict();
 export type CompareData = z.infer<typeof Compare>;

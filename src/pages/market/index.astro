@@ -1,4 +1,5 @@
 ---
+import HBars from '../../components/charts/HBars.astro';
 import DataTable from '../../components/DataTable.astro';
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
@@ -39,11 +40,18 @@ const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v}
     ) : <p class="notice">Metro home values have not been imported yet.</p>}
   </section>
   <section aria-labelledby="tax-h">
-    <h2 id="tax-h">Real estate tax, {tax.year}</h2>
-    <p>Rate per $100 of assessed value, lowest first. Towns add their own levy.</p>
-    <DataTable label="Real estate tax by county table" columns={['County', 'Rate per $100', 'Typical home value', 'County tax a year on it'].map((label) => ({ label }))}
-      rows={tax.rows.map((t) => ({ focus: t.focus, cells: [t.name, t.rate, t.value, t.bill] }))} />
-    <p class="provenance">Source: <a href={tax.source.url} rel="noopener">{tax.source.name}</a> (nominal rates). Typical home values: Zillow, {month}.</p>
+    <h2 id="tax-h">Real estate tax</h2>
+    <p>{tax.lead}</p>
+    <HBars {...tax.chart} format="rate" table={false} width={420} labelWidth={110} />
+    <details class="vz-table">
+      <summary>Show the yearly bill on a typical home</summary>
+      <DataTable label="Real estate tax by county table" columns={['County', `Rate per $100, ${tax.year}`, 'Typical home value', 'County tax a year on it'].map((label) => ({ label }))}
+        rows={tax.rows.map((t) => ({ focus: t.focus, cells: [t.name, t.rate, t.value, t.bill] }))} />
+      <p class="provenance">Nominal rates. Typical home values: Zillow, {month}.</p>
+    </details>
+    <h3 id="land-tax-h">{tax.land.heading}</h3>
+    <p>{tax.land.example} {tax.land.text}</p>
+    <p class="provenance">Sources: <a href={tax.home.url} rel="noopener">{tax.home.name}</a>, checked {tax.checked}; <a href={tax.land.source.url} rel="noopener">{tax.land.source.label ?? tax.land.source.name}</a>, checked {tax.land.checked}.</p>
   </section>
   {broadband && (
     <section aria-labelledby="broadband-h">

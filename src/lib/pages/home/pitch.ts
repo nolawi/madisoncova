@@ -6,7 +6,7 @@ import { compareCost, costPoints, costTrend, STATE, yearSpan } from '../../figur
 import { communityRows } from '../../figures/communities';
 import type { compareRows } from '../../figures/compare';
 import { fmtN, homeValue, listNames, monthYear, pct, usdRound } from '../../figures/format';
-import { growthRank, metroRows, pricePerAcre, taxRows, valueGap } from '../../figures/invest';
+import { growthRank, homeTax, metroRows, pricePerAcre, taxRows, valueGap } from '../../figures/invest';
 import { PERMITS_PAGE } from '../../figures/permits';
 import type { Place } from '../../site/places';
 import { PITCH } from '../../site/pitch';
@@ -109,9 +109,10 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
   const taxes = taxRows(COMPARE.tax.rates, rows);
   const myTax = taxes.find((x) => x.k === HOME.marketKey);
   if (myTax) {
+    const { now } = homeTax(COMPARE.home_tax);
     tiles.push({
-      figure: `$${myTax.rate.toFixed(2)}`, label: `real estate tax per $100, ${COMPARE.tax.year}`,
-      detail: `${myTax.bill ? `About ${usdRound(myTax.bill)} a year on the typical home. ` : ''}Lower than ${county(taxes.filter((x) => x.rate > myTax.rate))}.`,
+      figure: `$${now.rate.toFixed(2)}`, label: `real estate tax per $100, ${now.year}`,
+      detail: `${myTax.value ? `About ${usdRound((myTax.value * now.rate) / 100)} a year on the typical home. ` : ''}In ${COMPARE.tax.year} the rate was lower than ${county(taxes.filter((x) => x.rate > myTax.rate))}.`,
       href: `${base}market/#tax-h`, link: 'Tax by county',
     });
   }

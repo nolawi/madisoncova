@@ -20,8 +20,8 @@ items:
     detail: "Ask for the permits and records, and whether the soil supports a new or replacement septic system."
     source: vdhDistrict
   - check: Land use taxation
-    detail: "Enrolled farm and forest land is taxed on its use value. Ask whether the property is enrolled, and about roll-back taxes if its use changes."
-    source: revenue
+    detail: "Enrolled farm land (5 acres or more) and woods (20 acres or more) are taxed on use value. Ask whether the property is enrolled, and about roll-back taxes if you build or change its use."
+    source: landUse
   - check: Deed, survey and right of way
     detail: "Confirm the boundaries, any road or utility easements, and legal access from a public road."
     source: clerk

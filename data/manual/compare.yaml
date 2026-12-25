@@ -16,6 +16,17 @@ tax:
     "51-137": 0.62    # Orange
     "51-157": 0.63    # Rappahannock
 
+# Madison County's own rate by year, newest last (#145). The state table above comes out about a year later, so the
+# comparison stays on its year and the current rate comes from here. Add a year when the Board adopts it each spring.
+home_tax:
+  source:
+    name: "Madison County, Local Historical Tax Rates"
+    url: https://www.madisonco.virginia.gov/577/Local-Historical-Tax-Rates
+  checked: 2026-12-25
+  rates: { 2025: 0.51, 2026: 0.53 }
+  note: "It was $0.74 in 2024, before the 2025 reassessment."
+  example: 200000   # assessed value of the example lot, in dollars
+
 # Straight-line distances from the Town of Madison, from Census Gazetteer internal points (not driving routes).
 distances:
   source:

@@ -50,7 +50,7 @@ Link to the land for sale list with words that say what it is ("land for sale in
 | `src/content/facts.yaml` | one-sentence facts, cited by `place:` id or `source: { name, url }`. `county:` (FIPS) puts a fact under a county next door on `/history/`; about three per county. |
 | `src/content/charts.yaml` | chart titles and captions, by chart id |
 | `src/content/pages/**/*.md` | page words: `title`, `description`, `heading`, `intro` and `related` links ("Page words" below). A new `history/<slug>.md` with `article: true` and `sources` publishes at `/history/<slug>/` with no code. |
-| `data/manual/compare.yaml` | yearly county tax rates (from Virginia Tax) and the points used for distances |
+| `data/manual/compare.yaml` | yearly county tax rates (from Virginia Tax), Madison's own rate by year (`home_tax`, from the county; add the new year each spring) and the points used for distances |
 | `data/manual/top-sales.yaml` | "Highest sales": `count`, `highlight`, optional Zillow links keyed by deed `YEAR-NUMBER`, and `extra` sales with their public record |
 | `data/manual/areas.yaml` | the focus area: ZIP, center point, areas (`town`, `west`, `east`, `other`) and distance bands. Run `python3 -m pipeline.areas` after editing. |
 | `data/manual/places/*.yaml` | places and growth cases (below). Run `python3 -m pipeline.places` after editing. |

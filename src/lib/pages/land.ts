@@ -1,7 +1,9 @@
 // "Room to build west of town" (issue #71): land west of the Town of Madison by tract size, beside the county's
 // verified sales of each size. Shown on the homepage (#138).
 import { load } from '../data';
-import { fmtDay, fmtN } from '../figures/format';
+import { COMPARE } from '../data/manual';
+import { fmtDay, fmtN, usd } from '../figures/format';
+import { homeTax } from '../figures/invest';
 import { landBySize } from '../figures/land';
 import { LAND } from '../site/land';
 import { source } from '../site/sources';
@@ -30,6 +32,15 @@ export function roomToBuild(base: string) {
   };
 }
 
+/** How land is taxed (#145): this year's rate on an example lot, and the land use program. Also on the market page. */
+export function landTaxes() {
+  const t = homeTax(COMPARE.home_tax);
+  return {
+    heading: LAND.taxes.heading, text: LAND.taxes.text, source: source(LAND.taxes.source), checked: fmtDay(LAND.taxes.checked),
+    example: `At the ${t.now.year} rate of $${t.now.rate.toFixed(2)} per $100, a lot assessed at ${usd(t.example)} is billed ${usd(t.bill)} a year.`,
+  };
+}
+
 /**
  * The homepage "Land west of town" section (issue #138): the lots for sale, the tract-size table and the
  * sources, with the words from src/content/land.yaml. The headline figures are in the pitch above it (home/pitch.ts).
@@ -43,5 +54,6 @@ export function landBlock(base: string) {
     lead: room.lead, note: room.note, span: room.span, rows: room.rows, total: room.total, salesHref: room.salesHref,
     official: LAND.sources.map((k) => source(k)),
     forSale: landForSaleList(base)!,
+    taxes: landTaxes(),
   };
 }

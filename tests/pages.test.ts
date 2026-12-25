@@ -126,6 +126,9 @@ describe('market and ZIP pages', () => {
     expect(d.broadband?.rows.find((r) => r.focus)).toBeTruthy();
     expect(d.metros?.rows.length).toBeGreaterThan(0);
     expect(d.tax.rows.filter((r) => r.focus)).toHaveLength(1);
+    expect(d.tax.chart.rows.filter((r) => r.highlight).map((r) => r.label)).toEqual(['Madison']);
+    expect(d.tax.lead).toMatch(/rate for 20\d\d is \$0\.\d\d per \$100/);
+    expect(d.tax.land.example).toMatch(/assessed at \$200,000 is billed \$[\d,]+ a year/);
     expect(d.month).toMatch(/^[A-Z][a-z]+ \d{4}$/);
   });
   it('builds one page per ZIP', () => {

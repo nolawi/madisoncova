@@ -18,6 +18,7 @@ sources:
   building: { name: "County Building Department", label: "Building Department (permits)", url: "https://www.madisonco.virginia.gov/160/Building-Department", note: "Building permits and inspections" }
   countyFees: { name: "County building and zoning fee schedule", url: "https://www.madisonco.virginia.gov/DocumentCenter/View/2418", note: "Building, zoning and land-disturbance fees, updated July 2026" }
   revenue: { name: "Commissioner of the Revenue", label: "Commissioner of the Revenue (assessments)", url: "https://www.madisonco.virginia.gov/244/Commissioner-of-Revenue", note: "Assessments and real estate records" }
+  landUse: { name: "County land use program", label: "Madison County Land Use Deferral Program", url: "https://www.madisonco.virginia.gov/576/Land-Use-Deferral-Program", note: "Who qualifies, forms, fees and roll-back taxes" }
   reassessment: { name: "County general reassessment", label: "2025 General Reassessment", url: "https://www.madisonco.virginia.gov/575/General-Reassessment", note: "Assessed values and the reassessment schedule" }
   salesData: { name: "County verified sale data", url: "https://www.madisonco.virginia.gov/DocumentCenter/View/51835", note: "The county list behind every sale on this site" }
   clerk: { name: "Clerk of the Circuit Court", label: "Clerk of the Circuit Court (deeds and land records)", url: "https://www.madisonco.virginia.gov/219/Clerk-of-the-Circuit-Court", note: "Deeds and land records" }

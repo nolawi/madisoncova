@@ -10,6 +10,7 @@ const Land = z.object({
   table: z.string().min(5).max(80),
   caveat: z.string().min(40).max(400),
   sources: z.array(sourceKey).min(1).max(5),
+  taxes: z.object({ heading: z.string().min(1).max(60), text: z.string().min(40).max(400), source: sourceKey, checked: day }).strict(),
   checked: day,
 }).strict();
 type LandCopy = z.infer<typeof Land>;

@@ -6,7 +6,7 @@ import LandLots from '../LandLots.astro';
 import HomeDetails from './HomeDetails.astro';
 
 type Props = NonNullable<ReturnType<typeof landBlock>>;
-const { heading, intro, table, caveat, checked, lead, note, span, rows, total, salesHref, official, forSale } = Astro.props;
+const { heading, intro, table, caveat, checked, lead, note, span, rows, total, salesHref, official, forSale, taxes } = Astro.props;
 // The homepage shows only the first few lots as cards, picks first (its size budget, scripts/check-weight.mjs); the map
 // has every lot and the parcel page every card.
 const cards = forSale.listings.slice(0, 4);
@@ -33,6 +33,8 @@ const salesCol = `Verified sales${span ? `, ${span}` : ''}`;
       columns={[{ label: 'Tract size' }, { label: 'Parcels', num: true }, { label: 'Acres', num: true }, { label: 'Share of the land', num: true }, { label: salesCol, short: 'Verified sales', num: true }]}
       rows={[...rows.map((r) => ({ cells: [r.label, r.parcels, r.acres, r.share, r.sales] })),
         { focus: true, cells: ['All land toward the Blue Ridge', total.parcels, total.acres, '100%', total.sales] }]} />
+    <h3 id="land-tax-h">{taxes.heading}</h3>
+    <p>{taxes.example} {taxes.text} <a href={taxes.source.url} rel="noopener">{taxes.source.label ?? taxes.source.name}</a></p>
   </HomeDetails>
   <HomeDetails kind="figures">
     <p class="pitch-note">{note} {caveat} <a href={salesHref}>Every verified sale</a>. Sources: {official.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.label ?? s.name}</a></>)}. Checked {checked}.</p>
