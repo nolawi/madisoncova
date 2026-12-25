@@ -49,13 +49,24 @@ Link to the land for sale list with words that say what it is ("land for sale in
 | `src/content/checklist.yaml` | the "Before you buy" list on `/parcels/`, each item pointing at a source key |
 | `src/content/facts.yaml` | one-sentence facts, cited by `place:` id or `source: { name, url }`. `county:` (FIPS) puts a fact under a county next door on `/history/`; about three per county. |
 | `src/content/charts.yaml` | chart titles and captions, by chart id |
-| `src/content/pages/**/*.md` | page words. Frontmatter holds `title`, `description`, `heading`, `summary`, `order`, `related`. A new `history/<slug>.md` with `article: true` and `sources` publishes at `/history/<slug>/` with no code. |
+| `src/content/pages/**/*.md` | page words: `title`, `description`, `heading`, `intro` and `related` links ("Page words" below). A new `history/<slug>.md` with `article: true` and `sources` publishes at `/history/<slug>/` with no code. |
 | `data/manual/compare.yaml` | yearly county tax rates (from Virginia Tax) and the points used for distances |
 | `data/manual/top-sales.yaml` | "Highest sales": `count`, `highlight`, optional Zillow links keyed by deed `YEAR-NUMBER`, and `extra` sales with their public record |
 | `data/manual/areas.yaml` | the focus area: ZIP, center point, areas (`town`, `west`, `east`, `other`) and distance bands. Run `python3 -m pipeline.areas` after editing. |
 | `data/manual/places/*.yaml` | places and growth cases (below). Run `python3 -m pipeline.places` after editing. |
 
 To reorder the homepage, edit `home.order` in `src/content/sections.yaml`. Include each block once and keep the map in the first two positions. Edit `home.jumps` to change the links under the homepage introduction.
+
+## Page words
+
+Every page's words at the top and its related links are in one file under `src/content/pages/`: `market.md`, `sales.md`,
+`growth.md`, `places.md`, `map.md`, `parcels.md`, `zip.md`, `permits.md`, `history/` and `about/`. The homepage's are in
+`src/content/pitch.yaml`.
+
+- `intro` is a list of sentences. Links are `[words](market/)` or `[words](#sold-h)`; backquotes mark a parcel ID.
+- `{name}` is a figure the page fills in, such as `{count}`. A sentence whose figure is missing is left out. To offer a
+  new figure, add it to the page's `getPage('...', { ... })` line.
+- `related` paths must be sections or pages listed in `src/content/sections.yaml`.
 
 ## Places and growth cases
 
@@ -70,6 +81,20 @@ explains any field it rejects; the rules that matter most:
   citation. Name businesses and public bodies, never private individuals. The weekly agenda watch opens an
   "Agenda watch" issue when new agendas mention land-use keywords.
 
+## Tables
+
+Pages list the columns and the rows; `DataTable` writes the heading row, phone labels and alignment. To add a column,
+add one entry to `columns` and one value to each row's `cells`. A row that doesn't match the columns fails the build.
+
+```astro
+<DataTable id="sold-cap" caption="Homes sold by county" stack
+  columns={[{ label: 'County' }, { label: 'Homes sold in 2026', short: 'Sold', num: true }]}
+  rows={rows.map((r) => ({ focus: r.home, cells: [r.name, { text: r.sold, note: '(so far)' }] }))} />
+```
+
+A cell is a value, or an object with `text` and any of `href`, `badge`, `note` (small, same line) and `below` (small, next
+line). `stack` turns rows into labeled blocks on phones; use it for tables wider than three columns.
+
 ## Code: where things go
 
 | You want to | Put it in |
@@ -80,8 +105,29 @@ explains any field it rejects; the rules that matter most:
 | change or add a homepage section | its loader in `src/lib/pages/home/` (one file per larger section), put together in `src/lib/pages/home.ts` |
 | change how lots for sale are shown | `src/lib/pages/land-for-sale.ts` |
 | change what building permits show, on any page | `src/lib/pages/permits.ts` (charts and tables), `src/components/permits/`; counts in `figures/permits.ts`, costs in `figures/build-cost.ts` |
+| add a table, or a column to one | `src/components/DataTable.astro` with a list of columns and rows ("Tables" above) |
 | add a chart | points or rows from the loader, words in `charts.yaml`, one of the shared components in `src/components/charts/` (`Bars`, `Lines`, `HBars`, `Sparkline`). Colors are the `--s1`..`--s5` tokens; never pick one by hand. |
-| add a color | a token in `src/styles/site.css`, with its dark value written in both dark-mode blocks |
+| add a color | a token in `src/styles/theme.css`, with its dark value written in both dark-mode blocks |
+| change how something looks | the file for that part of the site in `src/styles/` (below) |
 | add a data source | see `docs/OPERATIONS.md` |
+
+### Styles
+
+`src/styles/site.css` only lists the files, in order. Later files can override earlier ones, so a rule for one page goes
+in that page's file and a rule every page shares goes in one of the first five.
+
+| File | What it styles |
+|---|---|
+| `theme.css` | colors for light and dark, page defaults |
+| `layout.css` | header, menu, breadcrumbs, headings, footer |
+| `parts.css` | cards, badges, notices, source notes, forms, buttons |
+| `tables.css` | every table, and how tables stack on phones |
+| `charts.css` | charts |
+| `maps.css` | maps, layer switches, map keys |
+| `sales.css` | the sales list and highest sales cards |
+| `lots.css` | land for sale cards and their checklist |
+| `parcels.css` | the parcel lookup |
+| `places.css` | growth cases, communities, history lists |
+| `home.css` | homepage sections |
 
 CI fails if `src/lib` test coverage drops below the floors in `vitest.config.ts`.

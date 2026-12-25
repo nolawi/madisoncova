@@ -1,6 +1,7 @@
 ---
 // The market next door: homes sold by county and typical home values by ZIP, Madison beside its neighbors.
 import type { marketNearby } from '../lib/pages/region';
+import DataTable from './DataTable.astro';
 import { source } from '../lib/site/sources';
 type Props = Pick<ReturnType<typeof marketNearby>, 'sold' | 'values'>;
 const { sold, values } = Astro.props;
@@ -11,31 +12,17 @@ const { sold, values } = Astro.props;
     {sold && (
       <>
         <p>{sold.years[0]} runs through {sold.through}.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="nearby-sold-cap">
-          <table class="stack">
-            <caption id="nearby-sold-cap">Homes sold by county</caption>
-            <thead><tr><th scope="col">County</th>{sold.years.map((y) => <th scope="col" class="num">{y}</th>)}<th scope="col" class="num">Latest median price</th></tr></thead>
-            <tbody>{sold.rows.map((r) => (
-              <tr class={r.home ? 'is-focus' : undefined}><th scope="row">{r.name}{r.around && <div class="stat-label">{r.around}</div>}</th>
-                {r.counts.map((n, i) => <td class="num" data-label={sold.years[i]}>{n}</td>)}<td class="num" data-label="Latest median price">{r.median}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
+        <DataTable id="nearby-sold-cap" stack caption="Homes sold by county"
+          columns={[{ label: 'County' }, ...[...sold.years, 'Latest median price'].map((label) => ({ label, num: true }))]}
+          rows={sold.rows.map((r) => ({ focus: r.home, cells: [{ text: r.name, below: r.around }, ...r.counts, r.median] }))} />
         <p class="provenance">Median: the latest month with at least 10 sales. Source: <a href={source('redfin').url}>Redfin</a>.</p>
       </>
     )}
     {values && (
       <>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="nearby-values-cap">
-          <table class="stack">
-            <caption id="nearby-values-cap">Typical home value by post office area, {values.month}</caption>
-            <thead><tr><th scope="col">Area</th><th scope="col" class="num">Typical value</th><th scope="col" class="num">1 year</th><th scope="col" class="num">5 years</th><th scope="col" class="num">10 years</th></tr></thead>
-            <tbody>{values.rows.map((r) => (
-              <tr class={r.home ? 'is-focus' : undefined}><th scope="row">{r.place} <span class="stat-label">{r.zip}</span></th>
-                <td class="num" data-label="Typical value">{r.value}</td><td class="num" data-label="1 year">{r.y1}</td><td class="num" data-label="5 years">{r.y5}</td><td class="num" data-label="10 years">{r.y10}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
+        <DataTable id="nearby-values-cap" stack caption={`Typical home value by post office area, ${values.month}`}
+          columns={[{ label: 'Area' }, ...['Typical value', '1 year', '5 years', '10 years'].map((label) => ({ label, num: true }))]}
+          rows={values.rows.map((r) => ({ focus: r.home, cells: [{ text: r.place, note: r.zip }, r.value, r.y1, r.y5, r.y10] }))} />
         <p class="provenance">Stanardsville's area includes Lydia. Source: <a href={source('zillow').url}>Zillow Home Value Index</a>.</p>
       </>
     )}

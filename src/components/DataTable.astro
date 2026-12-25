@@ -1,0 +1,49 @@
+---
+// The one table every page uses: scroll box, caption, heading row, phone labels and number alignment (docs/CONTENT.md,
+// "Tables"). Pages say what the columns are and pass plain rows; no calculations here.
+interface Column {
+  label: string | number;
+  /** Right-aligned figures. */
+  num?: boolean;
+  /** Shorter label shown beside each value on phones; defaults to `label`. */
+  short?: string;
+}
+interface Badge { text: string; kind?: string }
+type Cell = string | number | null | undefined | {
+  text?: string | number | null; href?: string; code?: boolean; badge?: Badge | null;
+  /** Small grey text after the value, on the same line. */
+  note?: string | null;
+  /** Small grey text under the value, with an optional badge. */
+  below?: string | null; belowBadge?: Badge | null;
+}
+interface Row { cells: Cell[]; /** Our own row (Madison) or a total: bold. */ focus?: boolean; /** Draws a line above the row. */ groupStart?: boolean }
+interface Props {
+  /** Needed with `caption`; names the table for screen readers. */
+  id?: string;
+  /** Use one of: a caption above the table, the id of a heading that names it, or a label only screen readers get. */
+  caption?: string; labelledby?: string; label?: string;
+  columns: Column[]; rows: Row[];
+  /** On phones, show each row as a labeled block instead of scrolling sideways. */
+  stack?: boolean;
+  /** The first cell names the row (default). Turn off when no single cell does. */
+  rowHeads?: boolean;
+  class?: string;
+}
+const { id, caption, labelledby, label, columns, rows, stack = false, rowHeads = true, class: extra } = Astro.props;
+const table = [stack && 'stack', extra].filter(Boolean).join(' ') || undefined;
+const cell = (c: Cell) => (c !== null && typeof c === 'object' ? c : { text: c });
+const rowClass = (r: Row) => [r.focus && 'is-focus', r.groupStart && 'group-start'].filter(Boolean).join(' ') || undefined;
+const wrong = rows.find((r) => r.cells.length !== columns.length);
+if (wrong) throw new Error(`Table "${caption ?? label ?? labelledby}": a row has ${wrong.cells.length} cells for ${columns.length} columns`);
+---
+<div class="table-wrap" tabindex="0" role="region" aria-labelledby={labelledby ?? (caption ? id : undefined)} aria-label={label}>
+  <table class={table}>
+    {caption && <caption id={id}>{caption}</caption>}
+    <thead><tr>{columns.map((c) => <th scope="col" class={c.num ? 'num' : undefined}>{c.label}</th>)}</tr></thead>
+    <tbody>{rows.map((r) => <tr class={rowClass(r)}>{r.cells.map((value, i) => {
+      const c = cell(value), col = columns[i], head = rowHeads && i === 0;
+      const Tag = head ? 'th' : 'td';
+      return <Tag scope={head ? 'row' : undefined} class={!head && col.num ? 'num' : undefined} data-label={stack && !head ? col.short ?? col.label : undefined}>{c.href ? <a href={c.href}>{c.text}</a> : c.code ? <code>{c.text}</code> : c.text}{c.badge && <> <span class:list={['badge', c.badge.kind]}>{c.badge.text}</span></>}{c.note && <> <span class="stat-label">{c.note}</span></>}{(c.below || c.belowBadge) && <div class="stat-label">{c.below}{c.belowBadge && <> <span class:list={['badge', c.belowBadge.kind]}>{c.belowBadge.text}</span></>}</div>}</Tag>;
+    })}</tr>)}</tbody>
+  </table>
+</div>

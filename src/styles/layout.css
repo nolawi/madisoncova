@@ -1,0 +1,35 @@
+/* What surrounds every page: header, menu, breadcrumbs, headings, official sources, related pages, footer. */
+.site-header { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; padding: .75rem 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.brand { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--fg); min-height: 44px; }
+.brand img { border-radius: 6px; flex: none; }
+.brand-name { display: block; font-weight: 700; font-size: 1.1rem; line-height: 1.2; }
+.brand-sub { display: block; font-size: .8rem; color: var(--muted); line-height: 1.2; }
+/* Wide screens: name, menu and toggle share one row; the menu wraps inside its own space. */
+@media (min-width: 721px) { .site-header { flex-wrap: nowrap; } .brand { flex: none; } .site-header nav { order: 1; flex: 1 1 0; min-width: 0; } }
+.site-header nav a { display: inline-block; padding: .35rem 0; }
+.theme-toggle { flex: none; order: 2; margin-left: auto; min-height: 44px; padding: .35rem .9rem; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--accent); }
+/* Phones: the picker sits beside the site name, the menu wraps below. */
+@media (max-width: 720px) { .brand { flex: 1 1 0; min-width: 0; } .theme-toggle { order: 1; flex: none; } .site-header nav { order: 2; flex-basis: 100%; } }
+.crumbs { max-width: 1100px; margin: 0 auto; padding: .75rem 16px 0; font-size: .9rem; }
+.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; }
+.crumbs li + li::before { content: "›"; color: var(--muted); margin: 0 .35rem 0 .1rem; }
+.crumbs a { display: inline-block; min-height: 24px; line-height: 24px; }
+.crumbs a[aria-current="page"] { color: var(--fg); text-decoration: none; }
+.related { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.related h2 { font-size: 1.15rem; margin-top: 1rem; }
+.related ul { padding-left: 1.2rem; }
+.related li { margin: .3rem 0; }
+.site-header ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; padding: 0; }
+.site-header a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
+main { max-width: 1100px; margin: 0 auto; padding: 1rem 16px 3rem; }
+main:focus { outline: none; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.2; margin: .5rem 0 1rem; }
+h2 { margin-top: 2.2rem; }
+.lede { font-size: 1.1rem; color: var(--muted); max-width: 70ch; }
+.site-footer { border-top: 1px solid var(--line); padding: 1.5rem 16px; color: var(--muted); font-size: .9rem; max-width: 1100px; margin: 0 auto; }
+.footer-sections { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
+.footer-sections a { display: inline-block; padding: .35rem 0; }
+.official { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.official ul { padding-left: 1.1rem; }
+.official li { margin: .3rem 0; }

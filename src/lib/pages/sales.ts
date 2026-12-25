@@ -40,9 +40,6 @@ export function salesData(base: string) {
     totals: { count: t.count, parcels: t.parcels, total: usd(t.total), median: usd(t.median) },
     years: [...new Set(txs.map((x) => x.year).filter((y): y is number => !!y))].sort(),
     perYear: Object.entries(sales?.meta.summary.transactions_by_year ?? {}).map(([y, n]) => `${y}: ${n}`).join(', '),
-    description: sales
-      ? `Search ${t.count} verified sales in Madison County, Virginia from ${span}: price, date, acreage and parcel ID, from county reassessment records.`
-      : 'Verified home and land sales in Madison County, Virginia from county reassessment records.',
     rows: txs.map((x) => ({
       id: x.id, date: fmtDate(x.date), price: usd(x.price), perAcre: pricePerAcre(x), acres: acres(x.total_acreage, x.acreage_complete), hasAcres: x.total_acreage !== null, count: x.parcel_count,
       parcels: x.parcels.map((p) => ({ id: p.map_id, href: `${base}parcels/?q=${encodeURIComponent(p.map_id)}`, acres: x.parcel_count > 1 ? p.acreage : null })),

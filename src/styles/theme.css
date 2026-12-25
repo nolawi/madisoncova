@@ -1,0 +1,29 @@
+/* Colors for light and dark, and the page defaults. A new color goes here, with its dark value in both dark blocks. */
+:root {
+  --bg: #fbfaf7; --fg: #1d2421; --muted: #55605a; --line: #d9dcd5; --panel: #ffffff;
+  --accent: #2f5d3a; --accent-fg: #ffffff; --warn-bg: #fff4d6; --warn-fg: #6a4b00;
+  --stale-bg: #fde2e1; --stale-fg: #7a1e17; --focus: #c2410c; --sel: #c2410c; --sel-fg: #ffffff;
+  /* Chart series slots, fixed order, checked for color-blind separation and 3:1 contrast in each theme (docs/CONTENT.md "Charts"). */
+  --s1: #1f8a4c; --s2: #257de0; --s3: #e0621f; --s4: #6a4ce2; --s5: #b8327e; --s-lo: #8a948e;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light dark;
+}
+/* Dark theme: follows the device unless the header toggle chose a theme (data-theme on <html>, saved in localStorage). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #131715; --fg: #e8ebe7; --muted: #a5aea8; --line: #2e3531; --panel: #1b201d;
+    --accent: #8cc79a; --accent-fg: #0e140f; --warn-bg: #3a2f10; --warn-fg: #f5d88a;
+    --stale-bg: #3d1614; --stale-fg: #f6b8b2; --focus: #fb923c; --sel: #fb923c; --sel-fg: #0e140f;
+    --s1: #2fae66; --s2: #338ced; --s3: #e76624; --s4: #9887ef; --s5: #e56bab; --s-lo: #5f6963; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #131715; --fg: #e8ebe7; --muted: #a5aea8; --line: #2e3531; --panel: #1b201d;
+    --accent: #8cc79a; --accent-fg: #0e140f; --warn-bg: #3a2f10; --warn-fg: #f5d88a;
+    --stale-bg: #3d1614; --stale-fg: #f6b8b2; --focus: #fb923c; --sel: #fb923c; --sel-fg: #0e140f;
+    --s1: #2fae66; --s2: #338ced; --s3: #e76624; --s4: #9887ef; --s5: #e56bab; --s-lo: #5f6963; }
+:root[data-theme="light"] { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.55; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--panel); padding: .5rem 1rem; z-index: 10; }
+.skip:focus { left: 1rem; top: .5rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

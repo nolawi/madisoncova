@@ -19,7 +19,7 @@ const problems = (name: keyof typeof collections, v: unknown) => schema(name).sa
 
 const SRC = { title: 'County page', url: 'https://example.gov/x', accessed: '2026-11-29', reuse: 'link only' };
 const PLACE = { id: 'mcva-old-mill', name: 'Old mill', type: 'mill', access: 'private', location: { precision: 'community', community: 'Etlan' }, summary: 'A mill.', collections: [], sources: [SRC], status: 'verified' };
-const PAGE = { title: 'History of Madison County, Virginia', description: 'x'.repeat(80), heading: 'History' };
+const PAGE = { title: 'History of Madison County, Virginia', description: 'x'.repeat(80), heading: 'History', intro: [] as string[] };
 const FACT = { id: 'courthouse', text: 'The courthouse was finished in 1830 and still serves the county today, in town.', place: 'mcva-courthouse' };
 
 describe('collection schemas', () => {
@@ -66,6 +66,13 @@ describe('collection helpers', () => {
   it('returns a page with its related links, and names the missing file', async () => {
     expect((await getPage('history')).related).toEqual([['map/', 'Map']]);
     await expect(getPage('nope')).rejects.toThrow('src/content/pages/nope.md is missing');
+  });
+  it('fills figures into the title, description and introduction', async () => {
+    store.pages.push({ id: 'places', data: { ...PAGE, title: '{n} historic places', intro: ['There are {n}.'], related: [] } });
+    const page = await getPage('places', { n: 40 });
+    expect(page.data.title).toBe('40 historic places');
+    expect(page.intro).toEqual([{ text: 'There are 40.' }]);
+    await expect(getPage('places', { n: null })).rejects.toThrow('is empty');
   });
   it('lists the pages in a folder by order then id, without the folder index', async () => {
     expect((await getPagesIn('history/')).map((e) => e.id)).toEqual(['history/a', 'history/b', 'history/z']);

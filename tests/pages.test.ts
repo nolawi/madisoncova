@@ -10,6 +10,7 @@ import { homeData } from '../src/lib/pages/home';
 import { blackPopulationData, historyByCounty } from '../src/lib/pages/history';
 import { marketData } from '../src/lib/pages/market';
 import { growthCaseData, growthData, mapData, placesPageData } from '../src/lib/pages/places';
+import { parcelsData } from '../src/lib/pages/parcels';
 import { salesData, salesMapData } from '../src/lib/pages/sales';
 import { zipData, zipPaths } from '../src/lib/pages/zip';
 import { resolveFacts, type FactEntry } from '../src/lib/site/facts';
@@ -88,12 +89,21 @@ describe('typical home value (#158)', () => {
   });
 });
 
+describe('parcel page', () => {
+  it('keys every sale and every lot for sale by parcel, and names who confirms each checklist item', () => {
+    const d = parcelsData(base, 'https://example.com/parcels/');
+    const sale = sales.transactions[0];
+    expect(d.history[sale.parcels[0].map_id].map((h) => h.id)).toContain(sale.id);
+    expect(Object.values(d.forSaleByParcel).flat()).toHaveLength(d.forSale!.listings.length);
+    expect(d.confirm.fema.url).toMatch(/^https:/);
+  });
+});
+
 describe('sales page', () => {
   const d = salesData(base);
   it('lists every sale with totals that match', () => {
     expect(d.rows).toHaveLength(sales.transactions.length);
     expect(d.totals.count).toBe(totals(sales.transactions).count);
-    expect(d.description).toContain(`${d.totals.count} verified sales`);
     expect(d.rows[0].parcels[0].href).toMatch(/^\/parcels\/\?q=/);
   });
   it('shows the highest sales as cards linking to Zillow, marking $4M and up', () => {

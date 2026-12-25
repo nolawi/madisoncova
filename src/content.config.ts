@@ -50,12 +50,17 @@ const places = defineCollection({
  * the Markdown body is the page's introduction (or, with `article: true`, the whole article).
  * Data-backed pages (charts, tables) keep their data blocks in .astro and read their words from here.
  */
+const length = (s: string) => s.replace(/\{\w+\}/g, '000').length;
+const words = (min: number, max: number) => z.string().refine((s) => length(s) >= min && length(s) <= max, `must be ${min} to ${max} characters (a {figure} counts as 3)`);
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
   schema: z.object({
-    title: z.string().min(20).max(110),
-    description: z.string().min(70).max(160),
+    // Titles, descriptions, headings and intros can hold figures as {name} (src/lib/site/page-words.ts).
+    title: words(20, 110),
+    description: words(70, 160),
     heading: z.string().min(1),
+    /** The introduction, one sentence per item, for pages built from data. Written articles use the Markdown body. */
+    intro: z.array(z.string().min(1)).default([]),
     summary: z.string().optional(),
     order: z.number().default(99),
     article: z.boolean().default(false),

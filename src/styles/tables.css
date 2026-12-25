@@ -1,0 +1,23 @@
+/* Tables. `stack` turns each row into a labeled block on phones; `is-focus` marks our own row. */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding: .75rem 1rem; color: var(--muted); font-size: .9rem; }
+th, td { padding: .55rem .75rem; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-size: .85rem; white-space: nowrap; }
+td.num, th.num { text-align: right; }
+th button.sort { background: none; border: none; color: inherit; padding: 0; min-height: 0; font-weight: 700; font-size: inherit; text-decoration: underline dotted; }
+th .sort-label { display: none; }
+th[aria-sort] button.sort::after { content: " ↕"; color: var(--muted); }
+th[aria-sort="ascending"] button.sort::after { content: " ↑"; }
+th[aria-sort="descending"] button.sort::after { content: " ↓"; }
+tr.is-focus th, tr.is-focus td { font-weight: 700; }
+@media (max-width: 640px) {
+  /* The visible Sort by select replaces the clipped column-header buttons. */
+  table.stack th button.sort { display: none; }
+  table.stack th .sort-label { display: inline; }
+  th, td { padding: .45rem .5rem; }
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.stack tr { display: block; border-top: 1px solid var(--line); padding: .5rem .25rem; }
+  table.stack td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .2rem .5rem; text-align: right; }
+  table.stack td::before { content: attr(data-label); font-weight: 600; text-align: left; color: var(--muted); }
+}

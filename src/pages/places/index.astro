@@ -1,15 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
 import { placesPageData } from '../../lib/pages/places';
-import { getPlaces } from '../../lib/site/collections';
+import { getPage, getPlaces } from '../../lib/site/collections';
 
 const base = import.meta.env.BASE_URL;
 const d = placesPageData(await getPlaces(), base, Astro.site);
+const page = await getPage('places', { listed: d.listed });
 ---
-<Base schema={[d.schema]} title="Historic places in Madison County, Virginia: homes, churches, mills and landmarks" description={`${d.listed} Madison County, Virginia places on the state and national historic registers, plus county landmarks and log buildings, each with a short history and sources.`}
-  related={[['map/', 'Map of historic places'], ['history/', 'Madison County history'], ['growth/', 'Growth and new developments']]}>
-  <h1>Historic places in Madison County, Virginia</h1>
-  <p class="lede">{d.listed} places on the state and national registers, plus landmarks, wineries and breweries. See them on the <a href={`${base}map/`}>map</a>.</p>
+<Base schema={[d.schema]} title={page.data.title} description={page.data.description}
+  related={page.related}>
+  <h1>{page.data.heading}</h1>
+  <Intro parts={page.intro} />
   {d.groups.map((g) => (
     <section aria-labelledby={`g-${g.id}`}>
       <h2 id={`g-${g.id}`}>{g.label}</h2>

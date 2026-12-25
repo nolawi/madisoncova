@@ -1,11 +1,14 @@
 ---
+import DataTable from '../../components/DataTable.astro';
 import RegionalDrive from '../../components/RegionalDrive.astro';
 import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
 import CensusTable from '../../components/CensusTable.astro';
 import ListingLinks from '../../components/ListingLinks.astro';
 import MarketPanel from '../../components/MarketPanel.astro';
 import Provenance from '../../components/Provenance.astro';
 import { zipData, zipPaths } from '../../lib/pages/zip';
+import { getPage } from '../../lib/site/collections';
 import { sources } from '../../lib/site/sources';
 
 export const getStaticPaths = zipPaths;
@@ -13,31 +16,22 @@ const { zip } = Astro.params as { zip: string };
 const { market, census, zcta, county, series, overlays, popShare, minutes, byArea, regional, nearby, compareNote } = zipData(zip);
 const money = (v: number | null) => (v === null ? 'too few' : `$${Math.round(v).toLocaleString('en-US')}`);
 const base = import.meta.env.BASE_URL;
+const page = await getPage('zip', { zip, share: popShare?.pct, moe: popShare?.moe });
 ---
-<Base title={`ZIP ${zip} Madison, Virginia: home values and Census data`} description={`Home value trend and Census estimates for ZIP ${zip} (Madison, Virginia), with how the ZIP differs from Madison County and the Town of Madison.`}
+<Base title={page.data.title} description={page.data.description}
   datasets={[{ name: `ZIP ${zip} (Madison, Virginia) home values and Census estimates`, description: `Monthly home value index and American Community Survey estimates for ZIP ${zip} and its Census ZCTA.`, basedOn: sources('zillow', 'acs'), spatial: 'zip' }]}
-  related={[['parcels/', 'Land for sale in Madison County, toward the Blue Ridge'], ['market/', 'Madison County housing market'], ['sales/', 'Verified sales in the county'], ['history/black-population/', 'Black population, county and ZIP']]}>
-  <h1>ZIP {zip}: Madison, Virginia</h1>
-  <p class="lede">The Madison post office's delivery area. It holds the Town of Madison{popShare?.pct != null && <> and about {popShare.pct}% of <a href={`${base}market/`}>Madison County</a>'s people (± {popShare.moe} points)</>}. Census figures use its approximation, ZCTA {zip}.</p>
+  related={page.related}>
+  <h1>{page.data.heading}</h1>
+  <Intro parts={page.intro} />
   {regional && <RegionalDrive {...regional} />}
   {minutes && minutes.communities.length > 0 && (
     <section aria-labelledby="drive-h">
       <h2 id="drive-h">Minutes from town</h2>
       <p>{minutes.share}% of the land toward the Blue Ridge is within an estimated {minutes.within}-minute drive of the town.</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="drive-comm-cap"><table>
-        <caption id="drive-comm-cap">Communities toward the Blue Ridge, nearest first</caption>
-        <thead><tr><th scope="col">Community</th><th scope="col">Estimated drive</th></tr></thead>
-        <tbody>
-          {minutes.communities.map((c) => <tr><th scope="row"><a href={`${base}map/?community=${c.slug}`}>{c.name}</a></th><td>about {c.minutes} minutes</td></tr>)}
-        </tbody>
-      </table></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="drive-band-cap"><table>
-        <caption id="drive-band-cap">Land toward the Blue Ridge by estimated drive time</caption>
-        <thead><tr><th scope="col">Minutes to town</th><th scope="col">Parcels</th><th scope="col">Acres</th></tr></thead>
-        <tbody>
-          {minutes.bands.map((b) => <tr><th scope="row">{b.band}</th><td>{b.parcels.toLocaleString('en-US')}</td><td>{b.acres.toLocaleString('en-US')}</td></tr>)}
-        </tbody>
-      </table></div>
+      <DataTable id="drive-comm-cap" caption="Communities toward the Blue Ridge, nearest first" columns={[{ label: 'Community' }, { label: 'Estimated drive' }]}
+        rows={minutes.communities.map((c) => ({ cells: [{ text: c.name, href: `${base}map/?community=${c.slug}` }, `about ${c.minutes} minutes`] }))} />
+      <DataTable id="drive-band-cap" caption="Land toward the Blue Ridge by estimated drive time" columns={[{ label: 'Minutes to town' }, { label: 'Parcels' }, { label: 'Acres' }]}
+        rows={minutes.bands.map((b) => ({ cells: [b.band, b.parcels.toLocaleString('en-US'), b.acres.toLocaleString('en-US')] }))} />
       <p class="stat-label">Estimated at typical speeds, not live traffic. Road data: <a href={minutes.source.url}>{minutes.source.name}</a>{minutes.built && <>, built {minutes.built}</>}.</p>
     </section>
   )}
@@ -53,19 +47,10 @@ const base = import.meta.env.BASE_URL;
     {byArea ? (
       <>
         <p>{byArea.zip.count} county-verified sales in ZIP {zip}, {byArea.span}. Price per acre includes any buildings.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="zip-sales-cap"><table>
-          <caption id="zip-sales-cap">Verified sales by area, medians</caption>
-          <thead><tr><th scope="col">Area</th><th scope="col">Sales</th><th scope="col">Median price</th><th scope="col">Per acre, under 5 acres</th><th scope="col">Per acre, 5 to 25 acres</th><th scope="col">Per acre, 25+ acres</th></tr></thead>
-          <tbody>
-            {[...byArea.rows, { id: 'zip', ...byArea.zip }].map((r) => (
-              <tr><th scope="row">{r.name}</th><td>{r.count}</td><td>{money(r.median)}</td>
-                <td>{money(r.small.median)} <span class="stat-label">({r.small.n})</span></td>
-                <td>{money(r.mid.median)} <span class="stat-label">({r.mid.n})</span></td>
-                <td>{money(r.big.median)} <span class="stat-label">({r.big.n})</span></td></tr>
-            ))}
-          </tbody>
-        </table></div>
-        <p class="stat-label">Sales counts in brackets; under {byArea.minSales} shows as "too few". The county's list is a screened subset of deeds. <a href={`${base}sales/`}>Every sale</a></p>
+        <DataTable id="zip-sales-cap" caption="Verified sales by area, medians"
+          columns={['Area', 'Sales', 'Median price', 'Per acre, under 5 acres', 'Per acre, 5 to 25 acres', 'Per acre, 25+ acres'].map((label) => ({ label }))}
+          rows={[...byArea.rows, byArea.zip].map((r) => ({ cells: [r.name, r.count, money(r.median), ...[r.small, r.mid, r.big].map((c) => ({ text: money(c.median), note: `(${c.n})` }))] }))} />
+        <p class="stat-label">Sales counts in brackets. Under {byArea.minSales} shows as "too few". The county's list is a screened subset of deeds. <a href={`${base}sales/`}>Every sale</a></p>
       </>
     ) : <p class="notice"><span class="badge warn">Coverage: not available</span> Sales are not split by this ZIP. See <a href={`${base}sales/`}>all county sales</a>.</p>}
   </section>
