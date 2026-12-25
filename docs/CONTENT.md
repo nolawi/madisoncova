@@ -49,13 +49,24 @@ Link to the land for sale list with words that say what it is ("land for sale in
 | `src/content/checklist.yaml` | the "Before you buy" list on `/parcels/`, each item pointing at a source key |
 | `src/content/facts.yaml` | one-sentence facts, cited by `place:` id or `source: { name, url }`. `county:` (FIPS) puts a fact under a county next door on `/history/`; about three per county. The first three show on the homepage. |
 | `src/content/charts.yaml` | chart titles and captions, by chart id |
-| `src/content/pages/**/*.md` | page words. Frontmatter holds `title`, `description`, `heading`, `summary`, `order`, `related`. A new `history/<slug>.md` with `article: true` and `sources` publishes at `/history/<slug>/` with no code. |
+| `src/content/pages/**/*.md` | page words: `title`, `description`, `heading`, `intro` and `related` links ("Page words" below). A new `history/<slug>.md` with `article: true` and `sources` publishes at `/history/<slug>/` with no code. |
 | `data/manual/compare.yaml` | yearly county tax rates (from Virginia Tax) and the points used for distances |
 | `data/manual/top-sales.yaml` | "Highest sales": `count`, `highlight`, optional Zillow links keyed by deed `YEAR-NUMBER`, and `extra` sales with their public record |
 | `data/manual/areas.yaml` | the focus area: ZIP, center point, areas (`town`, `west`, `east`, `other`) and distance bands. Run `python3 -m pipeline.areas` after editing. |
 | `data/manual/places/*.yaml` | places and growth cases (below). Run `python3 -m pipeline.places` after editing. |
 
 To reorder the homepage, edit `home.order` in `src/content/sections.yaml`. Include each block once and keep the map in the first two positions. Edit `home.jumps` to change the links under the homepage introduction.
+
+## Page words
+
+Every page's words at the top and its related links are in one file under `src/content/pages/`: `market.md`, `sales.md`,
+`growth.md`, `places.md`, `map.md`, `parcels.md`, `zip.md`, `permits.md`, `history/` and `about/`. The homepage's are in
+`src/content/pitch.yaml`.
+
+- `intro` is a list of sentences. Links are `[words](market/)` or `[words](#sold-h)`; backquotes mark a parcel ID.
+- `{name}` is a figure the page fills in, such as `{count}`. A sentence whose figure is missing is left out. To offer a
+  new figure, add it to the page's `getPage('...', { ... })` line.
+- `related` paths must be sections or pages listed in `src/content/sections.yaml`.
 
 ## Places and growth cases
 

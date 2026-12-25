@@ -1,6 +1,7 @@
 ---
 import DataTable from '../../components/DataTable.astro';
 import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
 import CensusTable from '../../components/CensusTable.astro';
 import ClosedCounts from '../../components/ClosedCounts.astro';
 import ListingLinks from '../../components/ListingLinks.astro';
@@ -9,20 +10,21 @@ import NearbyMarket from '../../components/NearbyMarket.astro';
 import Provenance from '../../components/Provenance.astro';
 import RegionalCompare from '../../components/RegionalCompare.astro';
 import SoldByMonth from '../../components/SoldByMonth.astro';
-import { PERMITS_PAGE } from '../../lib/figures/permits';
 import { marketData } from '../../lib/pages/market';
+import { getPage } from '../../lib/site/collections';
 import { source, sources } from '../../lib/site/sources';
 
 const base = import.meta.env.BASE_URL;
 const { market, focus, series, overlays, census, month, metros, tax, broadband, broadbandMeta, land, sold, nearby } = marketData(base);
+const page = await getPage('market', { sold });
 const pctx = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)}%`);
 const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v} pts`);
 ---
-<Base title="Madison County, Virginia housing market: home values, sales and Census data" description="Madison County, Virginia housing market: home value trend with 1 to 10 year changes, homes sold by month, and Census housing and population estimates."
+<Base title={page.data.title} description={page.data.description}
   datasets={[{ name: 'Madison County, Virginia housing market indicators', description: 'Monthly home value index, homes sold per month, closed sales per quarter and Census population and housing estimates for Madison County, Virginia.', basedOn: sources('zillow', 'redfin', 'salesData', 'acs') }]}
-  related={[['parcels/', 'Land for sale in Madison County, VA, 3 to 20 acres'], ['sales/', 'Every verified sale'], ['zip/22727/', 'ZIP 22727 home values'], [PERMITS_PAGE, 'New housing construction since 2000']]}>
-  <h1>Madison County, Virginia housing market</h1>
-  <p class="lede">County-wide figures for Madison County (Census FIPS 51113). For the Madison postal ZIP see <a href={`${base}zip/22727/`}>ZIP 22727</a>, which covers only part of the county.For the areas next door see <a href="#nearby-h">Sperryville to Stanardsville</a>.{sold && <> Recent sales: <a href="#sold-h">{sold}</a>.</>}</p>
+  related={page.related}>
+  <h1>{page.data.heading}</h1>
+  <Intro parts={page.intro} />
   <MarketPanel id="zhvi-county" series={series} overlays={overlays} meta={market?.meta} sourceId="zillow_zhvi_county" place="Madison County, Virginia" />
   <SoldByMonth />
   <NearbyMarket sold={nearby.sold} values={nearby.values} />

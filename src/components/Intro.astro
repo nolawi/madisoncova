@@ -1,0 +1,6 @@
+---
+// A page's introduction, from `intro` in its file under src/content/pages/.
+import type { introParts } from '../lib/site/page-words';
+interface Props { parts: ReturnType<typeof introParts> }
+---
+<p class="lede">{Astro.props.parts.map((p) => (p.href ? <a href={p.href}>{p.text}</a> : p.code ? <code>{p.text}</code> : p.text))}</p>
