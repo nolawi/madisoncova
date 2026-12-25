@@ -4,6 +4,9 @@
 # This is a summary, not legal advice: the zoning office decides for a specific parcel.
 #   districts: one row per district, in the order shown. source: a key in src/content/sources.yaml.
 #   steps: in order; each points at the office that handles it (a source key). also: more source keys to link.
+#     fee: optional, only where an official schedule gives one (issue #144): the text shown, and `amount`, what the
+#     example house pays in whole dollars. The site adds the amounts up. No published price: say so in `detail`.
+#   fees: the example house, the one-line summary ({total} is filled in), the schedules' source keys, and `checked`.
 #   cta: the button after the section to the county planning office (#163); official contacts only, no forms.
 #   checked: the date the rules were last compared with the ordinance.
 # Checked by src/lib/site/allows.ts and tests/allows.test.ts. See docs/CONTENT.md.
@@ -45,15 +48,26 @@ steps:
   - step: Well and septic permit
     detail: "Without public water and sewer, the health department must permit both before the county issues a building permit. You need a licensed private soil consultant."
     source: vdhDistrict
+    fee: { text: "State fees: $225 septic, $300 well, with a private consultant's design.", amount: 525 }
   - step: Driveway entrance
     detail: "VDOT approves a new entrance onto a state road, and the county needs its letter."
     source: vdot
+    fee: { text: "$100 application.", amount: 100 }
   - step: Zoning permit
     detail: "The zoning office checks the site plan against lot size, setbacks and use."
     source: planning
+    fee: { text: "$100 for a new house.", amount: 100 }
   - step: Building permit
     detail: "The building department reviews the plans and inspects the work. Disturbing more than 10,000 square feet needs a land-disturbance permit too."
     source: building
+    fee: { text: "$0.18 a square foot, plus $0.07 each for electrical, plumbing and mechanical, 2% state levy and $50 plan review.", amount: 846 }
+  - step: Power
+    detail: "The utility, often Rappahannock Electric Cooperative, prices the line after a site visit and is paid before work starts. There is no flat price: ask before you buy a lot far from the road."
+    source: recNewService
+fees:
+  summary: "Permits for a 2,000 square foot house with its own well and septic come to about {total}. Drilling the well, the septic system, the driveway and the power line are extra: get quotes before you buy."
+  sources: [countyFees, vdhFees, vdotFees]
+  checked: 2026-12-25
 note: "A plain-language summary, not legal advice. Confirm any parcel with the county's zoning office, above all on US 29 or in a flood zone."
 ordinance: code
 cta:
