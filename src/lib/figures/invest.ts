@@ -67,6 +67,13 @@ export function taxRows(rates: Record<string, number>, rows: CompareRow[]): TaxR
   }).sort((a, b) => a.rate - b.rate);
 }
 
+/** The home county's newest rate, the year before it, and the yearly bill on the example lot (#145). */
+export function homeTax({ rates, example }: Pick<CompareData['home_tax'], 'rates' | 'example'>) {
+  const years = Object.keys(rates).map(Number).sort((a, b) => a - b).map((year) => ({ year, rate: rates[year] }));
+  const now = years.at(-1)!;
+  return { now, before: years.at(-2)!, example, bill: Math.round((example * now.rate) / 100) };
+}
+
 /** Great-circle distance in miles, rounded. */
 export function miles(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;

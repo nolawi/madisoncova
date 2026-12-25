@@ -22,3 +22,6 @@ cost-region:
 houses-region:
   title: New houses authorized each year, by county
   caption: New single-family houses authorized by building permits, whole counties.
+tax-rates:
+  title: Real estate tax rate per $100, by county
+  caption: "Tax year 2025, county levies only: towns add their own."

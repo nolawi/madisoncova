@@ -2,6 +2,8 @@
 # ZIP 22727 is split by tract size, beside the county's verified sales of each size. Every figure is computed from
 # data/published (areas.json, parcels.json, sales.json) by src/lib/pages/land.ts; this file holds only the words.
 #   sources: keys in src/content/sources.yaml, linked under the table.
+#   taxes: how land is taxed (issue #145), shown here and on /market/. The rate and the example bill are computed from
+#     data/manual/compare.yaml `home_tax`; `checked` is the day the program rules were compared with the county page.
 #   checked: the date the words were last read against the figures.
 # Checked by src/lib/site/land.ts and tests/land.test.ts. See docs/CONTENT.md.
 heading: Land toward the Blue Ridge
@@ -9,4 +11,9 @@ intro: "Farms, woods and hollows past Ruth, Criglersville and Syria, most of it 
 table: "Land toward the Blue Ridge by tract size"
 caveat: "Verified sales are a screened subset of deeds, and prices include any buildings. Acreage is mapped from state parcel outlines."
 sources: [gis, vgin, salesData]
+taxes:
+  heading: Taxes on land
+  text: "Five acres or more in farm production, or 20 acres or more of managed woods, can be taxed on use value instead of market value. It is a deferral: building on the land or changing its use can bring back up to five years of the difference, plus the current year."
+  source: landUse
+  checked: 2026-12-25
 checked: 2026-12-03

@@ -17,12 +17,13 @@ export interface Series { name: string; points: Point[]; highlight?: boolean }
 /** A labelled row for horizontal bars (comparisons). */
 export interface Row { label: string; v: number | null; highlight?: boolean; note?: string; flag?: Flag }
 
-export type ValueFormat = 'num' | 'usd' | 'usdk' | 'pct' | 'spct';
+export type ValueFormat = 'num' | 'usd' | 'usdk' | 'pct' | 'spct' | 'rate';
 
 /** Full value for tables and tooltips. */
 export function fmtFull(v: number | null | undefined, f: ValueFormat): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return '—';
   if (f === 'usd' || f === 'usdk') return usd(v);
+  if (f === 'rate') return `$${v.toFixed(3).replace(/0$/, '')}`;
   if (f === 'pct') return `${round1(v)}%`;
   if (f === 'spct') return `${v > 0 ? '+' : ''}${round1(v)}%`;
   return round1(v).toLocaleString('en-US');
