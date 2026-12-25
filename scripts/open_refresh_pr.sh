@@ -34,4 +34,11 @@ if [ "$SWITCHED" = 1 ]; then
   echo "refresh: county sales source switched; PR left for review"
   exit 0
 fi
+# Odd source values (pipeline/odd_values.py) are listed in the PR text; a person checks them and merges.
+if ! python -m pipeline.report_summary --odd; then
+  gh pr edit "$BR" --body-file /tmp/refresh-body.md || true
+  gh pr merge "$BR" --disable-auto || true
+  echo "::warning::refresh: odd source values; PR left for review"
+  exit 0
+fi
 gh pr merge "$BR" --auto --squash || echo "auto-merge not available (enable it in repo settings); PR left open"
