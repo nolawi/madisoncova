@@ -4,7 +4,7 @@ import type { allowsBlock } from '../../lib/pages/home/allows';
 import HomeDetails from './HomeDetails.astro';
 
 type Props = ReturnType<typeof allowsBlock>;
-const { heading, intro, note, checked, districts, steps, ordinance, cta } = Astro.props;
+const { heading, intro, note, checked, districts, steps, fees, ordinance, cta } = Astro.props;
 const agricultural = districts.find((district) => district.code === 'A-1');
 ---
 <section class="pitch allows" aria-labelledby="allows-h">
@@ -29,13 +29,14 @@ const agricultural = districts.find((district) => district.code === 'A-1');
         </li>
       ))}
     </ul>
-    <h3>The steps to build a house</h3>
+    <h3>Making a lot buildable</h3>
+    <p>{fees.summary}</p>
     <ol class="allows-steps">
-      {steps.map((s) => <li><strong>{s.step}.</strong> {s.detail} <a href={s.source.url} rel="noopener">{s.source.label ?? s.source.name}</a>{s.also.map((a) => <> · <a href={a.url} rel="noopener">{a.label ?? a.name}</a></>)}</li>)}
+      {steps.map((s) => <li><strong>{s.step}.</strong> {s.detail}{s.fee && <> <strong>{s.fee.text}</strong></>} <a href={s.source.url} rel="noopener">{s.source.label ?? s.source.name}</a>{s.also.map((a) => <> · <a href={a.url} rel="noopener">{a.label ?? a.name}</a></>)}</li>)}
     </ol>
     <p class="pitch-cta"><a class="button" href={cta.source.url} rel="noopener">{cta.label}</a></p>
   </HomeDetails>
   <HomeDetails kind="figures">
-    <p class="pitch-note">Source: <a href={ordinance.url} rel="noopener">{ordinance.label ?? ordinance.name}</a>, checked {checked}.</p>
+    <p class="pitch-note">Source: <a href={ordinance.url} rel="noopener">{ordinance.label ?? ordinance.name}</a>, checked {checked}. Fees: {fees.sources.map((f, i) => <>{i > 0 && ', '}<a href={f.url} rel="noopener">{f.label ?? f.name}</a></>)}, checked {fees.checked}.</p>
   </HomeDetails>
 </section>

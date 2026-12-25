@@ -15,13 +15,20 @@ const District = z.object({
   subdivide: z.string().min(1).max(80),
   section: z.string().min(1).max(60),
 }).strict();
-const Step = z.object({ step: z.string().min(1).max(40), detail: z.string().min(20).max(260), source: sourceKey, also: z.array(sourceKey).max(3).optional() }).strict();
+const Fee = z.object({ text: z.string().min(5).max(140), amount: z.number().int().positive().max(10_000) }).strict();
+const Step = z.object({ step: z.string().min(1).max(40), detail: z.string().min(20).max(260), source: sourceKey, also: z.array(sourceKey).max(3).optional(), fee: Fee.optional() }).strict();
+const Fees = z.object({
+  summary: z.string().min(40).max(320).refine((t) => t.includes('{total}'), 'needs {total}'),
+  sources: z.array(sourceKey).min(1).max(5),
+  checked: day,
+}).strict();
 const Cta = z.object({ label: z.string().min(1).max(30), source: sourceKey }).strict();
 const Allows = z.object({
   heading: z.string().min(1).max(60),
   intro: z.string().min(40).max(320),
   districts: z.array(District).min(1).max(6),
   steps: z.array(Step).min(1).max(8),
+  fees: Fees,
   note: z.string().min(20).max(320),
   ordinance: sourceKey,
   cta: Cta,
