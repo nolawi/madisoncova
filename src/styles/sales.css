@@ -1,0 +1,29 @@
+/* The sales list on /sales/ and the highest sales cards. */
+.parcel-list { margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+.parcel-list a { display: inline-block; min-height: 24px; min-width: 24px; line-height: 24px; }
+table.compact { font-size: .92rem; }
+table.compact th, table.compact td { padding: .35rem .6rem; }
+table.compact .parcel-list { font-size: .88rem; }
+table.compact .c-record .badge { margin-top: .15rem; }
+table.compact .unit { display: none; }
+.show-all { text-align: center; margin: 0; padding: .5rem; border-top: 1px solid var(--line); }
+.summary-bar { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: .75rem 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  /* Compact sales rows on phones: date and price on one line, acres and parcels on the next. */
+  table.stack.compact tr { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .45rem .5rem; }
+  table.stack.compact td { display: block; padding: 0; text-align: left; }
+  table.stack.compact td::before { content: none; }
+  table.stack.compact .c-price { text-align: right; font-weight: 700; }
+  table.stack.compact .c-date { font-weight: 600; }
+  table.stack.compact .c-acres { color: var(--muted); }
+  table.stack.compact .unit { display: inline; }
+  table.stack.compact .c-parcels { text-align: right; }
+  table.stack.compact .c-parcels li { display: inline; margin-left: .5rem; }
+  table.stack.compact .c-record { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); }
+  table.stack.compact .c-record .stat-label { font-size: inherit; }
+  table.stack.compact .c-record:empty { display: none; }
+}
+.top-sales-list { list-style: none; padding: 0; margin: .75rem 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.top-sales-list .card p { margin: 0 0 .3rem; }
+.top-price { font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.top-parcels { font-size: .9rem; }

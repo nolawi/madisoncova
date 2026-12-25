@@ -1,0 +1,39 @@
+/* Land for sale: lot cards and the buyer checklist table. */
+.lot-cards { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+.lot-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lot-card > * { margin: 0; }
+.lot-figures { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .9rem; line-height: 1.15; }
+.lot-price { font-size: 1.9rem; font-weight: 700; color: var(--accent); }
+.lot-acres { font-size: 1.5rem; font-weight: 700; }
+.lot-meta { color: var(--muted); font-size: .92rem; }
+.lot-name { font-size: 1.1rem; margin-top: .3rem; }
+.lot-caution { background: var(--warn-bg); color: var(--warn-fg); border-radius: 6px; padding: .35rem .6rem; font-size: .92rem; }
+.lot-land { font-size: .95rem; }
+.lot-check { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: .4rem; }
+.lot-check caption { text-align: left; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding-bottom: .3rem; }
+.lot-check th, .lot-check td { text-align: left; vertical-align: top; padding: .35rem .4rem; border-top: 1px solid var(--line); }
+.lot-check thead th { font-size: .8rem; color: var(--muted); border-top: 0; }
+.lot-check tbody th { font-weight: 600; white-space: nowrap; }
+.lot-check-mark { display: inline-block; width: 1.3em; font-weight: 700; }
+.lot-check .is-known .lot-check-mark { color: var(--accent); }
+.lot-check .is-ask .lot-check-mark { color: var(--warn-fg); }
+.lot-check .is-ask td:nth-child(2) { color: var(--muted); }
+@media (max-width: 640px) {
+  .lot-check thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lot-check tr { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line); padding: .35rem 0; }
+  .lot-check th, .lot-check td { border: 0; padding: .1rem .2rem; }
+  .lot-check tbody th { white-space: normal; }
+}
+.lot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: auto !important; padding-top: .5rem; }
+.lot-open { min-height: 44px; padding: .45rem 1.2rem; font: inherit; font-weight: 600; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 8px; cursor: pointer; }
+.lot-open[aria-pressed="true"] { background: var(--sel); border-color: var(--sel); color: var(--sel-fg); }
+.lot-count { color: var(--muted); font-weight: 400; margin-left: .3rem; }
+.lot-group-h { margin: 1.2rem 0 .2rem; }
+.lot-group-lead { margin: 0; color: var(--muted); }
+.lot-card.is-pick { border: 2px solid var(--accent); }
+.lot-card.is-top { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.lot-why { font-weight: 700; color: var(--accent); }
+.lot-since { font-weight: 600; font-size: .95rem; }
+.lot-history summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+.lot-history ol { margin: .3rem 0 0; padding-left: 1.2rem; font-size: .92rem; }
+.lot-group-watch .lot-card:not(.is-open) { opacity: .95; }

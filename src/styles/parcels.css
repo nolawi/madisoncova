@@ -1,0 +1,53 @@
+/* Parcel lookup (/parcels/): the lot list beside the detail panel, and the open lot. */
+/* Parcel lookup: the lot list beside one detail panel (search, the open parcel, its map and checklist). */
+.parcel-work { display: grid; gap: 1.5rem; align-items: start; margin-top: 1rem; }
+.parcel-work > * { min-width: 0; }
+.parcel-list-pane h2 { margin-top: 0; }
+.parcel-list-pane .lot-cards { grid-template-columns: 1fr; }
+.parcel-detail-pane { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.parcel-detail-pane > * { flex-shrink: 0; }
+.parcel-detail-pane .filters { margin: 0; }
+.parcel-search { padding: .6rem .8rem; }
+.parcel-search label { font-size: .85rem; }
+.parcel-search-row { display: flex; gap: .5rem; margin: .25rem 0; }
+.parcel-search-row input { flex: 1 1 auto; width: auto; min-width: 0; }
+.parcel-search-row button { flex: none; }
+.parcel-search p { margin: 0; }
+.parcel-map-key summary, .parcel-reference summary { cursor: pointer; font-weight: 600; min-height: 24px; }
+.parcel-map-key summary { font-size: .9rem; color: var(--accent); }
+.parcel-reference details { border-top: 1px solid var(--line); padding: .6rem 0; }
+.parcel-reference summary { font-size: 1.05rem; }
+.parcel-back { font-weight: 600; min-height: 24px; }
+.parcel-back[hidden] { display: none; }
+@media (max-width: 59.99rem) {
+  .parcel-detail-pane { scroll-margin-top: .5rem; }
+  .parcel-detail-pane .map { height: 300px; }
+  .parcel-list-pane .lot-card { padding: .8rem .9rem; }
+  .parcel-list-pane .lot-price { font-size: 1.6rem; }
+  .parcel-list-pane .lot-acres { font-size: 1.3rem; }
+}
+.parcel-detail-pane .map { height: 380px; }
+.parcel-summary > * { margin: 0 0 .35rem; }
+.parcel-summary h2 { margin: .2rem 0 .4rem; }
+@media (min-width: 60rem) {
+  .parcel-work { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .parcel-detail-pane { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
+/* The open lot: its card, the detail panel and the map outline share one color (--sel) that nothing else in the list uses. */
+.lot-card.is-open { position: relative; border: 3px solid var(--sel); background: color-mix(in srgb, var(--sel) 9%, var(--panel)); box-shadow: 0 4px 18px color-mix(in srgb, var(--sel) 30%, transparent); }
+.lot-showing, .parcel-showing { background: var(--sel); color: var(--sel-fg); font-weight: 700; }
+.lot-showing { margin: -1rem -1.1rem .3rem; padding: .4rem 1.1rem; border-radius: 8px 8px 0 0; }
+.lot-card:not(.is-open) .lot-showing, .lot-showing .on-wide, .parcel-showing[hidden] { display: none; }
+.parcel-detail-pane.has-lot { border: 3px solid var(--sel); }
+.parcel-showing { margin: -1rem -1.1rem .2rem; padding: .4rem 1.1rem; }
+@media (max-width: 59.99rem) { .parcel-list-pane .lot-showing { margin: -.8rem -.9rem .3rem; padding: .4rem .9rem; } }
+@media (min-width: 60rem) {
+  .parcel-list-pane .lot-card { scroll-margin: 1rem 0 4rem; } /* room for the "Showing" bar, which appears after a ?lot= link scrolls here */
+  .lot-showing .on-wide { display: inline; }
+  .lot-showing .on-narrow { display: none; }
+  /* An arrow across the gap, from the open card to the panel. */
+  .lot-card.is-open::after { content: ""; position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 2px; border: 14px solid transparent; border-left: 18px solid var(--sel); border-right: 0; }
+  .parcel-showing { position: sticky; top: -1rem; z-index: 3; }
+}
+.checklist ol { padding-left: 1.4rem; }
+.checklist li { margin: .5rem 0; max-width: 75ch; }

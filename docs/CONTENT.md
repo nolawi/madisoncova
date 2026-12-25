@@ -81,7 +81,27 @@ explains any field it rejects; the rules that matter most:
 | change how lots for sale are shown | `src/lib/pages/land-for-sale.ts` |
 | change what building permits show, on any page | `src/lib/pages/permits.ts` (charts and tables), `src/components/permits/`; counts in `figures/permits.ts`, costs in `figures/build-cost.ts` |
 | add a chart | points or rows from the loader, words in `charts.yaml`, one of the shared components in `src/components/charts/` (`Bars`, `Lines`, `HBars`, `Sparkline`). Colors are the `--s1`..`--s5` tokens; never pick one by hand. |
-| add a color | a token in `src/styles/site.css`, with its dark value written in both dark-mode blocks |
+| add a color | a token in `src/styles/theme.css`, with its dark value written in both dark-mode blocks |
+| change how something looks | the file for that part of the site in `src/styles/` (below) |
 | add a data source | see `docs/OPERATIONS.md` |
+
+### Styles
+
+`src/styles/site.css` only lists the files, in order. Later files can override earlier ones, so a rule for one page goes
+in that page's file and a rule every page shares goes in one of the first five.
+
+| File | What it styles |
+|---|---|
+| `theme.css` | colors for light and dark, page defaults |
+| `layout.css` | header, menu, breadcrumbs, headings, footer |
+| `parts.css` | cards, badges, notices, source notes, forms, buttons |
+| `tables.css` | every table, and how tables stack on phones |
+| `charts.css` | charts |
+| `maps.css` | maps, layer switches, map keys |
+| `sales.css` | the sales list and highest sales cards |
+| `lots.css` | land for sale cards and their checklist |
+| `parcels.css` | the parcel lookup |
+| `places.css` | growth cases, communities, history lists |
+| `home.css` | homepage sections |
 
 CI fails if `src/lib` test coverage drops below the floors in `vitest.config.ts`.
