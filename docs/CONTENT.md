@@ -70,6 +70,20 @@ explains any field it rejects; the rules that matter most:
   citation. Name businesses and public bodies, never private individuals. The weekly agenda watch opens an
   "Agenda watch" issue when new agendas mention land-use keywords.
 
+## Tables
+
+Pages list the columns and the rows; `DataTable` writes the heading row, phone labels and alignment. To add a column,
+add one entry to `columns` and one value to each row's `cells`. A row that doesn't match the columns fails the build.
+
+```astro
+<DataTable id="sold-cap" caption="Homes sold by county" stack
+  columns={[{ label: 'County' }, { label: 'Homes sold in 2026', short: 'Sold', num: true }]}
+  rows={rows.map((r) => ({ focus: r.home, cells: [r.name, { text: r.sold, note: '(so far)' }] }))} />
+```
+
+A cell is a value, or an object with `text` and any of `href`, `badge`, `note` (small, same line) and `below` (small, next
+line). `stack` turns rows into labeled blocks on phones; use it for tables wider than three columns.
+
 ## Code: where things go
 
 | You want to | Put it in |
@@ -80,6 +94,7 @@ explains any field it rejects; the rules that matter most:
 | change or add a homepage section | its loader in `src/lib/pages/home/` (one file per larger section), put together in `src/lib/pages/home.ts` |
 | change how lots for sale are shown | `src/lib/pages/land-for-sale.ts` |
 | change what building permits show, on any page | `src/lib/pages/permits.ts` (charts and tables), `src/components/permits/`; counts in `figures/permits.ts`, costs in `figures/build-cost.ts` |
+| add a table, or a column to one | `src/components/DataTable.astro` with a list of columns and rows ("Tables" above) |
 | add a chart | points or rows from the loader, words in `charts.yaml`, one of the shared components in `src/components/charts/` (`Bars`, `Lines`, `HBars`, `Sparkline`). Colors are the `--s1`..`--s5` tokens; never pick one by hand. |
 | add a color | a token in `src/styles/theme.css`, with its dark value written in both dark-mode blocks |
 | change how something looks | the file for that part of the site in `src/styles/` (below) |

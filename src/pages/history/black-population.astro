@@ -1,4 +1,5 @@
 ---
+import DataTable from '../../components/DataTable.astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
@@ -25,24 +26,10 @@ const { Content } = await render(page.entry);
           {dec.lead}
           {dec.change}
         </p>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dec-cap">
-          <table class="stack">
-            <caption id="dec-cap">Decennial census, April 1 counts (not estimates). Race categories are the same in both years.</caption>
-            <thead><tr><th scope="col">Census</th><th scope="col" class="num">Total population</th><th scope="col" class="num">Black or African American alone</th><th scope="col" class="num">Share</th><th scope="col" class="num">Black alone, not Hispanic</th><th scope="col" class="num">Share</th></tr></thead>
-            <tbody>
-              {dec.rows.map((r) => (
-                <tr>
-                  <th scope="row">{r.year}</th>
-                  <td class="num" data-label="Total population">{r.total}</td>
-                  <td class="num" data-label="Black alone">{r.black}</td>
-                  <td class="num" data-label="Share">{r.pct}</td>
-                  <td class="num" data-label="Black alone, not Hispanic">{r.blackNH}</td>
-                  <td class="num" data-label="Share">{r.pctNH}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable id="dec-cap" stack caption="Decennial census, April 1 counts (not estimates). Race categories are the same in both years."
+          columns={[{ label: 'Census' }, { label: 'Total population', num: true }, { label: 'Black or African American alone', short: 'Black alone', num: true }, { label: 'Share', num: true },
+            { label: 'Black alone, not Hispanic', num: true }, { label: 'Share', num: true }]}
+          rows={dec.rows.map((r) => ({ cells: [r.year, r.total, r.black, r.pct, r.blackNH, r.pctNH] }))} />
         <p class="notice">{dec.meta.note} People who reported Black together with another race are counted in "two or more races" and are not in these columns, so the 2010 to 2020 drop partly reflects coding, not only people moving away.</p>
         <Provenance meta={dec.meta} sourceIds={['decennial']} />
       </>
@@ -54,22 +41,10 @@ const { Content } = await render(page.entry);
     {acs ? (
       <>
         <p>The American Community Survey is a sample, so these are estimates with a 90% margin of error. ZIP 22727 is approximated by its Census ZIP Code Tabulation Area, which covers only part of the county and includes the Town of Madison.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="acs-cap">
-          <table class="stack">
-            <caption id="acs-cap">ACS 5-year estimates, {acs.meta.period}. Black or African American alone (table B02001).</caption>
-            <thead><tr><th scope="col">Area</th><th scope="col" class="num">Total population</th><th scope="col" class="num">Black alone</th><th scope="col" class="num">Share</th></tr></thead>
-            <tbody>
-              {acs.rows.map((r) => (
-                <tr>
-                  <th scope="row">{r.label}</th>
-                  <td class="num" data-label="Total population">{r.total}<div class="stat-label">{r.totalMoe}</div></td>
-                  <td class="num" data-label="Black alone">{r.black}<div class="stat-label">{r.blackMoe}{r.caution && <> <span class="badge warn">{r.caution}</span></>}</div></td>
-                  <td class="num" data-label="Share">{r.share}<div class="stat-label">{r.shareMoe}</div></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable id="acs-cap" stack caption={`ACS 5-year estimates, ${acs.meta.period}. Black or African American alone (table B02001).`}
+          columns={[{ label: 'Area' }, { label: 'Total population', num: true }, { label: 'Black alone', num: true }, { label: 'Share', num: true }]}
+          rows={acs.rows.map((r) => ({ cells: [r.label, { text: r.total, below: r.totalMoe },
+            { text: r.black, below: r.blackMoe, belowBadge: r.caution ? { text: r.caution, kind: 'warn' } : null }, { text: r.share, below: r.shareMoe }] }))} />
         <p>Survey estimates and census counts measure different things in different years. Compare the census rows with each other and the survey rows with each other, not across the two tables.</p>
         <Provenance meta={acs.meta} sourceIds={['acs5']} />
       </>

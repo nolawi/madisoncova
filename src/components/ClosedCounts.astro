@@ -1,5 +1,6 @@
 ---
 // Closed sales per quarter from the county's verified sales file. SoldByMonth.astro has the current counts.
+import DataTable from './DataTable.astro';
 import { MIN_FOR_MEDIAN as MIN } from '../lib/figures/closed-sales';
 import { fmtDate, usd } from '../lib/figures/format';
 import { load } from '../lib/data';
@@ -17,13 +18,7 @@ const base = import.meta.env.BASE_URL;
 <section aria-labelledby="closed-h">
   <h2 id="closed-h">Closed sales by quarter (verified reassessment sales)</h2>
   <p>From the county's verified sales list for its last reassessment, which ends {fmtDate(sales?.meta.data_through ?? null)}. It is a screened subset, sparse before August 2024, so low counts reflect the list, not the market. Medians need at least {MIN} sales. <a href={`${base}sales/`}>Browse every sale</a>.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="closed-cap">
-    <table>
-      <caption id="closed-cap">Verified sales per calendar quarter, Madison County</caption>
-      <thead><tr><th scope="col">Quarter</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Median price</th><th scope="col">Coverage</th></tr></thead>
-      <tbody>{rows.map((r) => (
-        <tr><td>{r.k}</td><td class="num">{r.count}</td><td class="num">{r.count >= MIN ? usd(r.median) : '—'}</td><td>{r.count >= MIN ? '' : <span class="badge warn">thin: too few sales for a median</span>}</td></tr>
-      ))}</tbody>
-    </table>
-  </div>
+  <DataTable id="closed-cap" rowHeads={false} caption="Verified sales per calendar quarter, Madison County"
+    columns={[{ label: 'Quarter' }, { label: 'Sales', num: true }, { label: 'Median price', num: true }, { label: 'Coverage' }]}
+    rows={rows.map((r) => ({ cells: [r.k, r.count, ...(r.count >= MIN ? [usd(r.median), ''] : ['—', { badge: { text: 'thin: too few sales for a median', kind: 'warn' } }])] }))} />
 </section>
