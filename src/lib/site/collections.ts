@@ -11,7 +11,7 @@ export async function getPlaces(): Promise<Place[]> {
   return (await getCollection('places')).map((e) => e.data as Place).sort((a, b) => a.id.localeCompare(b.id));
 }
 
-/** A page's words from src/content/pages, with the figures it passes filled in (id = its path without .md, e.g. 'history/landmarks'; an index.md is its folder, e.g. 'history'). */
+/** A page's words from src/content/pages, with the figures it passes filled in (id = its path without .md, e.g. 'history/foothills'; an index.md is its folder, e.g. 'history'). */
 export async function getPage(id: string, values: Values = {}) {
   const entry = await getEntry('pages', id);
   if (!entry) throw new Error(`src/content/pages/${id}.md is missing`);

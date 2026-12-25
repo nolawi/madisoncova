@@ -7,7 +7,7 @@ import { parkKey } from '../../lib/pages/maps';
 import { parcelsData } from '../../lib/pages/parcels';
 import LandLots from '../../components/LandLots.astro';
 import { getPage } from '../../lib/site/collections';
-import { linkText, source, sourceList, sources } from '../../lib/site/sources';
+import { linkText, source, sources } from '../../lib/site/sources';
 import { CHECKLIST } from '../../lib/site/checklist';
 
 const base = import.meta.env.BASE_URL;
@@ -40,14 +40,14 @@ const page = await getPage('parcels');
         <label for="parcel-q">Look up any parcel by tax map ID</label>
         <div class="parcel-search-row"><input name="q" id="parcel-q" autocomplete="off" required placeholder="e.g. 21-75A" aria-describedby="parcel-help" /><button type="submit">Find parcel</button></div>
         <p id="parcel-help" class="stat-label">
-          No address search: the open parcel layer has no addresses. Find the map ID by address or owner in the <a href={source('gis').url} rel="noopener">county GIS</a>.
+          No address search here. Find the map ID by address or owner in the <a href={source('gis').url} rel="noopener">county GIS</a>.
         </p>
       </form>
       <div id="parcel-result" aria-live="polite"></div>
       <div id="parcel-map" class="map" data-park-label={parkKey().label} role="region" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" aria-describedby="parcel-map-help" hidden></div>
       <details class="parcel-map-key" id="parcel-map-key" hidden>
         <summary>Map key</summary>
-        <p class="stat-label" id="parcel-map-help">Orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels; shaded dark green = {parkKey().legend}; dark line = county boundary. Use the "Base map" menu to switch between streets, a USGS topographic map and a simple map. Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. The details and checklist are the text version of this map.</p>
+        <p class="stat-label" id="parcel-map-help">Orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels; shaded dark green = {parkKey().legend}; dark line = county boundary. Keyboard: arrow keys pan, + and − zoom.</p>
       </details>
       <div id="parcel-check"></div>
     </section>
@@ -58,9 +58,9 @@ const page = await getPage('parcels');
     <details>
     <summary>What these map details mean</summary>
     <ul>
-      <li><strong>Mapped acreage</strong> is measured from the state's parcel outline. It often differs from the deeded or assessed acreage, and it is not a survey.</li>
-      <li><strong>Flood indication</strong> means the parcel outline overlaps a FEMA Special Flood Hazard Area (zones A or AE) on the National Flood Hazard Layer{fm?.effective && <> (latest panel effective {fmtDate(fm.effective)})</>}. Boundaries are generalized for the web. Only the effective FIRM, an elevation certificate or a survey can determine flood status. {fm && <>{fm.parcels_touching_sfha.toLocaleString('en-US')} of {(parcels!.meta.rows ?? 0).toLocaleString('en-US')} parcels show an indication.</>}</li>
-      <li><strong>Zoning</strong> is not shown on this site. See the county's GIS viewer, and ask the county about districts, buildability and permits.</li>
+      <li><strong>Mapped acreage</strong> is measured from the state's parcel outline. It is not a survey and often differs from the deed.</li>
+      <li><strong>Flood indication</strong> means the parcel outline overlaps a FEMA Special Flood Hazard Area (zones A or AE) on the National Flood Hazard Layer{fm?.effective && <> (latest panel effective {fmtDate(fm.effective)})</>}. Only the effective FIRM, an elevation certificate or a survey can determine flood status.</li>
+      <li><strong>Zoning</strong> is not shown here. See the county's GIS viewer.</li>
     </ul>
     </details>
     <details class="checklist">
@@ -69,10 +69,6 @@ const page = await getPage('parcels');
     <ol>
       {CHECKLIST.items.map((i) => <li><strong>{i.check}.</strong> {i.detail} <a href={i.source.url} rel="noopener">{linkText(i.source)}</a></li>)}
     </ol>
-    </details>
-    <details>
-    <summary>Official county and federal sources</summary>
-    <ul>{sourceList('parcels').map((l) => <li><a href={l.url} rel="noopener">{linkText(l)}</a></li>)}</ul>
     </details>
   </section>
 

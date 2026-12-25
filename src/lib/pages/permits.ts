@@ -191,7 +191,7 @@ function realLead(clean: Parameters<typeof cleanYears>[0], defl: ReturnType<type
   const reading = Math.abs(real) <= 5
     ? 'about level: the rise tracks what building a house costs nationally'
     : real > 0 ? 'so homes declared here grew costlier faster than building costs did' : 'so building costs rose faster than the values declared here';
-  return `Declared cost per home ${nominal >= 0 ? 'rose' : 'fell'} ${Math.abs(nominal)}% from ${yearSpan(na)} to ${yearSpan(nb)}. In ${defl.year} building costs (the Census price index of new single-family houses under construction), it went from ${usdRound(a)} to ${usdRound(b)}, ${signed(real)}, ${reading}.`;
+  return `Declared cost per home ${nominal >= 0 ? 'rose' : 'fell'} ${Math.abs(nominal)}% from ${yearSpan(na)} to ${yearSpan(nb)}. In ${defl.year} building costs, it went from ${usdRound(a)} to ${usdRound(b)}, ${signed(real)}, ${reading}.`;
 }
 
 /** The sentence comparing Madison's cost per new house with Virginia's and its rank among the places shown. */
@@ -201,5 +201,5 @@ function compareLead(cmp: NonNullable<ReturnType<typeof compareCost>>): string |
   const counties = cmp.rows.filter((r) => r.k !== STATE && r.cost !== null);
   const rank = counties.findIndex((r) => r.k === HOME.fips) + 1;
   const diff = Math.round((m.cost / va.cost - 1) * 100);
-  return `From ${cmp.from} to ${cmp.to}, a new single-family house in Madison County was declared at ${usdRound(m.cost)}, ${Math.abs(diff)}% ${diff >= 0 ? 'above' : 'below'} the Virginia average of ${usdRound(va.cost)}, the ${['', 'highest', 'second highest', 'third highest'][rank] ?? `number ${rank}`} of the ${counties.length} counties shown.`;
+  return `From ${cmp.from} to ${cmp.to}, a new house in Madison County was declared at ${usdRound(m.cost)}, ${Math.abs(diff)}% ${diff >= 0 ? 'above' : 'below'} the Virginia average of ${usdRound(va.cost)}, the ${['', 'highest', 'second highest', 'third highest'][rank] ?? `number ${rank}`} of the ${counties.length} counties shown.`;
 }

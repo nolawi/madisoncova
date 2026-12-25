@@ -2,7 +2,6 @@
 .home-jumps ul { display: flex; flex-wrap: wrap; gap: .25rem 1rem; list-style: none; padding: 0; margin: 0 0 1rem; }
 .home-jumps a { display: inline-block; padding: .25rem 0; }
 @media (max-width: 480px) { .home-jumps ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; } }
-.land-figures .pitch-figure { color: var(--accent); }
 @media (max-width: 640px) {
   table.stack.land-table tbody th { display: block; border: 0; padding: .2rem .5rem; }
 }
@@ -32,12 +31,6 @@
 .map-about summary { cursor: pointer; color: var(--accent); min-height: 24px; }
 @media (max-width: 639px) { .hub-map .map-mini { height: 420px; } }
 .hub-legend { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .9rem; }
-.hub-facts { margin: 1.5rem 0; }
-.hub-facts h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
-.hub-facts ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-.hub-facts li { border-top: 3px solid var(--accent); padding-top: .5rem; }
-.hub-facts p { margin: 0 0 .25rem; }
-.hub-facts .hub-more { margin: .75rem 0 0; }
 .hub-communities { margin: .5rem 0 0; }
 .pitch { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.5rem 0; }
 .home-details { margin: .45rem 0; }

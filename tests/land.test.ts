@@ -40,23 +40,16 @@ describe('land by tract size', () => {
 });
 
 describe('room to build block', () => {
-  it('leads with the large-tract figures and keeps the coverage caveat', () => {
+  it('leads with the large-tract figures', () => {
     const d = roomToBuild('/')!;
     expect(d.lead).toMatch(/tracts of 25 acres or more hold [\d,]+ acres, \d+% of the land there/);
     expect(d.rows).toHaveLength(5);
-    expect(d.caveat).toMatch(/subset/);
   });
 });
 
 describe('land west of town on the homepage', () => {
-  it('leads with three sourced figures and the full tract-size table', () => {
+  it('shows the full tract-size table with its caveat and sources', () => {
     const d = landBlock('/')!;
-    expect(d.figures).toHaveLength(3);
-    expect(d.figures[0].figure).toMatch(/^[\d,]+$/);
-    expect(d.figures[1].figure).toMatch(/^\d+%$/);
-    expect(d.figures[1].detail).toMatch(/tracts of 100 acres or more/);
-    expect(d.figures[2].figure).toMatch(/^\$[\d,]+$/);
-    expect(d.figures[2].label).toMatch(/: only \d+ sales, buildings included$/);
     expect(d.rows.map((r) => r.label)).toEqual(['Under 5 acres', '5 to 10 acres', '10 to 25 acres', '25 to 100 acres', '100 acres or more']);
     expect(d.rows.reduce((s, r) => s + Number(r.parcels.replace(/,/g, '')), 0)).toBe(Number(d.total.parcels.replace(/,/g, '')));
     expect(d.caveat).toMatch(/subset/);

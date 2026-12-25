@@ -47,7 +47,7 @@ Link to the land for sale list with words that say what it is ("land for sale in
 | `src/content/allows.yaml` | zoning minimums and permit steps, restated from the county ordinance with section numbers. Re-check when it is amended. |
 | `src/content/downtown.yaml` | the downtown auction parcels (by tax map ID; buyers not named) and the Madison Market concept. |
 | `src/content/checklist.yaml` | the "Before you buy" list on `/parcels/`, each item pointing at a source key |
-| `src/content/facts.yaml` | one-sentence facts, cited by `place:` id or `source: { name, url }`. `county:` (FIPS) puts a fact under a county next door on `/history/`; about three per county. The first three show on the homepage. |
+| `src/content/facts.yaml` | one-sentence facts, cited by `place:` id or `source: { name, url }`. `county:` (FIPS) puts a fact under a county next door on `/history/`; about three per county. |
 | `src/content/charts.yaml` | chart titles and captions, by chart id |
 | `src/content/pages/**/*.md` | page words: `title`, `description`, `heading`, `intro` and `related` links ("Page words" below). A new `history/<slug>.md` with `article: true` and `sources` publishes at `/history/<slug>/` with no code. |
 | `data/manual/compare.yaml` | yearly county tax rates (from Virginia Tax) and the points used for distances |

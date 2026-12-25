@@ -24,7 +24,7 @@ const d = Astro.props;
       ))}
     </table>
   </div>
-  <p class="stat-label">{d.method} {d.computed} {d.built}.
+  <p class="stat-label">{d.method} {d.computed} {d.built}.{' '}
     {d.source} <a href={d.roads.url}>{d.roads.name}</a>.
     <a href={d.entrances.url}>{d.entrances.name}</a>.
   </p>

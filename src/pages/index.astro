@@ -12,12 +12,12 @@ import HomeSections from '../components/home/HomeSections.astro';
 import LandWest from '../components/home/LandWest.astro';
 import TopSales from '../components/TopSales.astro';
 import { homeData } from '../lib/pages/home';
-import { getFacts, getPlaces } from '../lib/site/collections';
+import { getPlaces } from '../lib/site/collections';
 import { REGISTRY } from '../lib/site/sections';
 
 const base = import.meta.env.BASE_URL;
 const places = await getPlaces();
-const d = homeData({ places, facts: await getFacts(places), base, origin: new URL(base, Astro.site).toString(), today: new Date().toISOString().slice(0, 10) });
+const d = homeData({ places, base, origin: new URL(base, Astro.site).toString(), today: new Date().toISOString().slice(0, 10) });
 ---
 <Base title={d.pitch.title} description={d.pitch.description} schema={[d.hubList]}>
   <h1>{d.pitch.h1}</h1>
@@ -71,18 +71,6 @@ const d = homeData({ places, facts: await getFacts(places), base, origin: new UR
         </ul>
         {d.agenda && <p class="stat-label">County agenda checked {d.agenda}.</p>}
       </section>
-    </Fragment>
-
-    <Fragment slot="facts">
-      {d.facts.length > 0 && (
-        <section class="hub-facts" aria-labelledby="facts-h">
-          <h2 id="facts-h">Madison County facts</h2>
-          <ul>
-            {d.facts.map((f) => <li><p>{f.text}</p>{/^https:/.test(f.href) ? <a href={f.href} rel="noopener">{f.link}</a> : <a href={`${base}${f.href}`}>{f.link}</a>}</li>)}
-          </ul>
-          <p class="hub-more"><a href={`${base}history/`}>More local history, with sources</a></p>
-        </section>
-      )}
     </Fragment>
 
     <Fragment slot="hub">

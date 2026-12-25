@@ -5,7 +5,6 @@ import { fmtDate, fmtDay, fmtN, usd, usdRound } from '../../figures/format';
 import { PERMITS_PAGE, permitSummary } from '../../figures/permits';
 import { BUILD } from '../../site/build';
 import { slugOf, type Place } from '../../site/places';
-import { PUBLISHER_URL } from '../../site/seo';
 import { source } from '../../site/sources';
 import { recentHomesChart } from '../permits';
 import { builtNearby } from '../region';
@@ -22,7 +21,7 @@ export function buildBlock(places: Place[], base: string) {
   if (ps) {
     stats.push({
       figure: `${Math.round(ps.avg)} a year`, label: `new homes permitted, ${ps.first} to ${ps.last}`,
-      detail: `${fmtN(ps.units)} in all, from ${ps.low.units} in ${ps.low.year} to ${ps.high.units} in ${ps.high.year}. Nearly all are single-family houses.`,
+      detail: `From ${ps.low.units} in ${ps.low.year} to ${ps.high.units} in ${ps.high.year}. Nearly all are single-family houses.`,
       href: `${base}${PERMITS_PAGE}`, link: 'New homes since 2000',
     });
   }
@@ -33,7 +32,7 @@ export function buildBlock(places: Place[], base: string) {
   if (zip && cty) {
     stats.push({
       figure: `${zip.pct}%`, label: `of homes in ZIP ${HOME.zip} were built in 2000 or later`,
-      detail: `About ${fmtN(zip.newer)} of ${fmtN(zip.total)} (± ${fmtN(zip.moe)}): ${fmtN(zip.d2000)} from the 2000s, ${fmtN(zip.d2010)} from the 2010s, ${fmtN(zip.d2020)} since 2020. County-wide: ${cty.pct}%. Census ACS ${census!.meta.period} estimates.`,
+      detail: `About ${fmtN(zip.newer)} of ${fmtN(zip.total)} (± ${fmtN(zip.moe)}). County-wide: ${cty.pct}%. Census ACS ${census!.meta.period} estimates.`,
       href: `${base}zip/${HOME.zip}/`, link: `ZIP ${HOME.zip}`,
     });
   }
@@ -50,7 +49,6 @@ export function buildBlock(places: Place[], base: string) {
       when: `${e.status === 'sold' ? 'Sold' : 'Listed'} ${fmtDate(e.date.slice(0, 7))}`,
       facts: [`${e.acres.toLocaleString('en-US')} acres`, e.sqft ? `${fmtN(e.sqft)} sq ft` : '', e.built ? `built ${e.built}` : ''].filter(Boolean).join(' · '),
       perAcre: `${usdRound(e.price / e.acres)} per acre, house included`,
-      note: e.note,
       place: place ? { name: place.name, href: `${base}places/#${slugOf(place)}` } : null,
       zillow: e.zillow,
       ...whereIs(e.parcel),
@@ -66,7 +64,6 @@ export function buildBlock(places: Place[], base: string) {
   }
   return {
     heading: BUILD.heading, intro: BUILD.intro, note: BUILD.note, checked: fmtDay(BUILD.checked), stats, homes: recentHomesChart(years, base), examples,
-    lcs: { text: BUILD.lcs, href: PUBLISHER_URL },
     official: ['building', 'zoning', 'planning'].map((k) => source(k)),
   };
 }

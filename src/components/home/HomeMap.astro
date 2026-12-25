@@ -17,7 +17,7 @@ const base = import.meta.env.BASE_URL;
     <li><span class="swatch swatch-area" style={`--c:${map.park.color};--cd:${map.park.darkColor}`} aria-hidden="true"></span> {map.park.legend}</li>
   </ul>
   <p id="mini-map-help" class="stat-label">Select an icon for its page, or <a href={`${base}map/`}>open the full map</a>.</p>
-  <details class="map-about stat-label"><summary>About this map</summary><p>{map.focus?.legend} Use two fingers or Ctrl and scroll to zoom. The full map lets you turn layers on and off and lists every place.</p></details>
+  <details class="map-about stat-label"><summary>About this map</summary><p>{map.focus?.legend} Use two fingers or Ctrl and scroll to zoom.</p></details>
   {map.communities.length > 0 && (
     <p class="hub-communities">Communities: {map.communities.map((c, i) => <>{i > 0 && ' · '}<a href={c.href}>{c.name}</a></>)} · <a href={`${base}map/#communities-h`}>all {map.communityCount}</a></p>
   )}

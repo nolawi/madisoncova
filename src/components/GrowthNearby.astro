@@ -5,15 +5,15 @@ import { PERMITS_PAGE } from '../lib/figures/permits';
 import type { growthNearby } from '../lib/pages/region';
 import Provenance from './Provenance.astro';
 type Props = NonNullable<ReturnType<typeof growthNearby>>;
-const { popYear, now, before, imputed, lead, rows, meta, rules, projects, note, checked } = Astro.props;
+const { popYear, now, before, imputed, rows, meta, rules, projects, note, checked } = Astro.props;
 ---
 <section aria-labelledby="region-h">
   <h2 id="region-h">Growth next door: Stanardsville, Dyke and Sperryville</h2>
-  <p>{lead} {rules.map((r) => <>{r.text} (<a href={r.source.url} rel="noopener">{r.source.name}</a>.)</>)}</p>
+  <p>{rules.map((r) => <>{r.text} <a href={r.source.url} rel="noopener">{r.source.name}</a></>)}</p>
   <DataTable id="region-cap" stack caption="Population and new houses by county"
     columns={[{ label: 'County' }, ...['People, 2020', `People, ${popYear}`, 'Change', `New houses a year, ${before}`, `New houses a year, ${now}`].map((label) => ({ label, num: true }))]}
     rows={rows.map((r) => ({ focus: r.home, cells: [{ text: r.name, below: r.around }, r.from, r.to, r.change, r.before, r.now] }))} />
-  <p class="provenance">{imputed && '* Includes years the Census Bureau filled in because the county did not report. '}People are Census Bureau estimates, so Madison's figure differs a little from the University of Virginia estimate on the homepage.</p>
+  <p class="provenance">{imputed && '* Includes years the Census Bureau filled in because the county did not report. '}People are Census Bureau estimates.</p>
   <p><a href={`${import.meta.env.BASE_URL}${PERMITS_PAGE}`}>New houses authorized each year, by county</a></p>
   <h3>Projects next door</h3>
   <ul class="cards">

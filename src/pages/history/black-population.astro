@@ -7,7 +7,6 @@ import { blackPopulationData } from '../../lib/pages/history';
 import { getPage } from '../../lib/site/collections';
 import { source, sources } from '../../lib/site/sources';
 
-const base = import.meta.env.BASE_URL;
 const { decennial: dec, acs } = blackPopulationData();
 const page = await getPage('history/black-population');
 const { Content } = await render(page.entry);
@@ -30,7 +29,7 @@ const { Content } = await render(page.entry);
           columns={[{ label: 'Census' }, { label: 'Total population', num: true }, { label: 'Black or African American alone', short: 'Black alone', num: true }, { label: 'Share', num: true },
             { label: 'Black alone, not Hispanic', num: true }, { label: 'Share', num: true }]}
           rows={dec.rows.map((r) => ({ cells: [r.year, r.total, r.black, r.pct, r.blackNH, r.pctNH] }))} />
-        <p class="notice">{dec.meta.note} People who reported Black together with another race are counted in "two or more races" and are not in these columns, so the 2010 to 2020 drop partly reflects coding, not only people moving away.</p>
+        <p class="notice">Race is self-reported. In 2020 the Census Bureau changed how write-in answers were coded, which moved some people into "two or more races". They are not in these columns, so part of the drop from 2010 reflects coding, not people moving away.</p>
         <Provenance meta={dec.meta} sourceIds={['decennial']} />
       </>
     ) : <p class="notice">Decennial census counts have not been imported yet.</p>}
@@ -40,12 +39,11 @@ const { Content } = await render(page.entry);
     <h2 id="acs-h">Recent estimates: county and ZIP 22727</h2>
     {acs ? (
       <>
-        <p>The American Community Survey is a sample, so these are estimates with a 90% margin of error. ZIP 22727 is approximated by its Census ZIP Code Tabulation Area, which covers only part of the county and includes the Town of Madison.</p>
+        <p>Survey estimates with a 90% margin of error. Don't compare them with the census counts above.</p>
         <DataTable id="acs-cap" stack caption={`ACS 5-year estimates, ${acs.meta.period}. Black or African American alone (table B02001).`}
           columns={[{ label: 'Area' }, { label: 'Total population', num: true }, { label: 'Black alone', num: true }, { label: 'Share', num: true }]}
           rows={acs.rows.map((r) => ({ cells: [r.label, { text: r.total, below: r.totalMoe },
             { text: r.black, below: r.blackMoe, belowBadge: r.caution ? { text: r.caution, kind: 'warn' } : null }, { text: r.share, below: r.shareMoe }] }))} />
-        <p>Survey estimates and census counts measure different things in different years. Compare the census rows with each other and the survey rows with each other, not across the two tables.</p>
         <Provenance meta={acs.meta} sourceIds={['acs5']} />
       </>
     ) : <p class="notice">Survey estimates have not been imported yet.</p>}
@@ -54,11 +52,10 @@ const { Content } = await render(page.entry);
   <section aria-labelledby="gaps-h">
     <h2 id="gaps-h">What these records leave out</h2>
     <ul>
-      <li><strong>Earlier censuses.</strong> County counts before 2010 are not loaded here yet. Machine-readable historical county tables require an account with the NHGIS archive, and race categories changed many times between 1870 and 2000, so long comparisons need care.</li>
-      <li><strong>Before emancipation.</strong> Enslaved people in Madison County were recorded in the 1850 and 1860 slave schedules by owner, age and sex, without names. Family history before 1870 usually depends on deeds, wills, church and plantation records.</li>
-      <li><strong>Small numbers.</strong> Survey estimates for ZIP 22727 have wide margins. A change of a few hundred people can be sampling noise.</li>
-      <li><strong>People's stories.</strong> Counts cannot show the community's churches, schools, land ownership or families. The <a href={source('mcaaha').url} rel="noopener">Madison County African American Historical Association</a> documents that history. This site will publish stories only with that group's sourcing and permission, and has not yet contacted them.</li>
+      <li><strong>Earlier censuses.</strong> County counts before 2010 are not here yet. Race categories changed many times between 1870 and 2000.</li>
+      <li><strong>Before emancipation.</strong> The 1850 and 1860 slave schedules recorded enslaved people by owner, age and sex, without names. Family history before 1870 usually depends on deeds, wills, church and plantation records.</li>
+      <li><strong>Small numbers.</strong> In ZIP 22727 a change of a few hundred people can be sampling noise.</li>
+      <li><strong>People's stories.</strong> Counts cannot show the community's churches, schools, land ownership or families. The <a href={source('mcaaha').url} rel="noopener">Madison County African American Historical Association</a> documents that history.</li>
     </ul>
   </section>
-  <p><a href={`${base}history/`}>More on Madison County history and growth</a></p>
 </Base>

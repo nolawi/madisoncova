@@ -2,23 +2,23 @@
 # only titles and captions live here. See docs/CONTENT.md "Charts".
 permits-by-year:
   title: New homes authorized each year
-  caption: Housing units authorized by building permits per year, whole county including the Town of Madison.
+  caption: Whole county, including the town. Nearly all are single-family houses.
 compare-zhvi:
   caption: Change in the Zillow Home Value Index, by county. Madison County is the highlighted bar.
 homes-recent:
-  caption: Homes authorized by building permits each year, whole county including the town. Nearly all are single-family houses.
+  caption: Homes authorized by building permits, whole county.
 cost-per-home:
   title: Declared construction cost per new home, by year
-  caption: Total declared construction value divided by new homes authorized, whole county. The cost of the house as builders declare it on the permit, not the land; usually below the final cost.
+  caption: "As declared on the permit, whole county: the house, not the land."
 cost-per-home-real:
   title: Cost per new home, as declared and in today's building costs
-  caption: Each year's declared cost per home, and the same restated with the Census price index of new single-family houses under construction (national, yearly average). Outlier years are left out.
+  caption: Restated with the national Census price index of new single-family houses under construction. Outlier years are left out.
 cost-per-home-compare:
   title: Cost per new single-family house, Madison and its neighbors
-  caption: Declared construction value of new single-family houses divided by their number, pooled over the latest three years. Counties' imputed years are left out; Virginia is the sum of all its counties and cities.
+  caption: Average of the latest three years, as declared on permits. Imputed years are left out.
 cost-region:
   title: Cost per new house each year, by county
-  caption: Declared construction value of new single-family houses divided by their number, whole counties including their towns. The house as builders declare it on the permit, not the land; usually below the final cost.
+  caption: What builders declare on the permit for a single-family house, not the land. Usually below the final cost.
 houses-region:
   title: New houses authorized each year, by county
-  caption: New single-family houses authorized by building permits, whole counties including their towns.
+  caption: New single-family houses authorized by building permits, whole counties.

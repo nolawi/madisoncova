@@ -11,11 +11,11 @@ const { sold, values } = Astro.props;
     <h2 id="nearby-h">Next door: Sperryville to Stanardsville</h2>
     {sold && (
       <>
-        <p>Homes sold each year in Madison County and the counties just north and south of it. {sold.years[0]} runs through {sold.through}.</p>
+        <p>{sold.years[0]} runs through {sold.through}.</p>
         <DataTable id="nearby-sold-cap" stack caption="Homes sold by county"
           columns={[{ label: 'County' }, ...[...sold.years, 'Latest median price'].map((label) => ({ label, num: true }))]}
           rows={sold.rows.map((r) => ({ focus: r.home, cells: [{ text: r.name, below: r.around }, ...r.counts, r.median] }))} />
-        <p class="provenance">Median: the latest month with at least 10 sales. Source: <a href={source('redfin').url}>Redfin</a>, a national real estate brokerage.</p>
+        <p class="provenance">Median: the latest month with at least 10 sales. Source: <a href={source('redfin').url}>Redfin</a>.</p>
       </>
     )}
     {values && (

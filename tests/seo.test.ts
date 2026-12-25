@@ -4,7 +4,7 @@ import { crumbsFor, fullTitle, graphFor } from '../src/lib/site/seo';
 describe('seo helpers', () => {
   it('builds breadcrumbs from known page paths only', () => {
     expect(crumbsFor('')).toEqual([{ name: 'Home', path: '' }]);
-    expect(crumbsFor('history/landmarks/').map((c) => c.name)).toEqual(['Home', 'History', 'Historic sites']);
+    expect(crumbsFor('history/black-population/').map((c) => c.name)).toEqual(['Home', 'History', 'Black population']);
     expect(crumbsFor('about/data/').map((c) => c.path)).toEqual(['', 'about/data/']);
   });
   it('adds the suffix once', () => {

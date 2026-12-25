@@ -24,19 +24,17 @@ const page = await getPage('sales', { count: t.count, span, recent: recent?.titl
       <div class="cards">
         {recent.years.map((y) => <div class="card"><div class="stat-label">{y.label}</div><div class="stat">{y.sold}</div><div class="stat-label">homes sold</div></div>)}
       </div>
-      <p>These are county totals, not individual sales. <a href={recent.href}>Homes sold and median price by month</a>.</p>
+      <p>County totals. <a href={recent.href}>Homes sold and median price by month</a></p>
       <Provenance meta={recent.meta} sourceIds={['redfin_market_tracker']} />
     </section>
   )}
   <h2>Individual sales, {span}</h2>
-  <p>The county posted this list for its last reassessment and has not posted a newer one, so sales after {recent?.listEnds ?? 'that'} are not listed one by one. Each row is one sale. A sale that covered several parcels is counted once, with its parcels listed.</p>
+  <p>The county has not posted a newer list. A sale of several parcels counts once.</p>
   <Provenance meta={sales?.meta} sourceIds={['county_verified_sales']} />
   {sales && (
     <>
       <p class="notice">
-        <strong>Coverage:</strong> {sales.meta.coverage_note} Sales per year in this file:{' '}
-        {perYear}.
-        Prices are from recorded sales.
+        <strong>Coverage:</strong> a screened subset of recorded deeds, not every transfer, and uneven by month. Sales per year: {perYear}.
       </p>
 
       <TopSales {...top} />
@@ -85,7 +83,7 @@ const page = await getPage('sales', { count: t.count, span, recent: recent?.titl
 
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sales-caption">
         <table class="stack compact" id="sales-table">
-          <caption id="sales-caption">Verified sales, {span}. Source: Madison County reassessment. Select a column heading to sort.</caption>
+          <caption id="sales-caption">Verified sales, {span}. Select a column heading to sort.</caption>
           <thead>
             <tr>
               <th scope="col" data-sort="date" aria-sort="descending"><span class="sort-label">Sale date</span><button type="button" class="sort">Sale date</button></th>
@@ -108,12 +106,12 @@ const page = await getPage('sales', { count: t.count, span, recent: recent?.titl
           </tbody>
         </table>
         <p class="show-all" id="sales-show-all" hidden><button type="button" class="secondary">Show all <span data-k="all"></span> sales</button></p>
-        <p class="empty" id="sales-empty" hidden>No sales match these filters. Try widening the price or acreage range, or clear the filters.</p>
+        <p class="empty" id="sales-empty" hidden>No sales match these filters.</p>
       </div>
       <p id="sales-unclassified" class="empty" hidden>Land-use classifications are unavailable for these records. Choose All to view the verified sales.</p>
       <script type="application/json" id="sales-data" set:html={JSON.stringify(tagged)} />
       <SalesMap />
-      <p class="provenance">Prices as listed by the county. Instrument numbers are from the Circuit Court land records.</p>
+      <p class="provenance">Instrument numbers are from the Circuit Court land records.</p>
     </>
   )}
   <script>

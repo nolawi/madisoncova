@@ -18,7 +18,7 @@ describe('section registry', () => {
   });
   it('finds the section for nested paths', () => {
     expect(sectionFor('growth/fishback-road-neighborhood/')?.key).toBe('growth');
-    expect(sectionFor('history/landmarks/')?.key).toBe('history');
+    expect(sectionFor('history/foothills/')?.key).toBe('history');
     expect(sectionFor('zip/22727/')?.key).toBe('zip');
     expect(sectionFor('')).toBeUndefined();
     expect(sourcesFor('').length).toBe(REGISTRY.home.official.length);

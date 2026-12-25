@@ -59,7 +59,6 @@ export function recentCounts(base: string) {
   return {
     title: listNames(years.map((y) => y.year)),
     years: years.map((y) => ({ sold: y.sold, label: y.through ? `${y.year}, through ${monthYear(y.through).split(' ')[0]}` : y.year })),
-    listEnds: fmtDate(ends),
     href: `${base}market/#sold-h`,
     meta: data.meta,
   };
@@ -108,9 +107,8 @@ export function salesMapData() {
   const sales = load('sales');
   const parcels = load('parcels');
   const join = parcels?.meta.sales_join;
-  const unmatched = parcels?.meta.sales_unmatched ?? [];
   const attribution = parcels?.meta.attribution ?? '';
-  if (!sales || !join || join.rate < MAP_MIN_JOIN_RATE) return { geo: null, join, unmatched, attribution, focus: null, park: parkKey() };
+  if (!sales || !join || join.rate < MAP_MIN_JOIN_RATE) return { geo: null, join, attribution, focus: null, park: parkKey() };
   const byParcel = new Map<string, string[]>();
   for (const sale of sales.transactions) {
     for (const parcel of sale.parcels) {
@@ -131,7 +129,7 @@ export function salesMapData() {
     { id: 'other', label: `Outside ZIP ${focus.zip}`, n: count(['other']) },
   ] : [];
   return {
-    geo: { type: 'FeatureCollection' as const, features }, join, unmatched, attribution, park: parkKey(),
+    geo: { type: 'FeatureCollection' as const, features }, join, attribution, park: parkKey(),
     focus: focus ? { bounds: focus.bounds.join(','), legend: focus.legend, areas: legend } : null,
   };
 }

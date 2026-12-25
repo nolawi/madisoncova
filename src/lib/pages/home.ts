@@ -6,9 +6,8 @@ import { compareRows, EXCLUDED_FROM_COMPARE } from '../figures/compare';
 import { fmtDate, fmtDay, fmtN, pct, usd } from '../figures/format';
 import { STATUS_LABEL } from '../figures/growth';
 import { SCHOOL_ENROLLMENT, WIRED_BROADBAND } from '../figures/home-services';
-import { featuredPlaces, growthTracker, hubFacts, lastAgenda } from '../figures/hub';
+import { featuredPlaces, growthTracker, lastAgenda } from '../figures/hub';
 import { totals } from '../figures/sales';
-import type { Fact } from '../site/facts';
 import { HOME_SERVICES } from '../site/home-services';
 import { placeHref, placePath, TYPE_LABEL, type Place } from '../site/places';
 import { HUB_SECTIONS } from '../site/seo';
@@ -24,7 +23,7 @@ import { populationBlock } from './home/population';
 import { landBlock } from './land';
 import { topSaleCards } from './sales';
 
-export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; origin: string; today: string }) {
+export function homeData(opts: { places: Place[]; base: string; origin: string; today: string }) {
   const { places, base, origin, today } = opts;
   const sales = load('sales');
   const market = load('market_county');
@@ -40,12 +39,7 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
   const latest = latestLines({ base, today, tracker, sales, madison });
   const agenda = lastAgenda(load('agenda_watch'));
 
-  // Live figures first, then the first written facts from src/content/facts.yaml (all of them are on /history/, by county).
   const comm = load('communities')?.communities ?? [];
-  const facts = [
-    ...hubFacts({ decennial: load('decennial'), permits: load('permits'), communities: comm.length, census: { url: source('quickfacts').url, label: 'Census QuickFacts' } }),
-    ...opts.facts.slice(0, 3).map((f) => ({ text: f.text, href: f.href ?? 'history/', link: f.link ?? 'More facts' })),
-  ];
   const land = landBlock(base);
   const map = mapBlock({ places, base, areas, land, comm });
 
@@ -106,11 +100,11 @@ export function homeData(opts: { places: Place[]; facts: Fact[]; base: string; o
     : null;
   const acre = areas && sales && driveData ? nearTownPerAcre(areas, sales.transactions, driveData) : null;
   return {
-    pitch, map, land, landSales, services, latest, facts, sold, growth, historic, hubList,
+    pitch, map, land, landSales, services, latest, sold, growth, historic, hubList,
     build: buildBlock(places, base),
     allows: allowsBlock(),
     population: populationBlock(),
-    downtown: downtownBlock(base, drive?.communities ?? [], acre, salesSpan),
+    downtown: downtownBlock(base, acre, salesSpan),
     topSales: topSaleCards(base, 3),
     agenda: agenda ? fmtDay(agenda) : null,
     market: marketBlock,

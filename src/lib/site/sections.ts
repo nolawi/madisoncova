@@ -19,7 +19,7 @@ const Section = z.object({
   official: z.array(z.string()).default([]),
   test: z.array(z.string().startsWith('/')).default([]),
 }).strict();
-const HomeSection = z.enum(['map', 'pitch', 'land', 'build', 'downtown', 'allows', 'topSales', 'latest', 'facts', 'hub']);
+const HomeSection = z.enum(['map', 'pitch', 'land', 'build', 'downtown', 'allows', 'topSales', 'latest', 'hub']);
 const HomeOrder = z.array(HomeSection).refine(
   (order) => order.length === HomeSection.options.length && new Set(order).size === order.length,
   'home.order must include every homepage section exactly once',

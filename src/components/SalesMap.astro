@@ -1,7 +1,7 @@
 ---
 import { salesMapData } from '../lib/pages/sales';
 
-const { geo, join, unmatched, attribution, focus, park } = salesMapData();
+const { geo, join, attribution, focus, park } = salesMapData();
 // Same colors as SALE_COLORS in src/scripts/sales-map.ts: [light, dark] per area.
 const COLORS: Record<string, [string, string]> = { west: ['#c2410c', '#f0a35e'], zip: ['#e8955a', '#b9734a'], other: ['#8a8f8b', '#7d847f'] };
 ---
@@ -10,9 +10,7 @@ const COLORS: Record<string, [string, string]> = { west: ['#c2410c', '#f0a35e'],
   {geo && join ? (
     <>
       <p>
-        {join.matched} of {join.parcels} sold parcels matched a Virginia parcel boundary ({Math.round(join.rate * 100)}%).
-        The map follows the table filters. The table above is the full text alternative to this map.
-        {unmatched.length > 0 && <> Parcels without a boundary match stay in the table: {unmatched.join(', ')}.</>}
+        The map follows the table filters. It shows {join.matched} of {join.parcels} sold parcels; the rest have no matching boundary and stay in the table.
       </p>
       {focus && (
         <ul class="hub-legend" aria-label="Sold parcels by area">
@@ -21,7 +19,7 @@ const COLORS: Record<string, [string, string]> = { west: ['#c2410c', '#f0a35e'],
         </ul>
       )}
       <div id="sales-map" data-base={import.meta.env.BASE_URL} data-bounds={focus?.bounds} data-park-label={park.label} class="map" role="region" aria-label="Map of Madison County parcels in the filtered sales list, centered on ZIP 22727" aria-describedby="sales-map-help"></div>
-      <p id="sales-map-help" class="stat-label">{focus && <>{focus.legend} </>}Keyboard: focus the map, then use the arrow keys to pan and + or − to zoom. Every parcel on the map is also listed in the sales table.</p>
+      <p id="sales-map-help" class="stat-label">{focus && <>{focus.legend} </>}Keyboard: arrow keys pan, + and − zoom.</p>
       <script type="application/json" id="sales-geo" set:html={JSON.stringify(geo)} />
       <p class="provenance">{attribution} Base map: © OpenStreetMap contributors (OpenFreeMap) or USGS. Lines and names: Census TIGER/Line, USGS GNIS.</p>
     </>

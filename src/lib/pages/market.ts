@@ -1,5 +1,4 @@
-// The market page: county home value series, room to build west of town, the metro, tax and broadband comparisons
-// and Census estimates.
+// The market page: county home value series, the metro, tax and broadband comparisons and Census estimates.
 import { countyTrendOverlays } from '../figures/home-value-trend';
 import { HOME, load } from '../data';
 import { COMPARE } from '../data/manual';
@@ -8,12 +7,11 @@ import { soldByMonth } from '../figures/closed-sales';
 import { compareRows } from '../figures/compare';
 import { homeValue, monthYear } from '../figures/format';
 import { metroRows, taxRows } from '../figures/invest';
-import { roomToBuild } from './land';
 import { marketNearby } from './region';
 
 const more = (d: number) => (d >= 0 ? `${homeValue(d)} more` : `${homeValue(-d)} less`);
 
-export function marketData(base = '/') {
+export function marketData() {
   const market = load('market_county');
   const metro = load('market_metro');
   const series = market?.series[HOME.marketKey] ?? null;
@@ -22,7 +20,7 @@ export function marketData(base = '/') {
   return {
     sold: sold?.years.map((y) => `${y.sold} homes in ${y.year}${y.through ? ' so far' : ''}`).join(', ') ?? null,
     nearby: marketNearby(),
-    market, focus: HOME.marketKey, series, overlays: countyTrendOverlays(market, HOME.marketKey), census: load('census'), land: roomToBuild(base),
+    market, focus: HOME.marketKey, series, overlays: countyTrendOverlays(market, HOME.marketKey), census: load('census'),
     broadband: broadbandRows(load('broadband')), broadbandMeta: load('broadband')?.meta ?? null,
     month: monthYear(series?.trailing?.latest_month),
     metros: value && metro ? {

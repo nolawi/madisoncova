@@ -15,7 +15,6 @@ const page = await getPage('growth', { homes: d.homes || null });
   related={page.related}>
   <h1>{page.data.heading}</h1>
   <Intro parts={page.intro} />
-  <p><a href={`${base}map/`}>See these cases on the map</a> (turn on "Developments"), or read about <a href="#region-h">growth next door</a> around Stanardsville and Sperryville.</p>
   <section aria-labelledby="sites-h">
     <h2 id="sites-h">Projects and land-use cases</h2>
     <DataTable id="sites-cap" stack caption="Cases by status, most active first"
@@ -24,14 +23,13 @@ const page = await getPage('growth', { homes: d.homes || null });
   </section>
   <section aria-labelledby="rules-h">
     <h2 id="rules-h">Countywide plans and rule changes</h2>
-    <ul class="cards">
-      {d.rules.map((p) => <li class="card"><h3><a href={p.href}>{p.name}</a></h3><p class="stat-label">{p.statusLabel}{p.case && ` · ${p.case}`}</p><p>{p.summary}</p></li>)}
+    <ul>
+      {d.rules.map((p) => <li><a href={p.href}>{p.name}</a> <span class="stat-label">{p.statusLabel}{p.case && ` · ${p.case}`}</span></li>)}
     </ul>
   </section>
   {d.nearby && <GrowthNearby {...d.nearby} />}
   <section aria-labelledby="how-h">
     <h2 id="how-h">How this list is kept</h2>
-    <p>Every Madison case comes from county agenda packets. Dates are those of the county document, so a vote can be a few days or weeks earlier. Private individuals are not named, and small cases such as home occupations are left out.</p>
-    <p>Last full review: {d.checked}. To follow a case, see the <a href={source('agenda').url} rel="noopener">county Agenda Center</a>.</p>
+    <p>From agenda packets in the <a href={source('agenda').url} rel="noopener">county Agenda Center</a>, last reviewed {d.checked}. A vote can be earlier than the document's date. Private individuals are not named, and small cases are left out.</p>
   </section>
 </Base>

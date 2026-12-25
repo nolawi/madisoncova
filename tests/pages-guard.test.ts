@@ -14,7 +14,6 @@ const ALLOWED = [
   'history/[slug].astro',
   'history/black-population.astro',
   'history/index.astro',
-  'history/landmarks.astro',
   'index.astro',
   'map/index.astro',
   'market/index.astro',

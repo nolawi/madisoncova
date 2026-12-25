@@ -49,13 +49,13 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
       const l = room.large;
       tiles.push({
         figure: `${l.share}%`, label: `of that land is in tracts of ${l.min} acres or more`,
-        detail: `${fmtN(l.parcels)} tracts hold ${fmtN(l.acres)} acres: room for estates and farms. The county verified only ${l.sales} sale${l.sales === 1 ? '' : 's'} that size there${room.span ? `, ${room.span}` : ''}, a screened subset of deeds.`,
+        detail: `${fmtN(l.parcels)} tracts hold ${fmtN(l.acres)} acres. The county verified only ${l.sales} sale${l.sales === 1 ? '' : 's'} that size there${room.span ? `, ${room.span}` : ''}.`,
         href: `${base}#land-h`, link: 'Land toward the Blue Ridge',
       });
     } else if (west.big.parcels) {
       tiles.push({
         figure: `${west.big.share}%`, label: `of that land is in tracts of ${west.big.min} acres or more`,
-        detail: `${fmtN(west.big.parcels)} parcels hold ${fmtN(west.big.acres)} acres: room for estates and farms. VGIN parcel outlines.`,
+        detail: `${fmtN(west.big.parcels)} parcels hold ${fmtN(west.big.acres)} acres.`,
         href: `${base}parcels/`, link: 'Look up a parcel',
       });
     }
@@ -127,7 +127,7 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
     });
   }
 
-  return { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive minutes to the town, from Census road data at typical speeds.' : null };
+  return { ...PITCH, tiles, westCommunities, driveNote: drive ? 'Estimated drive to town.' : null };
 }
 
 /**

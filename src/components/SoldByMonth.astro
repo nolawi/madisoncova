@@ -1,5 +1,5 @@
 ---
-// Homes sold and median price by month from Redfin: the current counts, beside the county's older verified list.
+// Homes sold and median price by month from Redfin.
 import DataTable from './DataTable.astro';
 import Provenance from './Provenance.astro';
 import { load } from '../lib/data';
@@ -12,7 +12,7 @@ const monthName = (m: number) => new Date(Date.UTC(2000, m - 1, 1)).toLocaleDate
 {sold && (
   <section aria-labelledby="sold-h">
     <h2 id="sold-h">Homes sold by month</h2>
-    <p>Homes sold: {sold.years.map((y) => `${y.sold} in ${y.year}${y.through ? ` (through ${monthYear(y.through)})` : ''}`).join(', ')}. Counts come mostly from agent listings, so private sales can be missing. Medians need at least {MIN_FOR_MEDIAN} sales and move a lot from month to month in a county this small.</p>
+    <p>Homes sold: {sold.years.map((y) => `${y.sold} in ${y.year}${y.through ? ` (through ${monthYear(y.through)})` : ''}`).join(', ')}. Private sales can be missing. Medians need at least {MIN_FOR_MEDIAN} sales.</p>
     <DataTable id="sold-cap" caption="Homes sold and median sale price, Madison County"
       columns={[{ label: 'Month' }, ...sold.years.flatMap((y) => [{ label: `${y.year} sold`, num: true }, { label: `${y.year} median`, num: true }])]}
       rows={[

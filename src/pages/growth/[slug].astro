@@ -32,7 +32,7 @@ const { d, url, statusLabel, stale, staleDays, description } = growthCaseData(p,
         <ol class="timeline">
           {d.timeline!.map((s) => <li><strong>{fmtDay(s.date)}: {s.event}.</strong> {s.body} {s.url && <a href={s.url} rel="noopener">County document</a>}</li>)}
         </ol>
-        <p class="provenance">Dates are those of the county document, which can be later than the vote.</p>
+        <p class="provenance">Dates are those of the county document.</p>
       </section>
     )}
     {typeof p.location.lat === 'number' && <p><a href={`${base}map/?place=${encodeURIComponent(p.id)}`}>See it on the map</a></p>}

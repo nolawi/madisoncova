@@ -7,7 +7,7 @@
 #   source: a key in src/content/sources.yaml.
 # Checked by src/lib/site/downtown.ts and tests/downtown.test.ts. See docs/CONTENT.md.
 heading: Downtown Madison is changing
-intro: "In September 2026 three adjoining parcels in the middle of town, about 4.6 acres between Washington Street and Main Street, went to an online auction. The listings show the commercial building and the lot next to it as sold."
+intro: "Three adjoining parcels in the middle of town, about 4.6 acres between Washington and Main streets, went to auction in September 2026. The listings show two as sold."
 parcels:
   - parcel: 39A-16
     address: 210 Washington St
@@ -27,18 +27,14 @@ market:
   name: Madison Market
   tagline: "Refined hospitality, for everyday Madison"
   source: madisonMarket
-  summary: "A concept published as Madison Market names tax map parcels 39A-16 and 39A-13 and would turn the 18,000+ sq ft former Food World and Madison General Store into a gathering place where local operators run their own shops under one roof."
+  summary: "A published concept for parcels 39A-16 and 39A-13 would turn the 18,000+ sq ft former Food World and Madison General Store into a market of local shops under one roof."
   uses:
-    - "Madison Press, a coffee and biscuit café at the main entrance"
-    - "The Butcher, a butcher shop and deli rooted in local farms"
-    - "The Dessert House, desserts with coffee and dessert wines"
-    - "Rag & Bones, a steakhouse with a private dining room upstairs"
-    - "Madison General Bar & Kitchen, opening onto a lawn and patio with a fire pit"
+    - "A coffee and biscuit café, a butcher and deli, and a dessert house"
+    - "A steakhouse, and a bar and kitchen opening onto a lawn and patio"
     - "Seasonal events, live music and private functions"
-  status: "Its site calls this a conceptual vision: community input is under way, design and planning have started with the Town of Madison planning commission and council, and no opening date is given."
+  status: "Its site calls this a conceptual vision, says planning has started with the town, and gives no opening date."
 land:
   heading: What being near town is worth
-  intro: "Every one of these verified county sales came before the auction, so they show what being close to town was already worth, not a forecast of what Madison Market will do. Median price per acre, buildings included:"
-  note: "Land toward the Blue Ridge sells for less per acre than the rest of 22727 at the same size, yet it is still a short drive to Washington Street. If a busier downtown lifts prices near town, that land starts lower."
+  intro: "Median price per acre, buildings included. All of these sales came before the auction."
 note: "Prices from the auctioneer's listings; they may not include the 10% buyer's premium."
 checked: 2026-12-01

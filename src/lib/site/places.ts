@@ -20,10 +20,6 @@ export function allPlaces(): Place[] {
   return (load('places')?.places ?? []) as unknown as Place[];
 }
 
-export function placesMeta() {
-  return load('places')?.meta.collections ?? {};
-}
-
 export const slugOf = (p: Place) => p.id.replace(/^mcva-/, '');
 
 /**

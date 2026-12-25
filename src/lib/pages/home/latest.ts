@@ -30,7 +30,7 @@ export function latestLines({ base, today, tracker, sales, madison }: {
     const stale = olderThanMonths(last.date!, today);
     const sale = { kicker: stale ? 'Latest county-verified sale' : 'Latest recorded sale', href: `${base}sales/`, link: usd(last.price),
       rest: ` for ${last.total_acreage ? `${Math.round(last.total_acreage * 10) / 10} acres` : 'a property'}, recorded ${fmtDate(last.date)}.`
-        + (stale ? ' It is the newest sale on the county\'s published verified-sales list; the county has not posted a newer list.' : '') };
+        + (stale ? ' The county has not posted a newer list.' : '') };
     if (stale) latest.push(sale);
     else latest.splice(tracker[0] ? 1 : 0, 0, sale);
   }

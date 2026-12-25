@@ -3,7 +3,7 @@
 # Same rules as Madison's cases (docs/CONTENT.md): county records only, no private individuals named, small cases such as
 # home businesses left out. `date` is the date of the county document. Checked by src/lib/site/growth-nearby.ts.
 checked: 2026-12-22
-note: "Greene County publishes its agendas and staff reports online. We found no Rappahannock County project of this size in records we could check, so none is listed."
+note: "We found no Rappahannock County project of this size in the records we could check."
 # One line on a zoning rule that shapes growth in a county, by FIPS.
 rules:
   "51157":
@@ -14,31 +14,31 @@ projects:
     where: Greene County and Stanardsville
     status: under-construction
     date: 2026-05-26
-    text: "A new water supply for the county and Stanardsville. In May 2026 the raw water main and pump station were under construction and the reservoir itself was still in design, sized for 2 million gallons a day."
+    text: "In May 2026 the water main and pump station were under construction and the reservoir was still in design, sized for 2 million gallons a day."
     source: { name: "Greene County Board of Supervisors draft minutes", url: "https://meetings.cvilledata.org/meetings/greene/1071-board-of-supervisors-meeting-2026-06-09/attachments/1402-May%2026,%202026%20Draft%20Minutes.pdf" }
   - name: Comprehensive plan update
     where: All of Greene County
     status: in-progress
     date: 2026-05-26
-    text: "Work on a new county plan began in May 2026 and is expected to finish in 2028. One question is whether to widen the area set aside for growth."
+    text: "Began in May 2026, expected to finish in 2028. One question is whether to widen the growth area."
     source: { name: "Greene County Board of Supervisors draft minutes", url: "https://meetings.cvilledata.org/meetings/greene/1071-board-of-supervisors-meeting-2026-06-09/attachments/1402-May%2026,%202026%20Draft%20Minutes.pdf" }
   - name: 102 Main Street
     where: Downtown Stanardsville
     status: under-review
     date: 2026-12-10
-    text: "A revised site plan to add to and alter an existing Main Street building, case SPR26-008."
+    text: "A revised site plan to add to an existing building, case SPR26-008."
     source: { name: "Ruckersville Advisory Committee packet", url: "https://www.greenecountyva.gov/DocumentCenter/View/929/RAC-Agenda--Packet-12102026" }
   - name: Pastures at Greene, phase 2
     where: Greene County
     status: under-review
     date: 2026-12-10
-    text: "A subdivision site plan filed on October 22, 2026. The county's report does not give the number of lots."
+    text: "A subdivision site plan filed on October 22, 2026; the number of lots is not given."
     source: { name: "Ruckersville Advisory Committee packet", url: "https://www.greenecountyva.gov/DocumentCenter/View/929/RAC-Agenda--Packet-12102026" }
   - name: Four Seasons, phases 4 and 5
     where: Greene County
     status: under-review
     date: 2026-12-10
-    text: "The site plan for the next two phases of this neighborhood is with county staff."
+    text: "The site plan for the next two phases is with county staff."
     source: { name: "Ruckersville Advisory Committee packet", url: "https://www.greenecountyva.gov/DocumentCenter/View/929/RAC-Agenda--Packet-12102026" }
   - name: Indoor ice rink
     where: Ruckersville

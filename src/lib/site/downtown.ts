@@ -25,7 +25,6 @@ const Downtown = z.object({
   land: z.object({
     heading: z.string().min(1).max(60),
     intro: z.string().min(40).max(300),
-    note: z.string().min(20).max(300),
   }).strict(),
   note: z.string().min(20).max(240),
   checked: day,
