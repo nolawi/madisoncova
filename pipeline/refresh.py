@@ -21,6 +21,7 @@ from typing import Any, Callable
 
 from . import areas
 from . import common as c
+from . import odd_values as odd
 from .datasets import REGISTRY, Context
 
 
@@ -51,6 +52,7 @@ def run(argv: list[str] | None = None) -> int:
     status_path = c.STATE / "status.json"
 
     with c.run_lock():
+        before = odd.snapshot()
         state: dict[str, Any] = c.read_json(status_path, {}) or {}
         report: dict[str, Any] = {"started": c.now_iso(), "sources": {}}
         for sid, scfg in cfg["sources"].items():
@@ -88,6 +90,7 @@ def run(argv: list[str] | None = None) -> int:
             report["derived"] = {"focus_areas": areas.tag()}
         except Exception as exc:  # keep the last areas.json
             report["derived"] = {"focus_areas": {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}}
+        report["odd"] = odd.odd_values(before, odd.snapshot())
         report["finished"] = c.now_iso()
         report["changed"] = sorted(s for s, r in report["sources"].items() if r["status"] == "updated")
         report["failed"] = sorted(s for s, r in [*report["sources"].items(), *report["derived"].items()] if r["status"] == "failed")
@@ -112,6 +115,8 @@ def format_summary(report: dict[str, Any]) -> str:
                 v = r[k] if not isinstance(r[k], (dict, list)) else json.dumps(r[k])
                 bits.append(f"{k}={v}")
         lines.append(" ".join(str(b) for b in bits)[:300])
+    if report.get("odd"):
+        lines += ["", "Odd values, check before merging:", "", *(f"- {x}" for x in report["odd"])]
     return "\n".join(lines)
 
 
