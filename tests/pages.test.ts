@@ -22,7 +22,7 @@ const base = '/', origin = 'https://example.test/', site = new URL(origin);
 const sales = load('sales')!;
 
 describe('homepage', () => {
-  const d = homeData({ places, facts, base, origin, today: '2026-11-29' });
+  const d = homeData({ places, base, origin, today: '2026-11-29' });
   it('builds every pitch tile from the data, each with a link, focus area first', () => {
     expect(d.pitch.tiles.length).toBeGreaterThan(0);
     for (const t of d.pitch.tiles) expect(t.href.startsWith(base)).toBe(true);
@@ -31,7 +31,7 @@ describe('homepage', () => {
     expect(d.pitch.tiles[0].figure).toBe(`${w.acres.toLocaleString('en-US')} acres`);
     expect(d.pitch.tiles[1].figure).toMatch(/^\d+%$/);
     expect(d.pitch.tiles[1].href).toBe(`${base}#land-h`);
-    expect(d.pitch.tiles[1].detail).toMatch(/tracts hold [\d,]+ acres: room for estates and farms\. The county verified only \d+ sales? that size there/);
+    expect(d.pitch.tiles[1].detail).toMatch(/tracts hold [\d,]+ acres\. The county verified only \d+ sales? that size there/);
     // Price per acre never leads (#154): after the county comparisons, sample size and buildings beside it.
     expect(d.pitch.tiles[7].figure).toBe(usdRound(w.perAcre!.west));
     expect(d.pitch.tiles[7].label).toBe(`per acre, 25+ acre tracts toward the Blue Ridge (${w.perAcre!.westN} sales)`);
@@ -48,14 +48,13 @@ describe('homepage', () => {
     expect(names).not.toContain('Madison');
     for (const c of d.pitch.westCommunities) { expect(c.href).toMatch(/map\/\?community=/); expect(c.minutes).toBeGreaterThan(0); }
   });
-  it('fills the latest strip, sales block and facts', () => {
+  it('fills the latest strip and sales block', () => {
     // The county list ends in 2024 (#153): the sale is labeled, explained and goes after the current home value.
     const kickers = d.latest.map((l) => l.kicker);
     expect(kickers).toContain('Latest county-verified sale');
     expect(kickers.indexOf('Latest county-verified sale')).toBeGreaterThan(kickers.indexOf('Typical home value'));
     expect(d.latest.find((l) => l.kicker === 'Latest county-verified sale')?.rest).toMatch(/has not posted a newer list/);
     expect(d.sold?.count).toBe(sales.transactions.length);
-    expect(d.facts.length).toBeGreaterThanOrEqual(3);
     expect(d.hubList.itemListElement.length).toBeGreaterThan(5);
     expect(d.map.legend.reduce((s, l) => s + l.n, 0)).toBe(d.map.geo.features.length);
     // Land for sale is the first map layer, one dot per lot.
@@ -82,7 +81,7 @@ describe('typical home value (#158)', () => {
   it('shows one rounded value on the homepage and the market page', () => {
     const v = load('market_county')!.series['51-113']!.trailing!.latest_value;
     const want = usdRound(v);
-    const home = homeData({ places, facts, base, origin, today: '2026-11-29' });
+    const home = homeData({ places, base, origin, today: '2026-11-29' });
     expect(home.latest.find((l) => l.kicker === 'Typical home value')?.link).toBe(want);
     expect(home.pitch.tiles.find((t) => t.label === 'typical home value')?.figure).toBe(want);
     expect(marketData().metros?.county).toBe(want);
@@ -174,10 +173,10 @@ it('overlays the same neighbor series on the market and ZIP home-value charts', 
 
 it('shows the ZIPs next door near Sperryville, Stanardsville and Dyke on the ZIP 22727 page', () => {
   const { nearby } = zipData('22727');
-  expect(nearby.map((n) => [n.zip, n.side]).sort()).toEqual([['22740', 'north'], ['22935', 'south'], ['22973', 'south']]);
+  expect(nearby.map((n) => n.zip).sort()).toEqual(['22740', '22935', '22973']);
   for (const n of nearby) {
     expect(n.zcta?.B01003_001?.e).toBeGreaterThan(0);
-    expect(n.facts[0]).toMatch(/^Typical home value \$[\d,]+, against \$[\d,]+ in ZIP 22727/);
+    expect(n.value).toMatch(/^typical home value \$[\d,]+, (up|down) [\d.]+% over 5 years/);
   }
 });
 

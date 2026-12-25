@@ -56,7 +56,6 @@ export function growthNearby() {
   return {
     popYear: first.pop.year, now: `${first.now.from}–${first.now.to}`, before: `${first.before.from}–${first.before.to}`,
     imputed: rows.some((r) => r.now.imputed || r.before.imputed),
-    lead: rows.filter((r) => !r.home).map((r) => `${r.name} (${r.around}) ${r.pop.diff >= 0 ? 'gained' : 'lost'} about ${fmtN(Math.abs(r.pop.diff))} people from 2020 to ${r.pop.year} and permitted about ${fmtN(r.now.avg)} new houses a year in ${r.now.from}–${r.now.to}`).join('. ') + '.',
     rows: rows.map((r) => ({
       name: r.name, around: r.around, home: r.home, from: fmtN(r.pop.from), to: fmtN(r.pop.to), change: pct(r.pop.pct) || '0%',
       before: pace(r.before), now: pace(r.now),

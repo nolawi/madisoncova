@@ -36,8 +36,6 @@ const official = sourcesFor(rel);
 const jsonld = graphFor({ origin, url: canonical, title: pageTitle, description, crumbs, image, datasets, extra: schema, citations: official });
 const here = Astro.url.pathname;
 const relatedShown = related.filter(([p]) => isSection(p) || isSection(p.split('/')[0] + '/'));
-// Every page links back to the hub, so each section is one click from all the others.
-if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every section in one place']);
 ---
 <!doctype html>
 <html lang="en">
@@ -107,12 +105,12 @@ if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every
       <slot />
       {official.length > 0 && (rel === '' ? (
         <HomeDetails kind="sources">
-          <ul class="home-source-links">{official.map((o) => <li><a href={o.url} rel="noopener">{o.name}</a> <span class="stat-label">{o.note}</span></li>)}</ul>
+          <ul class="home-source-links">{official.map((o) => <li><a href={o.url} rel="noopener">{o.name}</a></li>)}</ul>
         </HomeDetails>
       ) : (
         <aside class="official" aria-labelledby="official-h">
           <h2 id="official-h">Official sources</h2>
-          <ul>{official.map((o) => <li><a href={o.url} rel="noopener">{o.name}</a> <span class="stat-label">{o.note}</span></li>)}</ul>
+          <ul>{official.map((o) => <li><a href={o.url} rel="noopener">{o.name}</a></li>)}</ul>
         </aside>
       ))}
       {relatedShown.length > 0 && (
@@ -124,9 +122,9 @@ if (relatedShown.length && rel !== '') relatedShown.push(['', 'Guide home: every
     </main>
     <footer class="site-footer">
       <nav aria-label="Sections"><ul class="footer-sections"><li><a href={base}>Home</a></li>{HUB_SECTIONS.map(([p, label]) => <li><a href={`${base}${p}`}>{label}</a></li>)}</ul></nav>
-      <p><strong>{SITE_NAME}</strong> covers land, homes, sales, growth and history in Madison County, Virginia{NEARBY_PLACES.length > 0 && <>, and land in the Blue Ridge foothills just over its line near {listNames(NEARBY_PLACES.map((p) => p.name))}</>}. Log cabin listings by <a href={PUBLISHER_URL}>{PUBLISHER}</a>.</p>
-      <p>This is an independent information site about Madison County, Virginia (FIPS 51113) and the foothills around it. It is not affiliated with any county government. Figures come from the public sources named on each page. Nothing here is an appraisal, survey, legal or permit determination.</p>
-      <p><a href={`${base}about/data/`}>About the data</a> · <a href={`${base}about/data/#privacy`}>Privacy</a> · <a href={PUBLISHER_URL}>Log cabins for sale on Log Cabin Scout</a></p>
+      <p><strong>{SITE_NAME}</strong> covers Madison County, Virginia{NEARBY_PLACES.length > 0 && <>, and the foothills near {listNames(NEARBY_PLACES.map((p) => p.name))}</>}. Log cabin listings by <a href={PUBLISHER_URL}>{PUBLISHER}</a>.</p>
+      <p>An independent site, not affiliated with any county government. Nothing here is an appraisal, survey, legal or permit determination.</p>
+      <p><a href={`${base}about/data/`}>About the data</a> · <a href={`${base}about/data/#privacy`}>Privacy</a></p>
     </footer>
     <script is:inline>
       (function () {

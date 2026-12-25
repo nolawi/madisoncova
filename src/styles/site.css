@@ -165,7 +165,6 @@ table.compact .unit { display: none; }
   table.stack.compact .c-record:empty { display: none; }
   table.stack.land-table tbody th { display: block; border: 0; padding: .2rem .5rem; }
 }
-.land-figures .pitch-figure { color: var(--accent); }
 .lot-cards { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
 .lot-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
 .lot-card > * { margin: 0; }
@@ -230,7 +229,6 @@ table.compact .unit { display: none; }
   .parcel-detail-pane { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
 }
 .lot-group-h { margin: 1.2rem 0 .2rem; }
-.lot-group-lead { margin: 0; color: var(--muted); }
 .lot-card.is-pick { border: 2px solid var(--accent); }
 .lot-card.is-top { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
 .lot-why { font-weight: 700; color: var(--accent); }
@@ -313,18 +311,11 @@ ol.timeline { padding-left: 1.2rem; } ol.timeline li { margin: .4rem 0; }
 .map-about summary { cursor: pointer; color: var(--accent); min-height: 24px; }
 @media (max-width: 639px) { .hub-map .map-mini { height: 420px; } }
 .hub-legend { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .9rem; }
-.hub-facts { margin: 1.5rem 0; }
-.hub-facts h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
-.hub-facts ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-.hub-facts li { border-top: 3px solid var(--accent); padding-top: .5rem; }
-.hub-facts p { margin: 0 0 .25rem; }
 .footer-sections { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
 .footer-sections a { display: inline-block; padding: .35rem 0; }
 .official { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: .5rem; }
 .official ul { padding-left: 1.1rem; }
 .official li { margin: .3rem 0; }
-.official li .stat-label { display: block; }
-.hub-facts .hub-more { margin: .75rem 0 0; }
 .facts-list { margin: 0; padding-left: 1.1rem; }
 .facts-list li { margin-bottom: .6rem; }
 .communities { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem 1rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }

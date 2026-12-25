@@ -21,7 +21,6 @@ export function mapFocus() {
   if (!areas || !zip || !town) return null;
   const outlines = { zip: zip.geometry, town: town.geometry, centerLon: areas.meta.center.lon };
   const name = (id: AreaId) => areas.meta.areas.find((a) => a.id === id)!.name;
-  const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
   const acres = Math.round(Number(ridge?.properties.acres ?? 0) / 1000) * 1000;
   const reach = `from ZIP ${areas.meta.zip} to the national park${places.length ? `, reaching ${listNames(places)}` : ''}`;
   return {
@@ -30,7 +29,7 @@ export function mapFocus() {
     bounds: bbox(zip.geometry),
     names: { town: name('town'), west: name('west'), east: name('east'), other: name('other') },
     areaOf: (lon: number, lat: number): AreaId => areaOf(outlines, lon, lat),
-    legend: `Centered on ZIP ${areas.meta.zip} (dashed outline), with the ${name('town')} limits shaded${ridge ? ` and the land ${lowerFirst(name('west'))} tinted orange, ${reach}` : ''}. Zoom out for the whole area.`,
+    legend: `Centered on ZIP ${areas.meta.zip} (dashed outline), with the ${name('town')} shaded.`,
     /** The tinted region toward the Blue Ridge (#102), one shape across county lines; null before it is built. */
     west: ridge ? {
       label: name('west'), acres, color: WEST.light.swatch, darkColor: WEST.dark.swatch,

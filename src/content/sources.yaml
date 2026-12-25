@@ -2,7 +2,7 @@
 # Pages, the "Official sources" asides, Dataset structured data and link lists refer to these by key,
 # so a URL lives here once and never drifts. See docs/CONTENT.md.
 #
-# sources: key -> name, url (https), note (one line shown beside the link), and optional label
+# sources: key -> name, url (https), note (what it is, for editors; not shown), and optional label
 #          (longer link text where the link stands alone in a list; defaults to name).
 # lists:   named link lists that pages show as a block, by key.
 #
@@ -78,5 +78,4 @@ sources:
   historicalSociety: { name: "Madison County Historical Society", url: "https://madisonvahistoricalsociety.org/", note: "Local history society" }
 
 lists:
-  parcels: [gis, zoning, code, planning, building, revenue, reassessment, clerk, fema, vofMap]
   historyMore: [dhrMadison, mcaaha, historicalSociety]

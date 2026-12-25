@@ -15,11 +15,11 @@ const links = scope === 'county'
       [`Homes for sale in ZIP ${zip} (Zillow)`, `https://www.zillow.com/homes/for_sale/${zip}_rb/`],
       [`Homes for sale in ZIP ${zip} (Realtor.com)`, `https://www.realtor.com/realestateandhomes-search/${zip}`],
       ['Land for sale in Madison County, VA (LandWatch)', 'https://www.landwatch.com/virginia-land-for-sale/madison-county'],
-      ['Log cabins for sale in Virginia and nearby (Log Cabin Scout, the publisher of this site)', PUBLISHER_URL],
+      ['Log cabins for sale in Virginia and nearby (Log Cabin Scout)', PUBLISHER_URL],
     ];
 ---
 <section aria-labelledby="listings-h">
   <h2 id="listings-h">Homes and land for sale now</h2>
-  <p>Listings change daily, so this site links to them. Asking prices are not sale prices.</p>
+  <p>Asking prices are not sale prices.</p>
   <ul>{links.map(([label, href]) => <li><a href={href} rel="noopener nofollow">{label}</a></li>)}</ul>
 </section>

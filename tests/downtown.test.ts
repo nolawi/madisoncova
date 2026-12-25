@@ -6,14 +6,13 @@ import { DOWNTOWN, parseDowntown } from '../src/lib/site/downtown';
 
 describe('downtown Madison is changing (#79)', () => {
   it('shows each auction parcel with its mapped acres, its listing and a parcel link', () => {
-    const b = downtownBlock('/', [{ name: 'Banco', minutes: 7 }, { name: 'Graves Mill', minutes: 19 }]);
+    const b = downtownBlock('/');
     expect(b.rows.map((r) => r.parcel)).toEqual(DOWNTOWN.parcels.map((p) => p.parcel));
     for (const r of b.rows) {
       expect(r.acres).toMatch(/acres$/);
       expect(r.source.url).toMatch(/^https:\/\//);
       expect(r.href).toBe(`/parcels/?q=${r.parcel}`);
     }
-    expect(b.near).toMatch(/7 to 19 minutes/);
     expect(b.market.source.url).toBe('https://madisonmarket.co/');
     expect(b.land).toBeNull();
   });
@@ -37,7 +36,7 @@ describe('downtown Madison is changing (#79)', () => {
     expect(f.bands[0].small).toEqual({ median: 150_000, n: 5 });
     expect(f.bands[0].mid).toEqual({ median: null, n: 1 });
     expect(f.sides.map((r) => [r.label, r.small.median])).toEqual([['Toward the Blue Ridge', 100_000], ['Rest of 22727', 150_000]]);
-    const b = downtownBlock('/', [], f, 'Jan 2022 to Dec 2024');
+    const b = downtownBlock('/', f, 'Jan 2022 to Dec 2024');
     expect(b.land?.rows).toHaveLength(5);
     expect(b.land?.rows[0].small.value).toBe('$150,000');
   });

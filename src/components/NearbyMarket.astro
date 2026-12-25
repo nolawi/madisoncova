@@ -10,7 +10,7 @@ const { sold, values } = Astro.props;
     <h2 id="nearby-h">Next door: Sperryville to Stanardsville</h2>
     {sold && (
       <>
-        <p>Homes sold each year in Madison County and the counties just north and south of it. {sold.years[0]} runs through {sold.through}.</p>
+        <p>{sold.years[0]} runs through {sold.through}.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="nearby-sold-cap">
           <table class="stack">
             <caption id="nearby-sold-cap">Homes sold by county</caption>
@@ -21,7 +21,7 @@ const { sold, values } = Astro.props;
             ))}</tbody>
           </table>
         </div>
-        <p class="provenance">Median: the latest month with at least 10 sales. Source: <a href={source('redfin').url}>Redfin</a>, a national real estate brokerage.</p>
+        <p class="provenance">Median: the latest month with at least 10 sales. Source: <a href={source('redfin').url}>Redfin</a>.</p>
       </>
     )}
     {values && (

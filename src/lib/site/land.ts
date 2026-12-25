@@ -7,7 +7,6 @@ import { checkYaml, readYaml } from '../data/files';
 const Land = z.object({
   heading: z.string().min(1).max(60),
   intro: z.string().min(40).max(320),
-  figures: z.object({ acres: z.string().min(5).max(80), large: z.string().min(5).max(80), perAcre: z.string().min(5).max(80) }).strict(),
   table: z.string().min(5).max(80),
   caveat: z.string().min(40).max(400),
   sources: z.array(sourceKey).min(1).max(5),

@@ -22,12 +22,12 @@ const page = await getPage('permits');
     <>
       {d.houses && <Lines {...d.houses} zero height={340} />}
       {d.table && <CountyTable {...d.table} />}
-      <p>Planning to build in Madison County? See <a href={`${base}#allows-h`}>what the county allows and the steps to a building permit</a>.</p>
+      <p>Planning to build? See <a href={`${base}#allows-h`}>what the county allows and the steps to a permit</a>.</p>
 
       <h2 id="madison-h">Madison County since {d.first}</h2>
       <p>
         Building permits authorized {d.total} new homes from {d.first} to {d.last}.
-        The peak was {d.peak.units_total} in {d.peak.year}; the low was {d.low.units_total} in {d.low.year}, after the 2008 housing crash. Nearly all are single-family houses.
+        The peak was {d.peak.units_total} in {d.peak.year}; the low was {d.low.units_total} in {d.low.year}.
       </p>
       <Bars {...d.chart} table={false} />
 
@@ -35,10 +35,10 @@ const page = await getPage('permits');
       <PermitTables decades={d.decades} newestFirst={d.newestFirst} />
       <h2>About these figures</h2>
       <ul>
-        <li>Permits are authorizations, not completed homes. Some permitted homes are built later or never.</li>
-        <li>Coverage in Madison: {d.coverage}.</li>
-        <li>Orange County's 2015 figure (9 houses) is far below the years around it and may be an error in the source. It is shown as published.</li>
-        <li>Counts cover whole counties, including their towns. The county chart and table count single-family houses; the Madison figures count all homes. Manufactured (mobile) homes are not counted by this survey.</li>
+        <li>Permits are authorizations, not completed homes.</li>
+        <li>In Madison, {d.coverage}.</li>
+        <li>Orange County's 2015 figure (9 houses) may be an error in the source.</li>
+        <li>The county chart and table count single-family houses; the Madison figures count all homes. Manufactured homes are not counted.</li>
       </ul>
       <Provenance meta={d.meta} sourceIds={['census_bps', 'census_price_uc']} />
     </>

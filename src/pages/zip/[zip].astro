@@ -18,22 +18,12 @@ const base = import.meta.env.BASE_URL;
   datasets={[{ name: `ZIP ${zip} (Madison, Virginia) home values and Census estimates`, description: `Monthly home value index and American Community Survey estimates for ZIP ${zip} and its Census ZCTA.`, basedOn: sources('zillow', 'acs'), spatial: 'zip' }]}
   related={[['parcels/', 'Land for sale in Madison County, toward the Blue Ridge'], ['market/', 'Madison County housing market'], ['sales/', 'Verified sales in the county'], ['history/black-population/', 'Black population, county and ZIP']]}>
   <h1>ZIP {zip}: Madison, Virginia</h1>
-  <p class="lede">ZIP {zip} is the Madison post office's delivery area. It is not the same as Madison County or the Town of Madison.</p>
-  <section aria-labelledby="geo-h">
-    <h2 id="geo-h">Which area is this?</h2>
-    <ul>
-      <li><strong>ZIP {zip}</strong> is a set of mail delivery routes. Market data below uses Zillow's ZIP-level series.</li>
-      <li><strong>ZCTA {zip}</strong> is the Census Bureau's 2020 block-based approximation of the ZIP. Census figures below use it.
-        {popShare?.pct != null && <> Its estimated population is about {popShare.pct}% of the county's (± {popShare.moe} points).</>}</li>
-      <li><strong><a href={`${base}market/`}>Madison County</a></strong> is larger. Other ZIPs (for example Rochelle, Etlan, Brightwood, Wolftown, Leon and Syria) also serve parts of the county.</li>
-      <li><strong>The Town of Madison</strong> is the small incorporated county seat inside this ZIP; town-only figures are not shown here.</li>
-    </ul>
-  </section>
+  <p class="lede">The Madison post office's delivery area. It holds the Town of Madison{popShare?.pct != null && <> and about {popShare.pct}% of <a href={`${base}market/`}>Madison County</a>'s people (± {popShare.moe} points)</>}. Census figures use its approximation, ZCTA {zip}.</p>
   {regional && <RegionalDrive {...regional} />}
   {minutes && minutes.communities.length > 0 && (
     <section aria-labelledby="drive-h">
       <h2 id="drive-h">Minutes from town</h2>
-      <p>Toward the Blue Ridge, {minutes.share}% of the land in this ZIP is within an estimated {minutes.within}-minute drive of the town: {minutes.acres.toLocaleString('en-US')} of {minutes.total.toLocaleString('en-US')} acres.</p>
+      <p>{minutes.share}% of the land toward the Blue Ridge is within an estimated {minutes.within}-minute drive of the town.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="drive-comm-cap"><table>
         <caption id="drive-comm-cap">Communities toward the Blue Ridge, nearest first</caption>
         <thead><tr><th scope="col">Community</th><th scope="col">Estimated drive</th></tr></thead>
@@ -48,22 +38,21 @@ const base = import.meta.env.BASE_URL;
           {minutes.bands.map((b) => <tr><th scope="row">{b.band}</th><td>{b.parcels.toLocaleString('en-US')}</td><td>{b.acres.toLocaleString('en-US')}</td></tr>)}
         </tbody>
       </table></div>
-      <p class="stat-label">{minutes.method} Road data: <a href={minutes.source.url}>{minutes.source.name}</a>{minutes.built && <>, built {minutes.built}</>}. Real drives vary with traffic and weather.</p>
+      <p class="stat-label">Estimated at typical speeds, not live traffic. Road data: <a href={minutes.source.url}>{minutes.source.name}</a>{minutes.built && <>, built {minutes.built}</>}.</p>
     </section>
   )}
   <MarketPanel id="zhvi-zip" series={series} overlays={overlays} meta={market?.meta} sourceId="zillow_zhvi_zip" place={`ZIP ${zip} (Madison, Virginia)`} compareNote={compareNote} />
-  {nearby.map((n) => (
-    <section aria-labelledby={`near-${n.zip}-h`}>
-      <h2 id={`near-${n.zip}-h`}>Next door: near {n.place} (ZIP {n.zip})</h2>
-      <p>Just over the county line{n.side && ` to the ${n.side}`}, ZIP {n.zip} is the {n.place} post office's area, in the Blue Ridge foothills. Some of the <a href={`${base}parcels/`}>land for sale</a> we track is there.</p>
-      <ul>{n.facts.map((f) => <li>{f}</li>)}</ul>
+  {nearby.length > 0 && (
+    <section aria-labelledby="near-h">
+      <h2 id="near-h">Next door, over the county line</h2>
+      <ul>{nearby.map((n) => <li><strong>Near {n.place} (ZIP {n.zip})</strong>: {n.value}</li>)}</ul>
     </section>
-  ))}
+  )}
   <section aria-labelledby="sales-zip-h">
     <h2 id="sales-zip-h">Recorded sales in this ZIP</h2>
     {byArea ? (
       <>
-        <p>{byArea.zip.count} county-verified sales in ZIP {zip}, {byArea.span}, split by where the parcel sits. Price per acre includes any buildings on the land.</p>
+        <p>{byArea.zip.count} county-verified sales in ZIP {zip}, {byArea.span}. Price per acre includes any buildings.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="zip-sales-cap"><table>
           <caption id="zip-sales-cap">Verified sales by area, medians</caption>
           <thead><tr><th scope="col">Area</th><th scope="col">Sales</th><th scope="col">Median price</th><th scope="col">Per acre, under 5 acres</th><th scope="col">Per acre, 5 to 25 acres</th><th scope="col">Per acre, 25+ acres</th></tr></thead>
@@ -76,7 +65,7 @@ const base = import.meta.env.BASE_URL;
             ))}
           </tbody>
         </table></div>
-        <p class="stat-label">Sales counts in brackets. Medians from fewer than {byArea.minSales} sales show as "too few". The county's list is a screened subset of deeds, thin before August 2024. Every sale is on <a href={`${base}sales/`}>What sold</a>.</p>
+        <p class="stat-label">Sales counts in brackets; under {byArea.minSales} shows as "too few". The county's list is a screened subset of deeds. <a href={`${base}sales/`}>Every sale</a></p>
       </>
     ) : <p class="notice"><span class="badge warn">Coverage: not available</span> Sales are not split by this ZIP. See <a href={`${base}sales/`}>all county sales</a>.</p>}
   </section>

@@ -12,7 +12,6 @@ const Example = z.object({
   acres: z.number().positive(),
   sqft: z.number().int().positive().optional(),
   built: z.number().int().min(1700).max(2100).optional(),
-  note: z.string().min(10).max(200),
   place: placeId.optional(),
   parcel: taxMapId.optional(),
   zillow: z.string().regex(/^https:\/\/www\.zillow\.com\/homedetails\/\S+$/),
@@ -22,7 +21,6 @@ const Build = z.object({
   intro: z.string().min(40).max(320),
   note: z.string().min(20).max(320),
   checked: day,
-  lcs: z.string().min(20).max(160),
   examples: z.array(Example).max(6),
 }).strict();
 type BuildCopy = z.infer<typeof Build>;

@@ -36,7 +36,7 @@
 #       `at`, not the listing's pin: some listing pins in Greene were miles off.
 # Checked by src/lib/site/land-for-sale.ts and tests/land-for-sale.test.ts. See docs/CONTENT.md.
 heading: "Madison County and Blue Ridge land for sale, 3 to 20 acres"
-intro: "Lots of 3 to 20 acres for sale across the Blue Ridge foothills: Madison County, Virginia, and near Sperryville, Stanardsville and Dyke. Starred lots are our picks; the rest are a watch list. Refreshed monthly."
+intro: "Lots near Madison, Sperryville, Stanardsville and Dyke, refreshed monthly. Starred lots are our picks."
 empty: "None were listed toward the Blue Ridge when we last checked. The listing searches show what is on the market today."
 note: "Facts from the listing sites; prices and status change."
 min: 3

@@ -22,11 +22,11 @@ const { cards, highlight, heading = 'Highest sales', more, compact = false } = A
     </ol>
     {compact ? (
       <>
-        <HomeDetails kind="figures"><p>Recorded prices come from the county’s verified sales or the source linked on the card. Listing photos and details are on Zillow.</p></HomeDetails>
+        <HomeDetails kind="figures"><p>Prices from the county’s verified sales, or the source on the card.</p></HomeDetails>
         {more && <p><a href={more}>Every sale</a></p>}
       </>
     ) : (
-      <p class="stat-label">Prices from the county's verified sales, or the source on the card. Photos are on Zillow.{more && <> <a href={more}>Every sale</a></>}</p>
+      <p class="stat-label">Prices from the county's verified sales, or the source on the card.{more && <> <a href={more}>Every sale</a></>}</p>
     )}
   </section>
 )}

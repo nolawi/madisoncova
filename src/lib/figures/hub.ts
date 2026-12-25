@@ -1,6 +1,5 @@
 // Picks what the homepage hub shows from the published data. Pure functions so they can be tested.
 import type { Place } from '../site/places';
-import { PERMITS_PAGE } from './permits';
 
 /** Places featured on the homepage, in display order. Public or well-known records with their own pages. */
 export const FEATURED_PLACES = [
@@ -57,32 +56,4 @@ export function latestSale<T extends { date: string | null; id: string }>(txs: T
 export function lastAgenda(watch: { seen?: Record<string, { date: string }> } | null): string | null {
   const dates = Object.values(watch?.seen ?? {}).map((a) => a.date).sort();
   return dates.at(-1) ?? null;
-}
-
-interface Fact { text: string; href: string; link: string }
-
-/**
- * Live facts for the homepage strip, computed from published data (Census, permits, place names), each linking to
- * the page that cites its source. The population count links to a general Census page (`census`, an outside https
- * URL from src/content/sources.yaml) when given, not the Black population history (#159). Facts whose data is missing
- * are left out. Written facts live in
- * src/content/facts.yaml (src/lib/facts.ts).
- */
-export function hubFacts(d: {
-  decennial?: any; permits?: any; places?: Place[]; communities?: number; census?: { url: string; label: string };
-}): Fact[] {
-  const out: Fact[] = [];
-  const pop = (y: string) => d.decennial?.counts?.[y]?.P1_001 as number | undefined;
-  const p20 = pop('2020'), p10 = pop('2010');
-  if (p20 && p10) {
-    const ch = Math.round(((p20 - p10) / p10) * 1000) / 10;
-    out.push({ text: `${p20.toLocaleString('en-US')} people lived in the county at the 2020 Census, ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch)}% from 2010.`, href: d.census?.url ?? 'history/', link: d.census?.label ?? 'More facts' });
-  }
-  const years: any[] = d.permits?.years ?? [];
-  if (years.length) {
-    const units = years.reduce((s, y) => s + (y.units_total ?? 0), 0);
-    out.push({ text: `${units.toLocaleString('en-US')} new homes were authorized by building permits from ${years[0].year} to ${years.at(-1).year}.`, href: PERMITS_PAGE, link: 'Construction since 2000' });
-  }
-  if (d.communities) out.push({ text: `The county has ${d.communities} named communities in the federal place-name register.`, href: 'map/#communities-h', link: 'See them on the map' });
-  return out;
 }

@@ -17,9 +17,8 @@ const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
 {rows.length > 1 && (
   <section aria-labelledby="region-h">
     <h2 id="region-h">{focusName} compared with nearby counties</h2>
-    <p>Typical home value from the same Zillow index. These are modeled values, not sale prices, and they hide differences between towns and rural land.</p>
     {summary && <p class="callout"><strong>{summary}</strong></p>}
-    <CompareBars market={market} focus={focus} table={false}>The table below has the same figures.</CompareBars>
+    <CompareBars market={market} focus={focus} table={false} />
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="region-cap">
       <table class="stack compare">
         <caption id="region-cap">Zillow Home Value Index, {latest}, and change over 1, 5 and 10 years</caption>
@@ -38,7 +37,7 @@ const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
       </table>
     </div>
     <p class="provenance">Source: <a href={source('zillow').url}>Zillow Home Value Index</a>.
-      {excluded.length > 0 && <> {excluded.map((s: any) => s.region).join(', ')} {excluded.length > 1 ? 'are' : 'is'} left out: it lies across the Blue Ridge in the lower-priced Shenandoah Valley ({excluded.map((s: any) => `typical value ${homeValue(s.trailing.latest_value)}, ${pc(s.trailing.change_10y)} over 10 years`).join('; ')}).</>}
+      {excluded.length > 0 && <> {excluded.map((s: any) => s.region).join(', ')} {excluded.length > 1 ? 'are' : 'is'} left out, across the Blue Ridge in the Shenandoah Valley ({excluded.map((s: any) => `typical value ${homeValue(s.trailing.latest_value)}, ${pc(s.trailing.change_10y)} over 10 years`).join('; ')}).</>}
     </p>
   </section>
 )}

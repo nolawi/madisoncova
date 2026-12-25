@@ -16,7 +16,7 @@ const District = z.object({
   section: z.string().min(1).max(60),
 }).strict();
 const Step = z.object({ step: z.string().min(1).max(40), detail: z.string().min(20).max(260), source: sourceKey, also: z.array(sourceKey).max(3).optional() }).strict();
-const Cta = z.object({ label: z.string().min(1).max(30), text: z.string().min(20).max(160), source: sourceKey }).strict();
+const Cta = z.object({ label: z.string().min(1).max(30), source: sourceKey }).strict();
 const Allows = z.object({
   heading: z.string().min(1).max(60),
   intro: z.string().min(40).max(320),

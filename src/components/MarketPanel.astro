@@ -21,12 +21,12 @@ const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateStrin
       <div class="cards">
         <div class="card"><div class="stat-label">Zillow Home Value Index, {monthName(tr.latest_month)}</div><div class="stat">{homeValue(tr.latest_value)}</div></div>
         {periods.filter(([k]) => tr[k]).map(([k, label]) => (
-          <div class="card"><div class="stat-label">Change over {label} ({monthName(tr[k].from)} to {monthName(tr.latest_month)})</div>
+          <div class="card"><div class="stat-label">{label}, since {monthName(tr[k].from)}</div>
             <div class="stat">{tr[k].pct > 0 ? '+' : ''}{tr[k].pct}%</div><div class="stat-label">from {homeValue(tr[k].from_value)}</div></div>
         ))}
       </div>
       <LineChart id={id} series={[{ name: place, points: series.points }, ...overlays]} label={`Monthly Zillow Home Value Index for ${place}${overlays.length ? ' and comparison areas' : ''}. Smoothed and seasonally adjusted.`} />
-      <p class="provenance">Zillow's smoothed, seasonally adjusted estimate of the typical home value (35th to 65th percentile), not an average of sale prices.</p>
+      <p class="provenance">Zillow's smoothed estimate of the typical home value, not an average of sale prices.</p>
     </>
   )}
   {sourceId === 'zillow_zhvi_zip' && overlays.length > 0 && !thin && (

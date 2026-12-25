@@ -14,7 +14,7 @@ const base = import.meta.env.BASE_URL;
   <section class="hub-block" aria-labelledby="sold-h">
     <h2 id="sold-h"><a href={`${base}sales/`}>What sold</a></h2>
     {sold && <p><span class="stat">{sold.count}</span> <span class="stat-label">verified sales, {sold.span}</span></p>}
-    {sold && <p>Median price {sold.median}. Filter by price, acreage and year, and see each sale on the map.</p>}
+    {sold && <p>Median price {sold.median}.</p>}
   </section>
   <section class="hub-block" aria-labelledby="market-h">
     <h2 id="market-h"><a href={`${base}market/`}>Housing market</a></h2>
@@ -26,7 +26,7 @@ const base = import.meta.env.BASE_URL;
   </section>
   <section class="hub-block" aria-labelledby="growth-h">
     <h2 id="growth-h"><a href={`${base}growth/`}>Growth and new developments</a></h2>
-    <p class="stat-label">{growth.cases} land-use cases and plans from county records, {growth.live} still being decided.</p>
+    <p class="stat-label">{growth.cases} cases from county records, {growth.live} still being decided.</p>
     <HomeDetails kind="more">
       <ul class="hub-tracker">
         {growth.tracker.map((r) => (
@@ -61,7 +61,7 @@ const base = import.meta.env.BASE_URL;
   {population && <HomePopulation {...population} />}
   <section class="hub-block" aria-labelledby="places-h">
     <h2 id="places-h"><a href={`${base}places/`}>Historic places</a></h2>
-    <p class="stat-label">{historic.register} places on the Virginia Landmarks Register and National Register, plus landmarks and log buildings.</p>
+    <p class="stat-label">{historic.register} places on the state and national registers.</p>
     <HomeDetails kind="more">
       <ul class="hub-places">
         {historic.featured.map((p) => (
@@ -73,5 +73,5 @@ const base = import.meta.env.BASE_URL;
 </div>
 <section class="hub-block hub-cabins" aria-labelledby="lcs-h">
   <h2 id="lcs-h"><a href={PUBLISHER_URL}>Log cabins for sale</a></h2>
-  <p>Log cabins are one part of the county's market. Log Cabin Scout tracks log cabins for sale and past listings.</p>
+  <p>Listings and past sales on Log Cabin Scout.</p>
 </section>

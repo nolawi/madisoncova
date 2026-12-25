@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import { getFacts, getPage, getPagesIn } from '../../lib/site/collections';
 import { historyByCounty } from '../../lib/pages/history';
+import { linkText, sourceList } from '../../lib/site/sources';
 import Base from '../../layouts/Base.astro';
 const base = import.meta.env.BASE_URL;
 const page = await getPage('history');
@@ -25,5 +26,6 @@ const pages = await getPagesIn('history/');
     ))}
   </ul>
   <h2>Read more</h2>
-  <ul>{pages.map((e) => <li><a href={`${base}${e.id}/`}>{e.data.heading}</a></li>)}</ul>
+  <ul>{pages.map((e) => <li><a href={`${base}${e.id}/`}>{e.data.heading}</a></li>)}
+    {sourceList('historyMore').map((l) => <li><a href={l.url} rel="noopener">{linkText(l)}</a></li>)}</ul>
 </Base>

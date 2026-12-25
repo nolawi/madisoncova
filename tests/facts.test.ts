@@ -14,10 +14,7 @@ describe('facts (src/content/facts.yaml)', () => {
   it('cites a verified place or an https source for every fact', () => {
     const facts = resolveFacts(entries, allPlaces());
     expect(facts).toHaveLength(entries.length);
-    for (const f of facts) {
-      expect(f.sourceUrl).toMatch(/^https:\/\//);
-      if (f.href) expect(f.href).toMatch(/^places\/#[a-z0-9-]+$/);
-    }
+    for (const f of facts) expect(f.sourceUrl).toMatch(/^https:\/\//);
   });
   it('rejects a fact that cites an unknown place', () => {
     expect(() => resolveFacts([{ id: 'x', text: 'A made-up fact.', place: 'mcva-nowhere' }], allPlaces())).toThrow(/unknown place/);

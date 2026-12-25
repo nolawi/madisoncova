@@ -14,15 +14,14 @@ const { byCounty, cost, real, compare } = Astro.props;
 {byCounty && (
   <>
     <Lines id={byCounty.id} series={byCounty.series} label={byCounty.label} title={byCounty.title} caption={byCounty.caption} source={byCounty.source} format="usd" zero height={340} />
-    {byCounty.leftOut && <p class="stat-label">Left out because the figure is far out of line with the years around it and is probably an error in the source: {byCounty.leftOut}.</p>}
+    {byCounty.leftOut && <p class="stat-label">Left out as probable errors in the source: {byCounty.leftOut}.</p>}
   </>
 )}
 
 <h3 id="cost-madison-h">In Madison County</h3>
 <p>
-  What builders declare on the permit for the house itself, not the land: {cost.recent && <>{cost.recent.cost} a home on average in {cost.recent.span} ({cost.recent.units} homes). </>}
-  Declared values are usually below the final cost, and single years swing with a few dozen homes, so the averages below pool whole years.
-  {cost.outliers.length > 0 && <> {cost.outliers.join(' and ')} {cost.outliers.length > 1 ? 'look' : 'looks'} like value booked in the wrong year and {cost.outliers.length > 1 ? 'are' : 'is'} left out of the chart and the averages.</>}
+  {cost.recent && <>{cost.recent.cost} a home on average in {cost.recent.span} ({cost.recent.units} homes), before land.</>}
+  {cost.outliers.length > 0 && <> {cost.outliers.join(' and ')} {cost.outliers.length > 1 ? 'are' : 'is'} left out: the value looks booked in the wrong year.</>}
 </p>
 <Bars {...cost} format="usd" table={false} />
 

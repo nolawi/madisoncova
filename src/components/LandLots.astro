@@ -11,14 +11,13 @@ const { lots, level, mapHref, picks } = Astro.props;
 const H = `h${level}` as 'h3' | 'h4';
 // Picks (starred) first, then the watch list of comparables (src/content/land-for-sale.yaml `pick`).
 const groups = [
-  { id: 'picks', title: '★ Our picks', lead: 'Lots we are seriously looking at, with their price history.', lots: lots.filter((l) => l.pick) },
-  { id: 'watch', title: 'Watch list: comparables', lead: 'Other lots for sale nearby, to compare prices and track.', lots: lots.filter((l) => !l.pick) },
+  { id: 'picks', title: '★ Our picks', lots: lots.filter((l) => l.pick) },
+  { id: 'watch', title: 'Watch list: comparables', lots: lots.filter((l) => !l.pick) },
 ].filter((g) => g.lots.length);
 ---
 {groups.map((g) => (
 <div class={`lot-group lot-group-${g.id}`}>
 <H class="lot-group-h">{g.title} <span class="lot-count">({g.lots.length}{g.id === 'picks' && picks && picks > g.lots.length && ` of ${picks}`})</span></H>
-<p class="lot-group-lead">{g.lead}</p>
 <ul class="lot-cards">
   {g.lots.map((l) => (
     <li class:list={['lot-card', l.pick && 'is-pick', l.pick === 'top' && 'is-top']} id={`lot-${l.n}`}>

@@ -1,10 +1,10 @@
-# Facts on Madison County and the foothills beside it, shown on the homepage ("Madison County facts") and on /history/, by county.
+# Facts on Madison County and the foothills beside it, shown on /history/, by county.
 # Keep it to about three per county: /history/ is a short page, and longer stories go in src/content/pages/history/.
 # One fact = one sentence in our own words. Cite it one of two ways:
 #   place:  the id of a verified record in data/manual/places/ (the fact links to that place and its official record)
 #   source: { name, url } for a fact that is not about one place
 #   county: 5-digit FIPS of a county next door (leave out for Madison County)
-# Order is the display order; the homepage shows the first few after the live Census and permit figures.
+# Order is the display order.
 # Checked by src/content.config.ts and tests/facts.test.ts. See docs/CONTENT.md.
 
 - id: formed-1793
