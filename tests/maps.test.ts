@@ -28,7 +28,7 @@ describe('maps open on ZIP 22727', () => {
     expect(w).toBeGreaterThan(-78.6);
     expect(e).toBeLessThan(-78.0);
     expect(f.areaOf(lon, lat)).toBe('town');
-    expect(f.legend).toMatch(/Centered on ZIP 22727/);
+    expect(f.legend).toMatch(/ZIP 22727/);
   });
   it('agrees with the pipeline on the communities it tagged', () => {
     const f = mapFocus()!;

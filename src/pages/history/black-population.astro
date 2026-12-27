@@ -3,13 +3,16 @@ import DataTable from '../../components/DataTable.astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
+import NotYet from '../../components/NotYet.astro';
+import Words from '../../components/Words.astro';
 import { blackPopulationData } from '../../lib/pages/history';
 import { captionFor } from '../../lib/site/captions';
 import { getPage } from '../../lib/site/collections';
-import { source, sources } from '../../lib/site/sources';
+import { sources } from '../../lib/site/sources';
 
 const { decennial: dec, acs } = blackPopulationData();
 const page = await getPage('history/black-population');
+const counts = page.section('counts'), estimates = page.section('estimates'), gaps = page.section('gaps');
 const { Content } = await render(page.entry);
 ---
 <Base title={page.data.title} description={page.data.description}
@@ -19,7 +22,7 @@ const { Content } = await render(page.entry);
   <div class="lede"><Content /></div>
 
   <section aria-labelledby="dec-h">
-    <h2 id="dec-h">Census counts, 2010 and 2020</h2>
+    <h2 id="dec-h">{counts.heading}</h2>
     {dec ? (
       <>
         <p>
@@ -30,33 +33,30 @@ const { Content } = await render(page.entry);
           columns={[{ label: 'Census' }, { label: 'Total population', num: true }, { label: 'Black or African American alone', short: 'Black alone', num: true }, { label: 'Share', num: true },
             { label: 'Black alone, not Hispanic', num: true }, { label: 'Share', num: true }]}
           rows={dec.rows.map((r) => ({ cells: [r.year, r.total, r.black, r.pct, r.blackNH, r.pctNH] }))} />
-        <p class="notice">Race is self-reported. In 2020 the Census Bureau changed how write-in answers were coded, which moved some people into "two or more races". They are not in these columns, so part of the drop from 2010 reflects coding, not people moving away.</p>
+        <p class="notice"><Words parts={counts.note} /></p>
         <Provenance meta={dec.meta} sourceIds={['decennial']} />
       </>
-    ) : <p class="notice">Decennial census counts have not been imported yet.</p>}
+    ) : <NotYet />}
   </section>
 
   <section aria-labelledby="acs-h">
-    <h2 id="acs-h">Recent estimates: county and ZIP 22727</h2>
+    <h2 id="acs-h">{estimates.heading}</h2>
     {acs ? (
       <>
-        <p>Survey estimates with a 90% margin of error. Don't compare them with the census counts above.</p>
+        <p><Words parts={estimates.text} /></p>
         <DataTable id="acs-cap" stack caption={captionFor('black-estimates', { period: String(acs.meta.period) })}
           columns={[{ label: 'Area' }, { label: 'Total population', num: true }, { label: 'Black alone', num: true }, { label: 'Share', num: true }]}
           rows={acs.rows.map((r) => ({ cells: [r.label, { text: r.total, below: r.totalMoe },
             { text: r.black, below: r.blackMoe, belowBadge: r.caution ? { text: r.caution, kind: 'warn' } : null }, { text: r.share, below: r.shareMoe }] }))} />
         <Provenance meta={acs.meta} sourceIds={['acs5']} />
       </>
-    ) : <p class="notice">Survey estimates have not been imported yet.</p>}
+    ) : <NotYet />}
   </section>
 
   <section aria-labelledby="gaps-h">
-    <h2 id="gaps-h">What these records leave out</h2>
+    <h2 id="gaps-h">{gaps.heading}</h2>
     <ul>
-      <li><strong>Earlier censuses.</strong> County counts before 2010 are not here yet. Race categories changed many times between 1870 and 2000.</li>
-      <li><strong>Before emancipation.</strong> The 1850 and 1860 slave schedules recorded enslaved people by owner, age and sex, without names. Family history before 1870 usually depends on deeds, wills, church and plantation records.</li>
-      <li><strong>Small numbers.</strong> In ZIP 22727 a change of a few hundred people can be sampling noise.</li>
-      <li><strong>People's stories.</strong> Counts cannot show the community's churches, schools, land ownership or families. The <a href={source('mcaaha').url} rel="noopener">Madison County African American Historical Association</a> documents that history.</li>
+      {gaps.items.map((i) => <li><Words parts={i} /></li>)}
     </ul>
   </section>
 </Base>

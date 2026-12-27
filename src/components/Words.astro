@@ -1,0 +1,6 @@
+---
+// Page words with their links, code and bold text (src/lib/site/page-words.ts).
+import type { introParts } from '../lib/site/page-words';
+interface Props { parts: ReturnType<typeof introParts> }
+---
+{Astro.props.parts.map((p) => (p.href ? <a href={p.href} rel={p.href.startsWith('https:') ? 'noopener' : undefined}>{p.text}</a> : p.code ? <code>{p.text}</code> : p.strong ? <strong>{p.text}</strong> : p.text))}

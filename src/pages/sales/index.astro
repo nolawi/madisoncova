@@ -4,6 +4,7 @@ import Intro from '../../components/Intro.astro';
 import Provenance from '../../components/Provenance.astro';
 import SalesMap from '../../components/SalesMap.astro';
 import TopSales from '../../components/TopSales.astro';
+import Words from '../../components/Words.astro';
 import { recentCounts, salesData } from '../../lib/pages/sales';
 import { usd } from '../../lib/figures/format';
 import { captionFor } from '../../lib/site/captions';
@@ -11,8 +12,9 @@ import { getPage } from '../../lib/site/collections';
 import { sources } from '../../lib/site/sources';
 
 const { sales, span, top, totals: t, years, perYear, rows, tagged, areaNames, unclassified } = salesData(import.meta.env.BASE_URL);
-const recent = recentCounts(import.meta.env.BASE_URL);
-const page = await getPage('sales', { count: t.count, span, recent: recent?.title });
+const recent = recentCounts();
+const page = await getPage('sales', { count: t.count, span, recent: recent?.title, perYear, unclassified });
+const { section } = page;
 ---
 <Base title={page.data.title} description={page.data.description}
   datasets={[{ name: 'Verified home and land sales, Madison County, Virginia', description: 'Arm\'s-length sales verified by the county for reassessment, grouped by deed instrument, with price, date, acreage and parcel IDs.', basedOn: sources('salesData', 'vgin'), temporalCoverage: sales ? `${sales.meta.data_from}/${sales.meta.data_through}` : undefined }]}
@@ -21,33 +23,31 @@ const page = await getPage('sales', { count: t.count, span, recent: recent?.titl
   <Intro parts={page.intro} />
   {recent && (
     <section aria-labelledby="recent-h">
-      <h2 id="recent-h">Homes sold in {recent.title}</h2>
+      <h2 id="recent-h">{section('recent').heading}</h2>
       <div class="cards">
         {recent.years.map((y) => <div class="card"><div class="stat-label">{y.label}</div><div class="stat">{y.sold}</div><div class="stat-label">homes sold</div></div>)}
       </div>
-      <p>County totals. <a href={recent.href}>Homes sold and median price by month</a></p>
+      <p><Words parts={section('recent').text} /></p>
       <Provenance meta={recent.meta} sourceIds={['redfin_market_tracker']} />
     </section>
   )}
-  <h2>Individual sales, {span}</h2>
-  <p>The county has not posted a newer list. A sale of several parcels counts once.</p>
+  <h2>{section('individual').heading}</h2>
+  <p><Words parts={section('individual').text} /></p>
   <Provenance meta={sales?.meta} sourceIds={['county_verified_sales']} />
   {sales && (
     <>
-      <p class="notice">
-        <strong>Coverage:</strong> a screened subset of recorded deeds, not every transfer, and uneven by month. Sales per year: {perYear}.
-      </p>
+      <p class="notice"><Words parts={section('coverage').note} /></p>
 
       <TopSales {...top} />
 
-      <h2 id="all-sales-h">Every verified sale</h2>
+      <h2 id="all-sales-h">{section('all').heading}</h2>
       <nav aria-label="Sale type" id="sales-types" hidden>
         <ul class="sales-types">
           <li><a data-type="" href="?">All</a></li>
           <li><a data-type="land" href="?type=land">Land</a></li>
           <li><a data-type="homes" href="?type=homes">Homes</a></li>
         </ul>
-        <p class="stat-label">{unclassified} sales have no land-use classification and appear only under All.</p>
+        <p class="stat-label"><Words parts={section('all').note} /></p>
       </nav>
       <form class="filters" id="sales-filters" role="search" aria-label="Filter sales" method="get">
         <div class="filters-main">
@@ -111,8 +111,8 @@ const page = await getPage('sales', { count: t.count, span, recent: recent?.titl
       </div>
       <p id="sales-unclassified" class="empty" hidden>Land-use classifications are unavailable for these records. Choose All to view the verified sales.</p>
       <script type="application/json" id="sales-data" set:html={JSON.stringify(tagged)} />
-      <SalesMap />
-      <p class="provenance">Instrument numbers are from the Circuit Court land records.</p>
+      <SalesMap section={section} />
+      <p class="provenance"><Words parts={section('records').note} /></p>
     </>
   )}
   <script>

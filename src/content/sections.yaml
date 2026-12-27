@@ -112,11 +112,28 @@ home:
   official: [county, quickfacts, censusProfile, agenda, dhr]
   test: [/]
 
-# Words for the shared maps (src/scripts/map-style.ts). The park is shaded as federal land on every map.
+# Words for the four maps (homepage, map, sales, parcels), the same on each. `{name}` is filled in by src/lib/pages/maps.ts.
+# The park is shaded as federal land on every map (src/scripts/map-style.ts).
 maps:
+  about: About this map
+  frame: "Dashed outline: ZIP {zip}. Shaded: {town}."
+  faded: Places outside the ZIP are faded.
+  insideOnly: Only places inside the ZIP are shown.
+  lotsOutside: "Outside the ZIP, only land for sale is shown; our picks have a gold ring."
+  select: Select an icon for its page.
+  parcel: "Orange outline: the selected parcel. Blue: FEMA Special Flood Hazard Area. Grey lines: other parcels. Dark line: county boundary. Dark green is {park}."
+  keyboard: "Keyboard: arrow keys pan, + and − zoom."
+  zoom: Use two fingers, or Ctrl and scroll, to zoom.
+  credit: "Base map: © OpenStreetMap contributors (ODbL, via OpenFreeMap) or USGS. Lines: Census TIGER/Line. Names: USGS GNIS."
   park:
     label: Shenandoah National Park (federal)
     legend: "Shenandoah National Park: federal land, not for sale"
+
+# Notices used on more than one page.
+notices:
+  missing: Not available yet. This fills in after the next data refresh.
+  noSeries: Zillow does not publish a reliable home value series for {place}.
+  reliability: "\"Use caution\" means a large margin of error for the estimate (coefficient of variation over 15%); \"unreliable\" means over 40%."
 
 menu: [sales/, market/, zip/22727/, parcels/, map/, growth/, permits/]
 

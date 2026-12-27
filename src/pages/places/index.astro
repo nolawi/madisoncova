@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
+import Words from '../../components/Words.astro';
 import { placesPageData } from '../../lib/pages/places';
 import { getPage, getPlaces } from '../../lib/site/collections';
 
@@ -25,5 +26,5 @@ const page = await getPage('places', { listed: d.listed });
       </ul>
     </section>
   ))}
-  <p class="provenance">Source: Virginia Department of Historic Resources, checked November 29, 2026. Private homes are mapped only at their community, and archaeological sites not at all.</p>
+  <p class="provenance"><Words parts={page.section('about').note} /></p>
 </Base>

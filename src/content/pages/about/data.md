@@ -2,6 +2,15 @@
 title: "Data sources and refresh status for Madison County, VA Real Estate"
 description: "Sources, reuse status, update cadence and refresh status for every dataset on Madison County, VA Real Estate, from public records."
 heading: Data sources and refresh status
+sections:
+  versions:
+    heading: Dataset versions used
+  methods:
+    heading: Methodology notes
+    items:
+      - "**Sales** are grouped into transactions by county, instrument year and instrument number. A bundled sale's price counts once."
+      - "**Recorded sales, assessed values and asking prices** are never mixed in one figure."
+      - "**Maps** use VGIN parcel outlines and FEMA flood layers. Lines are indications, not surveys."
 related:
   - { path: sales/, label: Verified sales }
   - { path: market/, label: County housing market }

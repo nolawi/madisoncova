@@ -3,34 +3,35 @@ import DataTable from '../../components/DataTable.astro';
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import GrowthNearby from '../../components/GrowthNearby.astro';
+import Words from '../../components/Words.astro';
 import { growthData } from '../../lib/pages/places';
 import { captionFor } from '../../lib/site/captions';
 import { getPage, getPlaces } from '../../lib/site/collections';
-import { source } from '../../lib/site/sources';
 
 const base = import.meta.env.BASE_URL;
 const d = growthData(await getPlaces(), base, Astro.site);
-const page = await getPage('growth', { homes: d.homes || null });
+const page = await getPage('growth', { homes: d.homes || null, checked: d.checked });
+const { section } = page;
 ---
 <Base schema={[d.schema]} title={page.data.title} description={page.data.description}
   related={page.related}>
   <h1>{page.data.heading}</h1>
   <Intro parts={page.intro} />
   <section aria-labelledby="sites-h">
-    <h2 id="sites-h">Projects and land-use cases</h2>
+    <h2 id="sites-h">{section('cases').heading}</h2>
     <DataTable id="sites-cap" stack caption={captionFor('growth-cases')}
       columns={[{ label: 'Project' }, { label: 'Type' }, { label: 'Status' }, { label: 'Latest county record', short: 'Latest record' }]}
       rows={d.site.map((p) => ({ cells: [{ text: p.name, href: p.href }, p.kind, { badge: { text: p.statusLabel, kind: `status-${p.status}` } }, p.latest ?? '—'] }))} />
   </section>
   <section aria-labelledby="rules-h">
-    <h2 id="rules-h">Countywide plans and rule changes</h2>
+    <h2 id="rules-h">{section('rules').heading}</h2>
     <ul>
       {d.rules.map((p) => <li><a href={p.href}>{p.name}</a> <span class="stat-label">{p.statusLabel}{p.case && ` · ${p.case}`}</span></li>)}
     </ul>
   </section>
-  {d.nearby && <GrowthNearby {...d.nearby} />}
+  {d.nearby && <GrowthNearby {...d.nearby} section={section} />}
   <section aria-labelledby="how-h">
-    <h2 id="how-h">How this list is kept</h2>
-    <p>From agenda packets in the <a href={source('agenda').url} rel="noopener">county Agenda Center</a>, last reviewed {d.checked}. A vote can be earlier than the document's date. Private individuals are not named, and small cases are left out.</p>
+    <h2 id="how-h">{section('method').heading}</h2>
+    <p><Words parts={section('method').text} /></p>
   </section>
 </Base>

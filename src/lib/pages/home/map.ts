@@ -1,6 +1,7 @@
 // The homepage map: its points and layers, the legend, the opening view and the better-known communities.
 import { load, type Dataset } from '../../data';
 import { communityRows, mainCommunities } from '../../figures/communities';
+import { REGISTRY } from '../../site/sections';
 import { LAYERS, placesGeo, type Place } from '../../site/places';
 import type { landBlock } from '../land';
 import { LAND_LAYER, landForSaleGeo } from '../land-for-sale';
@@ -32,7 +33,7 @@ export function mapBlock({ places, base, areas, land, comm }: {
     focus: focus ? {
       // Lots over the county line widen the opening view, so visitors see them without panning.
       bounds: lotView(focus.bounds, lots).join(','), west: focus.west,
-      legend: `Dashed outline: ZIP ${focus.zip}. Shaded: ${focus.names.town}. ${lots.length ? 'Outside the ZIP, only land for sale is shown; our picks have a gold ring.' : 'Only places inside the ZIP are shown.'}`,
+      legend: `${focus.legend} ${lots.length ? REGISTRY.maps.lotsOutside : REGISTRY.maps.insideOnly}`,
     } : null,
   };
 }

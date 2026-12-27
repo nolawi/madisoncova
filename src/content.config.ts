@@ -52,6 +52,10 @@ const places = defineCollection({
  */
 const length = (s: string) => s.replace(/\{\w+\}/g, '000').length;
 const words = (min: number, max: number) => z.string().refine((s) => length(s) >= min && length(s) <= max, `must be ${min} to ${max} characters (a {figure} counts as 3)`);
+const sentences = z.array(z.string().min(1)).default([]);
+/** One part of a page: its heading, the text under it, a small note, and a list (an item is one or more sentences). */
+const section = z.object({ heading: z.string().min(1).optional(), text: sentences, note: sentences,
+  items: z.array(z.union([z.string().min(1), z.array(z.string().min(1))])).default([]) }).strict();
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
   schema: z.object({
@@ -61,6 +65,8 @@ const pages = defineCollection({
     heading: z.string().min(1),
     /** The introduction, one sentence per item, for pages built from data. Written articles use the Markdown body. */
     intro: z.array(z.string().min(1)).default([]),
+    /** Words for the parts of the page, by id. */
+    sections: z.record(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), section).default({}),
     summary: z.string().optional(),
     order: z.number().default(99),
     article: z.boolean().default(false),

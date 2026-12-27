@@ -7,6 +7,8 @@ import CensusTable from '../../components/CensusTable.astro';
 import ListingLinks from '../../components/ListingLinks.astro';
 import MarketPanel from '../../components/MarketPanel.astro';
 import Provenance from '../../components/Provenance.astro';
+import NotYet from '../../components/NotYet.astro';
+import Words from '../../components/Words.astro';
 import { zipData, zipPaths } from '../../lib/pages/zip';
 import { captionFor } from '../../lib/site/captions';
 import { getPage } from '../../lib/site/collections';
@@ -14,10 +16,13 @@ import { sources } from '../../lib/site/sources';
 
 export const getStaticPaths = zipPaths;
 const { zip } = Astro.params as { zip: string };
-const { market, census, zcta, county, series, overlays, popShare, minutes, byArea, regional, nearby, compareNote } = zipData(zip);
+const { market, census, zcta, county, series, overlays, popShare, minutes, byArea, regional, nearby } = zipData(zip);
 const money = (v: number | null) => (v === null ? 'too few' : `$${Math.round(v).toLocaleString('en-US')}`);
 const base = import.meta.env.BASE_URL;
 const page = await getPage('zip', { zip, share: popShare?.pct, moe: popShare?.moe });
+const { section } = page;
+const drive = minutes && section('minutes', { within: minutes.share, limit: minutes.within, roads: minutes.source.name, roadsUrl: minutes.source.url, built: minutes.built });
+const sold = section('sales', { count: byArea?.zip.count, min: byArea?.minSales });
 ---
 <Base title={page.data.title} description={page.data.description}
   datasets={[{ name: `ZIP ${zip} (Madison, Virginia) home values and Census estimates`, description: `Monthly home value index and American Community Survey estimates for ZIP ${zip} and its Census ZCTA.`, basedOn: sources('zillow', 'acs'), spatial: 'zip' }]}
@@ -25,44 +30,44 @@ const page = await getPage('zip', { zip, share: popShare?.pct, moe: popShare?.mo
   <h1>{page.data.heading}</h1>
   <Intro parts={page.intro} />
   {regional && <RegionalDrive {...regional} />}
-  {minutes && minutes.communities.length > 0 && (
+  {minutes && drive && minutes.communities.length > 0 && (
     <section aria-labelledby="drive-h">
-      <h2 id="drive-h">Minutes from town</h2>
-      <p>{minutes.share}% of the land toward the Blue Ridge is within an estimated {minutes.within}-minute drive of the town.</p>
+      <h2 id="drive-h">{drive.heading}</h2>
+      <p><Words parts={drive.text} /></p>
       <DataTable id="drive-comm-cap" caption={captionFor('drive-communities')} columns={[{ label: 'Community' }, { label: 'Estimated drive' }]}
         rows={minutes.communities.map((c) => ({ cells: [{ text: c.name, href: `${base}map/?community=${c.slug}` }, `about ${c.minutes} minutes`] }))} />
       <DataTable id="drive-band-cap" caption={captionFor('drive-bands')} columns={[{ label: 'Minutes to town' }, { label: 'Parcels' }, { label: 'Acres' }]}
         rows={minutes.bands.map((b) => ({ cells: [b.band, b.parcels.toLocaleString('en-US'), b.acres.toLocaleString('en-US')] }))} />
-      <p class="stat-label">Estimated at typical speeds, not live traffic. Road data: <a href={minutes.source.url}>{minutes.source.name}</a>{minutes.built && <>, built {minutes.built}</>}.</p>
+      <p class="stat-label"><Words parts={drive.note} /></p>
     </section>
   )}
-  <MarketPanel id="zhvi-zip" series={series} overlays={overlays} meta={market?.meta} sourceId="zillow_zhvi_zip" place={`ZIP ${zip} (Madison, Virginia)`} compareNote={compareNote} />
+  <MarketPanel id="zhvi-zip" heading={section('home-value').heading} series={series} overlays={overlays} meta={market?.meta} sourceId="zillow_zhvi_zip" place={`ZIP ${zip} (Madison, Virginia)`} />
   {nearby.length > 0 && (
     <section aria-labelledby="near-h">
-      <h2 id="near-h">Next door, over the county line</h2>
-      <ul>{nearby.map((n) => <li><strong>Near {n.place} (ZIP {n.zip})</strong>: {n.value}</li>)}</ul>
+      <h2 id="near-h">{section('next-door').heading}</h2>
+      <ul>{nearby.map((n) => <li><Words parts={section('next-door-zip', { place: n.place, near: n.zip, value: n.value }).text} /></li>)}</ul>
     </section>
   )}
   <section aria-labelledby="sales-zip-h">
-    <h2 id="sales-zip-h">Recorded sales in this ZIP</h2>
+    <h2 id="sales-zip-h">{sold.heading}</h2>
     {byArea ? (
       <>
-        <p>{byArea.zip.count} county-verified sales in ZIP {zip}. Price per acre includes any buildings.</p>
+        <p><Words parts={sold.text} /></p>
         <DataTable id="zip-sales-cap" caption={captionFor('zip-sales', { span: byArea.span })}
           columns={['Area', 'Sales', 'Median price', 'Per acre, under 5 acres', 'Per acre, 5 to 25 acres', 'Per acre, 25+ acres'].map((label) => ({ label }))}
           rows={[...byArea.rows, byArea.zip].map((r) => ({ cells: [r.name, r.count, money(r.median), ...[r.small, r.mid, r.big].map((c) => ({ text: money(c.median), note: `(${c.n})` }))] }))} />
-        <p class="stat-label">Sales counts in brackets. Under {byArea.minSales} shows as "too few". The county's list is a screened subset of deeds. <a href={`${base}sales/`}>Every sale</a></p>
+        <p class="stat-label"><Words parts={sold.note} /></p>
       </>
-    ) : <p class="notice"><span class="badge warn">Coverage: not available</span> Sales are not split by this ZIP. See <a href={`${base}sales/`}>all county sales</a>.</p>}
+    ) : <NotYet />}
   </section>
   <section aria-labelledby="census-zip-h">
-    <h2 id="census-zip-h">Population and housing (Census estimates)</h2>
+    <h2 id="census-zip-h">{section('census').heading}</h2>
     {zcta && county ? (
       <>
         <CensusTable meta={census!.meta} geos={[{ key: 'zcta', label: `ZCTA ${zip}`, data: zcta }, ...nearby.flatMap((n) => n.zcta ? [{ key: `zcta-${n.zip}`, label: `ZCTA ${n.zip} (${n.place})`, data: n.zcta }] : []), { key: 'county', label: 'Madison County', data: county }]} />
         <Provenance meta={census!.meta} sourceIds={['acs5']} />
       </>
-    ) : <p class="notice"><span class="badge warn">Coverage: not available</span> No Census estimates are imported for ZCTA {zip}.</p>}
+    ) : <NotYet />}
   </section>
   <ListingLinks scope="zip" zip={zip} />
 </Base>

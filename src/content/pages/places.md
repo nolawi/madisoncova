@@ -5,6 +5,9 @@ heading: "Historic places in Madison County, Virginia"
 intro:
   - "{listed} places on the state and national registers, plus landmarks, wineries and breweries."
   - "See them on the [map](map/)."
+sections:
+  about:
+    note: ["Source: Virginia Department of Historic Resources, checked November 29, 2026.", "Private homes are mapped only at their community, and archaeological sites not at all."]
 related:
   - { path: map/, label: "Map of historic places" }
   - { path: history/, label: "Madison County history" }

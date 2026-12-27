@@ -6,6 +6,7 @@ import { mapFocus, parkKey, tagPoints } from './maps';
 import { communityRows } from '../figures/communities';
 import { fmtDay } from '../figures/format';
 import { daysSince, sortCases, STALE_DAYS, STATUS_LABEL } from '../figures/growth';
+import { REGISTRY } from '../site/sections';
 import { layerOf, LAYERS, officialLabel, officialUrl, placeHref, placePath, placeSchema, placesGeo, slugOf, TYPE_LABEL, type Place } from '../site/places';
 
 /** Places grouped by map layer, A to Z within each layer; empty layers left out. */
@@ -20,7 +21,7 @@ export function mapData(places: Place[], base: string, origin: string) {
   const focus = mapFocus();
   return {
     geo: { type: 'FeatureCollection' as const, features: tagPoints(focus, placesGeo(places, base).features) }, layers: LAYERS, park: parkKey(),
-    focus: focus ? { bounds: focus.bounds.join(','), west: focus.west, legend: `${focus.legend} Places outside ZIP ${focus.zip} are drawn faded.` } : null,
+    focus: focus ? { bounds: focus.bounds.join(','), west: focus.west, legend: `${focus.legend} ${REGISTRY.maps.faded}` } : null,
     communityCount: comm?.length ?? 'the',
     groups: byLayer(places).map((g) => ({
       ...g, mapped: g.items.filter(mapped).length,
