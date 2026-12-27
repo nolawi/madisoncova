@@ -1,6 +1,7 @@
 ---
 import { salesMapData } from '../lib/pages/sales';
 import { REGISTRY } from '../lib/site/sections';
+import { SALE } from '../scripts/map-style';
 
 import type { PageSection } from '../lib/site/collections';
 import Words from './Words.astro';
@@ -10,8 +11,6 @@ const { section } = Astro.props;
 const { maps } = REGISTRY;
 const { geo, join, attribution, focus, park } = salesMapData();
 const s = section('map', { matched: join?.matched, parcels: join?.parcels });
-// Same colors as SALE_COLORS in src/scripts/sales-map.ts: [light, dark] per area.
-const COLORS: Record<string, [string, string]> = { west: ['#c2410c', '#f0a35e'], zip: ['#e8955a', '#b9734a'], other: ['#8a8f8b', '#7d847f'] };
 ---
 <section aria-labelledby="sales-map-h">
   <h2 id="sales-map-h">{s.heading}</h2>
@@ -22,7 +21,7 @@ const COLORS: Record<string, [string, string]> = { west: ['#c2410c', '#f0a35e'],
       </p>
       {focus && (
         <ul class="hub-legend" aria-label="Sold parcels by area">
-          {focus.areas.map((a) => <li><span class="swatch" style={`--c:${COLORS[a.id][0]};--cd:${COLORS[a.id][1]}`} aria-hidden="true"></span> {a.label} ({a.n} {a.n === 1 ? 'sale' : 'sales'})</li>)}
+          {focus.areas.map((a) => <li><span class="swatch" style={`--c:${SALE[a.id].light};--cd:${SALE[a.id].dark}`} aria-hidden="true"></span> {a.label} ({a.n} {a.n === 1 ? 'sale' : 'sales'})</li>)}
           <li><span class="swatch swatch-area" style={`--c:${park.color};--cd:${park.darkColor}`} aria-hidden="true"></span> {park.legend}</li>
         </ul>
       )}

@@ -22,6 +22,13 @@ export const WEST = {
   dark: { fill: '#f0a35e', opacity: 0.11, swatch: '#322e24' },
 } as const;
 
+/** Sold parcels by area: toward the Blue Ridge, the rest of ZIP 22727, outside it. The map and its legend both read this. */
+export const SALE = {
+  west: { light: '#c2410c', dark: '#f0a35e' },
+  zip: { light: '#e8955a', dark: '#b9734a' },
+  other: { light: '#8a8f8b', dark: '#7d847f' },
+} as const;
+
 const OFM = 'https://tiles.openfreemap.org/styles/';
 const USGS_TOPO = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
 const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
