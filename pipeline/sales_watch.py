@@ -144,7 +144,7 @@ def report(new: list[dict[str, Any]], asrs: list[int], errors: list[str], throug
                   "`county_verified_sales` in `pipeline/sources.yaml` to it, so every price figure on the site "
                   "(county, ZIP 22727, west of town, price per acre) is rebuilt from it in this PR. Check before merging:",
                   "", "- [ ] The new list replaces the old one; older sales it leaves out drop from the site.",
-                  "- [ ] Update the sales row in SOURCES.md and the source title if the county renamed it.", ""]
+                  "- [ ] Update the sales entry in SOURCES.md and the source title if the county renamed it.", ""]
     for n in new:
         if n is picked:
             continue
