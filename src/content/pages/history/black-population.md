@@ -9,11 +9,11 @@ sections:
     heading: "Census counts, 2010 and 2020"
     note:
       - Race is self-reported.
-      - "In 2020 the Census Bureau changed how write-in answers were coded, which moved some people into \"two or more races\"."
-      - "They are not in these columns, so part of the drop from 2010 reflects coding, not people moving away."
+      - "In 2020 the Census Bureau coded write-in answers differently, which moved some people into \"two or more races\", not counted here."
+      - "Part of the drop from 2010 reflects that, not people moving away."
   estimates:
     heading: "Recent estimates: county and ZIP 22727"
-    text: [Survey estimates with a 90% margin of error., Don't compare them with the census counts above.]
+    text: [Don't compare these survey estimates with the census counts above.]
   gaps:
     heading: What these records leave out
     items:

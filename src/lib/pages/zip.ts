@@ -38,7 +38,6 @@ export function zipData(zip: string) {
   const zipOverlays = nearby.flatMap((n) => n.series?.points?.length ? [{ name: n.name, points: n.series.points }] : []);
   return {
     market, overlays: [...zipOverlays, ...countyTrendOverlays(load('market_county'))], census, zcta, county, minutes, byArea, nearby,
-    compareNote: zipOverlays.length ? 'The highlighted line is this ZIP; the others are the ZIPs next door and whole counties.' : undefined,
     regional: focusZip ? regionalDrive() : null,
     series: market?.series[zip] ?? null,
     popShare: zcta && county ? share(zcta.B01003_001, county.B01003_001) : null,

@@ -16,7 +16,7 @@ import { sources } from '../../lib/site/sources';
 
 export const getStaticPaths = zipPaths;
 const { zip } = Astro.params as { zip: string };
-const { market, census, zcta, county, series, overlays, popShare, minutes, byArea, regional, nearby, compareNote } = zipData(zip);
+const { market, census, zcta, county, series, overlays, popShare, minutes, byArea, regional, nearby } = zipData(zip);
 const money = (v: number | null) => (v === null ? 'too few' : `$${Math.round(v).toLocaleString('en-US')}`);
 const base = import.meta.env.BASE_URL;
 const page = await getPage('zip', { zip, share: popShare?.pct, moe: popShare?.moe });
@@ -41,7 +41,7 @@ const sold = section('sales', { count: byArea?.zip.count, min: byArea?.minSales 
       <p class="stat-label"><Words parts={drive.note} /></p>
     </section>
   )}
-  <MarketPanel id="zhvi-zip" heading={section('home-value').heading} series={series} overlays={overlays} meta={market?.meta} sourceId="zillow_zhvi_zip" place={`ZIP ${zip} (Madison, Virginia)`} compareNote={compareNote} />
+  <MarketPanel id="zhvi-zip" heading={section('home-value').heading} series={series} overlays={overlays} meta={market?.meta} sourceId="zillow_zhvi_zip" place={`ZIP ${zip} (Madison, Virginia)`} />
   {nearby.length > 0 && (
     <section aria-labelledby="near-h">
       <h2 id="near-h">{section('next-door').heading}</h2>

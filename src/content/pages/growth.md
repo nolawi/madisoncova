@@ -14,7 +14,7 @@ sections:
   nearby:
     heading: "Growth next door: Stanardsville, Dyke and Sperryville"
     text: ["[New houses authorized each year, by county](permits/)"]
-    note: ["{star} Includes years the Census Bureau filled in because the county did not report.", People are Census Bureau estimates.]
+    note: ["{star} Includes years the Census Bureau filled in because the county did not report."]
   nearby-projects:
     heading: Projects next door
   method:
