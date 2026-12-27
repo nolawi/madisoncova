@@ -1,6 +1,6 @@
 # Madison County, VA Real Estate
 
-Start with `README.md` (what it is, status, where everything lives). For build or update work, follow
+Start with `README.md` (what the site is for, what belongs on it, where everything lives). For build or update work, follow
 `.claude/skills/madison-watch/SKILL.md` (`/madison-watch build`, `/madison-watch update`).
 Adding content or code: `docs/CONTENT.md`. Refresh, deploy and settings: `docs/OPERATIONS.md`. Sources: `SOURCES.md`.
 Backlog: GitHub issues. Read docs only when a task needs them.

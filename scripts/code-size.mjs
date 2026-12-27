@@ -1,6 +1,6 @@
-// Code size snapshot for the README (#181). Counts non-blank lines by area straight from git history, so no
+// Code size snapshot for docs/CODE-SIZE.md (#181). Counts non-blank lines by area straight from git history, so no
 // history file is kept: one point per day (the last commit on main that day). Rewrites the block between the
-// code-size markers in README.md. Run by the weekly data refresh (.github/workflows/refresh.yml).
+// code-size markers in docs/CODE-SIZE.md. Run by the weekly data refresh (.github/workflows/refresh.yml).
 // Needs full history (actions/checkout fetch-depth: 0).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -16,6 +16,7 @@ const AREAS = [
 ];
 const COUNTED = /\.(ts|astro|mjs|js|py|css|ya?ml|md|sh|json)$/;
 const SKIP = /^(data\/published\/|public\/)|package-lock\.json$/;
+const FILE = 'docs/CODE-SIZE.md';
 const START = '<!-- code-size:start -->';
 const END = '<!-- code-size:end -->';
 
@@ -92,22 +93,22 @@ export function render(points) {
   ].join('\n');
 }
 
-export function splice(readme, block) {
-  const a = readme.indexOf(START);
-  const b = readme.indexOf(END);
-  if (a < 0 || b < a) throw new Error(`README.md needs ${START} and ${END}`);
-  return readme.slice(0, a) + block + readme.slice(b + END.length);
+export function splice(doc, block) {
+  const a = doc.indexOf(START);
+  const b = doc.indexOf(END);
+  if (a < 0 || b < a) throw new Error(`${FILE} needs ${START} and ${END}`);
+  return doc.slice(0, a) + block + doc.slice(b + END.length);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const ref = process.env.CODE_SIZE_REF ?? 'HEAD';
   const points = dailyCommits(ref).map(({ day, sha }) => ({ day, size: sizeAt(sha) }));
-  const readme = fs.readFileSync('README.md', 'utf8');
-  const next = splice(readme, render(points));
-  if (next !== readme) {
-    fs.writeFileSync('README.md', next);
-    console.log(`code-size: README.md updated (${points.length} days, ${fmt(total(points.at(-1).size))} lines)`);
+  const doc = fs.readFileSync(FILE, 'utf8');
+  const next = splice(doc, render(points));
+  if (next !== doc) {
+    fs.writeFileSync(FILE, next);
+    console.log(`code-size: ${FILE} updated (${points.length} days, ${fmt(total(points.at(-1).size))} lines)`);
   } else {
-    console.log('code-size: README.md already current');
+    console.log(`code-size: ${FILE} already current`);
   }
 }

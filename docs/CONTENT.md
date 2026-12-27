@@ -9,8 +9,8 @@ agreement.
 ## Rules for words
 
 - Restate facts in our own words. Never copy text, photos or estimates from Zillow or other sites; link instead.
-- No forecasts, guarantees or claims the figures don't show. The site makes the case for building and investing here;
-  it is not a home search.
+- No forecasts, guarantees or claims the figures don't show. What the site is for, and what belongs on it, is at the top
+  of the [README](../README.md).
 - The focus area (ZIP 22727, the countryside toward the Blue Ridge) is never called "west of town" in visitor-facing
   text (`tests/wording.test.ts`). The `west` area id stays.
 - Hand-entered facts carry `checked: YYYY-MM-DD` (`last_checked` on developments). CI fails on a missing or future

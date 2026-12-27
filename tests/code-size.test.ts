@@ -1,4 +1,4 @@
-// scripts/code-size.mjs (issue #181): which files count where, the README block, and the markers.
+// scripts/code-size.mjs (issue #181): which files count where, the block in docs/CODE-SIZE.md, and the markers.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { areaOf, render, splice, tally } from '../scripts/code-size.mjs';
@@ -27,11 +27,11 @@ describe('code size', () => {
     expect(block).toContain('line [15, 15, 87]');
   });
 
-  it('replaces only the block between the README markers', () => {
-    const readme = fs.readFileSync('README.md', 'utf8');
+  it('replaces only the block between the markers', () => {
+    const doc = fs.readFileSync('docs/CODE-SIZE.md', 'utf8');
     const next = splice('before\n<!-- code-size:start -->\nold\n<!-- code-size:end -->\nafter', '<!-- code-size:start -->new<!-- code-size:end -->');
     expect(next).toBe('before\n<!-- code-size:start -->new<!-- code-size:end -->\nafter');
     expect(() => splice('no markers', 'x')).toThrow();
-    expect(readme).toMatch(/<!-- code-size:start -->[\s\S]+```mermaid[\s\S]+<!-- code-size:end -->/);
+    expect(doc).toMatch(/<!-- code-size:start -->[\s\S]+```mermaid[\s\S]+<!-- code-size:end -->/);
   });
 });
