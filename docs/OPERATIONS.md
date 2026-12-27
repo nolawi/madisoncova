@@ -1,7 +1,31 @@
 # Operations
 
 Everything lives in the public repository https://github.com/nolawi/madisoncova: source, CI, the weekly refresh and
-GitHub Pages. Never commit secrets, raw source files or owner names.
+GitHub Pages. Never commit secrets, raw source files or owner names. One-time setup of search engines and analytics is in
+[SETUP.md](SETUP.md).
+
+## Upkeep calendar
+
+Everything a person has to do, and when. "Reminder" says what tells you; where it says none, this table is the reminder.
+
+| When | What to do | Where | Reminder |
+|---|---|---|---|
+| Mondays | Read and merge the data refresh PR if it is waiting: it lists odd figures and hand-entered facts due for a re-check | the `refresh/auto` PR | the PR |
+| When it opens | Read new county agendas and update the growth cases | `data/manual/places/developments.yaml` | "Agenda watch" issue |
+| When it opens | Fix or replace dead links | the file the issue names | "Dead external links" issue |
+| When it opens | Look into a failed live-site check | `scripts/check-live.mjs` | "Live site check failed" issue |
+| Monthly | Refresh the land for sale list | `src/content/land-for-sale.yaml` | "Update land for sale" issue after 30 days |
+| Monthly | Re-check the example estates | `src/content/build.yaml` | "Re-check estate listings" issue after 30 days |
+| Monthly | Review a newer county sales list, when there is one | `pipeline/sources.yaml` | "Sales watch" issue or a waiting refresh PR |
+| Monthly | Review dependency updates; update Python packages by hand (below) | `package.json`, `requirements.txt` | Dependabot PR (npm and Actions only) |
+| Each spring | Add Madison's new tax rate | `data/manual/compare.yaml` `home_tax` | refresh PR after 180 days |
+| Each July | Re-check the county, well, septic and driveway fees | `src/content/allows.yaml` `fees` | refresh PR after 180 days |
+| Once a year | Update the other counties' tax rates when Virginia Tax posts them | `data/manual/compare.yaml` `tax` | none |
+| New Weldon Cooper release | Update the workbook URLs and release dates | `pipeline/sources.yaml` | none |
+| New Census or TIGER year | Rebuild outlines, map layers and drive times | "Rebuilt by hand" below | none |
+
+A fact with a `checked` date that is more than 180 days old (45 for listings) is listed in the refresh PR. After
+re-checking it, set its date to that day.
 
 ## Workflows
 
@@ -60,58 +84,3 @@ the home county and ZIP from `HOME` in `src/lib/data`; don't type `51113`, `51-1
 https://madisoncova.logcabinscout.com/ is served by GitHub Pages from the `gh-pages` branch (DNS: `CNAME madisoncova →
 nolawi.github.io` at GoDaddy). `.github/workflows/deploy.yml` builds with the public URL and pushes `dist/` there.
 Keep `public/CNAME` in the repo, or Pages drops the custom domain on the next deploy.
-
-Search Console covers the site through the logcabinscout.com domain property; the sitemap is `sitemap-index.xml`.
-
-### Google Search Console
-
-Use the existing `logcabinscout.com` domain property. Open **Pages** and review the reasons reported for the Madison guide.
-Re-submit `https://madisoncova.logcabinscout.com/sitemap-index.xml`, then use **URL Inspection** on the homepage, sales,
-market, map, growth and ZIP pages. Request indexing where needed. The build checks that each sitemap page has its own
-canonical, allowing it to be indexed, and can be reached by following links from the homepage.
-
-### Bing Webmaster Tools and IndexNow
-
-Import the domain property from Google Search Console in [Bing Webmaster Tools](https://www.bing.com/webmasters).
-If import is unavailable, verify the site with a DNS record. Submit the Madison sitemap if it did not transfer, then
-inspect and request indexing for the homepage. Compare a `site:madisoncova.logcabinscout.com` search before and afterward.
-
-To opt in to IndexNow, generate a key such as the output of `openssl rand -hex 16` and set the `INDEXNOW_KEY`
-repository Actions variable. The deploy publishes the public verification file and submits changed sitemap URLs after
-the file is live. On the first keyed deploy or a manual “Deploy public site” run, it submits the full sitemap.
-The action log distinguishes acceptance for processing from an unsuccessful notification. [IndexNow protocol](https://www.indexnow.org/documentation)
-
-### Google Analytics 4
-
-Create a GA4 web stream for the Madison site and set its measurement ID as the `PUBLIC_GA_MEASUREMENT_ID` repository
-Actions variable. The tag loads only on the public site after deployment. Turn off Google Signals, select **Device-based**
-reporting identity, and use the Demographic details report's **Region** or **City** dimension. In the stream's Enhanced
-Measurement settings, leave outbound clicks on, disable history-based page changes and disable site search. GA4 records
-the Log Cabin Scout, estate and other outbound links as `click` events. Use `link_domain` and `link_url` to filter them.
-
-### Monthly Search Console report
-
-Enable the Search Console API, grant a Google service account restricted access to the domain property, and configure
-Google Workload Identity Federation for the private repository and its default branch. Call the reusable workflow
-from that private repository so the report stays private. The workflow returns the top 25 queries and pages by clicks
-for the homepage, sales and ZIP pages in the previous calendar month.
-
-```yaml
-name: Monthly Madison search report
-on:
-  schedule:
-    - cron: '17 13 6 * *'
-  workflow_dispatch:
-permissions:
-  contents: read
-  id-token: write
-jobs:
-  report:
-    uses: nolawi/madisoncova/.github/workflows/search-console-report.yml@main
-    with:
-      workload_identity_provider: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
-      service_account: ${{ vars.SEARCH_CONSOLE_SERVICE_ACCOUNT }}
-```
-
-Download the `madison-search-console` artifact from the private workflow run. An empty list means Search Console returned
-no reportable rows for that dimension and month.

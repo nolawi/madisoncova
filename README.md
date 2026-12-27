@@ -11,7 +11,8 @@ Every figure links to its public source and says how current it is.
 ## Docs
 
 - [docs/CONTENT.md](docs/CONTENT.md): changing what the site says or shows
-- [docs/OPERATIONS.md](docs/OPERATIONS.md): data refresh, CI, deploy
+- [docs/OPERATIONS.md](docs/OPERATIONS.md): upkeep calendar, data refresh, CI, deploy
+- [docs/SETUP.md](docs/SETUP.md): one-time setup of search engines and analytics
 - [SOURCES.md](SOURCES.md): data sources, what was verified, reuse terms
 - [CLAUDE.md](CLAUDE.md): rules for Claude Code sessions
 
