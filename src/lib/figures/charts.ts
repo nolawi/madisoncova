@@ -1,6 +1,6 @@
 // Geometry and formats for the shared secondary charts (src/components/charts/). Pure: no file reads, no Astro.
-// The main home value chart (components/LineChart.astro) keeps its own code. See docs/CONTENT.md "Charts".
-import { usd } from './format';
+// See docs/CONTENT.md "Charts".
+import { homeValue, usd } from './format';
 
 /** Why a point is drawn differently: every chart marks these the same way and explains them in the caption. */
 export type Flag = 'imputed' | 'estimated' | 'outlier' | 'partial';
@@ -17,11 +17,13 @@ export interface Series { name: string; points: Point[]; highlight?: boolean }
 /** A labelled row for horizontal bars (comparisons). */
 export interface Row { label: string; v: number | null; highlight?: boolean; note?: string; flag?: Flag }
 
-export type ValueFormat = 'num' | 'usd' | 'usdk' | 'pct' | 'spct' | 'rate';
+/** `home` is a Zillow typical home value, rounded as homeValue does everywhere else. */
+export type ValueFormat = 'num' | 'usd' | 'usdk' | 'home' | 'pct' | 'spct' | 'rate';
 
 /** Full value for tables and tooltips. */
 export function fmtFull(v: number | null | undefined, f: ValueFormat): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  if (f === 'home') return homeValue(v);
   if (f === 'usd' || f === 'usdk') return usd(v);
   if (f === 'rate') return `$${v.toFixed(3).replace(/0$/, '')}`;
   if (f === 'pct') return `${round1(v)}%`;
@@ -31,7 +33,7 @@ export function fmtFull(v: number | null | undefined, f: ValueFormat): string {
 
 /** Short value for axis ticks and bar-end labels. */
 export function fmtShort(v: number, f: ValueFormat): string {
-  if (f === 'usdk' || (f === 'usd' && Math.abs(v) >= 10_000)) {
+  if (f === 'usdk' || f === 'home' || (f === 'usd' && Math.abs(v) >= 10_000)) {
     const a = Math.abs(v), s = v < 0 ? '-' : '';
     if (a >= 1_000_000) return `${s}$${round1(a / 1_000_000)}M`;
     if (a >= 1_000) return `${s}$${Math.round(a / 1_000)}k`;
@@ -101,8 +103,18 @@ export function barGeometry(points: Point[], fmt: ValueFormat = 'num', opts: { w
   };
 }
 
-/** One or more lines over shared x positions (years or months). Null values break the line. */
-export function lineGeometry(series: Series[], fmt: ValueFormat = 'num', opts: { width?: number; height?: number; maxLabels?: number; zero?: boolean; numericTime?: boolean } = {}) {
+/** Months since year 0 for "2024-06", so months sit at their calendar distance. */
+const monthIndex = (key: string) => Number(key.slice(0, 4)) * 12 + Number(key.slice(5));
+
+/** How many line styles there are (charts.css `.s1` to `.s8`): from the sixth on a color repeats, so only dashed lines go there. */
+const SLOTS = 5, DASHED_SLOTS = 8;
+
+/**
+ * One or more lines over shared x positions (years or months). Null values break the line. `monthly` is for a series of
+ * many years by month: months at their calendar distance, a missing month breaks the line, a label every fifth January,
+ * and no mark on each point.
+ */
+export function lineGeometry(series: Series[], fmt: ValueFormat = 'num', opts: { width?: number; height?: number; maxLabels?: number; zero?: boolean; numericTime?: boolean; monthly?: boolean } = {}) {
   const f: Frame = { W: opts.width ?? 640, H: opts.height ?? 240, L: 52, R: 18, T: 10, B: 26 };
   const xs = [...new Set(series.flatMap((s) => s.points.map((p) => String(p.x))))].sort();
   const vals = series.flatMap((s) => s.points.map((p) => p.v)).filter((v): v is number => v !== null);
@@ -110,30 +122,33 @@ export function lineGeometry(series: Series[], fmt: ValueFormat = 'num', opts: {
   const ticks = niceTicks(opts.zero === false ? lo : Math.min(0, lo), hi);
   const y = yScale(ticks, f);
   const numeric = opts.numericTime && xs.every((key) => Number.isFinite(Number(key)));
-  const first = numeric ? Number(xs[0]) : 0;
-  const span = numeric ? Number(xs.at(-1)) - first : xs.length - 1;
-  const x = (key: string) => {
-    const offset = numeric ? Number(key) - first : xs.indexOf(key);
-    return f.L + (span > 0 ? offset / span : 0.5) * (f.W - f.L - f.R);
-  };
-  const show = labelEvery(xs.length, opts.maxLabels ?? 7);
+  const place = opts.monthly ? monthIndex : numeric ? Number : (key: string) => xs.indexOf(key);
+  const first = xs.length ? place(xs[0]) : 0;
+  const span = xs.length ? place(xs.at(-1)!) - first : 0;
+  const x = (key: string) => f.L + (span > 0 ? (place(key) - first) / span : 0.5) * (f.W - f.L - f.R);
+  const every = labelEvery(xs.length, opts.maxLabels ?? 7);
+  const show = (key: string, i: number) => (opts.monthly ? key.endsWith('-01') && Number(key.slice(0, 4)) % 5 === 0 : every(i));
+  const label = (key: string) => (opts.monthly ? key.slice(0, 4) : xLabel(/^\d+$/.test(key) ? Number(key) : key));
   return {
     viewBox: `0 0 ${f.W} ${f.H}`, W: f.W, H: f.H, L: f.L, R: f.R,
     grid: grid(ticks, fmt, y),
-    ticks: xs.map((k, i) => (show(i) ? { x: x(k), label: xLabel(/^\d+$/.test(k) ? Number(k) : k) } : null)).filter((t) => t !== null),
+    ticks: xs.map((k, i) => (show(k, i) ? { x: x(k), label: label(k) } : null)).filter((t) => t !== null),
     tickY: f.H - 8,
     lines: series.map((s, si) => {
-      let d = '', pen = false;
+      let d = '', pen = false, before = 0;
       const pts = [...s.points].sort((a, b) => String(a.x).localeCompare(String(b.x)));
       for (const p of pts) {
         if (p.v === null) { pen = false; continue; }
+        const at = place(String(p.x));
+        if (opts.monthly && at - before > 1) pen = false;
         d += `${pen ? 'L' : 'M'}${x(String(p.x)).toFixed(1)},${y(p.v).toFixed(1)}`;
         pen = true;
+        before = at;
       }
       const last = [...pts].reverse().find((p) => p.v !== null);
       return {
-        name: s.name, slot: (si % 5) + 1, highlight: !!s.highlight, d,
-        marks: pts.filter((p) => p.v !== null).map((p) => ({
+        name: s.name, slot: (si % (opts.monthly ? DASHED_SLOTS : SLOTS)) + 1, highlight: !!s.highlight, d,
+        marks: opts.monthly ? [] : pts.filter((p) => p.v !== null).map((p) => ({
           cx: x(String(p.x)), cy: y(p.v!), flag: p.flag,
           title: `${s.name}, ${xLabel(p.x)}: ${fmtFull(p.v, fmt)}${p.flag ? ` (${p.flag})` : ''}${p.note ? `. ${p.note}` : ''}`,
         })),
@@ -141,6 +156,13 @@ export function lineGeometry(series: Series[], fmt: ValueFormat = 'num', opts: {
       };
     }),
   };
+}
+
+/** The rows a long monthly series shows as a table: each December, and the latest month of each line. */
+export function yearlyRows(series: Series[]): string[] {
+  const months = [...new Set(series.flatMap((s) => s.points.map((p) => String(p.x))))].sort();
+  const latest = new Set(series.map((s) => String(s.points.at(-1)?.x)));
+  return months.filter((m) => m.endsWith('-12') || latest.has(m));
 }
 
 /** A tiny trend line for a stat tile: no axes, the last point marked. */

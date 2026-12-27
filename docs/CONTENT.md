@@ -110,7 +110,8 @@ caption, source line and a "Show the data as a table" list.
 - Titles and captions are in `src/content/captions.yaml`, by chart id ("Captions" below).
 - Colors are the `--s1` to `--s5` tokens in `src/styles/theme.css`, in that order, checked for color blindness and contrast.
 - Estimated, imputed, partial and unusual values are flagged on the point and explained in the caption by the component.
-- The home value chart (`src/components/LineChart.astro`) still has its own drawing code.
+- For many years by month (the home value chart), pass `monthly` to `Lines`: dashed lines with no point marks, a gap at a
+  missing month, up to eight lines, and a table of Decembers and the latest month.
 
 ## Captions
 

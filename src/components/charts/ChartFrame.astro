@@ -6,14 +6,18 @@ import { fmtDate } from '../../lib/figures/format';
 export interface Source { name: string; url?: string }
 interface Props {
   id: string; title?: string; caption?: string; flags?: string; source?: Source; asOf?: string;
-  table?: { head: string[]; rows: string[][] } | null; legend?: { name: string; slot: number }[];
+  table?: { head: string[]; rows: string[][] } | null; tableNote?: string;
+  /** `dashed` shows the line itself in the key, for charts that tell lines apart by dashes as well as color. */
+  legend?: { name: string; slot: number; dashed?: boolean; highlight?: boolean }[];
 }
-const { id, title, caption, flags, source, asOf, table, legend } = Astro.props;
+const { id, title, caption, flags, source, asOf, table, tableNote, legend } = Astro.props;
 ---
 <figure class="vz" id={id}>
   {title && <p class="vz-title" id={`${id}-title`}>{title}</p>}
   {legend && legend.length > 1 && (
-    <ul class="vz-legend" aria-hidden="true">{legend.map((l) => <li><span class={`vz-key s${l.slot}`}></span>{l.name}</li>)}</ul>
+    <ul class="vz-legend" aria-hidden="true">{legend.map((l) => <li>{l.dashed
+      ? <svg class={`vz-dashed vz-series s${l.slot}${l.highlight ? ' hi' : ''}`} width="30" height="10"><path class="vz-line" d="M1 5H29" /></svg>
+      : <span class={`vz-key s${l.slot}`}></span>}{l.highlight && l.dashed ? <strong>{l.name}</strong> : l.name}</li>)}</ul>
   )}
   <slot />
   {(caption || flags || source || asOf || Astro.slots.has('note')) && (
@@ -26,7 +30,7 @@ const { id, title, caption, flags, source, asOf, table, legend } = Astro.props;
   )}
   {table && table.rows.length > 0 && (
     <details class="vz-table">
-      <summary>Show the data as a table</summary>
+      <summary>Show the data as a table{tableNote && ` (${tableNote})`}</summary>
       <DataTable label={`${title ?? caption ?? 'Chart'}: data table`} columns={table.head.map((label, i) => ({ label, num: i > 0 }))} rows={table.rows.map((cells) => ({ cells }))} />
     </details>
   )}
