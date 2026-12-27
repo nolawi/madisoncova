@@ -2,6 +2,7 @@
 // New homes authorized and their declared cost: one table by decade, one with every year.
 // Folded: the charts above show the same figures.
 import type { permitsData } from '../../lib/pages/permits';
+import { captionFor } from '../../lib/site/captions';
 import DataTable from '../DataTable.astro';
 
 type Props = Pick<NonNullable<ReturnType<typeof permitsData>>, 'decades' | 'newestFirst'>;
@@ -9,7 +10,7 @@ const { decades, newestFirst } = Astro.props;
 ---
 <details class="vz-table">
 <summary>Show Madison County by decade as a table</summary>
-<DataTable id="dec-cap" stack caption="New housing units authorized, totals and yearly average by decade, and declared construction cost per home (reported years only, outliers left out)"
+<DataTable id="dec-cap" stack caption={captionFor('homes-by-decade')}
   columns={[{ label: 'Decade' }, { label: 'Years in data', short: 'Years', num: true }, { label: 'Units', num: true }, { label: 'Average per year', short: 'Average', num: true },
     { label: 'Cost per home', num: true }, { label: "In today's building costs", short: "Today's costs", num: true }]}
   rows={decades.map((x) => ({ cells: [x.decade, x.yearsText, x.unitsText, x.avg, { text: x.costText, note: x.costNote && `(${x.costNote})` }, x.realText] }))} />
@@ -17,7 +18,7 @@ const { decades, newestFirst } = Astro.props;
 
 <details class="vz-table">
 <summary>Show Madison County for every year as a table</summary>
-<DataTable id="yr-cap" stack caption="New privately owned housing units authorized by building permits"
+<DataTable id="yr-cap" stack caption={captionFor('homes-by-year')}
   columns={[{ label: 'Year' }, { label: 'All units', num: true }, { label: 'Single-family', num: true }, { label: 'Cost per home', num: true }, { label: 'Reporting' }]}
   rows={newestFirst.map((y) => ({ cells: [y.year, y.units_total, y.units_1, { text: y.costText, badge: y.outlier ? { text: 'outlier', kind: 'warn' } : null },
     y.imputed ? { badge: { text: 'imputed', kind: 'warn' } } : 'reported'] }))} />

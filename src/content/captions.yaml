@@ -1,0 +1,91 @@
+# Every caption under a chart and above a table, keyed by id (src/lib/site/captions.ts). `{name}` is a figure the page
+# fills in. The rule for writing one is in docs/CONTENT.md, "Captions".
+
+# Charts
+permits-by-year:
+  title: New homes authorized each year
+  caption: Whole county, including the town. Nearly all are single-family houses.
+compare-zhvi:
+  caption: Change in the Zillow Home Value Index, by county. Madison County is the highlighted bar. Data to {month}.
+homes-recent:
+  caption: Homes authorized by building permits, whole county.
+cost-per-home:
+  title: Declared construction cost per new home, by year
+  caption: "As declared on the permit, whole county: the house, not the land."
+cost-per-home-real:
+  title: Cost per new home, as declared and in today's building costs
+  caption: Restated with the national Census price index of new single-family houses under construction. Outlier years are left out.
+cost-per-home-compare:
+  title: Cost per new single-family house, Madison and its neighbors
+  caption: Average of the latest three years, as declared on permits. Imputed years are left out.
+cost-region:
+  title: Cost per new house each year, by county
+  caption: What builders declare on the permit for a single-family house, not the land. Usually below the final cost.
+houses-region:
+  title: New houses authorized each year, by county
+  caption: New single-family houses authorized by building permits, whole counties.
+tax-rates:
+  title: Real estate tax rate per $100, by county
+  caption: "Tax year {year}, county levies only: towns add their own."
+home-population:
+  caption: "The 2030 and 2040 figures are projections."
+home-values:
+  caption: Monthly Zillow Home Value Index for {place}. Smoothed and seasonally adjusted.
+home-values-compared:
+  caption: Monthly Zillow Home Value Index for {place} and comparison areas. Smoothed and seasonally adjusted.
+
+# Tables
+sold-by-month:
+  caption: Homes sold and median sale price, Madison County
+nearby-sold:
+  caption: Homes sold by county
+nearby-values:
+  caption: Typical home value by post office area, {month}
+county-values:
+  caption: Zillow Home Value Index, {month}, and change over 1, 5 and 10 years
+growth-nearby:
+  caption: Population and new houses by county
+growth-cases:
+  caption: Cases by status, most active first
+houses-by-county:
+  caption: New single-family houses authorized
+houses-by-county-this-year:
+  caption: New single-family houses authorized, with this year so far
+homes-by-decade:
+  caption: New housing units authorized, totals and yearly average by decade, and declared construction cost per home (reported years only, outliers left out)
+homes-by-year:
+  caption: New privately owned housing units authorized by building permits
+census-estimates:
+  caption: ACS 5-year estimates, {period} (vintage {vintage}). Estimates ± 90% margin of error. Survey estimates, not counts.
+verified-sales:
+  caption: Verified sales, {span}. Select a column heading to sort.
+zip-sales:
+  caption: Verified sales by area, medians
+land-price:
+  caption: Median price per acre, verified sales in ZIP 22727, {span}
+drive-regional:
+  caption: Estimated minutes by starting point
+drive-communities:
+  caption: Communities toward the Blue Ridge, nearest first
+drive-bands:
+  caption: Land toward the Blue Ridge by estimated drive time
+black-counts:
+  caption: Decennial census, April 1 counts (not estimates). Race categories are the same in both years.
+black-estimates:
+  caption: ACS 5-year estimates, {period}. Black or African American alone (table B02001).
+data-sources:
+  caption: Configured sources
+data-versions:
+  caption: Each time a published dataset changed
+checklist-lot:
+  caption: "Buyer checklist: what the listing and county map show"
+checklist-parcel:
+  caption: "Buyer checklist: what the county map shows"
+
+# Tables whose heading already says what they show: only screen readers get these
+metro-values:
+  caption: Metro comparison table
+tax-bill:
+  caption: Real estate tax by county table
+broadband:
+  caption: Broadband subscriptions by county table

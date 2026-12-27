@@ -3,6 +3,7 @@
 // Page County is left out of the comparison (Shenandoah Valley side of the Blue Ridge); a note says so.
 import { compareRows, rankSummary, EXCLUDED_FROM_COMPARE } from '../lib/figures/compare';
 import { homeValue } from '../lib/figures/format';
+import { captionFor } from '../lib/site/captions';
 import { source } from '../lib/site/sources';
 import CompareBars from './CompareBars.astro';
 interface Props { market: any; focus: string }
@@ -21,7 +22,7 @@ const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
     <CompareBars market={market} focus={focus} table={false} />
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="region-cap">
       <table class="stack compare">
-        <caption id="region-cap">Zillow Home Value Index, {latest}, and change over 1, 5 and 10 years</caption>
+        <caption id="region-cap">{captionFor('county-values', { month: latest })}</caption>
         <thead><tr><th scope="col">County</th><th scope="col" class="num">Typical value</th><th scope="col" class="num">1 year</th><th scope="col" class="num">5 years</th><th scope="col" class="num">10 years</th></tr></thead>
         <tbody>
           {rows.map((r) => (

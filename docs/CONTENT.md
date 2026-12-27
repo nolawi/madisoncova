@@ -50,7 +50,7 @@ The comment at the top of each YAML file explains its fields. This table only sa
 | `src/content/downtown.yaml` | the downtown auction parcels (by tax map ID; buyers not named) and the Madison Market concept. |
 | `src/content/checklist.yaml` | the "Before you buy" list on `/parcels/`, each item pointing at a source key |
 | `src/content/facts.yaml` | one-sentence facts for `/history/`, about three per county |
-| `src/content/charts.yaml` | chart titles and captions, by chart id |
+| `src/content/captions.yaml` | every chart and table caption, and chart titles, by id ("Captions" below) |
 | `src/content/pages/**/*.md` | page words: `title`, `description`, `heading`, `intro` and `related` links ("Page words" below). A new `history/<slug>.md` with `article: true` and `sources` publishes at `/history/<slug>/` with no code. |
 | `data/manual/compare.yaml` | yearly county tax rates (from Virginia Tax), Madison's own rate by year (`home_tax`, from the county; add the new year each spring) and the points used for distances |
 | `data/manual/top-sales.yaml` | "Highest sales": how many to show, Zillow links, and extra sales with their public record |
@@ -89,7 +89,7 @@ Pages list the columns and the rows; `DataTable` writes the heading row, phone l
 add one entry to `columns` and one value to each row's `cells`. A row that doesn't match the columns fails the build.
 
 ```astro
-<DataTable id="sold-cap" caption="Homes sold by county" stack
+<DataTable id="sold-cap" caption={captionFor('nearby-sold')} stack
   columns={[{ label: 'County' }, { label: 'Homes sold in 2026', short: 'Sold', num: true }]}
   rows={rows.map((r) => ({ focus: r.home, cells: [r.name, { text: r.sold, note: '(so far)' }] }))} />
 ```
@@ -103,10 +103,16 @@ Each chart takes plain rows or points from its page's loader and is drawn by a s
 `src/components/charts/`: `Bars`, `Lines`, `HBars` or `Sparkline`. They share a frame (`ChartFrame.astro`) with the title,
 caption, source line and a "Show the data as a table" list.
 
-- Titles and captions are in `src/content/charts.yaml`, by chart id.
+- Titles and captions are in `src/content/captions.yaml`, by chart id ("Captions" below).
 - Colors are the `--s1` to `--s5` tokens in `src/styles/theme.css`, in that order, checked for color blindness and contrast.
 - Estimated, imputed, partial and unusual values are flagged on the point and explained in the caption by the component.
 - The home value chart (`src/components/LineChart.astro`) still has its own drawing code.
+
+## Captions
+
+Every caption under a chart and above a table is in `src/content/captions.yaml`, by id. A component reads one with
+`captionFor('id', { month })`, which fills in `{month}`; an unknown id or an empty figure fails the build.
+`tests/captions.test.ts` fails when a caption is typed into a component, or when one in the file is not used.
 
 ## Code: where things go
 
@@ -119,7 +125,7 @@ caption, source line and a "Show the data as a table" list.
 | change how lots for sale are shown | `src/lib/pages/land-for-sale.ts` |
 | change what building permits show, on any page | `src/lib/pages/permits.ts` (charts and tables), `src/components/permits/`; counts in `figures/permits.ts`, costs in `figures/build-cost.ts` |
 | add a table, or a column to one | `src/components/DataTable.astro` with a list of columns and rows ("Tables" above) |
-| add a chart | rows from the loader, words in `src/content/charts.yaml`, a shared chart component ("Charts" above) |
+| add a chart | rows from the loader, words in `src/content/captions.yaml`, a shared chart component ("Charts" above) |
 | add a color | a token in `src/styles/theme.css`, with its dark value written in both dark-mode blocks |
 | change how something looks | the file for that part of the site in `src/styles/` (below) |
 | add a data source | see `docs/OPERATIONS.md` |

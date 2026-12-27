@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import GrowthNearby from '../../components/GrowthNearby.astro';
 import { growthData } from '../../lib/pages/places';
+import { captionFor } from '../../lib/site/captions';
 import { getPage, getPlaces } from '../../lib/site/collections';
 import { source } from '../../lib/site/sources';
 
@@ -17,7 +18,7 @@ const page = await getPage('growth', { homes: d.homes || null });
   <Intro parts={page.intro} />
   <section aria-labelledby="sites-h">
     <h2 id="sites-h">Projects and land-use cases</h2>
-    <DataTable id="sites-cap" stack caption="Cases by status, most active first"
+    <DataTable id="sites-cap" stack caption={captionFor('growth-cases')}
       columns={[{ label: 'Project' }, { label: 'Type' }, { label: 'Status' }, { label: 'Latest county record', short: 'Latest record' }]}
       rows={d.site.map((p) => ({ cells: [{ text: p.name, href: p.href }, p.kind, { badge: { text: p.statusLabel, kind: `status-${p.status}` } }, p.latest ?? '—'] }))} />
   </section>

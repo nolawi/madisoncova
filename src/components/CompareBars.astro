@@ -1,24 +1,23 @@
 ---
 // Bar panels comparing the focus county with nearby counties by % change in the Zillow Home Value Index.
 // Used on the market page and on the homepage hub. Page County is excluded (see lib/figures/compare.ts).
-// Drawn with the shared chart components (components/charts/); words from src/content/charts.yaml.
+// Drawn with the shared chart components (components/charts/); words from src/content/captions.yaml.
 import ChartFrame from './charts/ChartFrame.astro';
 import HBars from './charts/HBars.astro';
 import { compareRows, comparePanels, EXCLUDED_FROM_COMPARE } from '../lib/figures/compare';
 import { fmtFull } from '../lib/figures/charts';
 import { monthYear } from '../lib/figures/format';
-import { chartWords } from '../lib/site/charts';
+import { captionFor } from '../lib/site/captions';
 type Period = 'change_10y' | 'change_5y' | 'change_1y';
 interface Props { market: any; focus: string; periods?: Period[]; table?: boolean }
 const { market, focus, periods = ['change_10y', 'change_5y', 'change_1y'], table = true } = Astro.props;
 const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
 const panels = comparePanels(rows, focus, periods);
 const latest = rows[0]?.t.latest_month;
-const words = chartWords('compare-zhvi');
 const tableRows = rows.map((r) => [r.name, ...periods.map((k) => fmtFull(r.t[k]?.pct, 'spct'))]);
 ---
 {rows.length > 1 && (
-  <ChartFrame id="compare-zhvi" caption={`${words.caption} Data to ${monthYear(latest)}.`}
+  <ChartFrame id="compare-zhvi" caption={captionFor('compare-zhvi', { month: monthYear(latest) })}
     table={table ? { head: ['County', ...panels.map((p) => p.label)], rows: tableRows } : null}>
     <div class="vz-panels">
       {panels.map((p) => (

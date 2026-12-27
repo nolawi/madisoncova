@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Provenance from '../../components/Provenance.astro';
 import { blackPopulationData } from '../../lib/pages/history';
+import { captionFor } from '../../lib/site/captions';
 import { getPage } from '../../lib/site/collections';
 import { source, sources } from '../../lib/site/sources';
 
@@ -25,7 +26,7 @@ const { Content } = await render(page.entry);
           {dec.lead}
           {dec.change}
         </p>
-        <DataTable id="dec-cap" stack caption="Decennial census, April 1 counts (not estimates). Race categories are the same in both years."
+        <DataTable id="dec-cap" stack caption={captionFor('black-counts')}
           columns={[{ label: 'Census' }, { label: 'Total population', num: true }, { label: 'Black or African American alone', short: 'Black alone', num: true }, { label: 'Share', num: true },
             { label: 'Black alone, not Hispanic', num: true }, { label: 'Share', num: true }]}
           rows={dec.rows.map((r) => ({ cells: [r.year, r.total, r.black, r.pct, r.blackNH, r.pctNH] }))} />
@@ -40,7 +41,7 @@ const { Content } = await render(page.entry);
     {acs ? (
       <>
         <p>Survey estimates with a 90% margin of error. Don't compare them with the census counts above.</p>
-        <DataTable id="acs-cap" stack caption={`ACS 5-year estimates, ${acs.meta.period}. Black or African American alone (table B02001).`}
+        <DataTable id="acs-cap" stack caption={captionFor('black-estimates', { period: String(acs.meta.period) })}
           columns={[{ label: 'Area' }, { label: 'Total population', num: true }, { label: 'Black alone', num: true }, { label: 'Share', num: true }]}
           rows={acs.rows.map((r) => ({ cells: [r.label, { text: r.total, below: r.totalMoe },
             { text: r.black, below: r.blackMoe, belowBadge: r.caution ? { text: r.caution, kind: 'warn' } : null }, { text: r.share, below: r.shareMoe }] }))} />

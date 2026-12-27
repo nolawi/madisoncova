@@ -1,5 +1,6 @@
 // The land for sale and parcel lookup page. The lookup script (src/scripts/parcel-lookup.ts) reads the by-parcel records.
 import { load } from '../data';
+import { captionFor } from '../site/captions';
 import { source } from '../site/sources';
 import { landForSaleList, landForSaleSchema } from './land-for-sale';
 
@@ -20,6 +21,7 @@ export function parcelsData(base: string, url: string) {
   const forSaleByParcel: Record<string, ReturnType<typeof lot>[]> = {};
   for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push(lot(l));
   return {
+    captions: { lot: captionFor('checklist-lot'), parcel: captionFor('checklist-parcel') },
     parcels, flood: load('flood'), history, forSale, forSaleByParcel,
     forSaleLd: forSale && landForSaleSchema(forSale, url, parcels?.parcels),
     confirm: Object.fromEntries(CONFIRM.map((k) => { const s = source(k); return [k, { label: s.label ?? s.name, url: s.url }]; })),

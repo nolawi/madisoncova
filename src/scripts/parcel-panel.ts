@@ -9,6 +9,8 @@ export type Hist = Record<string, Sale[]>;
 interface Row { check: string; known: string; ok: boolean; confirm: { label: string; url: string } | null; html?: boolean }
 export interface Lot { n: number; pin: [number, number] | null; mapped: string | null; onParcel: boolean; where: string | null; address: string; price: string; acres: string; perAcre: string; listed: string | null; url: string; note: string | null; land: string | null; caution: string | null; why: string | null; since: string | null; history: string[]; checklist: Row[] }
 export type ForSale = Record<string, Lot[]>;
+/** The checklist's caption for a lot for sale and for any other parcel (src/content/captions.yaml). */
+export interface Captions { lot: string; parcel: string }
 export type Confirm = Record<string, { label: string; url: string }>;
 
 /** One looked-up parcel and what the page knows about it. */
@@ -57,7 +59,7 @@ export function summaryHtml({ id: q, rec: r, lot, sales }: Found): string {
 }
 
 /** The buyer checklist (the lot's own rows, or what the county map shows), past sales and the lot's price history. */
-export function checklistHtml({ id: q, rec: r, lot, sales }: Found, confirm: Confirm, salesUrl: string): string {
+export function checklistHtml({ id: q, rec: r, lot, sales }: Found, confirm: Confirm, salesUrl: string, captions: Captions): string {
   const salesTxt = sales.length
     ? sales.map((x) => `${fmtDate(x.date)}: ${usd(x.price)}${x.n > 1 ? ` (one sale covering ${x.n} parcels)` : ''} · <a href="${salesUrl}?parcel=${encodeURIComponent(q)}">see in sales table</a>`).join('<br>')
     : 'None in the county’s 2022 to 2024 verified file (which leaves out many sales)';
@@ -76,6 +78,6 @@ export function checklistHtml({ id: q, rec: r, lot, sales }: Found, confirm: Con
     ask('Conservation easement', 'vofMap', 'Not checked: look the parcel up on the VOF map'),
     ask('Taxes', 'revenue', 'Ask the Commissioner of the Revenue, and about land use taxation'),
   ];
-  return checkTable([...(lot?.checklist ?? plain), ...(lot?.pin ? [] : [salesRow])], lot ? 'Buyer checklist: what the listing and county map show' : 'Buyer checklist: what the county map shows') +
+  return checkTable([...(lot?.checklist ?? plain), ...(lot?.pin ? [] : [salesRow])], lot ? captions.lot : captions.parcel) +
     (lot && lot.history.length > 1 ? `<details class="lot-history"><summary>Price history</summary><ol>${lot.history.map((h) => `<li>${esc(h)}</li>`).join('')}</ol></details>` : '');
 }

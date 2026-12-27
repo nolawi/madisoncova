@@ -1,5 +1,6 @@
 ---
 import { homeValue } from '../lib/figures/format';
+import { captionFor } from '../lib/site/captions';
 import LineChart from './LineChart.astro';
 import type { countyTrendOverlays } from '../lib/figures/home-value-trend';
 import Provenance from './Provenance.astro';
@@ -25,7 +26,7 @@ const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateStrin
             <div class="stat">{tr[k].pct > 0 ? '+' : ''}{tr[k].pct}%</div><div class="stat-label">from {homeValue(tr[k].from_value)}</div></div>
         ))}
       </div>
-      <LineChart id={id} series={[{ name: place, points: series.points }, ...overlays]} label={`Monthly Zillow Home Value Index for ${place}${overlays.length ? ' and comparison areas' : ''}. Smoothed and seasonally adjusted.`} />
+      <LineChart id={id} series={[{ name: place, points: series.points }, ...overlays]} label={captionFor(overlays.length ? 'home-values-compared' : 'home-values', { place })} />
       <p class="provenance">Zillow's smoothed estimate of the typical home value, not an average of sale prices.</p>
     </>
   )}

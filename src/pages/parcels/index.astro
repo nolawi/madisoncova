@@ -11,7 +11,7 @@ import { linkText, source, sources } from '../../lib/site/sources';
 import { CHECKLIST } from '../../lib/site/checklist';
 
 const base = import.meta.env.BASE_URL;
-const { parcels, flood, history, forSale, forSaleLd, forSaleByParcel, confirm } = parcelsData(base, new URL(Astro.url.pathname, Astro.site).toString());
+const { parcels, flood, history, forSale, forSaleLd, forSaleByParcel, confirm, captions } = parcelsData(base, new URL(Astro.url.pathname, Astro.site).toString());
 const fm = parcels?.meta.flood;
 const page = await getPage('parcels');
 ---
@@ -79,7 +79,7 @@ const page = await getPage('parcels');
   <script type="application/json" id="parcel-sales" set:html={JSON.stringify(history)} />
   <script type="application/json" id="parcel-forsale" set:html={JSON.stringify(forSaleByParcel)} />
   <script type="application/json" id="parcel-confirm" set:html={JSON.stringify(confirm)} />
-  <script type="application/json" id="parcel-cfg" set:html={JSON.stringify({ base, bbox: parcels?.meta.bbox, salesUrl: `${base}sales/` })} />
+  <script type="application/json" id="parcel-cfg" set:html={JSON.stringify({ base, bbox: parcels?.meta.bbox, salesUrl: `${base}sales/`, captions })} />
   <script>
     import { initParcelLookup } from '../../scripts/parcel-lookup';
     initParcelLookup();
