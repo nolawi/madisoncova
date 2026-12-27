@@ -87,6 +87,11 @@ jobs:
       - if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
       - run: npm run smoke
+      - name: Maps (every map draws, opens, switches base map and survives a tile outage; light and dark, desktop and phone)
+        run: npm run maps
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with: { name: map-failures, path: .cache/map-failures, if-no-files-found: ignore, include-hidden-files: true }
       - name: Accessibility check (axe-core WCAG 2.2 AA on every page, light and dark, desktop and phone; keyboard)
         run: npm run a11y
       # Private preview: download this artifact from the run page and open it with `npx serve dist`.

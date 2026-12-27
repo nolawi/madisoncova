@@ -45,7 +45,7 @@ Checks (CI runs the same):
 
 ```sh
 npm run lint && npm run check && npm test && npm run knip
-npm run build && npm run check:seo && npm run check:dist && npm run smoke && npm run a11y
+npm run build && npm run check:seo && npm run check:dist && npm run smoke && npm run maps && npm run a11y
 python3 -m pytest -q pipeline/tests
 ```
 
@@ -59,7 +59,7 @@ src/lib/          data/ reads files, figures/ calculates, pages/ has one loader 
 src/pages/        route templates only; no new pages (tests/pages-guard.test.ts)
 src/components/   reusable blocks and the shared charts
 pipeline/         data sources (sources.yaml), one runner per dataset, parsers, watchers
-scripts/, tests/  build checks and unit, smoke and accessibility tests
+scripts/, tests/  build checks and unit, smoke, map and accessibility tests
 ```
 
 The pipeline never imports site code, and the site never fetches sources: it only reads `data/`.

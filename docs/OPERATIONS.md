@@ -31,7 +31,7 @@ re-checking it, set its date to that day.
 
 | Workflow | When | What |
 |---|---|---|
-| `CI` (`python-tests`, `web-checks`, `build`) | every PR and push to `main` | pytest (fails if `data/published` would differ); lint, types, unit tests, knip; build, SEO, smoke and accessibility checks. Uploads a `site-preview` artifact. |
+| `CI` (`python-tests`, `web-checks`, `build`) | every PR and push to `main` | pytest (fails if `data/published` would differ); lint, types, unit tests, knip; build, SEO, smoke, map and accessibility checks. Uploads a `site-preview` artifact. |
 | `Deploy public site` | push to `main` | builds, stamps the commit in `dist/build.txt` and force-pushes `dist/` to `gh-pages`, then waits up to 15 minutes for the live site to serve that commit and checks its key pages (`npm run check:live`); fails if the site never gets there |
 | `Data refresh` | Mondays 11:17 UTC, or "Run workflow" | runs the pipeline; if data changed, opens or updates one PR from `refresh/auto` with auto-merge. When a new figure looks odd (`pipeline/odd_values.py`: permit cost per home, home value jumps, parcel count), the PR lists it and waits for you to merge |
 | `Link check` | Wednesdays 12:41 UTC, or "Run workflow" | builds the site and checks every external link (`npm run check:links`); dead or moved links open or update one "Dead external links" issue, a clean run closes it. Never fails a build. Zillow blocks bots, so its links are checked by shape only. |
