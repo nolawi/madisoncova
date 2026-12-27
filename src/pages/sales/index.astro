@@ -6,6 +6,7 @@ import SalesMap from '../../components/SalesMap.astro';
 import TopSales from '../../components/TopSales.astro';
 import { recentCounts, salesData } from '../../lib/pages/sales';
 import { usd } from '../../lib/figures/format';
+import { captionFor } from '../../lib/site/captions';
 import { getPage } from '../../lib/site/collections';
 import { sources } from '../../lib/site/sources';
 
@@ -83,7 +84,7 @@ const page = await getPage('sales', { count: t.count, span, recent: recent?.titl
 
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sales-caption">
         <table class="stack compact" id="sales-table">
-          <caption id="sales-caption">Verified sales, {span}. Select a column heading to sort.</caption>
+          <caption id="sales-caption">{captionFor('verified-sales', { span })}</caption>
           <thead>
             <tr>
               <th scope="col" data-sort="date" aria-sort="descending"><span class="sort-label">Sale date</span><button type="button" class="sort">Sale date</button></th>

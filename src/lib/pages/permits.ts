@@ -5,7 +5,7 @@ import { cleanYears, compareCost, costOutliers, costPerHome, costPoints, deflato
 import type { Point, Series } from '../figures/charts';
 import { fmtN, listNames, monthYear, usd, usdRound } from '../figures/format';
 import { byDecade, housesImputed, PERMITS_PAGE, paceWords, recentPace, type HouseYear, type PermitYear } from '../figures/permits';
-import { chartWords } from '../site/charts';
+import { chartWords } from '../site/captions';
 import { chartSource } from '../site/sources';
 
 type Permits = NonNullable<ReturnType<typeof load<'permits'>>>;

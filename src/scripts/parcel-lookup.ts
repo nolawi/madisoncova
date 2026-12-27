@@ -67,7 +67,7 @@ export async function initParcelLookup(): Promise<void> {
     if (url === 'lot' && lot) history.replaceState(null, '', `${location.pathname}?lot=${lot.n}`);
     const found = { id: q, rec: r, lot, sales: hist[q] ?? [] };
     out!.innerHTML = summaryHtml(found);
-    checkEl!.innerHTML = checklistHtml(found, confirm, cfg.salesUrl);
+    checkEl!.innerHTML = checklistHtml(found, confirm, cfg.salesUrl, cfg.captions);
     await map.show(q);
   }
 

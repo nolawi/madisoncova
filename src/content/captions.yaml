@@ -1,0 +1,87 @@
+# Every caption under a chart and above a table, keyed by id (src/lib/site/captions.ts). `{name}` is a figure the page
+# fills in. The rule for writing one is in docs/CONTENT.md, "Captions".
+
+# Charts
+permits-by-year:
+  title: New homes authorized each year
+  caption: All homes authorized by building permits in Madison County, including the town.
+compare-zhvi:
+  caption: Change in the typical home value by county, to {month}. Madison County is highlighted.
+homes-recent:
+  caption: Homes authorized by building permits in Madison County, by year.
+cost-per-home:
+  title: Declared construction cost per new home, by year
+  caption: Madison County, as declared on the permit. The house only, not the land.
+cost-per-home-real:
+  title: Cost per new home, as declared and in today's building costs
+  caption: Madison County, restated with the national price index for houses under construction. Outlier years are left out.
+cost-per-home-compare:
+  title: Cost per new single-family house, Madison and its neighbors
+  caption: Average of the latest three years, as declared on the permit. Imputed years are left out.
+cost-region:
+  title: Cost per new house each year, by county
+  caption: As declared on the permit, without land. The final cost is usually higher.
+houses-region:
+  title: New houses authorized each year, by county
+  caption: Single-family houses authorized by building permits.
+tax-rates:
+  title: Real estate tax rate per $100, by county
+  caption: "Tax year {year}, county levies only: towns add their own."
+home-population:
+  caption: The 2030 and 2040 figures are projections.
+home-values:
+  caption: Typical home value in {place} by month. Zillow's smoothed estimate, not an average of sale prices.
+
+# Tables
+sold-by-month:
+  caption: Homes sold and median sale price in Madison County, by month
+nearby-sold:
+  caption: Homes sold by county and year
+nearby-values:
+  caption: Typical home value by post office area, {month}
+county-values:
+  caption: Typical home value in {month}, and change over 1, 5 and 10 years
+growth-nearby:
+  caption: Population and new houses by county
+growth-cases:
+  caption: Cases by status, most active first
+houses-by-county:
+  caption: New single-family houses authorized, by county and year
+homes-by-decade:
+  caption: New homes authorized in Madison County and declared cost per home, by decade. Costs leave out imputed and outlier years.
+homes-by-year:
+  caption: New homes authorized in Madison County and declared cost per home, by year
+census-estimates:
+  caption: Census survey estimates, {period}. The ± figure is the 90% margin of error.
+verified-sales:
+  caption: Verified sales, {span}. Select a column heading to sort.
+zip-sales:
+  caption: Median price of verified sales by area, {span}
+land-price:
+  caption: Median price per acre of verified sales in ZIP 22727, {span}
+drive-regional:
+  caption: Estimated minutes by starting point
+drive-communities:
+  caption: Communities toward the Blue Ridge, nearest first
+drive-bands:
+  caption: Land toward the Blue Ridge by estimated drive time
+black-counts:
+  caption: Census counts for Madison County. Race categories are the same in both years.
+black-estimates:
+  caption: Total and Black or African American population, survey estimates for {period}
+data-sources:
+  caption: Where the site's figures come from, and when each source was last checked
+data-versions:
+  caption: Each time a published dataset changed
+checklist-lot:
+  caption: "Buyer checklist: what the listing and county map show"
+checklist-parcel:
+  caption: "Buyer checklist: what the county map shows"
+
+# Tables whose heading already says what they show: only screen readers get these
+metro-values:
+  caption: Typical home value in Madison County and nearby metro areas
+tax-bill:
+  caption: Real estate tax by county, and the yearly bill on a typical home
+broadband:
+  caption: Share of households with a broadband subscription, by area

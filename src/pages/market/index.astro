@@ -11,6 +11,7 @@ import Provenance from '../../components/Provenance.astro';
 import RegionalCompare from '../../components/RegionalCompare.astro';
 import SoldByMonth from '../../components/SoldByMonth.astro';
 import { marketData } from '../../lib/pages/market';
+import { captionFor } from '../../lib/site/captions';
 import { getPage } from '../../lib/site/collections';
 import { source, sources } from '../../lib/site/sources';
 
@@ -33,7 +34,7 @@ const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v}
     {metros?.rows.length ? (
       <>
         <p>Typical home value, {month}.</p>
-        <DataTable label="Metro comparison table" columns={['Area', 'Typical home value', 'Difference from Madison County'].map((label) => ({ label }))}
+        <DataTable label={captionFor('metro-values')} columns={['Area', 'Typical home value', 'Difference from Madison County'].map((label) => ({ label }))}
           rows={[{ cells: ['Madison County', metros.county, '—'] }, ...metros.rows.map((m) => ({ cells: [m.name, m.value, m.diff] }))]} />
         <p class="provenance">Source: <a href={source('zillow').url}>Zillow Home Value Index</a>.</p>
       </>
@@ -45,7 +46,7 @@ const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v}
     <HBars {...tax.chart} format="rate" table={false} width={420} labelWidth={110} />
     <details class="vz-table">
       <summary>Show the yearly bill on a typical home</summary>
-      <DataTable label="Real estate tax by county table" columns={['County', `Rate per $100, ${tax.year}`, 'Typical home value', 'County tax a year on it'].map((label) => ({ label }))}
+      <DataTable label={captionFor('tax-bill')} columns={['County', `Rate per $100, ${tax.year}`, 'Typical home value', 'County tax a year on it'].map((label) => ({ label }))}
         rows={tax.rows.map((t) => ({ focus: t.focus, cells: [t.name, t.rate, t.value, t.bill] }))} />
       <p class="provenance">Nominal rates. Typical home values: Zillow, {month}.</p>
     </details>
@@ -57,7 +58,7 @@ const pts = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v}
     <section aria-labelledby="broadband-h">
       <h2 id="broadband-h">Broadband at home</h2>
       <p>Share of households with a broadband subscription, highest first.</p>
-      <DataTable label="Broadband subscriptions by county table" columns={['Area', broadband.firstPeriod, broadband.lastPeriod, 'Change'].map((label) => ({ label }))}
+      <DataTable label={captionFor('broadband')} columns={['Area', broadband.firstPeriod, broadband.lastPeriod, 'Change'].map((label) => ({ label }))}
         rows={broadband.rows.map((r) => ({ focus: r.focus, cells: [r.state ? r.name : `${r.name} County`, pctx(r.first), pctx(r.last), pts(r.change)] }))} />
       <p class="provenance">Survey estimates of subscriptions, not of where service is available.</p>
       <Provenance meta={broadbandMeta ?? undefined} sourceIds={['acs5_broadband']} />

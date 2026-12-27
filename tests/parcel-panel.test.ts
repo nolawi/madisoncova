@@ -3,6 +3,7 @@ import { checklistHtml, notFoundHtml, suggest, summaryHtml, type Confirm, type L
 
 const rec: Rec = { c: [-78.3, 38.4], a: 12.5 };
 const confirm: Confirm = { clerk: { label: 'Circuit Court Clerk', url: 'https://example.com/clerk' } };
+const captions = { lot: 'Lot checklist', parcel: 'Parcel checklist' };
 const lot: Lot = {
   n: 1, pin: null, mapped: null, onParcel: false, where: null, address: '1 <b>Ridge</b> Rd', price: '$100,000', acres: '12', perAcre: '$8,333 an acre',
   listed: null, url: 'https://example.com/lot', note: null, land: null, caution: null, why: null, since: null, history: ['$110,000', '$100,000'],
@@ -38,15 +39,16 @@ describe('parcel detail panel', () => {
   });
 
   it('marks what the open data does not answer as a question to ask', () => {
-    const html = checklistHtml({ id: '21-75', rec, lot: null, sales: [] }, confirm, '/sales/');
+    const html = checklistHtml({ id: '21-75', rec, lot: null, sales: [] }, confirm, '/sales/', captions);
     expect(html.match(/class="is-known"/g)).toHaveLength(2); // flood zone and acreage
     expect(html).toContain('None on the parcel (FEMA map)');
     expect(html).toContain('Circuit Court Clerk');
+    expect(html).toContain('<caption>Parcel checklist</caption>');
   });
 
   it("uses a lot's own checklist, adding county sales only when it has a Madison parcel", () => {
     const found = { id: '21-75', rec, lot, sales: [] };
-    expect(checklistHtml(found, confirm, '/sales/')).toMatch(/Perc test[\s\S]*Past sales[\s\S]*Price history/);
-    expect(checklistHtml({ ...found, lot: { ...lot, pin: [-78.2, 38.6] } }, confirm, '/sales/')).not.toContain('Past sales');
+    expect(checklistHtml(found, confirm, '/sales/', captions)).toMatch(/Perc test[\s\S]*Past sales[\s\S]*Price history/);
+    expect(checklistHtml({ ...found, lot: { ...lot, pin: [-78.2, 38.6] } }, confirm, '/sales/', captions)).not.toContain('Past sales');
   });
 });

@@ -5,6 +5,7 @@ import Provenance from './Provenance.astro';
 import { load } from '../lib/data';
 import { MIN_FOR_MEDIAN, soldByMonth } from '../lib/figures/closed-sales';
 import { monthYear, usd } from '../lib/figures/format';
+import { captionFor } from '../lib/site/captions';
 const data = load('closed_sales');
 const sold = soldByMonth(data);
 const monthName = (m: number) => new Date(Date.UTC(2000, m - 1, 1)).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
@@ -13,7 +14,7 @@ const monthName = (m: number) => new Date(Date.UTC(2000, m - 1, 1)).toLocaleDate
   <section aria-labelledby="sold-h">
     <h2 id="sold-h">Homes sold by month</h2>
     <p>Homes sold: {sold.years.map((y) => `${y.sold} in ${y.year}${y.through ? ` (through ${monthYear(y.through)})` : ''}`).join(', ')}. Private sales can be missing. Medians need at least {MIN_FOR_MEDIAN} sales.</p>
-    <DataTable id="sold-cap" caption="Homes sold and median sale price, Madison County"
+    <DataTable id="sold-cap" caption={captionFor('sold-by-month')}
       columns={[{ label: 'Month' }, ...sold.years.flatMap((y) => [{ label: `${y.year} sold`, num: true }, { label: `${y.year} median`, num: true }])]}
       rows={[
         ...sold.rows.map((r) => ({ cells: [monthName(r.month), ...r.cells.flatMap((c) => [c ? c.sold : '—', c?.median ? usd(c.median) : '—'])] })),

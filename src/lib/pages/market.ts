@@ -7,7 +7,7 @@ import { soldByMonth } from '../figures/closed-sales';
 import { compareRows } from '../figures/compare';
 import { fmtDay, homeValue, monthYear } from '../figures/format';
 import { homeTax, metroRows, taxRows } from '../figures/invest';
-import { chartWords } from '../site/charts';
+import { chartWords } from '../site/captions';
 import { landTaxes } from './land';
 import { marketNearby } from './region';
 
@@ -43,7 +43,7 @@ function taxBlock(market: ReturnType<typeof load<'market_county'>>) {
     year: tax.year, home: home_tax.source, checked: fmtDay(home_tax.checked), land: landTaxes(),
     lead: `Madison County's rate for ${now.year} is ${rate(now.rate)} per $100 of assessed value, ${now.rate >= before.rate ? 'up' : 'down'} from ${rate(before.rate)} in ${before.year}.${home_tax.note ? ` ${home_tax.note}` : ''}`,
     chart: {
-      id: 'tax-rates', label: `Real estate tax rate per $100 by county, ${tax.year}`, ...chartWords('tax-rates'), source: tax.source,
+      id: 'tax-rates', label: `Real estate tax rate per $100 by county, ${tax.year}`, ...chartWords('tax-rates', { year: tax.year }), source: tax.source,
       rows: rows.map((t) => ({ label: t.name.replace(' County', ''), v: t.rate, highlight: t.k === HOME.marketKey })),
     },
     rows: rows.map((t) => ({ name: t.name, focus: t.k === HOME.marketKey, rate: `$${t.rate.toFixed(3)}`, value: homeValue(t.value), bill: homeValue(t.bill) })),

@@ -1,8 +1,6 @@
-import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { barGeometry, flagNote, fmtFull, fmtShort, hbarGeometry, labelEvery, lineGeometry, niceTicks, sparkGeometry, xLabel } from '../src/lib/figures/charts';
 import { comparePanels } from '../src/lib/figures/compare';
-import { chartWords, parseCharts } from '../src/lib/site/charts';
 
 describe('shared chart geometry', () => {
   it('picks nice ticks from the data, including zero', () => {
@@ -88,14 +86,5 @@ describe('county comparison panels', () => {
     expect(p.label).toBe('5 years');
     expect(p.rows.map((r) => r.label)).toEqual(['Beta', 'Madison', 'Alpha']);
     expect(p.rows[1].highlight).toBe(true);
-  });
-});
-
-describe('chart words', () => {
-  it('reads src/content/charts.yaml and rejects unknown ids', () => {
-    parseCharts(fs.readFileSync('src/content/charts.yaml', 'utf8'));
-    expect(chartWords('permits-by-year').title).toBeTruthy();
-    expect(() => chartWords('nope')).toThrow(/no chart "nope"/);
-    expect(() => parseCharts('x:\n  caption: too\n')).toThrow();
   });
 });
