@@ -41,4 +41,4 @@ if ! python -m pipeline.report_summary --odd; then
   echo "::warning::refresh: odd source values; PR left for review"
   exit 0
 fi
-gh pr merge "$BR" --auto --squash || echo "auto-merge not available (enable it in repo settings); PR left open"
+sh scripts/merge_refresh_pr.sh "$BR" "$(git rev-parse HEAD)"

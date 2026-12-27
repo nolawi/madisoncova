@@ -45,3 +45,10 @@ def test_published_snapshot_is_consistent():
     assert snap["meta"]["rows"] + snap["meta"]["parcels_without_route"] == len(parcels)
     assert snap["meta"]["rows"] > 0.9 * len(parcels)
     assert snap["communities"]["Madison"]["min"] < 2
+
+
+def test_update_rebuilds_only_when_the_parcel_layer_changed(monkeypatch):
+    monkeypatch.setattr(c, "fetch", lambda url: b"roads")
+    monkeypatch.setattr(D, "publish", lambda path: ({"meta": {"rows": 7}}, True))
+    assert D.update(False)["status"] == "unchanged"
+    assert D.update(True) == {"status": "updated", "rows": 7}

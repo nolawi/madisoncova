@@ -21,7 +21,9 @@ from typing import Any, Callable
 
 from . import areas
 from . import common as c
+from . import drive_times
 from . import odd_values as odd
+from . import places
 from .datasets import REGISTRY, Context
 
 
@@ -85,11 +87,16 @@ def run(argv: list[str] | None = None) -> int:
             state[sid] = entry
             report["sources"][sid] = {**res, "last_success": entry.get("last_success"),
                                       "stale": entry.get("stale", False)}
-        # Derived from the published snapshots, not a source: which area and band each parcel and sale is in.
-        try:
-            report["derived"] = {"focus_areas": areas.tag()}
-        except Exception as exc:  # keep the last areas.json
-            report["derived"] = {"focus_areas": {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}}
+        # Derived from the published snapshots, not a source: which area and band each parcel and sale is in, the places
+        # set at a parcel's center, and each parcel's drive time to town. They must match the parcel layer just published.
+        parcels_changed = report["sources"].get("vgin_parcels", {}).get("status") == "updated"
+        report["derived"] = {}
+        for name, build in (("focus_areas", areas.tag), ("places", places.update),
+                            ("drive_times", lambda: drive_times.update(parcels_changed))):
+            try:
+                report["derived"][name] = build()
+            except Exception as exc:  # keep the last snapshot
+                report["derived"][name] = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}
         report["odd"] = odd.odd_values(before, odd.snapshot())
         report["finished"] = c.now_iso()
         report["changed"] = sorted(s for s, r in report["sources"].items() if r["status"] == "updated")

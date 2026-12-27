@@ -1,5 +1,6 @@
 # Deterministic data refresh. Plain scripts, no model calls. Opens or updates one PR
-# (branch refresh/auto) only when data/published or docs/CODE-SIZE.md changed, then requests auto-merge.
+# (branch refresh/auto) only when data/published or docs/CODE-SIZE.md changed, waits for CI on it, then merges and
+# deploys. A run that fails, or a PR whose checks fail, opens or updates one "Data refresh failed" issue.
 # The first run each month also looks for newer county sales (pipeline/sales_watch.py); when it switches the
 # sales source, the PR also carries pipeline/sources.yaml and is left for a person to review.
 name: Data refresh
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }   # full history for the code-size chart
@@ -128,6 +129,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh scripts/open_refresh_pr.sh
+      - name: Open, update or close the refresh failure issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --search 'Data refresh failed in:title' --json number --jq '.[0].number // empty')
+          if [ "${{ job.status }}" != success ]; then
+            mkdir -p .cache/reports
+            printf 'The data refresh on %s did not finish, so the site keeps its last data.\n\n- [What went wrong](%s)\n- If a pull request from `refresh/auto` is open, its checks failed: fix it there or leave it for the next run.\n' "$(date -u +%Y-%m-%d)" "$RUN_URL" > .cache/reports/refresh-failed.md
+            if [ -n "$open" ]; then
+              gh issue edit "$open" --body-file .cache/reports/refresh-failed.md
+            else
+              gh issue create --title "Data refresh failed ($(date -u +%Y-%m-%d))" --label data --body-file .cache/reports/refresh-failed.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "The data refresh on $(date -u +%Y-%m-%d) worked."
+          fi
       - name: Report partial failure
         if: steps.refresh.outputs.rc == '2'
         run: echo "::warning::Some sources failed; their last good snapshot stays published and is marked stale. See the refresh-report artifact."
