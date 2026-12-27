@@ -112,22 +112,26 @@ describe('shared charts rendered by Astro', () => {
   });
 });
 
-it('aligns market overlay lines by calendar month and leaves missing months blank', async () => {
-  const { default: LineChart } = await import('../src/components/LineChart.astro');
-  const html = await container.renderToString(LineChart, { props: {
-    id: 'market-comparison',
-    label: 'County home values',
+it('draws many years by month: calendar spacing, gaps, dashes and a yearly table', async () => {
+  const line = (name, points, highlight) => ({ name, highlight, points: points.map(([x, v]) => ({ x, v })) });
+  const html = await container.renderToString(Lines, { props: {
+    id: 'market-comparison', label: 'County home values', format: 'home', zero: false, monthly: true,
     series: [
-      { name: 'Madison County', points: [['2024-12', 180000], ['2025-01', 200000], ['2025-03', 220000]] },
-      { name: 'Page County', points: [['2025-01', 200000], ['2025-02', 215000]] },
+      line('Page County', [['2025-01', 200000], ['2025-02', 215000]]),
+      line('Madison County', [['2024-12', 180000], ['2025-01', 200000], ['2025-03', 220040]], true),
     ],
   } });
-  expect(html).toContain('Home value chart legend');
-  expect(html).toMatch(/<strong\b[^>]*>Madison County<\/strong>/);
-  expect(html).toContain('Page County');
-  const paths = [...html.matchAll(/<path[^>]* d="(M[\d.,ML]+)"/g)].map(([, path]) => path);
-  expect(paths[1]).toContain(paths[0].split('L')[0].replace('M', 'L'));
+  const svg = html.slice(html.indexOf('<svg class="chart'));
+  const paths = [...svg.matchAll(/class="vz-line"[^>]* d="(M[\d.,ML]+)"/g)].map(([, path]) => path);
+  // The highlighted line is drawn last, on top. A missing month breaks it, and both lines share a month's x position.
+  expect(paths).toHaveLength(2);
   expect(paths[1].match(/M/g)).toHaveLength(2);
-  expect(html).toMatch(/<th scope="row"[^>]*>2025-02<\/th>/);
+  expect(paths[1]).toContain(`L${paths[0].split('L')[0].slice(1)}`);
+  expect(svg).not.toContain('<circle');
+  expect(html).toMatch(/<strong\b[^>]*>Madison County<\/strong>/);
+  // The table has each December and the latest month of each line, rounded like every home value.
+  const heads = [...html.matchAll(/<th scope="row"[^>]*>([^<]+)<\/th>/g)].map(([, h]) => h);
+  expect(heads).toEqual(['Dec 2024', 'Feb 2025', 'Mar 2025']);
+  expect(html).toContain('>$220,000</td>');
   expect(html).toContain('>—</td>');
 });

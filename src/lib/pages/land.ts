@@ -7,7 +7,7 @@ import { homeTax } from '../figures/invest';
 import { landBySize } from '../figures/land';
 import { LAND } from '../site/land';
 import { source } from '../site/sources';
-import { landForSaleList } from './land-for-sale';
+import { landForSaleList } from './land-for-sale/lots';
 
 export function roomToBuild(base: string) {
   const areas = load('areas');

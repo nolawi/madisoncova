@@ -4,7 +4,7 @@ import { communityRows, mainCommunities } from '../../figures/communities';
 import { REGISTRY } from '../../site/sections';
 import { LAYERS, placesGeo, type Place } from '../../site/places';
 import type { landBlock } from '../land';
-import { LAND_LAYER, landForSaleGeo } from '../land-for-sale';
+import { LAND_LAYER, landForSaleGeo } from '../land-for-sale/map';
 import { mapFocus, parkKey, tagPoints } from '../maps';
 
 export function mapBlock({ places, base, areas, land, comm }: {

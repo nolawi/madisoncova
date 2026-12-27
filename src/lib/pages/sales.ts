@@ -122,7 +122,7 @@ export function salesMapData() {
     (byParcel.get(f.properties.id) ?? []).map((tx) => ({ ...f, properties: { ...f.properties, tx, ar: tags[tx]?.ar ?? 'other' } })));
   const focus = mapFocus();
   const count = (ids: string[]) => new Set(features.filter((f) => ids.includes(f.properties.ar)).map((f) => f.properties.tx)).size;
-  const legend = focus ? [
+  const legend: { id: 'west' | 'zip' | 'other'; label: string; n: number }[] = focus ? [
     { id: 'west', label: `${focus.names.west}, ZIP ${focus.zip}`, n: count(['west']) },
     { id: 'zip', label: `${focus.names.town} and the ${focus.names.east.toLowerCase()}`, n: count(['town', 'east']) },
     { id: 'other', label: `Outside ZIP ${focus.zip}`, n: count(['other']) },

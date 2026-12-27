@@ -1,7 +1,7 @@
 ---
 import { homeValue } from '../lib/figures/format';
 import { captionFor } from '../lib/site/captions';
-import LineChart from './LineChart.astro';
+import Lines from './charts/Lines.astro';
 import type { countyTrendOverlays } from '../lib/figures/home-value-trend';
 import Provenance from './Provenance.astro';
 import { fill } from '../lib/site/page-words';
@@ -13,6 +13,8 @@ const tr = series?.trailing ?? {};
 const MIN_POINTS = 24;
 const thin = !series?.available || (series.points?.length ?? 0) < MIN_POINTS;
 const periods: [string, string][] = [['change_1y', '1 year'], ['change_3y', '3 years'], ['change_5y', '5 years'], ['change_10y', '10 years']];
+const line = (name: string, points: [string, number][], highlight = false) => ({ name, highlight, points: points.map(([x, v]) => ({ x, v })) });
+const lines = thin ? [] : [line(place, series.points, true), ...overlays.map((o) => line(o.name, o.points))];
 const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <section aria-labelledby={`${id}-h`}>
@@ -28,7 +30,7 @@ const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateStrin
             <div class="stat">{tr[k].pct > 0 ? '+' : ''}{tr[k].pct}%</div><div class="stat-label">from {homeValue(tr[k].from_value)}</div></div>
         ))}
       </div>
-      <LineChart id={id} series={[{ name: place, points: series.points }, ...overlays]} label={captionFor('home-values', { place })} />
+      <Lines id={id} series={lines} label={`Typical home value by month: ${lines.map((l) => l.name).join(', ')}`} caption={captionFor('home-values', { place })} format="home" zero={false} height={260} monthly />
     </>
   )}
   <Provenance meta={meta} sourceIds={sourceId === 'zillow_zhvi_zip' && overlays.length && !thin ? [sourceId, 'zillow_zhvi_county'] : [sourceId]} />

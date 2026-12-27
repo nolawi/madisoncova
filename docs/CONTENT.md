@@ -112,7 +112,8 @@ caption, source line and a "Show the data as a table" list.
 - Titles and captions are in `src/content/captions.yaml`, by chart id ("Captions" below).
 - Colors are the `--s1` to `--s5` tokens in `src/styles/theme.css`, in that order, checked for color blindness and contrast.
 - Estimated, imputed, partial and unusual values are flagged on the point and explained in the caption by the component.
-- The home value chart (`src/components/LineChart.astro`) still has its own drawing code.
+- For many years by month (the home value chart), pass `monthly` to `Lines`: dashed lines with no point marks, a gap at a
+  missing month, up to eight lines, and a table of Decembers and the latest month.
 
 ## Captions
 
@@ -132,7 +133,7 @@ Every caption under a chart and above a table is in `src/content/captions.yaml`,
 | compute a figure | a pure function in `src/lib/figures/`, with a test in `tests/` |
 | show something on a page | the page's loader in `src/lib/pages/`; the page only renders it |
 | change or add a homepage section | its loader in `src/lib/pages/home/` (one file per larger section), put together in `src/lib/pages/home.ts` |
-| change how lots for sale are shown | `src/lib/pages/land-for-sale.ts` |
+| change how lots for sale are shown | `src/lib/pages/land-for-sale/` |
 | change what building permits show, on any page | `src/lib/pages/permits.ts` (charts and tables), `src/components/permits/`; counts in `figures/permits.ts`, costs in `figures/build-cost.ts` |
 | add a table, or a column to one | `src/components/DataTable.astro` with a list of columns and rows ("Tables" above) |
 | add a chart | rows from the loader, words in `src/content/captions.yaml`, a shared chart component ("Charts" above) |
