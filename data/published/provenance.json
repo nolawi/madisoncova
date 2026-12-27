@@ -321,6 +321,57 @@
    "sources": [
     "census_bps"
    ]
+  },
+  {
+   "data_through": "2026-12-10",
+   "dataset": "parcels",
+   "imported_at": "2026-12-27T18:40:38Z",
+   "rows": 9631,
+   "source_sha256": "ea8c6374d34acb5a6b618bd24e1c0b941db740d9359db7d77f485a50604b6342",
+   "sources": [
+    "vgin_parcels",
+    "fema_nfhl"
+   ]
+  },
+  {
+   "data_through": "2026-11",
+   "dataset": "market_county",
+   "imported_at": "2026-12-27T18:40:39Z",
+   "rows": 1937,
+   "source_sha256": "4d7804dae37a88232a391ec05fdf6fd442f50c0bb43c71003c4823759f1ae670",
+   "sources": [
+    "zillow_zhvi_county"
+   ]
+  },
+  {
+   "data_through": "2026-11",
+   "dataset": "market_metro",
+   "imported_at": "2026-12-27T18:40:40Z",
+   "rows": 960,
+   "source_sha256": "fab5a59ec85742b5b9dc2910b63659458a28fc237c01cce5412c079708c54719",
+   "sources": [
+    "zillow_zhvi_metro"
+   ]
+  },
+  {
+   "data_through": "2025-12-31",
+   "dataset": "permits",
+   "imported_at": "2026-12-27T18:40:50Z",
+   "rows": 26,
+   "source_sha256": "8088b1c31d88e94e307d1ea959d18872d73d8f69c460746c3b5c0b6fe6fcb152",
+   "sources": [
+    "census_bps"
+   ]
+  },
+  {
+   "data_through": "2025-12-31",
+   "dataset": "build_prices",
+   "imported_at": "2026-12-27T18:40:51Z",
+   "rows": 62,
+   "source_sha256": "d74a2a8acce4fb5fc7ba70d464c54b3a59fc3db31a00a6839f5b97e040454f8a",
+   "sources": [
+    "census_price_uc"
+   ]
   }
  ]
 }

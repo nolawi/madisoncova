@@ -972,12 +972,12 @@
   "data_through": "2025-12-31",
   "dataset": "permits",
   "geography": "Madison County, Virginia (permit-issuing places in the county)",
-  "imported_at": "2026-12-22T18:59:55Z",
+  "imported_at": "2026-12-27T18:40:50Z",
   "note": "New privately owned housing units authorized by building permits. Counts are permits, not completions. When a jurisdiction does not report, the Census Bureau imputes; those years are flagged. `compare` holds single-family houses (units_1), their declared value (value_1) and the units the place itself reported (reported_1) for neighboring counties and Virginia (sum of all localities).",
   "parser_version": "bps-v3",
   "rows": 26,
   "source_id": "census_bps",
-  "source_sha256": "3e4a72003c600b19240e8f1ae5a7c35579e535eaa9e9eeb7f6dd06b1d7734979",
+  "source_sha256": "8088b1c31d88e94e307d1ea959d18872d73d8f69c460746c3b5c0b6fe6fcb152",
   "source_title": "Census Building Permits Survey, county annual",
   "source_url": "https://www.census.gov/construction/bps/"
  },
@@ -1272,37 +1272,37 @@
  "ytd": {
   "counties": {
    "51047": {
-    "before_1": 338,
-    "before_reported_1": 338,
-    "reported_1": 225,
-    "units_1": 225
+    "before_1": 351,
+    "before_reported_1": 351,
+    "reported_1": 230,
+    "units_1": 230
    },
    "51079": {
-    "before_1": 190,
-    "before_reported_1": 155,
-    "reported_1": 102,
-    "units_1": 150
+    "before_1": 208,
+    "before_reported_1": 198,
+    "reported_1": 156,
+    "units_1": 156
    },
    "51113": {
     "before_1": 45,
     "before_reported_1": 45,
-    "reported_1": 44,
-    "units_1": 44
+    "reported_1": 49,
+    "units_1": 49
    },
    "51137": {
-    "before_1": 302,
-    "before_reported_1": 302,
+    "before_1": 315,
+    "before_reported_1": 315,
     "reported_1": 150,
-    "units_1": 197
+    "units_1": 216
    },
    "51157": {
-    "before_1": 34,
-    "before_reported_1": 34,
+    "before_1": 38,
+    "before_reported_1": 38,
     "reported_1": 21,
-    "units_1": 24
+    "units_1": 27
    }
   },
-  "through": "2026-10",
+  "through": "2026-11",
   "year": 2026
  }
 }
