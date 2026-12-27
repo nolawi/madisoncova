@@ -14,10 +14,14 @@ REAL = sorted((c.RAW / "county_verified_sales").glob("*.pdf")) if (c.RAW / "coun
 @pytest.fixture
 def sandbox(tmp_path, monkeypatch):
     """Point published/cache dirs at a temp copy so tests never touch the repo snapshot."""
+    from pipeline import refresh
     pub = tmp_path / "published"
     pub.mkdir()
     cache = tmp_path / "cache"
     monkeypatch.setattr(c, "PUBLISHED", pub)
+    # Built from the real files, not the temporary snapshots.
+    monkeypatch.setattr(refresh.places, "update", lambda: {"status": "unchanged"})
+    monkeypatch.setattr(refresh.drive_times, "update", lambda parcels_changed: {"status": "unchanged"})
     monkeypatch.setattr(c, "CACHE", cache)
     monkeypatch.setattr(c, "RAW", cache / "raw")
     monkeypatch.setattr(c, "STATE", cache / "state")

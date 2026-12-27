@@ -3,7 +3,7 @@
 There is no reusable routing service reachable from the build, so this is an estimate: the shortest time over
 TIGER/Line roads in the county at a fixed typical speed per road class (SPEEDS), from the town center. Every
 parcel center and community is joined to its nearest road point; the walk from that point is ignored.
-Roads change rarely, so this is built by hand, after a new TIGER year or a parcel refresh:
+The weekly refresh rebuilds it when the parcel layer changes (`update`). By hand, after a new TIGER year:
 
     python3 -m pipeline.drive_times --roads tl_2024_51113_roads.zip
 
@@ -18,6 +18,7 @@ import argparse
 import heapq
 import math
 import sys
+import tempfile
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
@@ -146,15 +147,34 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="pipeline.drive_times")
     ap.add_argument("--roads", type=Path, required=True, help="TIGER roads shapefile zip for county 51113")
     args = ap.parse_args(argv)
-    out = build(args.roads)
+    out, _ = publish(args.roads)
+    print(f"drive rows={out['meta']['rows']} unrouted={out['meta']['parcels_without_route']}")
+    return 0
+
+
+def publish(roads_zip: Path) -> tuple[dict[str, Any], bool]:
+    """Build drive.json and write it when it changed."""
+    out = build(roads_zip)
     path = c.PUBLISHED / "drive.json"
     prev = c.read_json(path)
     out["meta"]["imported_at"] = (prev or {}).get("meta", {}).get("imported_at")
     if prev is None or c.stable_dumps(out) != c.stable_dumps(prev):
         out["meta"]["imported_at"] = c.now_iso()
-        c.write_if_changed(path, out)
-    print(f"drive rows={out['meta']['rows']} unrouted={out['meta']['parcels_without_route']}")
-    return 0
+        return out, c.write_if_changed(path, out)
+    return out, False
+
+
+def update(parcels_changed: bool) -> dict[str, Any]:
+    """Weekly refresh: route every parcel again when the parcel layer changed, or when drive.json is behind it."""
+    parcels = c.read_json(c.PUBLISHED / "parcels.json")["parcels"]
+    meta = (c.read_json(c.PUBLISHED / "drive.json") or {}).get("meta", {})
+    if not parcels_changed and meta.get("rows", 0) + meta.get("parcels_without_route", 0) == len(parcels):
+        return {"status": "unchanged", "rows": meta["rows"]}
+    with tempfile.TemporaryDirectory() as tmp:
+        roads = Path(tmp) / "roads.zip"
+        roads.write_bytes(c.fetch(ROADS_URL))
+        out, changed = publish(roads)
+    return {"status": "updated" if changed else "unchanged", "rows": out["meta"]["rows"]}
 
 
 if __name__ == "__main__":

@@ -128,7 +128,8 @@ def test_no_negative_figures(path):
             return
         if isinstance(value, dict):
             for k, v in value.items():
-                walk(v, f"{where}.{k}", k)
+                if not (k == "pct" and str(key).startswith("change_")):  # a price change can be a fall
+                    walk(v, f"{where}.{k}", k)
         elif isinstance(value, list):
             for v in value:
                 walk(v, f"{where}[]", key)

@@ -954,8 +954,8 @@
    },
    "id": "mcva-eden-ridge-event-venue",
    "location": {
-    "lat": 38.46747,
-    "lon": -78.18643,
+    "lat": 38.46745,
+    "lon": -78.18644,
     "precision": "parcel",
     "source": "Centroid of the VGIN parcel outline",
     "tax_map": [
@@ -1618,7 +1618,7 @@
    "id": "mcva-madison-hills-events",
    "location": {
     "lat": 38.38299,
-    "lon": -78.22216,
+    "lon": -78.22217,
     "precision": "parcel",
     "source": "Centroid of the VGIN parcel outline",
     "tax_map": [
@@ -2554,8 +2554,8 @@
    },
    "id": "mcva-two-rivers-campground",
    "location": {
-    "lat": 38.40788,
-    "lon": -78.23933,
+    "lat": 38.40804,
+    "lon": -78.23756,
     "precision": "parcel",
     "source": "Centroid of the VGIN parcel outline",
     "tax_map": [

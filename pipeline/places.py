@@ -15,7 +15,7 @@ from typing import Any
 
 import yaml
 
-from .common import MANUAL, PUBLISHED, stable_dumps
+from .common import MANUAL, PUBLISHED, stable_dumps, write_if_changed
 
 PLACES_DIR = MANUAL / "places"
 OUT = PUBLISHED / "places.json"
@@ -166,6 +166,12 @@ def build() -> dict[str, Any]:
             places.append(p)
     places.sort(key=lambda p: p["id"])
     return {"meta": {"dataset": "places", "schema": "docs/CONTENT.md", "collections": collections}, "places": places}
+
+
+def update() -> dict[str, Any]:
+    """Weekly refresh: a place set at a parcel's center moves when the parcel layer changes."""
+    data = build()
+    return {"status": "updated" if write_if_changed(OUT, data) else "unchanged", "rows": len(data["places"])}
 
 
 def main(argv: list[str] | None = None) -> int:

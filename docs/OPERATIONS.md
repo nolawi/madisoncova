@@ -33,7 +33,7 @@ re-checking it, set its date to that day.
 |---|---|---|
 | `CI` (`python-tests`, `web-checks`, `build`) | every PR and push to `main` | pytest (fails if `data/published` would differ); lint, types, unit tests, knip; build, SEO, smoke and accessibility checks. Uploads a `site-preview` artifact. |
 | `Deploy public site` | push to `main` | builds, stamps the commit in `dist/build.txt` and force-pushes `dist/` to `gh-pages`, then waits up to 15 minutes for the live site to serve that commit and checks its key pages (`npm run check:live`); fails if the site never gets there |
-| `Data refresh` | Mondays 11:17 UTC, or "Run workflow" | runs the pipeline; if data changed, opens or updates one PR from `refresh/auto` with auto-merge. When a new figure looks odd (`pipeline/odd_values.py`: permit cost per home, home value jumps, parcel count), the PR lists it and waits for you to merge |
+| `Data refresh` | Mondays 11:17 UTC, or "Run workflow" | runs the pipeline; if data changed, opens or updates one PR from `refresh/auto`, waits for green checks, then merges it and deploys. If a check fails, the PR stays open and a "Data refresh failed" issue opens. When a new figure looks odd (`pipeline/odd_values.py`: permit cost per home, home value jumps, parcel count), the PR lists it and waits for you to merge |
 | `Link check` | Wednesdays 12:41 UTC, or "Run workflow" | builds the site and checks every external link (`npm run check:links`); dead or moved links open or update one "Dead external links" issue, a clean run closes it. Never fails a build. Zillow blocks bots, so its links are checked by shape only. |
 | `Live site check` | Thursdays 13:23 UTC, or "Run workflow" | checks the live site's homepage, sitemap, robots.txt, `/sales/`, the parcel lookup and its data, and the http to https redirect (`scripts/check-live.mjs`); a failure opens or updates one "Live site check failed" issue and turns the run red, a clean run closes it |
 | `Dependabot` | monthly | grouped npm and GitHub Actions updates |
@@ -63,7 +63,7 @@ auto-merged), and otherwise opens a "Sales watch" issue.
 | ZIP 22727, town, nearby-area and tinted-region outlines (`data/manual/areas.yaml`) | `python3 -m pipeline.areas --zcta <zcta zip> --place <place zip> --county <tl_2024_us_county.zip> --arealm <tl_2024_51_arealm.zip>` |
 | parcel and flood check for a lot for sale in Greene (`record` in `src/content/land-for-sale.yaml`) | `python3 -m pipeline.lot_check 51079 <tax map id> [<tax map id> ...]` |
 | regional drive times | Download the 2024 county ZIPs in `tiger_regional_roads.counties`, then run `python3 -m pipeline.regional_drive --roads-dir <directory>` |
-| drive times to town (`pipeline/drive_times.py`) | `python3 -m pipeline.drive_times --roads <roads zip>` |
+| drive times to town, after a new TIGER year (the refresh rebuilds them when the parcel layer changes) | `python3 -m pipeline.drive_times --roads <roads zip>` |
 
 **Add a nearby area** (a ZIP over the county line, like Sperryville or Dyke; it gets map and land data, not a page):
 
