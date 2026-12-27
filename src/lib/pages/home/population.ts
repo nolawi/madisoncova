@@ -1,16 +1,12 @@
-// "Population" on the homepage: the county's estimates and projections as one chart (copy: src/content/home-population.yaml).
-import { z } from 'astro/zod';
+// "Population" on the homepage: the county's estimates and projections as one chart (copy: src/content/home.yaml).
 import { load } from '../../data';
-import { readYaml } from '../../data/files';
 import { fmtDate } from '../../figures/format';
 import { populationSeries } from '../../figures/population';
 import { captionFor } from '../../site/captions';
+import { HOME_WORDS } from '../../site/home-words';
 import { source } from '../../site/sources';
 
-const copy = readYaml('src/content/home-population.yaml', z.object({
-  heading: z.string(), historical: z.string(), projected: z.string(), label: z.string(),
-  estimateRelease: z.string(), projectionRelease: z.string(),
-}));
+const copy = HOME_WORDS.population;
 
 /** Null until both datasets are published. */
 export function populationBlock() {

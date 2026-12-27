@@ -63,7 +63,6 @@ sources:
   vof: { name: "Virginia Outdoors Foundation", label: "Virginia Outdoors Foundation (conservation easements)", url: "https://www.vof.org/", note: "Land under a conservation easement can't be subdivided or built on beyond its terms" }
   vofMap: { name: "Virginia Outdoors Foundation Map Room", label: "VOF Map Room (conserved land and easements)", url: "https://vof.maps.arcgis.com/", note: "Map of land under a VOF conservation easement, by parcel" }
   dcrLands: { name: "Virginia DCR Conservation Lands Database", url: "https://www.dcr.virginia.gov/natural-heritage/clinfo", note: "Protected and conserved land across Virginia, with maps" }
-  vdhWells: { name: "Virginia Department of Health: wells and septic", url: "https://www.vdh.virginia.gov/environmental-health/onsite-sewage-water-services-updated/", note: "Permits and rules for private wells and septic systems" }
   vdhFees: { name: "State well and septic fees", label: "State well and septic fees (12VAC5-620-70)", url: "https://law.lis.virginia.gov/admincode/title12/agency5/chapter620/section70/", note: "Virginia Department of Health application fees" }
   vdhDistrict: { name: "Rappahannock-Rapidan Health District", label: "Rappahannock-Rapidan Health District (Madison County's health department)", url: "https://www.vdh.virginia.gov/rappahannock-rapidan/", note: "Local office for well and septic permits and records" }
   blueRidgeHealth: { name: "Blue Ridge Health District", label: "Blue Ridge Health District (Greene County's health department)", url: "https://www.vdh.virginia.gov/blue-ridge/environmental-health/", note: "Local office for well and septic permits in Greene County" }
@@ -73,7 +72,12 @@ sources:
   schools: { name: "Madison County Public Schools", url: "https://www.madisonschools.k12.va.us/", note: "The school division's own site: schools, calendar and bus routes" }
 
   # Housing market
-  zillowHomes: { name: "Zillow: homes for sale in Madison County, VA", url: "https://www.zillow.com/madison-county-va/", note: "Active listings (link only)" }
+  zillowHomes: { name: "Zillow: homes for sale in Madison County, VA", label: "Homes for sale in Madison County, VA (Zillow)", url: "https://www.zillow.com/madison-county-va/", note: "Active listings (link only)" }
+  realtorHomes: { name: "Realtor.com: homes for sale in Madison County, VA", label: "Homes for sale in Madison County, VA (Realtor.com)", url: "https://www.realtor.com/realestateandhomes-search/Madison-County_VA", note: "Active listings (link only)" }
+  landWatch: { name: "LandWatch: land for sale in Madison County, VA", label: "Land for sale in Madison County, VA (LandWatch)", url: "https://www.landwatch.com/virginia-land-for-sale/madison-county", note: "Active land listings (link only)" }
+  redfinHomes: { name: "Redfin: homes for sale in Madison County, VA", label: "Homes for sale in Madison County, VA (Redfin)", url: "https://www.redfin.com/county/2992/VA/Madison-County", note: "Active listings (link only)" }
+  zillowZip: { name: "Zillow: homes for sale in ZIP 22727", label: "Homes for sale in ZIP 22727 (Zillow)", url: "https://www.zillow.com/homes/for_sale/22727_rb/", note: "Active listings (link only)" }
+  realtorZip: { name: "Realtor.com: homes for sale in ZIP 22727", label: "Homes for sale in ZIP 22727 (Realtor.com)", url: "https://www.realtor.com/realestateandhomes-search/22727", note: "Active listings (link only)" }
   zillowSold: { name: "Zillow: recently sold homes in Madison County, VA", url: "https://www.zillow.com/madison-county-va/sold/", note: "Sold listings with photos (link only)" }
   redfin: { name: "Redfin Data Center", url: "https://www.redfin.com/news/data-center/downloads/", note: "Homes sold and median sale price by month" }
   zillow: { name: "Zillow Research housing data", url: "https://www.zillow.com/research/data/", note: "Home Value Index used for the market figures" }
@@ -86,4 +90,7 @@ sources:
   historicalSociety: { name: "Madison County Historical Society", url: "https://madisonvahistoricalsociety.org/", note: "Local history society" }
 
 lists:
+  # "Homes and land for sale now": for the county, and for a ZIP page (listings and its number).
+  listingsCounty: [zillowHomes, realtorHomes, landWatch, redfinHomes]
+  listings22727: [zillowZip, realtorZip, landWatch]
   historyMore: [dhrMadison, mcaaha, historicalSociety]

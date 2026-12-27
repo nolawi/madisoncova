@@ -8,7 +8,7 @@ import { STATUS_LABEL } from '../figures/growth';
 import { SCHOOL_ENROLLMENT, WIRED_BROADBAND } from '../figures/home-services';
 import { featuredPlaces, growthTracker, lastAgenda } from '../figures/hub';
 import { totals } from '../figures/sales';
-import { HOME_SERVICES } from '../site/home-services';
+import { HOME_WORDS } from '../site/home-words';
 import { placeHref, placePath, TYPE_LABEL, type Place } from '../site/places';
 import { HUB_SECTIONS } from '../site/seo';
 import { source } from '../site/sources';
@@ -78,7 +78,7 @@ export function homeData(opts: { places: Place[]; base: string; origin: string; 
 
   const services = {
     broadband: {
-      ...HOME_SERVICES.broadband,
+      ...HOME_WORDS.services.broadband,
       figure: `${WIRED_BROADBAND.share.toFixed(1)}%`,
       asOf: fmtDay(WIRED_BROADBAND.asOf),
       revision: fmtDay(WIRED_BROADBAND.revision),
@@ -86,13 +86,13 @@ export function homeData(opts: { places: Place[]; base: string; origin: string; 
       map: source('fccBroadbandMap'),
     },
     schools: {
-      ...HOME_SERVICES.schools,
+      ...HOME_WORDS.services.schools,
       figure: fmtN(SCHOOL_ENROLLMENT),
-      asOf: fmtDay(HOME_SERVICES.checked),
+      asOf: fmtDay(HOME_WORDS.services.checked),
       source: source('schoolQuality'),
     },
-    asOfLabel: HOME_SERVICES.asOf,
-    revisedLabel: HOME_SERVICES.revised,
+    asOfLabel: HOME_WORDS.services.asOf,
+    revisedLabel: HOME_WORDS.services.revised,
   };
 
   const landSales = sales?.transactions.some((sale) => sale.land_use === 'vacant')

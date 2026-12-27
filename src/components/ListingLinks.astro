@@ -1,22 +1,12 @@
 ---
-import { source } from '../lib/site/sources';
+// Links to listing sites: the county's, or a ZIP's with our own log cabin listings (`lists` in src/content/sources.yaml).
 import { PUBLISHER_URL } from '../lib/site/seo';
+import { linkText, sourceList } from '../lib/site/sources';
 
-interface Props { scope: 'county' | 'zip'; zip?: string }
-const { scope, zip } = Astro.props;
-const links = scope === 'county'
-  ? [
-      ['Homes for sale in Madison County, VA (Zillow)', source('zillowHomes').url],
-      ['Homes for sale in Madison County, VA (Realtor.com)', 'https://www.realtor.com/realestateandhomes-search/Madison-County_VA'],
-      ['Land for sale in Madison County, VA (LandWatch)', 'https://www.landwatch.com/virginia-land-for-sale/madison-county'],
-      ['Homes for sale in Madison County, VA (Redfin)', 'https://www.redfin.com/county/2992/VA/Madison-County'],
-    ]
-  : [
-      [`Homes for sale in ZIP ${zip} (Zillow)`, `https://www.zillow.com/homes/for_sale/${zip}_rb/`],
-      [`Homes for sale in ZIP ${zip} (Realtor.com)`, `https://www.realtor.com/realestateandhomes-search/${zip}`],
-      ['Land for sale in Madison County, VA (LandWatch)', 'https://www.landwatch.com/virginia-land-for-sale/madison-county'],
-      ['Log cabins for sale in Virginia and nearby (Log Cabin Scout)', PUBLISHER_URL],
-    ];
+interface Props { zip?: string }
+const { zip } = Astro.props;
+const links = sourceList(zip ? `listings${zip}` : 'listingsCounty').map((s) => [linkText(s), s.url]);
+if (zip) links.push(['Log cabins for sale in Virginia and nearby (Log Cabin Scout)', PUBLISHER_URL]);
 ---
 <section aria-labelledby="listings-h">
   <h2 id="listings-h">Homes and land for sale now</h2>
