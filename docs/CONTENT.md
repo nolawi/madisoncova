@@ -110,6 +110,10 @@ caption, source line and a "Show the data as a table" list.
 
 ## Captions
 
+A caption says what is measured, where, and for which period, in one sentence. Add a second short sentence only for a
+limit that changes how to read the figure. The source and its date go on the source line, never in the caption. When the
+heading already says it all, pass the caption as the table's `label`, which only screen readers get.
+
 Every caption under a chart and above a table is in `src/content/captions.yaml`, by id. A component reads one with
 `captionFor('id', { month })`, which fills in `{month}`; an unknown id or an empty figure fails the build.
 `tests/captions.test.ts` fails when a caption is typed into a component, or when one in the file is not used.

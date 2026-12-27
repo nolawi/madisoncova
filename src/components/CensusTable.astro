@@ -6,7 +6,7 @@ import { captionFor } from '../lib/site/captions';
 interface Props { geos: { key: string; label: string; data: Geo }[]; meta: any }
 const { geos, meta } = Astro.props;
 ---
-<DataTable id="acs-cap" stack caption={captionFor('census-estimates', { period: meta.period, vintage: meta.vintage })}
+<DataTable id="acs-cap" stack caption={captionFor('census-estimates', { period: meta.period })}
   columns={[{ label: 'Measure' }, ...geos.map((g) => ({ label: g.label, num: true }))]}
   rows={ROWS.map(([v, label, money]) => ({ cells: [label, ...geos.map((g) => {
     const c = g.data[v];

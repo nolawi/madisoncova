@@ -47,8 +47,8 @@ const page = await getPage('zip', { zip, share: popShare?.pct, moe: popShare?.mo
     <h2 id="sales-zip-h">Recorded sales in this ZIP</h2>
     {byArea ? (
       <>
-        <p>{byArea.zip.count} county-verified sales in ZIP {zip}, {byArea.span}. Price per acre includes any buildings.</p>
-        <DataTable id="zip-sales-cap" caption={captionFor('zip-sales')}
+        <p>{byArea.zip.count} county-verified sales in ZIP {zip}. Price per acre includes any buildings.</p>
+        <DataTable id="zip-sales-cap" caption={captionFor('zip-sales', { span: byArea.span })}
           columns={['Area', 'Sales', 'Median price', 'Per acre, under 5 acres', 'Per acre, 5 to 25 acres', 'Per acre, 25+ acres'].map((label) => ({ label }))}
           rows={[...byArea.rows, byArea.zip].map((r) => ({ cells: [r.name, r.count, money(r.median), ...[r.small, r.mid, r.big].map((c) => ({ text: money(c.median), note: `(${c.n})` }))] }))} />
         <p class="stat-label">Sales counts in brackets. Under {byArea.minSales} shows as "too few". The county's list is a screened subset of deeds. <a href={`${base}sales/`}>Every sale</a></p>
