@@ -1,9 +1,9 @@
-"""Focus-area tagging (issue #76): which area and distance band every parcel, verified sale and community is in.
+"""Focus-area tagging: which area and distance band every parcel, verified sale and community is in.
 
 Definitions:  data/manual/areas.yaml (ZIP, center point, areas, bands).
 Outlines:     data/published/areas.geojson (ZIP 22727, the Town of Madison limits and, derived from those two and
-              the center, the `west` area's shape for the maps, #102; plus each `nearby` area over the county line,
-              #234: its ZIP clipped to its county; plus the `ridge` shape the maps tint as one region, the `ridge` block in
+              the center, the `west` area's shape for the maps; plus each `nearby` area over the county line:
+              its ZIP clipped to its county; plus the `ridge` shape the maps tint as one region, the `ridge` block in
               areas.yaml). They change only with a new Census vintage, so they are built by hand:
 
     python3 -m pipeline.areas --zcta cb_2020_us_zcta520_500k.zip --place tl_2024_51_place.zip \
@@ -109,7 +109,7 @@ def outlines_from(fc: dict[str, Any]) -> tuple[Any, Any]:
 
 
 def west_outline(zip_geom, town_geom, lon0: float):
-    """The `west` area as a shape (#102), by the same rule as Tagger.area: in the ZIP, outside the town, west of lon0."""
+    """The `west` area as a shape, by the same rule as Tagger.area: in the ZIP, outside the town, west of lon0."""
     minx, miny, _maxx, maxy = zip_geom.bounds
     half = box(min(minx, lon0) - 1, miny - 1, lon0, maxy + 1)
     return zip_geom.intersection(half).difference(town_geom)
@@ -208,7 +208,7 @@ def polygons_only(geom):
 
 
 def nearby_outlines(zctas: dict[str, Any], counties: dict[str, Any], defs: dict[str, Any]) -> list[dict[str, Any]]:
-    """One feature per `nearby` area (#234): its ZIP's outline clipped to its county."""
+    """One feature per `nearby` area: its ZIP's outline clipped to its county."""
     feats = []
     for n in defs.get("nearby") or []:
         geom = polygons_only(zctas[n["zip"]].intersection(counties[n["county"]])).simplify(0.0003)
@@ -301,7 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="pipeline.areas")
     ap.add_argument("--zcta", type=Path, help="Census ZCTA shapefile zip (rebuilds areas.geojson)")
     ap.add_argument("--place", type=Path, help="TIGER Virginia places shapefile zip (rebuilds areas.geojson)")
-    ap.add_argument("--county", type=Path, help="TIGER US counties shapefile zip (clips the nearby areas, #234, and the ridge)")
+    ap.add_argument("--county", type=Path, help="TIGER US counties shapefile zip (clips the nearby areas and the ridge)")
     ap.add_argument("--arealm", type=Path, help="TIGER Virginia arealm shapefile zip (the national park, for the ridge)")
     args = ap.parse_args(argv)
     if bool(args.zcta) != bool(args.place):

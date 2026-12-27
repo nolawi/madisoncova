@@ -1,7 +1,6 @@
-# The site's focus area (issue #76): ZIP 22727, weighted to the countryside west of the Town of Madison.
+# The site's focus area: ZIP 22727, weighted to the countryside west of the Town of Madison.
 # pipeline/areas.py tags every parcel, verified sale and community with one area and one distance band, using
 # these definitions and the outlines in data/published/areas.geojson. Edit here, then run `python3 -m pipeline.areas`.
-# See docs/CONTENT.md ("Focus area").
 
 zip: "22727"
 
@@ -19,9 +18,9 @@ areas:
   - { id: east, name: "Rest of 22727" }
   - { id: other, name: "Rest of Madison County" }
 
-# Areas over the county line (#234), named the way visitors know them. Each is its ZIP's Census outline clipped to its
+# Areas over the county line, named the way visitors know them. Each is its ZIP's Census outline clipped to its
 # county (pipeline/sources.yaml `region`), drawn and tinted on the maps like the area toward the Blue Ridge. No parcels
-# or sales are tagged there (no free parcel data, #231); lots for sale there must sit inside the outline (#235).
+# or sales are tagged there (no free parcel data, #231); lots for sale there must sit inside the outline.
 nearby:
   - { id: sperryville, name: "Near Sperryville", zip: "22740", county: "51157" }
   - { id: stanardsville, name: "Near Stanardsville and Lydia", zip: "22973", county: "51079" }

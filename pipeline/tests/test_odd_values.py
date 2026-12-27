@@ -1,4 +1,4 @@
-"""Odd source values are listed once, when they first appear, and never on an unchanged refresh (#107)."""
+"""Odd source values are listed once, when they first appear, and never on an unchanged refresh."""
 import copy
 import json
 

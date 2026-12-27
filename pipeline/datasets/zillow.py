@@ -62,7 +62,7 @@ def run_county(ctx: Context) -> dict[str, Any]:
 
 
 def run_zip(ctx: Context) -> dict[str, Any]:
-    # Every focus ZIP in the region (#236), so 22740 (Sperryville) has the same series as 22727.
+    # Every focus ZIP in the region, so 22740 (Sperryville) has the same series as 22727.
     return _zhvi(ctx, "market_zip", [{"RegionName": z} for z in c.focus_zips(c.load_config())], "zip")
 
 

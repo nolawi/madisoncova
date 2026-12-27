@@ -1,4 +1,4 @@
-"""The region block in sources.yaml (#230): one home county, edge counties with their focus ZIPs."""
+"""The region block in sources.yaml: one home county, edge counties with their focus ZIPs."""
 from pipeline import common as c
 from pipeline.datasets import parcels
 
@@ -24,7 +24,7 @@ def test_parcels_load_only_for_counties_with_a_source():
 
 
 def test_focus_zips_and_their_published_figures():
-    """#236: every focus ZIP in the region, home first, has a Zillow series and Census ZCTA figures."""
+    """Every focus ZIP in the region, home first, has a Zillow series and Census ZCTA figures."""
     import json
     zips = c.focus_zips(c.load_config())
     assert zips[0] == "22727" and {"22740", "22973", "22935"} <= set(zips)

@@ -1,6 +1,6 @@
 # Places the county's Historic Sites & Landmarks page highlights that are not separate register listings.
 # Register-listed landmarks (Hebron Lutheran Church, the courthouse, Camp Hoover) live in historic-register.yaml
-# with collections: [county-landmarks]. Migrated from data/manual/landmarks.json (curated 2026-11-29).
+# with collections: [county-landmarks].
 meta:
   collection: county-landmarks
   title: Madison County historic sites and landmarks

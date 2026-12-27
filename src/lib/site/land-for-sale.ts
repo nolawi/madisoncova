@@ -56,7 +56,7 @@ const LandForSale = z.object({
     const h = l.history ?? [];
     if (h.some((x, j) => j > 0 && x.date < h[j - 1].date)) ctx.addIssue({ code: 'custom', path: ['listings', i, 'history'], message: `${l.address}: history is not in date order` });
     if (h.length && h.at(-1)!.price !== l.price) ctx.addIssue({ code: 'custom', path: ['listings', i, 'history'], message: `${l.address}: the last history price is not the list price` });
-    // A lot in an edge county (sources.yaml `region`) has no parcel data: it is placed at the listing's own map pin (#235).
+    // A lot in an edge county (sources.yaml `region`) has no parcel data: it is placed at the listing's own map pin.
     const county = l.county ? region.find((c) => c.fips === l.county) : region[0];
     if (!county) ctx.addIssue({ code: 'custom', path: ['listings', i, 'county'], message: `${l.address}: county ${l.county} is not in the region (pipeline/sources.yaml)` });
     else if (county.role === 'edge') {

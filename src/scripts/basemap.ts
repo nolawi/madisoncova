@@ -3,7 +3,7 @@
 // map-style.ts. Page scripts add their own data layers through `overlays`, which runs again after every base-map
 // switch because MapLibre drops custom layers when the style changes. With `focus`, the map opens on ZIP 22727 (the
 // container's data-bounds, set at build time from data/published/areas.geojson) and draws the ZIP outline and the Town
-// of Madison limits under the page's own layers (issue #143).
+// of Madison limits under the page's own layers.
 
 import { buildStyle, fetchJson, focusOverlay, hatchImage, PARK_HATCH, type BaseKind } from './map-style';
 
@@ -18,14 +18,14 @@ interface MapOptions {
   overlays?: (map: any) => void;
   /** Hide community labels (pages that only need the outline). */
   quiet?: boolean;
-  /** Open on the container's data-bounds and draw the ZIP 22727 and town outlines (issue #143). */
+  /** Open on the container's data-bounds and draw the ZIP 22727 and town outlines. */
   focus?: boolean;
   /** Extra MapLibre Map options (for example cooperativeGestures on the homepage). */
   mapOptions?: Record<string, unknown>;
 }
 
 const PREF_KEY = 'mc-basemap';
-// The farthest out any map may zoom: about one level closer than the zoom that fits all of Virginia (#184).
+// The farthest out any map may zoom: about one level closer than the zoom that fits all of Virginia.
 const VIRGINIA_BOUNDS: [number, number, number, number] = [-83.68, 36.54, -75.24, 39.47];
 const ZOOM_OUT_STEP_IN = 0.75;
 
@@ -37,7 +37,7 @@ export const isDark = () => {
 };
 
 /**
- * The home county's [west, south, east, north] from data/published/context.geojson's `bbox` (#233), for a map that is
+ * The home county's [west, south, east, north] from data/published/context.geojson's `bbox`, for a map that is
  * given no start view. Counties are listed in pipeline/sources.yaml `region`; the maps can pan to all of them.
  */
 async function homeBounds(base: string): Promise<[number, number, number, number] | undefined> {

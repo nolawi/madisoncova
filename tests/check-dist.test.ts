@@ -1,4 +1,4 @@
-// scripts/check-dist.mjs (issue #118) on a tiny fake build: passes a clean one, names each kind of problem.
+// scripts/check-dist.mjs on a tiny fake build: passes a clean one, names each kind of problem.
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { tempFiles } from './lib/local';

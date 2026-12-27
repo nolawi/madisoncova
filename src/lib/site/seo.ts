@@ -70,7 +70,7 @@ const COUNTY_PLACE = {
 };
 
 /**
- * Places just over the county line that the site also covers (#229, #237), named the way visitors know the area
+ * Places just over the county line that the site also covers, named the way visitors know the area
  * (Sperryville, Stanardsville, Dyke), from pipeline/sources.yaml `region`. The site stays about Madison County; these widen its coverage.
  */
 export const NEARBY_PLACES = edgeZips().map(({ zip, place, county }) => ({

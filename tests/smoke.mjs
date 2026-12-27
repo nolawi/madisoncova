@@ -152,7 +152,7 @@ try {
       ok('desktop: map canvas rendered');
     }
 
-    // Maps open on ZIP 22727 with its outline drawn and the town in view (#143, part of #142).
+    // Maps open on ZIP 22727 with its outline drawn and the town in view (#142).
     const TOWN = [-78.2586, 38.3794];
     for (const [path, sel] of [['/', '#places-map'], ['/map/', '#places-map'], ['/sales/', '#sales-map']]) {
       if (path === '/sales/' && label !== 'desktop') continue;
@@ -188,7 +188,7 @@ try {
     }
     ok(`${label}: maps open on ZIP 22727 (homepage: and every lot for sale) with its outline and the town in view`);
 
-    // The homepage map sits right under the headline, before the pitch (#171).
+    // The homepage map sits right under the headline, before the pitch.
     {
       const hp = await ctx.newPage();
       await hp.goto(`${BASE}/`);

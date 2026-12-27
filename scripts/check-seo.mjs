@@ -68,7 +68,7 @@ for (const { rel, html, redirect } of built) {
     if (!crumbs && visible) err(rel, 'visible breadcrumbs without BreadcrumbList');
     if (crumbs && canonical && crumbs.itemListElement.at(-1).item !== canonical) err(rel, 'last breadcrumb is not the canonical URL');
   }
-  // Land for sale (#223): a page that shows lot cards carries an ItemList of RealEstateListing with name, url and place.
+  // Land for sale: a page that shows lot cards carries an ItemList of RealEstateListing with name, url and place.
   if (rel === path.join('parcels', 'index.html') && /class="lot-card/.test(html)) {
     const nodes = blocks.flatMap((b) => { try { const d = JSON.parse(b); return d['@graph'] ?? [d]; } catch { return []; } });
     const list = nodes.find((n) => n['@type'] === 'ItemList' && n.itemListElement?.some((e) => e.item?.['@type'] === 'RealEstateListing'));

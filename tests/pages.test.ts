@@ -33,7 +33,7 @@ describe('homepage', () => {
     expect(d.pitch.tiles[1].figure).toMatch(/^\d+%$/);
     expect(d.pitch.tiles[1].href).toBe(`${base}#land-h`);
     expect(d.pitch.tiles[1].detail).toMatch(/tracts hold [\d,]+ acres\. The county verified only \d+ sales? that size there/);
-    // Price per acre never leads (#154): after the county comparisons, sample size and buildings beside it.
+    // Price per acre never leads: after the county comparisons, sample size and buildings beside it.
     expect(d.pitch.tiles[7].figure).toBe(usdRound(w.perAcre!.west));
     expect(d.pitch.tiles[7].label).toBe(`per acre, 25+ acre tracts toward the Blue Ridge (${w.perAcre!.westN} sales)`);
     expect(d.pitch.tiles[7].detail).toMatch(/Median price, buildings included/);
@@ -78,7 +78,7 @@ describe('regional drive times', () => {
   });
 });
 
-describe('typical home value (#158)', () => {
+describe('typical home value', () => {
   it('shows one rounded value on the homepage and the market page', () => {
     const v = load('market_county')!.series['51-113']!.trailing!.latest_value;
     const want = usdRound(v);
@@ -193,7 +193,7 @@ it('shows the ZIPs next door near Sperryville, Stanardsville and Dyke on the ZIP
   }
 });
 
-describe('region (#230)', () => {
+describe('region', () => {
   it('builds ZIP pages for the home county only, not edge-county ZIPs', async () => {
     const { homeCounty, regionCounties } = await import('../src/lib/data');
     expect(homeCounty().role).toBe('home');

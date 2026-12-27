@@ -1,4 +1,4 @@
-# Weekly check of every external link on the site and in the hand-entered sources (issue #112).
+# Weekly check of every external link on the site and in the hand-entered sources.
 # Report-only: dead links (404, 410, host not found) and links that moved to another host open or update one
 # issue; a clean run closes it. Third-party outages never fail PR CI, and this workflow stays green.
 name: Link check

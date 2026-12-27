@@ -1,4 +1,4 @@
-"""Weekly note (issue #113): hand-entered facts in src/content/ and data/manual/ carry a `checked` (or a
+"""Weekly note: hand-entered facts in src/content/ and data/manual/ carry a `checked` (or a
 development's `last_checked`) date. Lists the ones older than the limits below in .cache/reports/checked-dates.md,
 which scripts/open_refresh_pr.sh adds to the weekly refresh PR so the owner knows what to re-check. Never fails:
 tests/checked.test.ts fails CI on a missing, bad or future date. Limits match src/lib/site/checked.ts.

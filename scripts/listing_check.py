@@ -1,6 +1,6 @@
 """Monthly reminders for facts restated by hand from listing sites, so they go stale. No scraping: a person re-checks.
 
-- estates (issue #81): the examples in src/content/build.yaml. Writes .cache/reports/listing-check.md.
+- estates: the examples in src/content/build.yaml. Writes .cache/reports/listing-check.md.
 - land: the 3 to 20 acre lots for sale in src/content/land-for-sale.yaml. Writes .cache/reports/land-for-sale.md.
 
 Exits 3 when `checked` is more than MAX_DAYS old; the weekly refresh workflow then opens one issue for it

@@ -1,4 +1,4 @@
-# The homepage "What gets built here" section (issue #69): the case for building and investing in Madison County,
+# The homepage "What gets built here" section: the case for building and investing in Madison County,
 # with recent estates as examples and the county's new-home permits. Words and examples only: the permit figures
 # are computed from data/published/permits.json (src/lib/figures/permits.ts), so they update with every refresh.
 #

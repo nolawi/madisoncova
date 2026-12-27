@@ -1,4 +1,4 @@
-// Build-time check of the pages in dist/ (issue #118). Run after `npm run build`, next to check:seo.
+// Build-time check of the pages in dist/. Run after `npm run build`, next to check:seo.
 // Fails on:
 //  - an internal link or #anchor that does not resolve to a built page, file or element id;
 //  - NaN, undefined, null, Infinity or a "$NaN"-style broken figure in the visible text;

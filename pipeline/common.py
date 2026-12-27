@@ -37,7 +37,7 @@ def region_counties(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def focus_zips(cfg: dict[str, Any]) -> list[str]:
-    """Every focus ZIP in the region, home county first (#236): 22727, then 22740 (Sperryville)."""
+    """Every focus ZIP in the region, home county first: 22727, then 22740 (Sperryville)."""
     home = cfg["region"]["home"]
     counties = region_counties(cfg)
     return [z for f in [home, *sorted(f for f in counties if f != home)] for z in counties[f]["zips"]]

@@ -30,7 +30,7 @@ export async function initSalesMap(): Promise<void> {
     attribution: 'Parcels: VGIN/VDEM',
     overlays: (m) => {
       ensureSource(m, 'mc-sold', { type: 'geojson', data: geo });
-      // By area (#143): west of town strongest, the rest of ZIP 22727 lighter, outside the ZIP grey.
+      // By area: west of town strongest, the rest of ZIP 22727 lighter, outside the ZIP grey.
       const area = (west: string, zip: string, other: string) => ['match', ['get', 'ar'], 'west', west, 'town', zip, 'east', zip, other];
       ensureLayer(m, { id: 'mc-sold-fill', type: 'fill', source: 'mc-sold', paint: {
         'fill-color': dark ? area(...SALE_COLORS.dark) : area(...SALE_COLORS.light),

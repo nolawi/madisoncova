@@ -1,4 +1,4 @@
-// scripts/check-links.mjs (issue #112) against a local server: reports dead and moved links, skips the rest.
+// scripts/check-links.mjs against a local server: reports dead and moved links, skips the rest.
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import type http from 'node:http';

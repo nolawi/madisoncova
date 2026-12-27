@@ -17,7 +17,7 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
   const applyFilter = (m: any) => {
     if (m.getLayer('mc-places')) m.setFilter('mc-places', ['in', ['get', 'layer'], ['literal', visible()]]);
     if (m.getLayer('mc-places-label')) m.setFilter('mc-places-label', ['in', ['get', 'layer'], ['literal', visible()]]);
-    // The tinted area toward the Blue Ridge (#102) has its own toggle on /map/; it is always shown elsewhere.
+    // The tinted area toward the Blue Ridge has its own toggle on /map/; it is always shown elsewhere.
     const west = toggles.length && !visible().includes('west-area') ? 'none' : 'visible';
     if (m.getLayer('mc-west-fill')) m.setLayoutProperty('mc-west-fill', 'visibility', west);
   };
@@ -29,7 +29,7 @@ export async function initPlacesMap(opts: PlacesMapOptions = {}): Promise<void> 
     mapOptions: opts.mapOptions,
     overlays: (m) => {
       ensureSource(m, 'mc-places', { type: 'geojson', data: geo });
-      // ZIP 22727 first (#143): places west of town are drawn larger and on top; places outside the ZIP are faded.
+      // ZIP 22727 first: places west of town are drawn larger and on top; places outside the ZIP are faded.
       const west = ['==', ['get', 'ar'], 'west'], outside = ['==', ['get', 'ar'], 'other'];
       // Land for sale (homepage only) is drawn largest and on top.
       const land = ['==', ['get', 'layer'], 'land'];

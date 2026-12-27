@@ -1,4 +1,4 @@
-"""Checks on the published data as a whole (issue #107): every file in data/published/ that the site reads.
+"""Checks on the published data as a whole: every file in data/published/ that the site reads.
 
 Unlike the per-dataset tests, these read the committed output, so a bad source file or a parser change that would
 publish missing provenance, a short or broken series, NaN or negative figures, or parcel IDs that no longer join
@@ -148,8 +148,8 @@ def test_parcel_ids_join_across_parcels_areas_drive_and_the_map():
 
 
 def test_context_layers_cover_every_region_county():
-    """context.geojson (#232): the home county whole, each edge county's focus area tagged with its FIPS, a name on
-    each side of every shared county line, and the home county's box as the maps' default view (#233)."""
+    """context.geojson: the home county whole, each edge county's focus area tagged with its FIPS, a name on
+    each side of every shared county line, and the home county's box as the maps' default view."""
     from pipeline.common import home_county, load_config, region_counties
 
     cfg = load_config()

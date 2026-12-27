@@ -29,7 +29,7 @@ describe('what gets built here', () => {
   });
 });
 
-describe('estates as evidence (#81)', () => {
+describe('estates as evidence', () => {
   it('places each estate by its parcel, west of town first, with a parcel map link', () => {
     const ex = buildBlock(allPlaces(), '/').examples;
     const firstNonWest = ex.findIndex((e) => !e.west);

@@ -4,7 +4,7 @@ import type { Transaction } from '../data/schemas';
 
 export type { Transaction };
 
-/** Area filter (#143): every sale, ZIP 22727 (town, west and east of it) or west of town only. */
+/** Area filter: every sale, ZIP 22727 (town, west and east of it) or west of town only. */
 type AreaFilter = '' | 'zip' | 'west';
 /** A sale with its area tag from data/published/areas.json, as embedded on the sales page. */
 type Tagged = Transaction & { ar?: string };

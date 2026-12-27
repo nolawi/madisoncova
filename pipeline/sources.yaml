@@ -3,7 +3,7 @@
 # reuse_status: verified | public-record | attribution-required | unverified | blocked
 # cadence: how often the publisher updates; poll_every: how often the scheduled refresh checks it.
 
-# The counties the site covers (issue #229). `home` is the county the site is about: every adapter reads it as
+# The counties the site covers. `home` is the county the site is about: every adapter reads it as
 # ctx.county. `edge` counties are nearby areas we also look at for land; they list only their focus ZIPs.
 # pipeline/common.py home_county() and src/lib/data homeCounty() read this block.
 region:
@@ -23,7 +23,7 @@ region:
       short: Rappahannock
       role: edge
       side: north
-      places: { "22740": Sperryville }   # how visitors know each ZIP (#237): the site names the place, not the county
+      places: { "22740": Sperryville }   # how visitors know each ZIP: the site names the place, not the county
       state_fips: "51"
       county_fips: "157"
       zips: ["22740"]        # Sperryville, just over Madison's northern line
@@ -232,7 +232,7 @@ sources:
     reuse_status: public-domain
     geography: county
     dataset: permits
-    neighbors: ["047", "079", "137", "157"]   # Culpeper, Greene, Orange, Rappahannock (issue #98)
+    neighbors: ["047", "079", "137", "157"]   # Culpeper, Greene, Orange, Rappahannock
     names: {"51": Virginia, "51113": Madison, "51047": Culpeper, "51079": Greene, "51137": Orange, "51157": Rappahannock}
 
   census_price_uc:
@@ -246,7 +246,7 @@ sources:
     reuse_status: public-domain
     geography: nation
     dataset: build_prices
-    notes: Used only to put declared permit values in today's dollars (#98). BLS and FRED CPI are not reachable from the build environment.
+    notes: Used only to put declared permit values in today's dollars. BLS and FRED CPI are not reachable from the build environment.
 
   tiger_regional_roads:
     title: 2024 TIGER/Line county roads (regional drive estimates)

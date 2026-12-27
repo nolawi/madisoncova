@@ -50,7 +50,7 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(landForSale('/', areas.parcels).listings).toHaveLength(LAND_FOR_SALE.listings.length);
     expect(landForSaleList('/')?.listings.map((l) => l.parcel)).toEqual(expect.arrayContaining(LAND_FOR_SALE.listings.flatMap((l) => l.parcel ?? [])));
   });
-  it('places a lot over the county line at its listing pin, inside its nearby area (#235, #234)', () => {
+  it('places a lot over the county line at its listing pin, inside its nearby area', () => {
     const pin = (at: [number, number]) => lot({ parcel: undefined, county: '51157', at, address: 'Padua Ln' });
     const nearby = nearbyOutlines();
     const out = landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2646, 38.6798])] }, { nearby });
@@ -59,7 +59,7 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(l.checklist.find((r) => r.check === 'Zoning')!.confirm!.url).toMatch(/rappahannockcountyva/);
     expect(l.checklist.find((r) => r.check === 'Perc test and septic')!.confirm!.url).toMatch(/rappahannock-rapidan/);
     expect(l.checklist.find((r) => r.check === 'Acreage and boundaries')!.known).toMatch(/No free parcel map for Rappahannock County/);
-    // The pin must sit inside the Sperryville area (areas.geojson, #234): one in the Town of Madison fails.
+    // The pin must sit inside the Sperryville area (areas.geojson): one in the Town of Madison fails.
     expect(() => landForSale('/', tags, { ...LAND_FOR_SALE, listings: [pin([-78.2586, 38.3794])] }, { nearby })).toThrow(/pin is outside the .*area/);
     const geo = landForSaleGeo(out.listings, {}, '/parcels/');
     expect(geo[0].geometry.coordinates).toEqual([-78.2646, 38.6798]);
@@ -153,7 +153,7 @@ describe('land for sale, 3 to 20 acres', () => {
     expect(pts.find((p) => p.properties.pick === 'star')?.properties.name).toMatch(/^★ Lot 2/);
     expect(pts[0].properties.href).toMatch(/^\/parcels\/\?lot=\d+#lot-\d+$/);
   });
-  it('describes each lot in JSON-LD without offers, placed at its parcel center (#223)', () => {
+  it('describes each lot in JSON-LD without offers, placed at its parcel center', () => {
     const out = landForSale('/', tags, { ...LAND_FOR_SALE, checked: '2026-12-19', listings: [lot({ listed: '2026-11-02' }), lot({ address: 'Syria lot', parcel: 'o-1', nearby: true })] });
     const ld = landForSaleSchema(out, 'https://x.example/parcels/', { 'w-1': { c: [-78.3, 38.4] } })!;
     expect(ld['@type']).toBe('ItemList');

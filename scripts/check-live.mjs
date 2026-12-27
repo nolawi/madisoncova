@@ -1,4 +1,4 @@
-// Checks that the public site is up and serving the latest build (issue #111).
+// Checks that the public site is up and serving the latest build.
 //
 //   node scripts/check-live.mjs [--sha <commit>] [--out report.md]
 //

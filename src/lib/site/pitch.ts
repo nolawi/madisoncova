@@ -1,4 +1,4 @@
-// Words for the homepage title, opening and "Why build west of Madison" pitch, from src/content/pitch.yaml. Figures come from figures/invest.ts.
+// Words for the homepage title, opening and "Why build here" pitch, from src/content/pitch.yaml. Figures come from figures/invest.ts.
 import { z } from 'astro/zod';
 import { https } from '../data/fields';
 import { checkYaml, readYaml } from '../data/files';

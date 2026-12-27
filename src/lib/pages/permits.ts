@@ -22,7 +22,7 @@ export function permitsData() {
   const first = years[0].year, last = years.at(-1)!.year;
   const by = (pick: (a: number, b: number) => boolean) => years.reduce((a, y) => (pick(y.units_total, a.units_total) ? y : a));
   const imputed = years.filter((y) => y.imputed).map((y) => y.year);
-  // Today's dollars (#98): the Census construction price index, restated to its latest full year.
+  // Today's dollars: the Census construction price index, restated to its latest full year.
   const prices = load('build_prices');
   const defl = prices ? deflator(prices.years) : null;
   return {
@@ -111,7 +111,7 @@ function compareChart(places: NonNullable<Permits['compare']>) {
   };
 }
 
-/** Table rows by decade. Cost per home uses the decade's reported, non-outlier years only (#98). */
+/** Table rows by decade. Cost per home uses the decade's reported, non-outlier years only. */
 function decadeRows(years: Years, defl: ReturnType<typeof deflator> | null) {
   const clean = cleanYears(years);
   return byDecade(years).map((d) => {

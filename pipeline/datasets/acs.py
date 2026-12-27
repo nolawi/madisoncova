@@ -31,7 +31,7 @@ def _latest_acs_year(ctx: Context) -> int:
 
 def run(ctx: Context) -> dict[str, Any]:
     st, co = ctx.county["state_fips"], ctx.county["county_fips"]
-    # Every focus ZIP in the region (#236): ZCTA 22740 (Sperryville) beside 22727.
+    # Every focus ZIP in the region: ZCTA 22740 (Sperryville) beside 22727.
     cfg = c.load_config()
     zips = c.focus_zips(cfg)
     edges = {f: x["name"] for f, x in c.region_counties(cfg).items() if x["role"] == "edge"}

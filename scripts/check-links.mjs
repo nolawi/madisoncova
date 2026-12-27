@@ -1,4 +1,4 @@
-// Weekly check of every external link (issue #112). Report-only: it never fails CI for a third-party outage.
+// Weekly check of every external link. Report-only: it never fails CI for a third-party outage.
 //
 //   node scripts/check-links.mjs [paths...] [--out report.md]
 //

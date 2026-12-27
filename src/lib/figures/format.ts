@@ -8,7 +8,7 @@ export const usd = (n: number | null | undefined): string =>
 export const usdRound = (n: number) => `$${(Math.round(n / 100) * 100).toLocaleString('en-US')}`;
 
 /**
- * A Zillow typical home value (or a difference between two), rounded to the nearest $100 everywhere it shows (#158),
+ * A Zillow typical home value (or a difference between two), rounded to the nearest $100 everywhere it shows,
  * e.g. $417,400; a dash when missing.
  */
 export const homeValue = (n: number | null | undefined): string => (n === null || n === undefined ? '—' : usdRound(n));

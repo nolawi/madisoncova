@@ -164,7 +164,7 @@ def test_published_outlines_include_the_west_shape():
 
 
 def test_nearby_areas_are_their_zip_clipped_to_their_county():
-    """#234: an area over the county line is its ZIP's outline inside its county, nothing past the county line."""
+    """An area over the county line is its ZIP's outline inside its county, nothing past the county line."""
     from shapely.geometry import box
     defs = {"nearby": [{"id": "sperryville", "name": "Near Sperryville", "zip": "22740", "county": "51157"}]}
     zctas = {"22740": box(0, 0, 2, 1)}

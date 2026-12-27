@@ -1,4 +1,4 @@
-// Figures for the focus area (ZIP 22727, west of the Town of Madison) from data/published/areas.json (issue #76).
+// Figures for the focus area (ZIP 22727, west of the Town of Madison) from data/published/areas.json.
 // Pure: takes the snapshot and the sales, returns numbers. Wording lives in src/content/pitch.yaml and the loader.
 import { pricePerAcre, type Sale } from './invest';
 import { totals, type Transaction } from './sales';
@@ -59,7 +59,7 @@ interface DriveSnapshot {
 }
 
 /**
- * Estimated drive time west of town (issue #78): the share of west-of-town acres within `within` minutes of the
+ * Estimated drive time west of town: the share of west-of-town acres within `within` minutes of the
  * town (bands that end at or below it), and each west-of-town community's minutes, road miles and straight miles.
  */
 export function driveFigures(drive: DriveSnapshot, areas: Pick<AreasSnapshot, 'communities'>, within = 15) {
@@ -78,7 +78,7 @@ export function driveFigures(drive: DriveSnapshot, areas: Pick<AreasSnapshot, 'c
 const MIN_AREA_SALES = 5;
 
 /**
- * Verified sales by area inside the focus ZIP (issue #82): count, median price, and median price per acre by
+ * Verified sales by area inside the focus ZIP: count, median price, and median price per acre by
  * acreage band, for the town, west of town and the rest of the ZIP, plus the ZIP as a whole. Medians from fewer
  * than MIN_AREA_SALES sales are null.
  */

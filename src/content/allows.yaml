@@ -1,13 +1,13 @@
-# The homepage "What the county allows" section (issue #80): the zoning rules that matter most for building a
+# The homepage "What the county allows" section: the zoning rules that matter most for building a
 # home in the countryside, and the steps to a building permit. Restated in our own words from the county's
 # zoning ordinance (Appendix A of the Madison County Code) with the section numbers, so readers can check them.
 # This is a summary, not legal advice: the zoning office decides for a specific parcel.
 #   districts: one row per district, in the order shown. source: a key in src/content/sources.yaml.
 #   steps: in order; each points at the office that handles it (a source key). also: more source keys to link.
-#     fee: optional, only where an official schedule gives one (issue #144): the text shown, and `amount`, what the
+#     fee: optional, only where an official schedule gives one: the text shown, and `amount`, what the
 #     example house pays in whole dollars. The site adds the amounts up. No published price: say so in `detail`.
 #   fees: the example house, the one-line summary ({total} is filled in), the schedules' source keys, and `checked`.
-#   cta: the button after the section to the county planning office (#163); official contacts only, no forms.
+#   cta: the button after the section to the county planning office; official contacts only, no forms.
 #   checked: the date the rules were last compared with the ordinance.
 # Checked by src/lib/site/allows.ts and tests/allows.test.ts. See docs/CONTENT.md.
 heading: What the county allows

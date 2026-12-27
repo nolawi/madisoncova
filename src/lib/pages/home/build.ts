@@ -25,7 +25,7 @@ export function buildBlock(places: Place[], base: string) {
       href: `${base}${PERMITS_PAGE}`, link: 'New homes since 2000',
     });
   }
-  // ZIP 22727 against the county: the share of today's homes built in 2000 or later (ACS, #99).
+  // ZIP 22727 against the county: the share of today's homes built in 2000 or later (ACS).
   const census = load('census');
   const zip = census?.geos[HOME.zcta] ? newerShare(census.geos[HOME.zcta]) : null;
   const cty = census?.geos.county ? newerShare(census.geos.county) : null;

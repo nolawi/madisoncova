@@ -1,4 +1,4 @@
-// src/lib/figures/communities.ts (issue #117): community rows, the places near each and the main-community pick.
+// src/lib/figures/communities.ts: community rows, the places near each and the main-community pick.
 import { describe, expect, it } from 'vitest';
 import { communityRows, communitySlug, mainCommunities } from '../src/lib/figures/communities';
 import type { Place } from '../src/lib/site/places';

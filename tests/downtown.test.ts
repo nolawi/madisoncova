@@ -4,7 +4,7 @@ import { nearTownPerAcre } from '../src/lib/figures/areas';
 import { downtownBlock } from '../src/lib/pages/home/downtown';
 import { DOWNTOWN, parseDowntown } from '../src/lib/site/downtown';
 
-describe('downtown Madison is changing (#79)', () => {
+describe('downtown Madison is changing', () => {
   it('shows each auction parcel with its mapped acres, its listing and a parcel link', () => {
     const b = downtownBlock('/');
     expect(b.rows.map((r) => r.parcel)).toEqual(DOWNTOWN.parcels.map((p) => p.parcel));

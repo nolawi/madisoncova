@@ -5,7 +5,7 @@ These change rarely, so they are built on demand instead of in the weekly refres
     python3 -m pipeline.context_layers --tiger-dir path/to/tiger --gnis path/to/DomesticNames_VA.txt \
         --zcta path/to/cb_2020_us_zcta520_500k.zip
 
-Counties come from pipeline/sources.yaml `region` (#229): the home county (Madison) is drawn whole; each edge
+Counties come from pipeline/sources.yaml `region`: the home county (Madison) is drawn whole; each edge
 county (Rappahannock) only around its focus ZIPs (22740, Sperryville), clipped to the county.
 
 Inputs (all public domain, U.S. federal works):
@@ -18,7 +18,7 @@ Inputs (all public domain, U.S. federal works):
 
 Outputs: data/published/context.geojson and data/published/communities.json. communities.json lists the home
 county's places only (focus-area tagging and drive times use it); edge-county places are map labels only.
-The geojson's `bbox` is the home county (the maps' default start view, #233); `region_bbox` covers every county drawn.
+The geojson's `bbox` is the home county (the maps' default start view); `region_bbox` covers every county drawn.
 """
 from __future__ import annotations
 
