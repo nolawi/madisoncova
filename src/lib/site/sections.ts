@@ -39,6 +39,7 @@ const Registry = z.object({
     about: Text, frame: Text, faded: Text, insideOnly: Text, lotsOutside: Text, select: Text, parcel: Text, keyboard: Text, zoom: Text, credit: Text,
     park: z.object({ label: z.string().min(1), legend: z.string().min(1) }).strict(),
   }).strict(),
+  notices: z.object({ missing: Text, noSeries: Text, reliability: Text }).strict(),
   menu: z.array(Path),
   pages: z.record(z.string(), z.string()).default({}),
 }).strict().superRefine((r, ctx) => {

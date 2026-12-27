@@ -3,20 +3,22 @@
 import type { marketNearby } from '../lib/pages/region';
 import DataTable from './DataTable.astro';
 import { captionFor } from '../lib/site/captions';
-import { source } from '../lib/site/sources';
-type Props = Pick<ReturnType<typeof marketNearby>, 'sold' | 'values'>;
-const { sold, values } = Astro.props;
+import type { PageSection } from '../lib/site/collections';
+import Words from './Words.astro';
+import { MIN_FOR_MEDIAN } from '../lib/figures/closed-sales';
+type Props = Pick<ReturnType<typeof marketNearby>, 'sold' | 'values'> & { section: PageSection };
+const { sold, values, section } = Astro.props;
 ---
 {(sold || values) && (
   <section aria-labelledby="nearby-h">
-    <h2 id="nearby-h">Next door: Sperryville to Stanardsville</h2>
+    <h2 id="nearby-h">{section('nearby', { year: sold?.years[0], through: sold?.through }).heading}</h2>
     {sold && (
       <>
-        <p>{sold.years[0]} runs through {sold.through}.</p>
+        <p><Words parts={section('nearby', { year: sold.years[0], through: sold.through }).text} /></p>
         <DataTable id="nearby-sold-cap" stack caption={captionFor('nearby-sold')}
           columns={[{ label: 'County' }, ...[...sold.years, 'Latest median price'].map((label) => ({ label, num: true }))]}
           rows={sold.rows.map((r) => ({ focus: r.home, cells: [{ text: r.name, below: r.around }, ...r.counts, r.median] }))} />
-        <p class="provenance">Median: the latest month with at least 10 sales. Source: <a href={source('redfin').url}>Redfin</a>.</p>
+        <p class="provenance"><Words parts={section('nearby-sold', { min: MIN_FOR_MEDIAN }).note} /></p>
       </>
     )}
     {values && (
@@ -24,7 +26,7 @@ const { sold, values } = Astro.props;
         <DataTable id="nearby-values-cap" stack caption={captionFor('nearby-values', { month: values.month })}
           columns={[{ label: 'Area' }, ...['Typical value', '1 year', '5 years', '10 years'].map((label) => ({ label, num: true }))]}
           rows={values.rows.map((r) => ({ focus: r.home, cells: [{ text: r.place, note: r.zip }, r.value, r.y1, r.y5, r.y10] }))} />
-        <p class="provenance">Stanardsville's area includes Lydia. Source: <a href={source('zillow').url}>Zillow Home Value Index</a>.</p>
+        <p class="provenance"><Words parts={section('nearby-values').note} /></p>
       </>
     )}
   </section>

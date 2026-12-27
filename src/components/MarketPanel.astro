@@ -4,9 +4,11 @@ import { captionFor } from '../lib/site/captions';
 import LineChart from './LineChart.astro';
 import type { countyTrendOverlays } from '../lib/figures/home-value-trend';
 import Provenance from './Provenance.astro';
+import { fill } from '../lib/site/page-words';
+import { REGISTRY } from '../lib/site/sections';
 
-interface Props { series: any; overlays: ReturnType<typeof countyTrendOverlays>; meta: any; sourceId: string; place: string; id: string; compareNote?: string }
-const { series, overlays, meta, sourceId, place, id, compareNote } = Astro.props;
+interface Props { series: any; overlays: ReturnType<typeof countyTrendOverlays>; meta: any; sourceId: string; heading: string; place: string; id: string; compareNote?: string }
+const { series, overlays, meta, sourceId, heading, place, id, compareNote } = Astro.props;
 const tr = series?.trailing ?? {};
 const MIN_POINTS = 24;
 const thin = !series?.available || (series.points?.length ?? 0) < MIN_POINTS;
@@ -14,9 +16,9 @@ const periods: [string, string][] = [['change_1y', '1 year'], ['change_3y', '3 y
 const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <section aria-labelledby={`${id}-h`}>
-  <h2 id={`${id}-h`}>Typical home value in {place}</h2>
+  <h2 id={`${id}-h`}>{heading}</h2>
   {thin ? (
-    <p class="notice"><span class="badge warn">Coverage: not available</span> The provider does not publish a reliable home value series for {place}{series?.reason ? ` (${series.reason})` : ''}. Nothing is estimated here in its place.</p>
+    <p class="notice"><span class="badge warn">Coverage: not available</span> {fill(REGISTRY.notices.noSeries, { place })}</p>
   ) : (
     <>
       <div class="cards">

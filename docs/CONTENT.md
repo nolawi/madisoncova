@@ -39,7 +39,7 @@ The comment at the top of each YAML file explains its fields. This table only sa
 
 | File | What it controls |
 |---|---|
-| `src/content/sections.yaml` | the site map: menu, breadcrumbs, homepage hub, footer, sharing image (`npm run og` after changing `image`), each section's `official` sources |
+| `src/content/sections.yaml` | the words shared by all four maps (`maps`), notices such as "Not available yet" (`notices`), and the site map: menu, breadcrumbs, homepage hub, footer, sharing image (`npm run og` after changing `image`), each section's `official` sources |
 | `src/content/sources.yaml` | every outside link, once, by key. Pages refer to keys; a URL typed into a page fails `tests/sources.test.ts`. |
 | `src/content/pitch.yaml` | homepage title, description, heading and the "Why build here" block. Its figures are computed. |
 | `src/content/land.yaml` | the land section after the pitch: words and source keys only; figures from `src/lib/figures/land.ts` |
@@ -61,13 +61,17 @@ To reorder the homepage, edit `home.order` in `src/content/sections.yaml`. Inclu
 
 ## Page words
 
-Every page's words at the top and its related links are in one file under `src/content/pages/`: `market.md`, `sales.md`,
+Every page's words (the top, the headings and notes of each part, and the related links) are in one file under `src/content/pages/`: `market.md`, `sales.md`,
 `growth.md`, `places.md`, `map.md`, `parcels.md`, `zip.md`, `permits.md`, `history/` and `about/`. The homepage's are in
 `src/content/pitch.yaml`.
 
 - `intro` is a list of sentences. Links are `[words](market/)` or `[words](#sold-h)`; backquotes mark a parcel ID.
 - `{name}` is a figure the page fills in, such as `{count}`. A sentence whose figure is missing is left out. To offer a
   new figure, add it to the page's `getPage('...', { ... })` line.
+- `sections` holds the parts of the page by id: `heading`, `text`, a small `note`, and a list of `items`. The page or its
+  component reads one with `section('metro')`, or `section('metro', { month })` to pass more figures.
+- Links to outside sources use the key from `sources.yaml`: `[county GIS](source:gis)`. `**words**` is bold.
+- A note never repeats the caption or the source line.
 - `related` paths must be sections or pages listed in `src/content/sections.yaml`.
 
 ## Places and growth cases

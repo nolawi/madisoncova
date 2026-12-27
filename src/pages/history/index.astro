@@ -25,7 +25,7 @@ const pages = await getPagesIn('history/');
       </li>
     ))}
   </ul>
-  <h2>Read more</h2>
+  <h2>{page.section('more').heading}</h2>
   <ul>{pages.map((e) => <li><a href={`${base}${e.id}/`}>{e.data.heading}</a></li>)}
     {sourceList('historyMore').map((l) => <li><a href={l.url} rel="noopener">{linkText(l)}</a></li>)}</ul>
 </Base>

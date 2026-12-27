@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import PlaceSwatch from '../../components/PlaceSwatch.astro';
+import Words from '../../components/Words.astro';
 import { mapData } from '../../lib/pages/places';
 import { getPage, getPlaces } from '../../lib/site/collections';
 import { REGISTRY } from '../../lib/site/sections';
@@ -11,6 +12,7 @@ const base = import.meta.env.BASE_URL;
 const { maps } = REGISTRY;
 const d = mapData(await getPlaces(), base, new URL(base, Astro.site).toString());
 const page = await getPage('map', { communities: d.communityCount });
+const { section } = page;
 ---
 <Base title={page.data.title} description={page.data.description}
   related={page.related} schema={[d.schema]}
@@ -30,8 +32,8 @@ const page = await getPage('map', { communities: d.communityCount });
   <script type="application/json" id="places-geo" set:html={JSON.stringify(d.geo)} />
   <script type="application/json" id="places-layers" set:html={JSON.stringify(d.layers)} />
   <section aria-labelledby="communities-h">
-    <h2 id="communities-h">Communities</h2>
-    <p>Select a name to show it on the map.</p>
+    <h2 id="communities-h">{section('communities').heading}</h2>
+    <p><Words parts={section('communities').text} /></p>
     <ul class="communities">
       {d.communities.map((c) => (
         <li id={`c-${c.slug}`}><a href={`?community=${c.slug}`} data-at={c.at} data-name={c.fullName}>{c.name}</a>{c.former && <span class="stat-label"> · former</span>}{c.nearby && <span class="stat-label"> · {c.nearby}</span>}</li>
@@ -39,7 +41,7 @@ const page = await getPage('map', { communities: d.communityCount });
     </ul>
   </section>
   <section aria-labelledby="list-h">
-    <h2 id="list-h">Everything on the map, as a list</h2>
+    <h2 id="list-h">{section('list').heading}</h2>
     {d.groups.map((g) => (
       <>
         <h3>{g.label}</h3>

@@ -4,20 +4,24 @@
 import { compareRows, rankSummary, EXCLUDED_FROM_COMPARE } from '../lib/figures/compare';
 import { homeValue } from '../lib/figures/format';
 import { captionFor } from '../lib/site/captions';
-import { source } from '../lib/site/sources';
+import type { PageSection } from '../lib/site/collections';
+import Words from './Words.astro';
 import CompareBars from './CompareBars.astro';
-interface Props { market: any; focus: string }
-const { market, focus } = Astro.props;
+interface Props { market: any; focus: string; section: PageSection }
+const { market, focus, section } = Astro.props;
 const rows = compareRows(market, EXCLUDED_FROM_COMPARE);
 const excluded = EXCLUDED_FROM_COMPARE.map((k) => market?.series?.[k]).filter((s: any) => s?.trailing?.latest_value);
 const pc = (c: any) => (c?.pct === null || c?.pct === undefined ? '—' : `${c.pct > 0 ? '+' : ''}${c.pct}%`);
 const latest = rows[0]?.t.latest_month;
 const summary = rankSummary(rows, focus);
-const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
+const s = section('counties', {
+  county: rows.find((r) => r.k === focus)?.name ?? 'Madison County',
+  excluded: excluded.map((x: any) => `${x.region} (typical value ${homeValue(x.trailing.latest_value)}, ${pc(x.trailing.change_10y)} over 10 years)`).join(', ') || null,
+});
 ---
 {rows.length > 1 && (
   <section aria-labelledby="region-h">
-    <h2 id="region-h">{focusName} compared with nearby counties</h2>
+    <h2 id="region-h">{s.heading}</h2>
     {summary && <p class="callout"><strong>{summary}</strong></p>}
     <CompareBars market={market} focus={focus} table={false} />
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="region-cap">
@@ -37,9 +41,7 @@ const focusName = rows.find((r) => r.k === focus)?.name ?? 'Madison County';
         </tbody>
       </table>
     </div>
-    <p class="provenance">Source: <a href={source('zillow').url}>Zillow Home Value Index</a>.
-      {excluded.length > 0 && <> {excluded.map((s: any) => s.region).join(', ')} {excluded.length > 1 ? 'are' : 'is'} left out, across the Blue Ridge in the Shenandoah Valley ({excluded.map((s: any) => `typical value ${homeValue(s.trailing.latest_value)}, ${pc(s.trailing.change_10y)} over 10 years`).join('; ')}).</>}
-    </p>
+    <p class="provenance"><Words parts={s.note} /></p>
   </section>
 )}
 <style>

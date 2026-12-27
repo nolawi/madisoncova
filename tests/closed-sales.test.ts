@@ -17,7 +17,7 @@ describe('homes sold by month', () => {
     expect(load('closed_sales')!.months.filter((m) => m.month.startsWith('2025'))).toHaveLength(12);
   });
   it('gives the sales page the years after the county list ends', () => {
-    const r = recentCounts('/')!;
+    const r = recentCounts()!;
     expect(r.years[0]).toMatchObject({ label: '2025' });
     expect(r.years.every((y) => !y.label.startsWith('2024'))).toBe(true);
   });

@@ -3,6 +3,7 @@ import DataTable from './DataTable.astro';
 import { fmtN, usd } from '../lib/figures/format';
 import { ROWS, moe, reliability, type Geo } from '../lib/figures/census';
 import { captionFor } from '../lib/site/captions';
+import { REGISTRY } from '../lib/site/sections';
 interface Props { geos: { key: string; label: string; data: Geo }[]; meta: any }
 const { geos, meta } = Astro.props;
 ---
@@ -14,4 +15,4 @@ const { geos, meta } = Astro.props;
     const text = v === 'B25035_001' ? String(c?.e ?? '—') : money ? usd(c?.e) : fmtN(c?.e);
     return { text, below: moe(c, money), belowBadge: r && r !== 'ok' ? { text: r, kind: 'warn' } : null };
   })] }))} />
-<p class="provenance">"Use caution" means a large margin of error for the estimate (coefficient of variation over 15%); "unreliable" means over 40%.</p>
+<p class="provenance">{REGISTRY.notices.reliability}</p>

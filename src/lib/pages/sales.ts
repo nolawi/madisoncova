@@ -50,7 +50,7 @@ export function salesData(base: string) {
 }
 
 /** County totals for the years after the individual sales list ends, oldest first, or null when there are none. */
-export function recentCounts(base: string) {
+export function recentCounts() {
   const data = load('closed_sales');
   const ends = load('sales')?.meta.data_through;
   if (!data || !ends) return null;
@@ -59,7 +59,6 @@ export function recentCounts(base: string) {
   return {
     title: listNames(years.map((y) => y.year)),
     years: years.map((y) => ({ sold: y.sold, label: y.through ? `${y.year}, through ${monthYear(y.through).split(' ')[0]}` : y.year })),
-    href: `${base}market/#sold-h`,
     meta: data.meta,
   };
 }

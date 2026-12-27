@@ -5,29 +5,30 @@ import type { permitsData } from '../../lib/pages/permits';
 import Bars from '../charts/Bars.astro';
 import HBars from '../charts/HBars.astro';
 import Lines from '../charts/Lines.astro';
+import type { PageSection } from '../../lib/site/collections';
+import Words from '../Words.astro';
 
 type Data = NonNullable<ReturnType<typeof permitsData>>;
-type Props = Pick<Data, 'cost' | 'real' | 'compare'> & { byCounty: Data['houseCosts'] };
-const { byCounty, cost, real, compare } = Astro.props;
+type Props = Pick<Data, 'cost' | 'real' | 'compare'> & { byCounty: Data['houseCosts']; section: PageSection };
+const { byCounty, cost, real, compare, section } = Astro.props;
+const words = section('cost', { leftOut: byCounty?.leftOut });
+const madison = section('cost-madison', { cost: cost.recent?.cost, span: cost.recent?.span, units: cost.recent?.units, outliers: cost.outliers.join(' and ') || null });
 ---
-<h2 id="cost-h">Cost per new home</h2>
+<h2 id="cost-h">{words.heading}</h2>
 {byCounty && (
   <>
     <Lines id={byCounty.id} series={byCounty.series} label={byCounty.label} title={byCounty.title} caption={byCounty.caption} source={byCounty.source} format="usd" zero height={340} />
-    {byCounty.leftOut && <p class="stat-label">Left out as probable errors in the source: {byCounty.leftOut}.</p>}
+    {byCounty.leftOut && <p class="stat-label"><Words parts={words.note} /></p>}
   </>
 )}
 
-<h3 id="cost-madison-h">In Madison County</h3>
-<p>
-  {cost.recent && <>{cost.recent.cost} a home on average in {cost.recent.span} ({cost.recent.units} homes), before land.</>}
-  {cost.outliers.length > 0 && <> {cost.outliers.join(' and ')} {cost.outliers.length > 1 ? 'are' : 'is'} left out: the value looks booked in the wrong year.</>}
-</p>
+<h3 id="cost-madison-h">{madison.heading}</h3>
+<p><Words parts={madison.text} /></p>
 <Bars {...cost} format="usd" table={false} />
 
 {real && (
   <>
-    <h3 id="cost-real-h">In today's building costs</h3>
+    <h3 id="cost-real-h">{section('cost-real').heading}</h3>
     {real.lead && <p>{real.lead}</p>}
     <Lines id={real.id} series={real.series} label={real.label} title={real.title} caption={real.caption} source={real.source} format="usd" />
   </>
@@ -35,7 +36,7 @@ const { byCounty, cost, real, compare } = Astro.props;
 
 {compare && (
   <>
-    <h3 id="cost-compare-h">Against the neighbors</h3>
+    <h3 id="cost-compare-h">{section('cost-compare').heading}</h3>
     {compare.lead && <p>{compare.lead}</p>}
     <HBars id={compare.id} rows={compare.rows} label={compare.label} title={compare.title} caption={compare.caption} source={compare.source} format="usd" valueName="Cost per house" width={420} labelWidth={110} />
   </>

@@ -1,6 +1,7 @@
 ---
 import { fmtDate } from '../lib/figures/format';
 import { readStatus } from '../lib/data';
+import NotYet from './NotYet.astro';
 
 interface Props {
   meta: Record<string, any> | null | undefined;
@@ -20,5 +21,5 @@ const iso = (s?: string | null) => (s ? fmtDate(s.slice(0, 10)) : 'Unknown');
 {meta ? (
   <p class="provenance">Source: {meta.source_url ? <a href={meta.source_url} rel="noopener">{meta.source_title}</a> : meta.source_title}.{meta.data_through && <> Data through {iso(meta.data_through)}.</>}{checked && <> Checked {iso(checked)}.</>}</p>
 ) : (
-  <p class="notice">This dataset has not been imported yet. The page will fill in after the next successful refresh.</p>
+  <NotYet />
 )}

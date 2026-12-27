@@ -2,17 +2,23 @@
 import { salesMapData } from '../lib/pages/sales';
 import { REGISTRY } from '../lib/site/sections';
 
+import type { PageSection } from '../lib/site/collections';
+import Words from './Words.astro';
+
+interface Props { section: PageSection }
+const { section } = Astro.props;
 const { maps } = REGISTRY;
 const { geo, join, attribution, focus, park } = salesMapData();
+const s = section('map', { matched: join?.matched, parcels: join?.parcels });
 // Same colors as SALE_COLORS in src/scripts/sales-map.ts: [light, dark] per area.
 const COLORS: Record<string, [string, string]> = { west: ['#c2410c', '#f0a35e'], zip: ['#e8955a', '#b9734a'], other: ['#8a8f8b', '#7d847f'] };
 ---
 <section aria-labelledby="sales-map-h">
-  <h2 id="sales-map-h">Map of sold parcels</h2>
+  <h2 id="sales-map-h">{s.heading}</h2>
   {geo && join ? (
     <>
       <p>
-        The map follows the table filters. It shows {join.matched} of {join.parcels} sold parcels; the rest have no matching boundary and stay in the table.
+        <Words parts={s.text} />
       </p>
       {focus && (
         <ul class="hub-legend" aria-label="Sold parcels by area">
@@ -26,7 +32,7 @@ const COLORS: Record<string, [string, string]> = { west: ['#c2410c', '#f0a35e'],
       <p class="provenance">{attribution} {maps.credit}</p>
     </>
   ) : (
-    <p class="notice">The map is hidden because too few sale parcels matched a parcel boundary to draw it reliably. Every sale remains in the table.</p>
+    <p class="notice"><Words parts={section('map-hidden').note} /></p>
   )}
 </section>
 <script>
