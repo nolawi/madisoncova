@@ -2,7 +2,8 @@
 import { load } from '../data';
 import { captionFor } from '../site/captions';
 import { source } from '../site/sources';
-import { landForSaleList, landForSaleSchema } from './land-for-sale';
+import { landForSaleList } from './land-for-sale/lots';
+import { landForSaleSchema } from './land-for-sale/schema';
 
 /** Who confirms each item of a parcel's checklist, for parcels with no listing. */
 const CONFIRM = ['planning', 'vdhDistrict', 'clerk', 'fema', 'building', 'vofMap', 'revenue'];

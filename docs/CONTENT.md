@@ -130,7 +130,7 @@ Every caption under a chart and above a table is in `src/content/captions.yaml`,
 | compute a figure | a pure function in `src/lib/figures/`, with a test in `tests/` |
 | show something on a page | the page's loader in `src/lib/pages/`; the page only renders it |
 | change or add a homepage section | its loader in `src/lib/pages/home/` (one file per larger section), put together in `src/lib/pages/home.ts` |
-| change how lots for sale are shown | `src/lib/pages/land-for-sale.ts` |
+| change how lots for sale are shown | `src/lib/pages/land-for-sale/` |
 | change what building permits show, on any page | `src/lib/pages/permits.ts` (charts and tables), `src/components/permits/`; counts in `figures/permits.ts`, costs in `figures/build-cost.ts` |
 | add a table, or a column to one | `src/components/DataTable.astro` with a list of columns and rows ("Tables" above) |
 | add a chart | rows from the loader, words in `src/content/captions.yaml`, a shared chart component ("Charts" above) |

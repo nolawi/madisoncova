@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { landBlock } from '../src/lib/pages/land';
-import { landForSale, landForSaleGeo, landForSaleList, landForSaleSchema, mappedParcel, nearbyOutlines, priceHistory } from '../src/lib/pages/land-for-sale';
+import { mappedParcel } from '../src/lib/pages/land-for-sale/checklist';
+import { priceHistory } from '../src/lib/pages/land-for-sale/history';
+import { landForSale, landForSaleList, nearbyOutlines } from '../src/lib/pages/land-for-sale/lots';
+import { landForSaleGeo } from '../src/lib/pages/land-for-sale/map';
+import { landForSaleSchema } from '../src/lib/pages/land-for-sale/schema';
 import { LAND_FOR_SALE, parseLandForSale } from '../src/lib/site/land-for-sale';
 
 const text = fs.readFileSync('src/content/land-for-sale.yaml', 'utf8');
