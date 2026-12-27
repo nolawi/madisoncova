@@ -1,11 +1,19 @@
 # Madison County, VA Real Estate
 
-A small, automated guide to **Madison County, Virginia** that makes the case for building and investing there:
-verified sales, land and home values, taxes, parcels and flood zones, growth cases, Census data and local history.
-Every figure links to its public source and says how current it is.
+**What it is for:** helping someone decide to buy land or build in the Blue Ridge foothills around Madison County,
+Virginia, from Stanardsville to Sperryville. It uses public records, and every figure links to its source and says how
+current it is. It is not a home search, and it makes no forecasts.
+
+New work belongs here when all three are true:
+
+1. It helps someone judge land, prices, rules or growth in this area.
+2. It has a public source we may restate, with a date.
+3. It fits a page the site already has.
 
 - Live: https://madisoncova.logcabinscout.com/ (published by [Log Cabin Scout](https://logcabinscout.com/))
-- Stack: static Astro site, a Python data pipeline, GitHub Actions. No server, database or secrets.
+- What it shows: land for sale and a parcel lookup, verified sales, home values, building permits, growth cases, maps and
+  local history, with the areas next door in Greene and Rappahannock
+- Stack: static Astro site, a Python data pipeline, GitHub Actions. No server or database
 - Backlog: [GitHub issues](https://github.com/nolawi/madisoncova/issues)
 
 ## Docs
@@ -13,6 +21,7 @@ Every figure links to its public source and says how current it is.
 - [docs/CONTENT.md](docs/CONTENT.md): changing what the site says or shows
 - [docs/OPERATIONS.md](docs/OPERATIONS.md): data refresh, CI, deploy
 - [SOURCES.md](SOURCES.md): data sources, what was verified, reuse terms
+- [docs/CODE-SIZE.md](docs/CODE-SIZE.md): how big the code is, updated weekly
 - [CLAUDE.md](CLAUDE.md): rules for Claude Code sessions
 
 <!-- data-refresh:start -->
@@ -60,28 +69,3 @@ The pipeline never imports site code, and the site never fetches sources: it onl
   monthly check (`pipeline/sales_watch.py`) watches for it.
 - Redfin gives monthly sale counts and medians only, not individual sales, and allows non-commercial use only. Census counts before 2010 need an NHGIS account.
 - Zoning exists only in the county's own viewer; there is no reusable feed.
-
-## Code size
-
-<!-- code-size:start -->
-Non-blank lines in the repository on 2026-12-03, by area, with the change since 2026-11-29. Generated data
-(`data/published/`), the lockfile and images are not counted. Updated weekly by `scripts/code-size.mjs`.
-
-| Area | Files | Lines | Last 7 days |
-|---|--:|--:|--:|
-| Site code | 92 | 5,333 | +1,860 |
-| Content | 22 | 1,586 | +287 |
-| Pipeline | 24 | 2,512 | +707 |
-| Tests | 38 | 2,181 | +1,135 |
-| Scripts and CI | 11 | 622 | +259 |
-| Docs | 11 | 630 | +107 |
-| **Total** | **198** | **12,864** | **+4,355** |
-
-```mermaid
-xychart-beta
-  title "Total lines of code and docs, by day"
-  x-axis ["11-29", "11-30", "12-01", "12-02", "12-03"]
-  y-axis "Lines" 0 --> 15000
-  line [8509, 10875, 12436, 12799, 12864]
-```
-<!-- code-size:end -->

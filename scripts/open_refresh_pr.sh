@@ -1,7 +1,7 @@
 #!/bin/sh
-# Called by .github/workflows/refresh.yml. No data, sales-source or README code-size change -> nothing is pushed.
+# Called by .github/workflows/refresh.yml. No data, sales-source or code-size change -> nothing is pushed.
 set -eu
-if git diff --quiet -- data/published pipeline/sources.yaml README.md; then
+if git diff --quiet -- data/published pipeline/sources.yaml README.md docs/CODE-SIZE.md; then
   echo "refresh: no data or code-size change; repository untouched"
   exit 0
 fi
@@ -9,7 +9,7 @@ BR=refresh/auto
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git checkout -B "$BR"
-git add data/published pipeline/sources.yaml README.md
+git add data/published pipeline/sources.yaml README.md docs/CODE-SIZE.md
 git commit -q -m "data: scheduled refresh $(date -u +%Y-%m-%d)" -m "$(python -m pipeline.report_summary)"
 git push -q -f origin "$BR"
 python -m pipeline.report_summary > /tmp/refresh-body.md
