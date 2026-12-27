@@ -5,10 +5,11 @@ import { source } from '../site/sources';
 import { landForSaleList, landForSaleSchema } from './land-for-sale';
 
 /** Who confirms each item of a parcel's checklist, for parcels with no listing. */
-const CONFIRM = ['planning', 'vdhDistrict', 'clerk', 'fema', 'building', 'vofMap', 'revenue'];
+const CONFIRM = ['planning', 'vdhDistrict', 'clerk', 'fema', 'topo', 'soilSurvey', 'building', 'vofMap', 'revenue'];
 
 export function parcelsData(base: string, url: string) {
   const parcels = load('parcels');
+  const slope = load('slope');
   // Sale history keyed by parcel, embedded so lookups work offline.
   const history: Record<string, { date: string | null; price: number | null; n: number; id: string }[]> = {};
   for (const t of load('sales')?.transactions ?? []) for (const p of t.parcels) (history[p.map_id] ??= []).push({ date: t.date, price: t.price, n: t.parcel_count, id: t.id });
@@ -21,8 +22,8 @@ export function parcelsData(base: string, url: string) {
   const forSaleByParcel: Record<string, ReturnType<typeof lot>[]> = {};
   for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push(lot(l));
   return {
-    captions: { lot: captionFor('checklist-lot'), parcel: captionFor('checklist-parcel') },
-    parcels, flood: load('flood'), history, forSale, forSaleByParcel,
+    captions: { lot: captionFor('checklist-lot'), parcel: captionFor('checklist-parcel'), gentle: slope?.meta.gentle_under ?? 15 },
+    parcels, flood: load('flood'), slope, soils: load('soils'), history, forSale, forSaleByParcel,
     forSaleLd: forSale && landForSaleSchema(forSale, url, parcels?.parcels),
     confirm: Object.fromEntries(CONFIRM.map((k) => { const s = source(k); return [k, { label: s.label ?? s.name, url: s.url }]; })),
   };

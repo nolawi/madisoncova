@@ -119,6 +119,13 @@ export const DATASETS = {
     parcels: z.record(z.string(), z.object({ a: num.optional(), c: z.tuple([num, num]).optional(), f: z.array(z.string()).optional(), fs: num.optional() }).loose()),
   }),
   flood: z.object({ meta: Meta }),
+  // Percent of each parcel under `gentle_under` percent slope (pipeline/datasets/slope.py). Tiny parcels are left out.
+  slope: z.object({ meta: Meta.extend({ gentle_under: num }), parcels: z.record(z.string(), num.min(0).max(100)) }),
+  // Percent of each parcel per septic rating, in the order of `ratings`; the rest of 100 is not rated (pipeline/datasets/soils.py).
+  soils: z.object({
+    meta: Meta.extend({ ratings: z.tuple([z.literal('Very limited'), z.literal('Somewhat limited'), z.literal('Not limited')]) }),
+    parcels: z.record(z.string(), z.tuple([num, num, num])),
+  }),
   regional_drive: z.object({
     meta: Meta.extend({ vintage: z.number().int(), imported_at: day }),
     origins: z.tuple([z.string(), z.string()]),
