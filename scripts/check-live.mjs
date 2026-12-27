@@ -6,6 +6,8 @@
 // polling every LIVE_CHECK_POLL_MS) until /build.txt, which the deploy writes, holds that commit: a Pages build that
 // failed, or CNAME or DNS drift, never gets there. Then, once, every page in PAGES must answer 200 with what it should
 // hold, robots.txt must not block crawlers, and on https the http address must redirect to https.
+// Without --sha (the weekly run) it also asks the maps' own servers for a street style, a street tile and a topo tile:
+// when they stop answering, visitors silently get the simple map. A deploy skips this, since a deploy cannot cause it.
 // Exits 1 on any failure; with --out the failures are also written as a markdown report for an issue.
 import { flag, sleep, writeReport } from './lib/report.mjs';
 
@@ -23,6 +25,11 @@ const PAGES = [
   ['parcels/', 'parcel-form'],
   ['data/parcel-index.json', '{'],
 ];
+
+/** The maps' servers (src/scripts/map-style.ts): the street styles, and a topo tile over Madison. */
+const STYLES = (process.env.LIVE_CHECK_STYLES || 'https://tiles.openfreemap.org/styles/positron,https://tiles.openfreemap.org/styles/dark').split(',');
+const TOPO_TILE = process.env.LIVE_CHECK_TOPO || 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/10/393/289';
+const TILE = { z: 10, x: 289, y: 393 };
 
 const args = process.argv.slice(2);
 const out = flag(args, '--out');
@@ -75,7 +82,37 @@ if (site.startsWith('https://')) {
   if (!ok) failures.push([url, r.error ?? `HTTP ${r.status}${r.location ? ` to ${r.location}` : ''}, not a redirect to https`]);
 }
 
-const checked = PAGES.length + (sha ? 1 : 0) + (site.startsWith('https://') ? 1 : 0);
+/** Why a street style would not draw, or null: the style, its tile index and one tile over Madison must all answer. */
+async function styleProblem(url) {
+  const style = await get(url);
+  if (style.status !== 200) return describe(style);
+  try {
+    const source = Object.values(JSON.parse(style.body).sources).find((s) => s.type === 'vector');
+    if (!source) return 'the style lists no street tiles';
+    let tiles = source.tiles;
+    if (!tiles) {
+      const index = await get(source.url);
+      if (index.status !== 200) return `tile index ${source.url}: ${describe(index)}`;
+      tiles = JSON.parse(index.body).tiles;
+    }
+    const tile = tiles[0].replace(/\{([zxy])\}/g, (_, k) => TILE[k]);
+    const r = await get(tile);
+    return r.status === 200 ? null : `tile ${tile}: ${describe(r)}`;
+  } catch (e) {
+    return `unreadable style: ${e.message}`;
+  }
+}
+
+if (!sha) {
+  for (const url of STYLES) {
+    const why = await styleProblem(url);
+    if (why) failures.push([url, `street map: ${why}`]);
+  }
+  const topo = await get(TOPO_TILE);
+  if (topo.status !== 200) failures.push([TOPO_TILE, `topographic map: ${describe(topo)}`]);
+}
+
+const checked = PAGES.length + (sha ? 0 : STYLES.length + 1) + (sha ? 1 : 0) + (site.startsWith('https://') ? 1 : 0);
 console.log(`Checked ${checked} things on ${site}: ${failures.length} failed.`);
 for (const [url, why] of failures) console.log(`  FAILED ${url}: ${why}`);
 

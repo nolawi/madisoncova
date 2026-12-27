@@ -22,6 +22,10 @@ const healthy = (): Record<string, [number, string]> => ({
   '/sales/': [200, '<html>'],
   '/parcels/': [200, '<html><form id="parcel-form">'],
   '/data/parcel-index.json': [200, '{"a":1}'],
+  '/styles/streets': [200, JSON.stringify({ sources: { shade: { type: 'raster' }, streets: { type: 'vector', url: `${origin}/planet` } } })],
+  '/planet': [200, JSON.stringify({ tiles: [`${origin}/planet/{z}/{x}/{y}.pbf`] })],
+  '/planet/10/289/393.pbf': [200, 'tile'],
+  '/topo': [200, 'tile'],
 });
 
 beforeAll(async () => {
@@ -40,7 +44,8 @@ afterAll(() => { server.close(); });
 
 async function check(...args: string[]) {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'live-')), 'report.md');
-  const env = { ...process.env, LIVE_SITE_URL: origin, LIVE_CHECK_POLL_MS: '10', LIVE_CHECK_WAIT_MS: '2000' };
+  const env = { ...process.env, LIVE_SITE_URL: origin, LIVE_CHECK_POLL_MS: '10', LIVE_CHECK_WAIT_MS: '2000',
+    LIVE_CHECK_STYLES: `${origin}/styles/streets`, LIVE_CHECK_TOPO: `${origin}/topo` };
   try {
     const { stdout } = await run('node', ['scripts/check-live.mjs', ...args, '--out', out], { env });
     return { code: 0, stdout, report: null };
@@ -81,5 +86,16 @@ describe('live site check', () => {
     expect(report).toContain(`| ${origin}/sales/ | HTTP 404 |`);
     expect(report).toContain(`| ${origin}/parcels/ | HTTP 200 but no \`parcel-form\` in the response |`);
     expect(report).toContain(`| ${origin}/robots.txt | blocks all crawlers`);
+  });
+
+  it('weekly, reports a map server that stopped answering', async () => {
+    pages = healthy();
+    expect((await check()).stdout).toContain('Checked 8 things');
+    delete pages['/planet/10/289/393.pbf'];
+    pages['/topo'] = [503, ''];
+    const { code, report } = await check();
+    expect(code).toBe(1);
+    expect(report).toContain(`| ${origin}/styles/streets | street map: tile ${origin}/planet/10/289/393.pbf: HTTP 404 |`);
+    expect(report).toContain(`| ${origin}/topo | topographic map: HTTP 503 |`);
   });
 });

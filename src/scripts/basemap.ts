@@ -110,6 +110,8 @@ export async function createMap(opts: MapOptions): Promise<any> {
   const capZoom = () => { const z = map.cameraForBounds(VIRGINIA_BOUNDS, { padding: 0 })?.zoom; if (typeof z === 'number') map.setMinZoom(Math.max(0, z + ZOOM_OUT_STEP_IN)); };
   capZoom();
   map.on('resize', capZoom);
+  // For the map test (tests/maps.mjs): hands the map to a listener, if there is one. Nothing on the site listens.
+  opts.container.dispatchEvent(new CustomEvent('mc:map', { bubbles: true, detail: map }));
   // For the smoke test (#142): the view the map settled on and whether the ZIP outline is drawn, as attributes.
   map.on('idle', () => {
     opts.container.dataset.view = map.getBounds().toArray().flat().map((n: number) => n.toFixed(3)).join(',');
