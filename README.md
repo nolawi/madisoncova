@@ -19,7 +19,8 @@ New work belongs here when all three are true:
 ## Docs
 
 - [docs/CONTENT.md](docs/CONTENT.md): changing what the site says or shows
-- [docs/OPERATIONS.md](docs/OPERATIONS.md): data refresh, CI, deploy
+- [docs/OPERATIONS.md](docs/OPERATIONS.md): upkeep calendar, data refresh, CI, deploy
+- [docs/SETUP.md](docs/SETUP.md): one-time setup of search engines and analytics
 - [SOURCES.md](SOURCES.md): data sources, what was verified, reuse terms
 - [docs/CODE-SIZE.md](docs/CODE-SIZE.md): how big the code is, updated weekly
 - [CLAUDE.md](CLAUDE.md): rules for Claude Code sessions

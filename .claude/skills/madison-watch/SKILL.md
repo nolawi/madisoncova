@@ -9,7 +9,8 @@ Arguments: `build` (continue the release plan) or `update` (refresh data). A pla
 "update the Madison data" means `update`.
 
 ## Always first
-1. Read `README.md` only. Open `docs/CONTENT.md`, `docs/OPERATIONS.md` or `SOURCES.md` sections only when the task needs them.
+1. Read `README.md` only. Open sections of `docs/CONTENT.md` (words and code), `docs/OPERATIONS.md` (upkeep and data) or
+   `SOURCES.md` only when the task needs them.
 2. `git status` and `git log -5 --oneline`; confirm you are on a feature branch, never on `main`.
 3. Never print credentials. Never paste bulk source payloads into context: inspect with `head`,
    `python3 -c` row counts, or targeted `jq` on `data/published/*.json`.
@@ -23,17 +24,15 @@ Arguments: `build` (continue the release plan) or `update` (refresh data). A pla
    fix the runner in `pipeline/datasets/` or its parser in `pipeline/parsers/`, add a test in `pipeline/tests/`, run `python3 -m pytest -q`.
 5. Changes: on a branch `refresh/<date>` commit `data/published/`, push, open a PR, and merge it (merge commit,
    never squash) once CI (python-tests, web-checks, build) is green.
-6. A county file with no feed: `python3 -m pipeline.refresh --manual county_verified_sales=path.xlsx`.
+6. A county file with no feed, facts due for a re-check, or data rebuilt by hand: `docs/OPERATIONS.md`.
 
 ## build
 1. Pick the next open item from the GitHub issues backlog (or the task you were given).
 2. Verify a small sample of any new source before coding; record findings in `SOURCES.md`.
 3. Prefer maintained packages (pin exact versions; keep the lockfiles).
-4. Implement in a feature branch, following "Code: where things go" in `docs/CONTENT.md`: a runner in
-   `pipeline/datasets/`, content in `src/content/` or `data/manual/`, logic in `src/lib/`, no new pages.
-   Tests in `pipeline/tests/` and `tests/`.
-5. Checks: `npm run lint && npm run check && npm test && npm run knip && python3 -m pytest -q && npm run build`.
-   Fix recoverable failures; re-run only what failed.
+4. Implement in a feature branch, following "Code: where things go" in `docs/CONTENT.md` and, for a data source,
+   "Data pipeline" in `docs/OPERATIONS.md`. No new pages. Add tests.
+5. Run the checks listed in `README.md`. Fix recoverable failures; re-run only what failed.
 6. Push, open a PR, merge it with a merge commit (never squash) once CI is green, and confirm the commit is on `main`.
 7. Update the README's "Known gaps" if they changed, and close the issue.
 

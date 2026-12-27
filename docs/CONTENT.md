@@ -14,7 +14,7 @@ agreement.
 - The focus area (ZIP 22727, the countryside toward the Blue Ridge) is never called "west of town" in visitor-facing
   text (`tests/wording.test.ts`). The `west` area id stays.
 - Hand-entered facts carry `checked: YYYY-MM-DD` (`last_checked` on developments). CI fails on a missing or future
-  date. The weekly refresh PR lists listing facts older than 45 days and others older than 180 days.
+  date. What to re-check and when: the upkeep calendar in `docs/OPERATIONS.md`.
 
 ## Search phrases (one per page)
 

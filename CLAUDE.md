@@ -2,7 +2,7 @@
 
 Start with `README.md` (what the site is for, what belongs on it, where everything lives). For build or update work, follow
 `.claude/skills/madison-watch/SKILL.md` (`/madison-watch build`, `/madison-watch update`).
-Adding content or code: `docs/CONTENT.md`. Refresh, deploy and settings: `docs/OPERATIONS.md`. Sources: `SOURCES.md`.
+Adding content or code: `docs/CONTENT.md`. Upkeep calendar, refresh and deploy: `docs/OPERATIONS.md`. Search and analytics accounts: `docs/SETUP.md`. Sources: `SOURCES.md`.
 Backlog: GitHub issues. Read docs only when a task needs them.
 
 Content: the site is a hub. Add content as data (`src/content/`, `data/manual/`), never as new files under
