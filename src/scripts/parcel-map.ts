@@ -47,7 +47,7 @@ export function parcelMap({ el, key, base, bbox, pins, find }: Options) {
         ensureLayer(m, { id: 'mc-parcel-line', type: 'line', source: 'mc-parcels', minzoom: 12, paint: { 'line-color': dark ? '#9aa39d' : '#5d6862', 'line-width': 0.6 } });
         ensureLayer(m, { id: 'mc-sel-fill', type: 'fill', source: 'mc-parcels', paint: { 'fill-color': '#c2410c', 'fill-opacity': 0.3 }, filter: ['==', ['get', 'id'], ''] });
         ensureLayer(m, { id: 'mc-sel-line', type: 'line', source: 'mc-parcels', paint: { 'line-color': '#c2410c', 'line-width': 4 }, filter: ['==', ['get', 'id'], ''] });
-        // Lots over the county line (#235) have no parcel outline: an orange dot at the parcel's middle or the listing's map pin.
+        // Lots over the county line have no parcel outline: an orange dot at the parcel's middle or the listing's map pin.
         ensureSource(m, 'mc-pins', { type: 'geojson', data: { type: 'FeatureCollection', features: pins.map(({ id, at }) => ({ type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: at } })) } });
         ensureLayer(m, { id: 'mc-pin', type: 'circle', source: 'mc-pins', paint: { 'circle-radius': 9, 'circle-color': '#c2410c', 'circle-opacity': 0.85, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 }, filter: ['==', ['get', 'id'], ''] });
         if (map) select();

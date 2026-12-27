@@ -1,4 +1,4 @@
-# The "Highest sales" cards on /sales/ and the homepage (issue #69). The sales themselves come from the
+# The "Highest sales" cards on /sales/ and the homepage. The sales themselves come from the
 # county's verified sales (data/published/sales.json); this file only sets how many to show and adds links.
 #
 # zillow: a Zillow page for a sale's property, keyed by its deed instrument ("YEAR-NUMBER", as shown in the

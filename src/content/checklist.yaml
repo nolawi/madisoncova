@@ -1,4 +1,4 @@
-# "Before you buy": the buyer's checklist on /parcels/ (issue #48, Phase 3). One item per question a buyer should
+# "Before you buy": the buyer's checklist on /parcels/. One item per question a buyer should
 # answer, in our own words, each pointing at the official source by its key in src/content/sources.yaml.
 # Checked by src/lib/site/checklist.ts and tests/sources.test.ts. See docs/CONTENT.md.
 heading: Before you buy land or a home in Madison County

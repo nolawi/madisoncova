@@ -4,7 +4,7 @@
 export type BaseKind = 'streets' | 'topo' | 'simple';
 
 /**
- * Shenandoah National Park as federal land (#225): a deep green fill with a light diagonal hatch, so it reads as
+ * Shenandoah National Park as federal land: a deep green fill with a light diagonal hatch, so it reads as
  * land nobody can buy or build on, in color and in greyscale. Exported so the legend swatches match the map.
  */
 export const PARK = {
@@ -14,7 +14,7 @@ export const PARK = {
 export const PARK_HATCH = 'park-hatch';
 
 /**
- * The land toward the Blue Ridge (#102), from data/published/areas.geojson (`ridge`): a soft warm tint
+ * The land toward the Blue Ridge, from data/published/areas.geojson (`ridge`): a soft warm tint
  * in the same orange as that area's sales, so it reads as "where we point you", not as a boundary.
  */
 export const WEST = {
@@ -90,7 +90,7 @@ function contextLayers(dark: boolean, full: boolean, quiet = false, parkLabel?: 
       layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 10, 13, 13], 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.4 },
       paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } });
   }
-  // Which side of a county line is which (#232): "Madison County" and "Rappahannock County" either side of it.
+  // Which side of a county line is which: "Madison County" and "Rappahannock County" either side of it.
   // Last in the list so it is placed before community names and wins when they collide.
   L.push({ id: 'ctx-county-label', type: 'symbol', source: 'ctx', minzoom: 9.5, filter: ['==', ['get', 'layer'], 'county-label'],
     layout: { 'text-field': ['upcase', ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-letter-spacing': 0.12, 'text-max-width': 8 },

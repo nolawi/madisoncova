@@ -67,7 +67,7 @@ export function taxRows(rates: Record<string, number>, rows: CompareRow[]): TaxR
   }).sort((a, b) => a.rate - b.rate);
 }
 
-/** The home county's newest rate, the year before it, and the yearly bill on the example lot (#145). */
+/** The home county's newest rate, the year before it, and the yearly bill on the example lot. */
 export function homeTax({ rates, example }: Pick<CompareData['home_tax'], 'rates' | 'example'>) {
   const years = Object.keys(rates).map(Number).sort((a, b) => a - b).map((year) => ({ year, rate: rates[year] }));
   const now = years.at(-1)!;

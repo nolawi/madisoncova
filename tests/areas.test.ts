@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { load } from '../src/lib/data';
 import { bandMax, driveFigures, westFigures, zipSalesByArea } from '../src/lib/figures/areas';
 
-// The focus-area snapshot (issue #76) is read through its schema, so a malformed refresh fails here first.
+// The focus-area snapshot is read through its schema, so a malformed refresh fails here first.
 describe('published focus areas', () => {
   const areas = load('areas');
   it('validates and covers every parcel and sale', () => {

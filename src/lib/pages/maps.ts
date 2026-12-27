@@ -1,4 +1,4 @@
-// What every map shares (issue #143): the ZIP 22727 frame the maps open on, the outlines drawn on top, the area of
+// What every map shares: the ZIP 22727 frame the maps open on, the outlines drawn on top, the area of
 // any point, and the words for the legend line under each map. Read at build time from data/published/areas.*.
 import { edgeZips, load, loadGeo } from '../data';
 import { areaOf, bbox } from '../figures/areas';
@@ -30,7 +30,7 @@ export function mapFocus() {
     names: { town: name('town'), west: name('west'), east: name('east'), other: name('other') },
     areaOf: (lon: number, lat: number): AreaId => areaOf(outlines, lon, lat),
     legend: `Centered on ZIP ${areas.meta.zip} (dashed outline), with the ${name('town')} shaded.`,
-    /** The tinted region toward the Blue Ridge (#102), one shape across county lines; null before it is built. */
+    /** The tinted region toward the Blue Ridge, one shape across county lines; null before it is built. */
     west: ridge ? {
       label: name('west'), acres, color: WEST.light.swatch, darkColor: WEST.dark.swatch,
       /** "Toward the Blue Ridge, tinted: about 212,000 acres from ZIP 22727 to the national park, reaching Sperryville, Stanardsville and Dyke". */
@@ -47,7 +47,7 @@ export function tagPoints<F extends { properties: Record<string, unknown>; geome
 }
 
 /**
- * Shenandoah National Park as federal land (#225): the label drawn on the shaded area and the legend line under the
+ * Shenandoah National Park as federal land: the label drawn on the shaded area and the legend line under the
  * maps, from src/content/sections.yaml, with swatch colors that match the map's fill.
  */
 export function parkKey() {

@@ -12,13 +12,13 @@ type ForSaleCopy = typeof LAND_FOR_SALE;
 interface CountyData {
   parcels?: Record<string, { a?: number; f?: string[]; fs?: number }>;
   drive?: Record<string, { min?: number }>;
-  /** The `nearby` area outlines over the county line by county FIPS (areas.geojson, #234): a pin lot must sit inside one. */
+  /** The `nearby` area outlines over the county line by county FIPS (areas.geojson): a pin lot must sit inside one. */
   nearby?: Record<string, NearbyArea[]>;
 }
 
 interface NearbyArea { zip: string; outline: Geometry }
 
-/** The `nearby` area outlines (areas.geojson, #234) by county FIPS, each with its ZIP. */
+/** The `nearby` area outlines (areas.geojson) by county FIPS, each with its ZIP. */
 export function nearbyOutlines(): Record<string, NearbyArea[]> {
   const out: Record<string, NearbyArea[]> = {};
   for (const f of loadGeo('areas')?.features ?? []) {
@@ -132,7 +132,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     let parcel: string;
     let zip: string | null = null;
     if (edge) {
-      // A lot in an edge county (#235) sits at the listing's map pin: it must be outside Madison County.
+      // A lot in an edge county sits at the listing's map pin: it must be outside Madison County.
       if (!l.at) throw new Error(`land-for-sale.yaml: ${l.address}: a lot in ${edge.name} needs \`at\``);
       const areas = county.nearby?.[edge.fips];
       const area = areas?.find((a) => contains(a.outline, l.at![0], l.at![1]));
@@ -151,7 +151,7 @@ export function landForSale(base: string, tags: Record<string, { ar: string }>, 
     const p = edge ? undefined : county.parcels?.[parcel];
     const min = edge ? undefined : county.drive?.[parcel]?.min;
     const checklist = lotChecklist(l.facts ?? {}, parcel, l.acres, p, edge, l.record);
-    // Visitors look for the area, not the county (#237): "Near Sperryville, over the county line".
+    // Visitors look for the area, not the county: "Near Sperryville, over the county line".
     const place = edge ? edge.places?.[zip!] ?? null : null;
     const where = edge ? `Near ${place ?? edge.name.split(',')[0]}, over the county line` : l.nearby ? 'just outside ZIP 22727' : null;
     return {
@@ -202,7 +202,7 @@ export function landForSaleGeo(lots: ReturnType<typeof landForSale>['listings'],
   for (const l of lots) perParcel.set(l.parcel, (perParcel.get(l.parcel) ?? 0) + 1);
   const seen = new Map<string, number>();
   return lots.flatMap((l) => {
-    // An edge-county lot (#235) has no parcel: it sits at its parcel's middle when we know it, else at the listing's own pin, marked approximate.
+    // An edge-county lot has no parcel: it sits at its parcel's middle when we know it, else at the listing's own pin, marked approximate.
     const p = l.pin ? { c: l.pin, a: undefined } : centers[l.parcel];
     if (!p?.c) return [];
     const k = seen.get(l.parcel) ?? 0;
@@ -228,7 +228,7 @@ export function landForSaleGeo(lots: ReturnType<typeof landForSale>['listings'],
 }
 
 /**
- * JSON-LD for the land for sale list (#223): an ItemList of RealEstateListing nodes, one per lot, each pointing at its
+ * JSON-LD for the land for sale list: an ItemList of RealEstateListing nodes, one per lot, each pointing at its
  * card on the page (`#lot-N`), placed at its parcel's center (parcels.json `c`) with a postal address, lot size and
  * list price. No `offers`: we describe other people's listings, we don't sell them (scripts/check-seo.mjs rejects
  * offers). `url` is the page's absolute URL. Null when there are no lots.

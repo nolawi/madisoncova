@@ -1,4 +1,4 @@
-// Page words live in src/content/pages (#279): figures and links in them, and no words typed into the page files.
+// Page words live in src/content/pages: figures and links in them, and no words typed into the page files.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';

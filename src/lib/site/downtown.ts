@@ -1,4 +1,4 @@
-// Words for the homepage "Downtown Madison is changing" section (issue #79), from src/content/downtown.yaml.
+// Words for the homepage "Downtown Madison is changing" section, from src/content/downtown.yaml.
 import { z } from 'astro/zod';
 import { day, sourceKey, taxMapId } from '../data/fields';
 import { checkYaml, readYaml } from '../data/files';

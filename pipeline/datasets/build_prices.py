@@ -4,7 +4,7 @@ Source:   Census Bureau, Constant Quality Price Indexes of New Single-Family Hou
           pipeline/sources.yaml `census_price_uc` (one XLSX, monthly since 1964).
 Schedule: checked monthly; the Census Bureau updates it with each month's new residential sales release.
 Output:   data/published/build_prices.json: the yearly average of the Fisher (deflator) index for every full
-          calendar year, 2005 = 100. The site divides declared construction values by it (#98).
+          calendar year, 2005 = 100. The site divides declared construction values by it.
 """
 from __future__ import annotations
 

@@ -83,12 +83,12 @@ export const DATASETS = {
   permits: z.object({
     meta: Meta.extend({ data_from: z.string().optional() }),
     years: z.array(z.object({ year: z.number().int(), units_total: num, units_1: num, imputed: z.boolean(), value_total: num.optional() }).loose()),
-    // Single-family houses per year for neighboring counties and Virginia, keyed by FIPS (#98).
+    // Single-family houses per year for neighboring counties and Virginia, keyed by FIPS.
     compare: z.record(z.string(), z.object({
       name: z.string(),
       years: z.array(z.object({ year: z.number().int(), units_1: num, value_1: num, reported_1: num })),
     })).optional(),
-    // Houses so far in the year after the last full one, beside the same months a year earlier, keyed by county FIPS (#269).
+    // Houses so far in the year after the last full one, beside the same months a year earlier, keyed by county FIPS.
     ytd: z.object({
       year: z.number().int(), through: z.string().regex(/^\d{4}-\d{2}$/),
       counties: z.record(z.string(), z.object({ units_1: num, reported_1: num, before_1: num, before_reported_1: num })),
@@ -124,7 +124,7 @@ export const DATASETS = {
     origins: z.tuple([z.string(), z.string()]),
     routes: z.array(z.object({ name: z.string(), park: z.boolean(), minutes: z.tuple([num.positive(), num.positive()]) })).min(1),
   }),
-  // Estimated drive time to the town (issue #78), built by hand by pipeline/drive_times.py.
+  // Estimated drive time to the town, built by hand by pipeline/drive_times.py.
   drive: z.object({
     meta: Meta.extend({
       center: z.object({ name: z.string(), lat: num, lon: num }),
@@ -136,7 +136,7 @@ export const DATASETS = {
     parcels: z.record(z.string(), Route),
     summary: z.record(z.enum(['town', 'west', 'east', 'other']), z.record(z.string(), z.object({ parcels: z.number().int(), acres: num }))),
   }),
-  // Focus area (issue #76): which area (town, west, east, other) and distance band each parcel, sale and community is in.
+  // Focus area: which area (town, west, east, other) and distance band each parcel, sale and community is in.
   areas: z.object({
     meta: Meta.extend({
       zip: z.string(),

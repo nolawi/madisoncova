@@ -1,4 +1,4 @@
-// Checked dates on hand-entered facts (issue #113): every one parses, none is in the future, the files that hold
+// Checked dates on hand-entered facts: every one parses, none is in the future, the files that hold
 // hand-entered facts all carry one, and the page shows it next to the facts. Stale dates only warn here; the weekly
 // refresh PR lists them (scripts/checked_dates.py).
 import fs from 'node:fs';

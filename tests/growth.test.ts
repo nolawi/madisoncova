@@ -1,4 +1,4 @@
-// src/lib/figures/growth.ts (issue #117): status labels, listing order and staleness for land-use cases.
+// src/lib/figures/growth.ts: status labels, listing order and staleness for land-use cases.
 import { describe, expect, it } from 'vitest';
 import { daysSince, sortCases, STATUS_LABEL } from '../src/lib/figures/growth';
 import type { Place } from '../src/lib/site/places';

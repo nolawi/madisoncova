@@ -1,4 +1,4 @@
-"""Monthly watcher for county sales newer than the published ones (#83).
+"""Monthly watcher for county sales newer than the published ones.
 
     python3 -m pipeline.sales_watch            # check, update data/published/sales_watch.json, write a report
     python3 -m pipeline.sales_watch --apply    # point county_verified_sales at the candidate the last check found

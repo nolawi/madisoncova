@@ -1,4 +1,4 @@
-// The content collections (issue #117): the schemas in src/content.config.ts reject bad entries, and the
+// The content collections: the schemas in src/content.config.ts reject bad entries, and the
 // helpers in src/lib/site/collections.ts sort and look up what Astro hands them. `astro:content` only exists
 // inside an Astro build, so it is replaced here by a small fake store.
 import { beforeEach, describe, expect, it, vi } from 'vitest';

@@ -1,4 +1,4 @@
-"""Source figures that parse fine but look wrong, so a person reads them before the weekly refresh merges (#107).
+"""Source figures that parse fine but look wrong, so a person reads them before the weekly refresh merges.
 
 refresh.py compares the published snapshots before and after a run. Only what is new is listed: an odd figure that was
 already published (Madison's 2011 permit values, for one) does not come back every week. Nothing fails here; the

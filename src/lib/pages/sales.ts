@@ -32,7 +32,7 @@ export function salesData(base: string) {
   return {
     sales,
     span,
-    /** Every sale with its area tag, for the table script's area filter (#143). */
+    /** Every sale with its area tag, for the table script's area filter. */
     tagged: (sales?.transactions ?? []).map((x) => ({ ...x, ar: tags?.sales[x.id]?.ar ?? null })),
     unclassified: fmtN(txs.filter((x) => x.land_use !== 'vacant' && x.land_use !== 'improved').length),
     areaNames: focus && tags ? { zip: focus.zip, west: focus.names.west } : null,
@@ -117,7 +117,7 @@ export function salesMapData() {
       byParcel.set(parcel.map_id, ids);
     }
   }
-  // Each sold parcel carries its sale's area (#143) so the map colors west of town, the rest of 22727 and outside.
+  // Each sold parcel carries its sale's area so the map colors west of town, the rest of 22727 and outside.
   const tags = load('areas')?.sales ?? {};
   const features = (loadGeo('parcels')?.features ?? []).flatMap((f) =>
     (byParcel.get(f.properties.id) ?? []).map((tx) => ({ ...f, properties: { ...f.properties, tx, ar: tags[tx]?.ar ?? 'other' } })));

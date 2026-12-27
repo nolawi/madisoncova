@@ -1,4 +1,4 @@
-// Visitor-facing words (#180): the focus area is "toward the Blue Ridge", never "west of town" or "west of Madison".
+// Visitor-facing words: the focus area is "toward the Blue Ridge", never "west of town" or "west of Madison".
 // Code comments and the `west` area id can keep the word; the text a visitor reads cannot.
 import fs from 'node:fs';
 import path from 'node:path';

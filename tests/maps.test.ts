@@ -9,7 +9,7 @@ import { allPlaces, LAYERS } from '../src/lib/site/places';
 
 const areas = JSON.parse(fs.readFileSync('data/published/areas.json', 'utf8'));
 
-describe('maps open on ZIP 22727 (#143)', () => {
+describe('maps open on ZIP 22727', () => {
   const square = { type: 'Polygon' as const, coordinates: [[[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]]] as [number, number][][] };
   const town = { type: 'Polygon' as const, coordinates: [[[1.5, 1.5], [2.5, 1.5], [2.5, 2.5], [1.5, 2.5], [1.5, 1.5]]] as [number, number][][] };
   it('frames and places points by the same rule as the pipeline', () => {

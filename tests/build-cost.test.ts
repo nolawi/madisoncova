@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanYears, compareCost, costOutliers, costPoints, costTrend, deflator, realPooledCost, STATE, yearSpan } from '../src/lib/figures/build-cost';
 
-describe('construction cost per new home (#97, #98)', () => {
+describe('construction cost per new home', () => {
   // Shaped like the Madison series: 2011 and 2012 booked in the wrong year, 2017 and 2019 imputed (repeat a figure).
   const ys = [
     [2009, 42, 6_976_765], [2010, 27, 5_580_000], [2011, 31, 507_500], [2012, 28, 20_588_500], [2013, 31, 7_137_100],
@@ -27,7 +27,7 @@ describe('construction cost per new home (#97, #98)', () => {
   });
 });
 
-describe('cost in today\'s building costs and against neighbors (#98)', () => {
+describe('cost in today\'s building costs and against neighbors', () => {
   it('restates each year with the price index before pooling', () => {
     const d = deflator([{ year: 2020, fisher: 100 }, { year: 2025, fisher: 150 }]);
     expect(d.year).toBe(2025);

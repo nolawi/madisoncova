@@ -1,4 +1,4 @@
-# Monthly dependency updates (#124). Minor and patch updates arrive grouped in one PR per ecosystem; majors come
+# Monthly dependency updates. Minor and patch updates arrive grouped in one PR per ecosystem; majors come
 # one by one so each can be checked on its own. Every PR runs the full CI before it can merge.
 # Python is left out: Dependabot would bump requirements.txt but not requirements.lock. See docs/OPERATIONS.md.
 version: 2

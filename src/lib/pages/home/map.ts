@@ -10,7 +10,7 @@ export function mapBlock({ places, base, areas, land, comm }: {
   places: Place[]; base: string; areas: Dataset<'areas'> | null; land: ReturnType<typeof landBlock>;
   comm: Dataset<'communities'>['communities'];
 }) {
-  // The mini map shows ZIP 22727 only (#143): places inside it, west of town first and drawn larger by the script.
+  // The mini map shows ZIP 22727 only: places inside it, west of town first and drawn larger by the script.
   const focus = mapFocus();
   const AREA_RANK: Record<string, number> = { west: 0, town: 1, east: 2, other: 3 };
   const tagged = tagPoints(focus, placesGeo(places, base).features)
@@ -30,7 +30,7 @@ export function mapBlock({ places, base, areas, land, comm }: {
       .map((c) => ({ name: c.name, href: `${base}map/?community=${c.slug}` })),
     communityCount: communities.length,
     focus: focus ? {
-      // Lots over the county line (#235) widen the opening view, so visitors see them without panning.
+      // Lots over the county line widen the opening view, so visitors see them without panning.
       bounds: lotView(focus.bounds, lots).join(','), west: focus.west,
       legend: `Dashed outline: ZIP ${focus.zip}. Shaded: ${focus.names.town}. ${lots.length ? 'Outside the ZIP, only land for sale is shown; our picks have a gold ring.' : 'Only places inside the ZIP are shown.'}`,
     } : null,

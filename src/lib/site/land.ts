@@ -1,4 +1,4 @@
-// Words for the homepage "Land west of town" section (issue #138), from src/content/land.yaml. The figures come from
+// Words for the homepage "Land toward the Blue Ridge" section, from src/content/land.yaml. The figures come from
 // src/lib/pages/land.ts; this file only reads and checks the copy.
 import { z } from 'astro/zod';
 import { day, sourceKey } from '../data/fields';

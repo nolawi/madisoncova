@@ -26,7 +26,7 @@ interface PitchData {
 }
 
 export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madison, rows }: PitchData) {
-  // "Why build west of Madison" tiles, each shown only when its data is present: the focus area first
+  // "Why build here" tiles, each shown only when its data is present: the focus area first
   // (ZIP 22727 west of town, from data/published/areas.json), then the county comparisons.
   const tiles: Tile[] = [];
   const west = areas && sales ? westFigures(areas, sales.transactions) : null;
@@ -43,7 +43,7 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
       detail: `${fmtN(west.parcels)} parcels.${drive?.share != null ? ` ${drive.share}% of the acreage is within an estimated ${drive.within}-minute drive of the town.` : ''}`,
       href: `${base}zip/${HOME.zip}/`, link: `ZIP ${HOME.zip}`,
     });
-    // Room to build (#71): large tracts beside how few of them sold, linking to the land section below (#138).
+    // Room to build: large tracts beside how few of them sold, linking to the land section below.
     const room = roomToBuild(base);
     if (room?.large.parcels) {
       const l = room.large;
@@ -62,7 +62,7 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
   }
   const acre = sales ? pricePerAcre(sales.transactions) : [];
   const big = acre.find((b) => b.min === 25), mid = acre.find((b) => b.min === 5);
-  // Price per acre rests on few verified sales that include buildings, so it never leads (#154): it goes after the
+  // Price per acre rests on few verified sales that include buildings, so it never leads: it goes after the
   // county comparisons, with the sample size and "buildings included" in its label.
   let acreTile: Tile | null = null;
   if (west?.perAcre) {
@@ -117,7 +117,7 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
     });
   }
   if (acreTile) tiles.push(acreTile);
-  // Broadband stays on /market/ (#77: the homepage leads with the focus area and keeps eight tiles).
+  // Broadband stays on /market/ (the homepage leads with the focus area and keeps eight tiles).
   const regional = regionalDrive();
   const charlottesville = regional?.routes.find((route) => route.name === 'Charlottesville');
   if (regional && charlottesville) {
@@ -132,7 +132,7 @@ export function pitchBlock({ places, base, salesSpan, sales, areas, drive, madis
 }
 
 /**
- * The pitch tile for what people spend building here (#97): declared construction cost per new home pooled over the
+ * The pitch tile for what people spend building here: declared construction cost per new home pooled over the
  * latest three reported years, the latest single year beside it, and the rise from the three years ending 2018. Its
  * sparkline is the yearly cost per home since 2000 with imputed years flagged and outlier years left out.
  */
@@ -143,7 +143,7 @@ function costTile(base: string): Tile | null {
   if (!t) return null;
   const pts = costPoints(years, 2000);
   const shown = pts.filter((p) => p.v !== null);
-  // One figure and one short line (#157): the year-by-year detail, the rise since 2015 and the inflation-adjusted
+  // One figure and one short line: the year-by-year detail, the rise since 2015 and the inflation-adjusted
   // change stay on the permits page, where the tile links.
   const cmp = permits?.compare ? compareCost(permits.compare) : null;
   const va = cmp?.rows.find((r) => r.k === STATE)?.cost ?? null;

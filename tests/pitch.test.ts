@@ -38,7 +38,7 @@ describe('pitch phase 2: taxes, distances, metros', () => {
     const t = taxRows({ a: 0.9, me: 0.5 }, [row('a', 500000, 0), row('me', 400000, 0)]);
     expect(t.map((x) => [x.k, x.bill])).toEqual([['me', 2000], ['a', 4500]]);
   });
-  it('takes the newest county rate, the one before it and the bill on the example lot (#145)', () => {
+  it('takes the newest county rate, the one before it and the bill on the example lot', () => {
     expect(homeTax({ rates: { 2026: 0.53, 2025: 0.51 }, example: 200000 }))
       .toEqual({ now: { year: 2026, rate: 0.53 }, before: { year: 2025, rate: 0.51 }, example: 200000, bill: 1060 });
     // The county's own rate for the comparison year must agree with the state's table.

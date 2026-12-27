@@ -18,7 +18,7 @@ agreement.
 
 ## Search phrases (one per page)
 
-Each page aims at one search phrase so pages don't compete (#222). Keep the phrase in the page's title, description
+Each page aims at one search phrase so pages don't compete. Keep the phrase in the page's title, description
 and main heading when you edit them; `scripts/check-seo.mjs` fails if the homepage or parcel page title loses it.
 
 | Page | Phrase |
@@ -35,23 +35,25 @@ Link to the land for sale list with words that say what it is ("land for sale in
 
 ## Files
 
+The comment at the top of each YAML file explains its fields. This table only says what each file is for.
+
 | File | What it controls |
 |---|---|
 | `src/content/sections.yaml` | the site map: menu, breadcrumbs, homepage hub, footer, sharing image (`npm run og` after changing `image`), each section's `official` sources |
 | `src/content/sources.yaml` | every outside link, once, by key. Pages refer to keys; a URL typed into a page fails `tests/sources.test.ts`. |
 | `src/content/pitch.yaml` | homepage title, description, heading and the "Why build here" block. Its figures are computed. |
 | `src/content/land.yaml` | the land section after the pitch: words and source keys only; figures from `src/lib/figures/land.ts` |
-| `src/content/build.yaml` | "What gets built here": words and up to six example estates (address, status, price, acres, Zillow link, `parcel` as a tax map ID like `38-16B`). A "Re-check estate listings" issue opens when `checked` is over 30 days old. |
-| `src/content/land-for-sale.yaml` | "Land for sale now: 3 to 20 acres" in the land section: search links and lots entered by hand each month (address, price, acres, listing link, `parcel` as a tax map ID, optional `facts` such as septic, water, road, zoning and taxes, and a `caution` line). The build fails on a lot outside the acreage range or not toward the Blue Ridge. An "Update land for sale" issue opens when `checked` is over 30 days old. |
+| `src/content/build.yaml` | "What gets built here": words and up to six example estates, re-checked monthly |
+| `src/content/land-for-sale.yaml` | "Land for sale now: 3 to 20 acres" in the land section and on `/parcels/`: search links, and lots entered by hand each month. The build fails on a lot outside the acreage range or the area. |
 | `src/content/growth-nearby.yaml` | "Growth next door" on `/growth/`: projects in Greene and Rappahannock from their county records, with the date of each document. Population and new-house figures are computed. |
-| `src/content/allows.yaml` | zoning minimums and permit steps, restated from the county ordinance with section numbers. Re-check when it is amended. Permit fees sit on their step (`fee`), and the site adds up `amount`; re-check them each July. |
+| `src/content/allows.yaml` | zoning minimums and permit steps, restated from the county ordinance with section numbers. Re-check when it is amended. Permit fees are re-checked each July. |
 | `src/content/downtown.yaml` | the downtown auction parcels (by tax map ID; buyers not named) and the Madison Market concept. |
 | `src/content/checklist.yaml` | the "Before you buy" list on `/parcels/`, each item pointing at a source key |
-| `src/content/facts.yaml` | one-sentence facts, cited by `place:` id or `source: { name, url }`. `county:` (FIPS) puts a fact under a county next door on `/history/`; about three per county. |
+| `src/content/facts.yaml` | one-sentence facts for `/history/`, about three per county |
 | `src/content/charts.yaml` | chart titles and captions, by chart id |
 | `src/content/pages/**/*.md` | page words: `title`, `description`, `heading`, `intro` and `related` links ("Page words" below). A new `history/<slug>.md` with `article: true` and `sources` publishes at `/history/<slug>/` with no code. |
 | `data/manual/compare.yaml` | yearly county tax rates (from Virginia Tax), Madison's own rate by year (`home_tax`, from the county; add the new year each spring) and the points used for distances |
-| `data/manual/top-sales.yaml` | "Highest sales": `count`, `highlight`, optional Zillow links keyed by deed `YEAR-NUMBER`, and `extra` sales with their public record |
+| `data/manual/top-sales.yaml` | "Highest sales": how many to show, Zillow links, and extra sales with their public record |
 | `data/manual/areas.yaml` | the focus area: ZIP, center point, areas (`town`, `west`, `east`, `other`) and distance bands. Run `python3 -m pipeline.areas` after editing. |
 | `data/manual/places/*.yaml` | places and growth cases (below). Run `python3 -m pipeline.places` after editing. |
 
@@ -95,6 +97,17 @@ add one entry to `columns` and one value to each row's `cells`. A row that doesn
 A cell is a value, or an object with `text` and any of `href`, `badge`, `note` (small, same line) and `below` (small, next
 line). `stack` turns rows into labeled blocks on phones; use it for tables wider than three columns.
 
+## Charts
+
+Each chart takes plain rows or points from its page's loader and is drawn by a shared component in
+`src/components/charts/`: `Bars`, `Lines`, `HBars` or `Sparkline`. They share a frame (`ChartFrame.astro`) with the title,
+caption, source line and a "Show the data as a table" list.
+
+- Titles and captions are in `src/content/charts.yaml`, by chart id.
+- Colors are the `--s1` to `--s5` tokens in `src/styles/theme.css`, in that order, checked for color blindness and contrast.
+- Estimated, imputed, partial and unusual values are flagged on the point and explained in the caption by the component.
+- The home value chart (`src/components/LineChart.astro`) still has its own drawing code.
+
 ## Code: where things go
 
 | You want to | Put it in |
@@ -106,7 +119,7 @@ line). `stack` turns rows into labeled blocks on phones; use it for tables wider
 | change how lots for sale are shown | `src/lib/pages/land-for-sale.ts` |
 | change what building permits show, on any page | `src/lib/pages/permits.ts` (charts and tables), `src/components/permits/`; counts in `figures/permits.ts`, costs in `figures/build-cost.ts` |
 | add a table, or a column to one | `src/components/DataTable.astro` with a list of columns and rows ("Tables" above) |
-| add a chart | points or rows from the loader, words in `charts.yaml`, one of the shared components in `src/components/charts/` (`Bars`, `Lines`, `HBars`, `Sparkline`). Colors are the `--s1`..`--s5` tokens; never pick one by hand. |
+| add a chart | rows from the loader, words in `src/content/charts.yaml`, a shared chart component ("Charts" above) |
 | add a color | a token in `src/styles/theme.css`, with its dark value written in both dark-mode blocks |
 | change how something looks | the file for that part of the site in `src/styles/` (below) |
 | add a data source | see `docs/OPERATIONS.md` |

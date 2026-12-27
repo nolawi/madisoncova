@@ -1,6 +1,6 @@
 // The site is a hub, not a pile of pages: new content goes into src/content/ or data/manual/, never a new file
 // under src/pages/. This list is the complete set of route files. Changing it is a deliberate decision that
-// needs the owner's agreement (see docs/CONTENT.md, "No new pages").
+// needs the owner's agreement (see docs/CONTENT.md).
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,4 +1,4 @@
-// Checked dates on hand-entered facts (issue #113). Facts typed in by hand from a listing, an ordinance or a
+// Checked dates on hand-entered facts. Facts typed in by hand from a listing, an ordinance or a
 // county page carry the day someone last compared them with the source: `checked` (a file or block), or
 // `last_checked` (a development case). tests/checked.test.ts runs these rules over src/content/ and data/manual/;
 // scripts/checked_dates.py lists the stale ones in the weekly refresh PR with the same limits.

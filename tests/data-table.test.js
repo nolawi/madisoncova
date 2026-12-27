@@ -1,4 +1,4 @@
-// The shared table (src/components/DataTable.astro, #280): every page passes columns and rows, never table markup.
+// The shared table (src/components/DataTable.astro): every page passes columns and rows, never table markup.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import fs from 'node:fs';
 import path from 'node:path';

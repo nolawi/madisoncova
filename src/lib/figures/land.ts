@@ -1,4 +1,4 @@
-// "Room to build" (issue #71): how land in one area is split by tract size, and how many verified sales of
+// "Room to build": how land in one area is split by tract size, and how many verified sales of
 // each size the county recorded. Pure: takes the area tags, parcel acreage and sales, returns numbers.
 
 type AreaId = 'town' | 'west' | 'east' | 'other';

@@ -1,5 +1,5 @@
-// "Room to build west of town" (issue #71): land west of the Town of Madison by tract size, beside the county's
-// verified sales of each size. Shown on the homepage (#138).
+// Room to build toward the Blue Ridge: land west of the Town of Madison by tract size, beside the county's
+// verified sales of each size. Shown on the homepage.
 import { load } from '../data';
 import { COMPARE } from '../data/manual';
 import { fmtDay, fmtN, usd } from '../figures/format';
@@ -32,7 +32,7 @@ export function roomToBuild(base: string) {
   };
 }
 
-/** How land is taxed (#145): this year's rate on an example lot, and the land use program. Also on the market page. */
+/** How land is taxed: this year's rate on an example lot, and the land use program. Also on the market page. */
 export function landTaxes() {
   const t = homeTax(COMPARE.home_tax);
   return {
@@ -42,7 +42,7 @@ export function landTaxes() {
 }
 
 /**
- * The homepage "Land west of town" section (issue #138): the lots for sale, the tract-size table and the
+ * The homepage "Land toward the Blue Ridge" section: the lots for sale, the tract-size table and the
  * sources, with the words from src/content/land.yaml. The headline figures are in the pitch above it (home/pitch.ts).
  * Null when the area data is missing. Throws on an unknown source key.
  */

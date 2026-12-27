@@ -1,4 +1,4 @@
-"""Estimated drive time to the Town of Madison (issue #78), over the Census TIGER road network.
+"""Estimated drive time to the Town of Madison, over the Census TIGER road network.
 
 There is no reusable routing service reachable from the build, so this is an estimate: the shortest time over
 TIGER/Line roads in the county at a fixed typical speed per road class (SPEEDS), from the town center. Every

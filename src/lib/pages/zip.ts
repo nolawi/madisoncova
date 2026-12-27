@@ -15,7 +15,7 @@ export function zipData(zip: string) {
   const census = load('census');
   const zcta = census?.geos[`zcta-${zip}`];
   const county = census?.geos.county;
-  // "Minutes from town" (issue #78): only for the focus ZIP in data/manual/areas.yaml.
+  // "Minutes from town": only for the focus ZIP in data/manual/areas.yaml.
   const areas = load('areas');
   const drive = load('drive');
   const minutes = areas && drive && areas.meta.zip === zip ? {
@@ -28,7 +28,7 @@ export function zipData(zip: string) {
     ...zipSalesByArea(areas, sales.transactions),
     span: `${fmtDate(sales.meta.data_from)} to ${fmtDate(sales.meta.data_through)}`,
   } : null;
-  // Next door over the county line (#236): on the focus ZIP's page, each edge ZIP (22740, near Sperryville; 22973, near Stanardsville) gets a line
+  // Next door over the county line: on the focus ZIP's page, each edge ZIP (22740, near Sperryville; 22973, near Stanardsville) gets a line
   // on the home value chart, a Census column and its home value. They have no page of their own.
   const focusZip = areas?.meta.zip === zip;
   const nearby = focusZip ? edgeZips().map(({ zip: z, place }) => ({

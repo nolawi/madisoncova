@@ -1,7 +1,7 @@
 # Public site: https://madisoncova.logcabinscout.com/ (moved from nolawi.github.io/madisoncova/ on 2026-11-29;
 # GitHub redirects the old address). public/CNAME must ship in every build or Pages drops the custom domain.
 # Builds main and force-pushes the static output to this repo's gh-pages branch with GITHUB_TOKEN, then waits until
-# the live site serves that commit (dist/build.txt) and its key pages answer (scripts/check-live.mjs, #111).
+# the live site serves that commit (dist/build.txt) and its key pages answer (scripts/check-live.mjs).
 name: Deploy public site
 on:
   push:

@@ -23,8 +23,8 @@ export function allPlaces(): Place[] {
 export const slugOf = (p: Place) => p.id.replace(/^mcva-/, '');
 
 /**
- * Path (relative to base) for a record on this site. Land-use cases have their own page; historic places do not
- * (#40): they are entries on /places/ and link out to their official record (see officialUrl).
+ * Path (relative to base) for a record on this site. Land-use cases have their own page; historic places do not:
+ * they are entries on /places/ and link out to their official record (see officialUrl).
  */
 export function placePath(p: Place): string {
   return p.type === 'development' ? `growth/${slugOf(p)}/` : `places/#${slugOf(p)}`;

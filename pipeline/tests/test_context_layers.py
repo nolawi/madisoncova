@@ -1,4 +1,4 @@
-"""The map context layers built from small shapefiles in the Census layout: one home county, one edge county (#107)."""
+"""The map context layers built from small shapefiles in the Census layout: one home county, one edge county."""
 import io
 import zipfile
 

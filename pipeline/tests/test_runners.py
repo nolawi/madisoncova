@@ -1,4 +1,4 @@
-"""Every dataset runner end to end on a few made-up rows in its source's own format (#107).
+"""Every dataset runner end to end on a few made-up rows in its source's own format.
 
 The network is replaced by a dict of URL to bytes and data/published by a temp folder, so these check what each runner
 publishes (records, provenance, dates) and that a source missing the county fails without touching the last snapshot.

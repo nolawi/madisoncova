@@ -6,7 +6,7 @@ import { source } from '../../site/sources';
 /**
  * "What the county allows": zoning minimums for the main rural districts and the steps to a building permit, from
  * src/content/allows.yaml. Every step links to its office; throws on an unknown source key. The permit fees of the
- * example house are added up from the steps (#144).
+ * example house are added up from the steps.
  */
 export function allowsBlock() {
   const total = ALLOWS.steps.reduce((sum, s) => sum + (s.fee?.amount ?? 0), 0);

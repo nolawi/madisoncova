@@ -1,4 +1,4 @@
-// scripts/check-live.mjs (issue #111) against a local server: waits for the build stamp, then checks the key pages.
+// scripts/check-live.mjs against a local server: waits for the build stamp, then checks the key pages.
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import type http from 'node:http';

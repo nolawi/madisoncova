@@ -28,7 +28,7 @@ describe('section registry', () => {
     expect(() => parseRegistry(base.replace('- path: sales/', '- path: /sales'))).toThrow(/path/);
     expect(() => parseRegistry(base.replace('menu: [sales/,', 'menu: [wineries/, sales/,'))).toThrow(/wineries\/ is not a section/);
   });
-  it('keeps Data & sources out of the header menu but still a section (#135)', () => {
+  it('keeps Data & sources out of the header menu but still a section', () => {
     expect(REGISTRY.menu).not.toContain('about/data/');
     expect(SECTIONS.some((s) => s.path === 'about/data/')).toBe(true);
   });

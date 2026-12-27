@@ -1,4 +1,4 @@
-// Words for the homepage "What the county allows" section (issue #80), from src/content/allows.yaml: zoning rules
+// Words for the homepage "What the county allows" section, from src/content/allows.yaml: zoning rules
 // for building a home in the main rural districts and the steps to a building permit, each with its source key.
 import { z } from 'astro/zod';
 import { day, sourceKey } from '../data/fields';

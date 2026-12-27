@@ -1,5 +1,5 @@
 # The site map in one place. Navigation, breadcrumbs, the homepage hub, the footer, sharing images,
-# "Official sources" and the smoke/accessibility page lists all read this file (src/lib/sections.ts).
+# "Official sources" and the smoke/accessibility page lists all read this file (src/lib/site/sections.ts).
 # To add or rename a section, edit it here. See docs/CONTENT.md.
 #
 # sections: top-level sections, in homepage (hub) order.
@@ -112,7 +112,7 @@ home:
   official: [county, quickfacts, censusProfile, agenda, dhr]
   test: [/]
 
-# Words for the shared maps (src/scripts/map-style.ts). The park is shaded as federal land on every map (#225).
+# Words for the shared maps (src/scripts/map-style.ts). The park is shaded as federal land on every map.
 maps:
   park:
     label: Shenandoah National Park (federal)
