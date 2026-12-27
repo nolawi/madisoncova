@@ -31,7 +31,7 @@ Arguments: `build` (continue the release plan) or `update` (refresh data). A pla
 2. Verify a small sample of any new source before coding; record findings in `SOURCES.md`.
 3. Prefer maintained packages (pin exact versions; keep the lockfiles).
 4. Implement in a feature branch, following "Code: where things go" in `docs/CONTENT.md` and, for a data source,
-   "Add a source" in `docs/OPERATIONS.md`. No new pages. Add tests.
+   "Data pipeline" in `docs/OPERATIONS.md`. No new pages. Add tests.
 5. Run the checks listed in `README.md`. Fix recoverable failures; re-run only what failed.
 6. Push, open a PR, merge it with a merge commit (never squash) once CI is green, and confirm the commit is on `main`.
 7. Update the README's "Known gaps" if they changed, and close the issue.
