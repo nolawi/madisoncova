@@ -1,42 +1,218 @@
-# Sources shortlist and verification log
+# Sources
 
-Machine-readable configuration lives in `pipeline/sources.yaml` (what the pipeline downloads) and `src/content/sources.yaml` (every link the site shows). This file records what was verified, when, and what is still open. "Viewable" and "republishable" are different questions.
+What each source is used for, when it was checked, how we may reuse it, and what it does not cover. "Viewable" and
+"republishable" are different questions: an entry says so when we may only link.
 
-| Feature | Source | Verified 2026-11-29 | Open questions |
-|---|---|---|---|
-| Recorded sales | [County reassessment page](https://www.madisonco.virginia.gov/575/General-Reassessment), [2025 Verified Sale Data PDF](https://www.madisonco.virginia.gov/DocumentCenter/View/51835) | PDF downloads (6 pages, 204 parcel rows, 170 transactions, 2022-01-18 to 2024-12-27). PDF metadata title shows it was printed from an XLSX ("...for GIS Sale Layer"). Instrument year+number present on every row. 22-909 = $2,396,000 across 7 parcels. | Underlying XLSX not posted. No recurring feed. Coverage is a screened subset, sparse before Aug 2024. |
-| Parcels | [VGIN Virginia Parcels FeatureServer](https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Parcels/FeatureServer/0) | 9,767 Madison parcels (FIPS 51113), LASTUPDATE 2026-05-08. PTM_ID decodes to county map IDs; 149 IDs are split across several features and are merged; 9,602 unique parcels; 197 of 204 sale parcels join (96.6%). | Attribution "VGIN"; cartographic use only. No address field in this layer. |
-| Parcels, Rappahannock (Sperryville, 22740) | None free. VGIN has 0 features for FIPS 51157 (checked 2026-12-21); the county's tax maps were paper as of 2015 ([Rappahannock News](https://www.pressreader.com/usa/rappahannock-news/20150820/281608124174805)). Paid copies exist (Regrid, ReportAll). | Not loaded: `parcels: null` in `pipeline/sources.yaml` `region`. Sperryville lots are placed by their listing's map pin instead (#235). | — |
-| Sales, Rappahannock (Sperryville, 22740) | None found (checked 2026-12-21, #236). Madison's per-sale list comes from its 2025 reassessment; no Rappahannock equivalent was found online. Virginia Tax's annual [assessment/sales ratio study](https://www.tax.virginia.gov/sites/default/files/inline-files/2023-assessment-sales-ratio-study.pdf) has county-level ratios only, and broker market reports (e.g. Long & Foster Market Minute) are not reusable. | Not loaded. Zillow ZHVI for ZIP 22740 and ACS ZCTA 22740 are loaded (`market_zip.json`, `census.json`) from the same feeds as 22727. | — |
-| Parcels, Greene (Stanardsville and Lydia, 22973) | VGIN has 11,899 features for FIPS 51079 (checked 2026-12-22), with plain tax map IDs such as `57-7-5`. | Not loaded: the parcel lookup is Madison only (#231). Lots for sale there are checked one at a time with `python3 -m pipeline.lot_check` (outline, mapped acres, FEMA flood zone). Listing map pins there can be miles off. | Attribution "VGIN". |
-| Winery and brewery points | [VGIN Virginia Address Points](https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Address_Points/FeatureServer/0) | Checked 2026-12-22. All six street addresses in `data/manual/places/wineries.yaml` match one point each (`FIPS='51113'`, `FULLADDR`). Looked up by hand, not loaded by the pipeline. | Attribution "VGIN". An address point can be the driveway or a building, not always the tasting room door. |
-| Flood | [FEMA NFHL layer 28](https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28) | DFIRM 51113C, 108 special flood hazard polygons, latest panel effective 2020-09-18. | Public domain. Map indication only. |
-| Zoning | [County WebGIS](https://www.webgis.net/va/Madison/), [Zoning Map & Ordinances](https://www.madisonco.virginia.gov/402/Zoning-Map-Ordinances) | County page sends users to the third-party GIS viewer; ordinance on Municode. | No verified reusable zoning feed or terms. Not displayed; links only. |
-| Market | [Zillow Research](https://www.zillow.com/research/data/) ZHVI CSVs | County and ZIP files download (13.6 MB / 125 MB), updated 2026-11-16. | Zillow terms require attribution; ZHVI is a modeled value index, not sales. |
-| Market | [Redfin Data Center](https://www.redfin.com/news/data-center/downloads/) | Monthly county CSV downloads (227 MB, checked 2026-12-22) to `closed_sales.json`: homes sold and median sale price for Madison County (143 sales in 2025), Greene County (337) and Rappahannock County (83). Mostly MLS data. The older tracker files still return HTTP 403. | "Data may be used for non-commercial purposes only, with attribution to Redfin." The owner confirmed the site is not commercial (2026-12-22). Not joined to the county's verified list, which counts differently. ZIP rows look like rolling three-month figures, so they are not loaded. |
-| Census | ACS 5-year table-based summary files on www2.census.gov | Per-table files download without a key (~18 MB each). | api.census.gov now requires a key (keyless requests redirect to missing_key). |
-| Census | [Decennial PL 94-171 state files](https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html) on www2.census.gov | 2010 and 2020 Virginia zips download without a key; county record found via the geo file, P1/P2 read from segment 1. Black alone 1,302 (2010) and 1,065 (2020). | No ZCTA level in PL files. 2000 and earlier not loaded (NHGIS needs an account). 2020 coding change for write-ins. |
-| Population | [Census Bureau county population estimates](https://www.census.gov/programs-surveys/popest.html) | Checked 2026-12-22. The 2025 vintage CSV downloads to `population_region.json` for Madison, Greene and Rappahannock, so the three are compared by one method. | Public domain. Madison's 2025 figure (14,237) differs from the Weldon Cooper estimate below (14,012); the growth page says so. |
-| Growth next door | Greene County [committee packets](https://www.greenecountyva.gov/DocumentCenter/View/929/RAC-Agenda--Packet-12102026) and Board minutes; Rappahannock County [density guidance](https://cms9files.revize.com/rappahannockva/231005%20Rappahannock%20County%20Subdivision%20and%20Zoning%20Max%20Density%20Guidance.pdf) | Checked 2026-12-22, entered by hand in `src/content/growth-nearby.yaml`. The Board minutes are read from a public copy at meetings.cvilledata.org. | Facts restated with a link and the document's date. |
-| Population | [Weldon Cooper Center estimates](https://www.coopercenter.org/virginia-population-estimates) and [projections](https://www.coopercenter.org/virginia-population-projections) | Checked 2026-12-12. Both official workbooks download. FIPS 51113: Census 13,837, July 2025 estimate 14,012, and July 2025 vintage projections of 14,060 (2030) and 14,496 (2040), rounded to whole people. | The source pages provide citation wording. Use the individual county figures with attribution and link to the original workbooks. No workbook, methodology text or source graphics are republished. Update each workbook URL and release date in the configuration when a new vintage is posted. |
-| Broadband | ACS table B28002, 5-year table-based files on www2.census.gov (`acs5_broadband`) | 2021 to 2024 vintages download without a key (~58 MB each); Madison 79.7% (2017-2021) and 85.2% (2020-2024) of households with a broadband subscription. | Subscriptions, not availability. Files start with the 2021 vintage; neighboring 5-year periods overlap. FCC National Broadband Map (availability) not reachable from the build environment. |
-| Broadband availability | [FCC National Broadband Map](https://broadbandmap.fcc.gov/) via [US Internet Map's Virginia county table](https://usinternetmap.com/virginia/) | Checked 2026-12-11. Madison County wired 100/20 Mbps or better: 94.0% of broadband-serviceable locations, as of 2026-06-30 (FCC revision 2026-11-10). | [CC BY 4.0 compilation](https://usinternetmap.com/data/), credited on the card. County figure only. No FCC Location Fabric records used. |
-| Public schools | [VDOE School Quality Profile](https://schoolquality.virginia.gov/divisions/madison-county-public-schools) | Checked 2026-12-11. Fall 2025 membership: 1,572. The division summary lists four schools, all fully accredited when checked. | [VDOE terms](https://schoolquality.virginia.gov/terms-conditions) limit material downloads to noncommercial use. Cite individual facts in original wording and link to the official profile for details. |
-| Regional drive times | [Census TIGER/Line roads](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html), [Census Gazetteer centers](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html), and [NPS entrance directions](https://www.nps.gov/shen/planyourvisit/directions.htm) | Checked 2026-12-12. The 2024 graph connects all six city points and four public Skyline Drive entrances to Madison and Criglersville. | Federal road and place data are public domain. The routes are fixed-speed estimates over an undirected network and omit live conditions. Criglersville represents one Blue Ridge origin. |
-| Buyer's checklist | VOF, DCR Conservation Lands, VDH (wells and septic, Rappahannock-Rapidan district), VDOE School Quality Profiles, Madison County Public Schools | All load (checked 2026-11-30). | Links only; no data copied. |
-| Permit fees for a new house (#144) | [County fee schedule](https://www.madisonco.virginia.gov/DocumentCenter/View/2418) (updated 07/2026), [12VAC5-620-70](https://law.lis.virginia.gov/admincode/title12/agency5/chapter620/section70/) (well and septic), [24VAC30-151-710](https://law.lis.virginia.gov/admincode/title24/agency30/chapter151/section710/) (driveway) | Checked 2026-12-25, entered by hand in `src/content/allows.yaml`. | Public fee schedules. [REC](https://myrec.coop/new-construction) publishes no price for a new power line; it quotes one after a site visit. No public source gives well, septic or driveway construction costs, so the site says to get quotes. |
-| Permits | [Census Building Permits Survey](https://www2.census.gov/econ/bps/County/) | Annual county files reachable. | County coverage is imputed for some years; label it. |
-| Permits vs neighbors (#98) | Same BPS annual county files | Checked 2026-12-01: single-family units and declared value per year for Culpeper, Greene, Orange, Rappahannock and Virginia (sum of all localities) are read from the files already downloaded, into `permits.json` `compare`. | Declared values, not final cost; Virginia mixes reported and imputed localities (share shown). |
-| Permits this year so far (#269) | [BPS monthly year-to-date county files](https://www2.census.gov/econ/bps/County/), `co{yy}{mm}y.txt` | Checked 2026-12-22: January to October 2026 downloads and is in `permits.json` `ytd`, beside the same months of 2025. | The November file answered with an error page that day, so the pipeline uses the newest file that is real data. Months can be revised. |
-| Construction price index (#98) | [Census price indexes of new single-family houses under construction](https://www.census.gov/construction/cpi/index.html), [XLSX](https://www.census.gov/construction/nrs/xls/price_uc_cust.xlsx) | Downloads (checked 2026-12-01), monthly since 1964, 2005 = 100. Yearly average of the Fisher (deflator) index to `build_prices.json`. BLS (CPI) and FRED are not reachable from the build environment. | Public domain. National index, not Virginia; used only to restate permit values in today's dollars. |
-| Historic sites | [County Historic Sites & Landmarks](https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks), [Virginia DHR registers](https://www.dhr.virginia.gov/historic-registers/) | County page curated into `data/manual/places/landmarks.yaml`. DHR list loads dynamically and could not be parsed. | Text facts only, no images, no coordinates. Register status not stated until checked in DHR. |
-| Black history | Madison County African American Historical Association | Not yet contacted; outreach needs owner approval. | Stories must be sourced and permissioned. |
-| Listings | LandWatch Madison County, Bright MLS display policy, ATTOM | Links only. | Embedding listings or photos needs a feed with display rights and pricing review. |
-| Metro home values | [Zillow ZHVI, metro](https://www.zillow.com/research/data/) | Pipeline source `zillow_zhvi_metro` (Washington DC, Charlottesville and Richmond metros) to `market_metro.json`. | Attribution required, same terms as the county ZHVI. |
-| Real estate tax rates | [Virginia Tax, TY 2025 local tax rates](https://tax.ur.virginia.gov/sites/default/files/inline-files/2025-local-tax-rates.pdf) | Hand-entered once a year in `data/manual/compare.yaml`. | Public government data; nominal rates only. |
-| Madison tax rate and land use program (#145) | [County tax rates by year](https://www.madisonco.virginia.gov/577/Local-Historical-Tax-Rates), [Land Use Deferral Program](https://www.madisonco.virginia.gov/576/Land-Use-Deferral-Program) | Checked 2026-12-25: 2026 rate $0.53; 5 acres (farm, horticulture) or 20 acres (forest) to enroll; roll-back covers the current year and up to five before it. In `data/manual/compare.yaml` `home_tax` and `src/content/land.yaml` `taxes`. | Public record, restated. The county does not publish enrolled acreage on these pages. |
-| Distances | [Census Gazetteer Files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html) | Place internal points in `data/manual/compare.yaml`; straight-line miles computed at build. | Public domain. Not driving routes. |
-| Focus area outlines | [Census 2020 ZCTA cartographic boundaries 1:500k](https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_zcta520_500k.zip), [TIGER/Line 2024 Virginia places](https://www2.census.gov/geo/tiger/TIGER2024/PLACE/tl_2024_51_place.zip) | Both download (checked 2026-11-30). ZCTA 22727 and Madison town (GEOID 5148488) found; kept in `data/published/areas.geojson`. TIGERweb REST is not reachable from the build environment. | Public domain. ZCTAs approximate postal ZIPs; the 1:500k outline is generalized, so parcels on the edge may land on the wrong side. |
-| Drive times | [TIGER/Line 2024 roads, Madison County](https://www2.census.gov/geo/tiger/TIGER2024/ROADS/tl_2024_51113_roads.zip) | Downloads (checked 2026-11-30). Shortest time over county roads at fixed typical speeds by road class (`pipeline/drive_times.py`); 9,301 of 9,602 parcels routed. OSRM and Valhalla public routers are not reachable from the build environment. | Public domain. An estimate, not a routing service or live traffic; labeled as such on the site. |
-| Sales after 2024 (#83) | [County reassessment page](https://www.madisonco.virginia.gov/575/General-Reassessment), [Real Estate page](https://www.madisonco.virginia.gov/574/Real-Estate), [Virginia Tax 2025 Assessment/Sales Ratio Study](https://tax.am.virginia.gov/sites/default/files/inline-files/2025%20ASRS%20Report.pdf) | Checked 2026-11-30: the county posts no sales list newer than the 2025 verified sales (latest sale 2024-12-27); reassessments run every six years, last in 2025. The state study counts 186 fair-market Madison sales in tax year 2025 (median assessment ratio 91.7%) but lists no individual sales. | Per-sale data after 2024 would need the clerk's land records or a paid feed; neither is reusable here. Checked monthly by `pipeline/sales_watch.py` (docs/OPERATIONS.md). |
+The settings are elsewhere: `pipeline/sources.yaml` holds what the pipeline downloads, and `src/content/sources.yaml`
+holds every link the site shows. Add an entry here for each new source.
 
+- [Sales](#sales)
+- [Parcels, flood and zoning](#parcels-flood-and-zoning)
+- [Home values and market](#home-values-and-market)
+- [Census, population and services](#census-population-and-services)
+- [Permits and building costs](#permits-and-building-costs)
+- [Taxes](#taxes)
+- [Places, history and growth cases](#places-history-and-growth-cases)
+- [Maps, areas and drive times](#maps-areas-and-drive-times)
+- [Looked for and not available](#looked-for-and-not-available)
+
+## Sales
+
+**Madison County verified sales.** [2025 Verified Sale Data PDF](https://www.madisonco.virginia.gov/DocumentCenter/View/51835),
+from the county [reassessment page](https://www.madisonco.virginia.gov/575/General-Reassessment).
+- Checked: 2026-11-29. Used for: every individual sale on the site (170 sales over 204 parcel rows, 2022-01-18 to
+  2024-12-27).
+- Limits: a screened subset of deeds, sparse before August 2024. One deed can cover several parcels (22-909 is
+  $2,396,000 across 7). The PDF was printed from a spreadsheet the county has not posted. No recurring feed.
+
+**Redfin.** [Data Center](https://www.redfin.com/news/data-center/downloads/), monthly county CSV files.
+- Checked: 2026-12-22. Used for: homes sold and median sale price by month in Madison (143 sales in 2025), Greene (337)
+  and Rappahannock (83), in `closed_sales.json`.
+- Terms: "Data may be used for non-commercial purposes only, with attribution to Redfin." The owner confirmed the site
+  is not commercial (2026-12-22).
+- Limits: mostly MLS data, and it counts differently from the county's list, so the two are never joined. ZIP rows look
+  like rolling three-month figures and are not loaded. The older tracker files return HTTP 403.
+
+## Parcels, flood and zoning
+
+**Virginia parcels (VGIN).** [Virginia Parcels FeatureServer](https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Parcels/FeatureServer/0).
+- Checked: 2026-11-29 (Madison, layer updated 2026-05-08), 2026-12-22 (Greene).
+- Used for: Madison's 9,602 parcels (FIPS 51113). `PTM_ID` decodes to county map IDs; 149 IDs are split over several
+  features and are merged. 197 of the 204 sale parcels match (96.6%).
+- Greene (FIPS 51079, for Stanardsville and Lydia, 22973; 11,899 features, plain IDs such as `57-7-5`) is available but not loaded: the parcel lookup is
+  Madison only (#231). Lots for sale there are checked one at a time with `python3 -m pipeline.lot_check`. Listing map
+  pins there can be miles off.
+- Terms: attribution "VGIN"; cartographic use only.
+- Limits: no address field in this layer.
+
+**FEMA flood zones.** [National Flood Hazard Layer 28](https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28).
+- Checked: 2026-11-29. Used for: flood zones on the parcel lookup (DFIRM 51113C, 108 special flood hazard polygons,
+  latest panel effective 2020-09-18).
+- Terms: public domain.
+- Limits: a map indication only, not a flood determination.
+
+**Zoning.** [Zoning Map & Ordinances](https://www.madisonco.virginia.gov/402/Zoning-Map-Ordinances) and the
+[County WebGIS](https://www.webgis.net/va/Madison/).
+- Checked: 2026-11-29. Used for: links only. The ordinance is on Municode.
+- Limits: no verified reusable zoning feed or terms, so districts are not shown on our maps.
+
+**Buyer's checklist offices.** VOF, DCR Conservation Lands, VDH (wells and septic, Rappahannock-Rapidan district), VDOE
+School Quality Profiles, Madison County Public Schools.
+- Checked: 2026-11-30, all load. Used for: links only; no data copied.
+
+## Home values and market
+
+**Zillow Home Value Index (ZHVI).** [Zillow Research](https://www.zillow.com/research/data/), county, ZIP and metro CSV files.
+- Checked: 2026-11-29 (files updated 2026-11-16). Used for: typical home value by county, for the ZIPs we cover, and for
+  the Washington DC, Charlottesville and Richmond metros (`zillow_zhvi_metro`, `market_metro.json`).
+- Terms: attribution required.
+- Limits: a modeled value index, not sales.
+
+**Listings.** LandWatch Madison County, Bright MLS display policy, ATTOM.
+- Checked: 2026-11-29. Used for: links only.
+- Limits: embedding listings or photos needs a feed with display rights and a pricing review.
+
+## Census, population and services
+
+**American Community Survey, 5-year.** Table-based summary files on www2.census.gov.
+- Checked: 2026-11-29. Used for: population and housing estimates. Files download without a key; api.census.gov now
+  requires one.
+
+**Broadband subscriptions.** ACS table B28002, same files (`acs5_broadband`).
+- Checked: 2026-11-29. Used for: share of households with a subscription, 2021 to 2024 vintages (Madison 79.7% in
+  2017-2021, 85.2% in 2020-2024).
+- Limits: subscriptions, not availability. Starts with the 2021 vintage, and neighboring 5-year periods overlap.
+
+**Broadband availability.** [FCC National Broadband Map](https://broadbandmap.fcc.gov/) through
+[US Internet Map's Virginia county table](https://usinternetmap.com/virginia/).
+- Checked: 2026-12-11. Used for: wired 100/20 Mbps or better at 94.0% of serviceable locations in Madison County, as of
+  2026-06-30 (FCC revision 2026-11-10).
+- Terms: [CC BY 4.0 compilation](https://usinternetmap.com/data/), credited on the card.
+- Limits: county figure only. No FCC Location Fabric records used.
+
+**Decennial census.** [PL 94-171 state files](https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html).
+- Checked: 2026-11-29. Used for: 2010 and 2020 counts by race (Black alone 1,302 and 1,065).
+- Limits: no ZIP level (ZCTA). 2000 and earlier are not loaded (NHGIS needs an account). The 2020 coding of write-in
+  answers changed.
+
+**County population estimates.** [Census Bureau](https://www.census.gov/programs-surveys/popest.html), 2025 vintage.
+- Checked: 2026-12-22. Used for: Madison, Greene and Rappahannock compared by one method (`population_region.json`).
+- Terms: public domain.
+- Limits: Madison's 2025 figure (14,237) differs from Weldon Cooper's below (14,012); the growth page says so.
+
+**Virginia population estimates and projections.** Weldon Cooper Center
+[estimates](https://www.coopercenter.org/virginia-population-estimates) and
+[projections](https://www.coopercenter.org/virginia-population-projections).
+- Checked: 2026-12-12. Used for: Madison's 13,837 (Census), 14,012 (July 2025), 14,060 (2030) and 14,496 (2040). The
+  projections are the July 2025 vintage; figures are rounded to whole people.
+- Terms: the pages give citation wording. Use single county figures with attribution and a link to the workbook. No
+  workbook, methodology text or graphics are republished.
+- Upkeep: update each workbook URL and release date in the configuration when a new vintage is posted.
+
+**Public schools.** [VDOE School Quality Profile](https://schoolquality.virginia.gov/divisions/madison-county-public-schools).
+- Checked: 2026-12-11. Used for: fall 2025 membership (1,572) and four schools, all fully accredited.
+- Terms: [VDOE](https://schoolquality.virginia.gov/terms-conditions) limits material downloads to noncommercial use.
+  Cite single facts in our own words and link to the profile.
+
+## Permits and building costs
+
+**Census Building Permits Survey.** [Annual and monthly county files](https://www2.census.gov/econ/bps/County/).
+- Checked: 2026-11-29 (annual), 2026-12-01 (neighbors), 2026-12-22 (this year so far).
+- Used for, all in `permits.json`: new homes by year in Madison; single-family houses and declared value in Culpeper,
+  Greene, Orange, Rappahannock and Virginia (`compare`); and the current year so far beside the same months a year
+  earlier (`ytd`, from `co{yy}{mm}y.txt`).
+- Limits: some county years are imputed; label them. Values are declared, not final cost. The Virginia total mixes
+  reported and imputed localities (share shown). Months can be revised, and the newest monthly file can answer with an
+  error page, so the pipeline uses the newest file that is real data.
+
+**Construction price index.** Census [price indexes of new single-family houses under construction](https://www.census.gov/construction/cpi/index.html),
+[XLSX](https://www.census.gov/construction/nrs/xls/price_uc_cust.xlsx).
+- Checked: 2026-12-01. Used for: restating permit values in today's dollars (`build_prices.json`, yearly average of the
+  Fisher index, 2005 = 100).
+- Terms: public domain.
+- Limits: a national index, not Virginia. BLS (CPI) and FRED are not reachable from the build environment.
+
+**Permit fees for a new house.** [County fee schedule](https://www.madisonco.virginia.gov/DocumentCenter/View/2418) (updated
+07/2026), [12VAC5-620-70](https://law.lis.virginia.gov/admincode/title12/agency5/chapter620/section70/) (well and septic),
+[24VAC30-151-710](https://law.lis.virginia.gov/admincode/title24/agency30/chapter151/section710/) (driveway).
+- Checked: 2026-12-25, entered by hand in `src/content/allows.yaml`.
+- Terms: public fee schedules.
+- Limits: [REC](https://myrec.coop/new-construction) quotes a new power line only after a site visit, and no public source
+  gives well, septic or driveway construction costs, so the site says to get quotes.
+
+## Taxes
+
+**County tax rates.** [Virginia Tax, TY 2025 local tax rates](https://tax.ur.virginia.gov/sites/default/files/inline-files/2025-local-tax-rates.pdf).
+- Used for: the rate comparison by county, entered by hand once a year in `data/manual/compare.yaml`.
+- Terms: public government data.
+- Limits: nominal rates only.
+
+**Madison's rate and land use program.** [County tax rates by year](https://www.madisonco.virginia.gov/577/Local-Historical-Tax-Rates),
+[Land Use Deferral Program](https://www.madisonco.virginia.gov/576/Land-Use-Deferral-Program).
+- Checked: 2026-12-25. Used for: the 2026 rate ($0.53) and the program rules: 5 acres (farm, horticulture) or 20 acres
+  (forest) to enroll; roll-back covers the current year and up to five before it. In `data/manual/compare.yaml`
+  `home_tax` and `src/content/land.yaml` `taxes`.
+- Terms: public record, restated.
+- Limits: these pages do not give enrolled acreage.
+
+## Places, history and growth cases
+
+**Historic sites.** [County Historic Sites & Landmarks](https://www.madisonco.virginia.gov/623/Historic-Sites-Landmarks) and
+[Virginia DHR registers](https://www.dhr.virginia.gov/historic-registers/).
+- Checked: 2026-11-29. Used for: `data/manual/places/landmarks.yaml` and `historic-register.yaml`.
+- Terms: facts in our own words; no images and no coordinates from these pages.
+- Limits: the DHR list loads dynamically and could not be parsed. Register status is not stated until checked in DHR.
+
+**Black history.** Madison County African American Historical Association.
+- Not contacted yet; outreach needs the owner's approval. Stories must be sourced and permissioned.
+
+**Winery and brewery points.** [VGIN Virginia Address Points](https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Address_Points/FeatureServer/0).
+- Checked: 2026-12-22. Used for: the six street addresses in `data/manual/places/wineries.yaml`, looked up by hand
+  (`FIPS='51113'`, `FULLADDR`).
+- Terms: attribution "VGIN".
+- Limits: a point can be the driveway or a building, not always the tasting room door.
+
+**Growth next door.** Greene County [committee packets](https://www.greenecountyva.gov/DocumentCenter/View/929/RAC-Agenda--Packet-12102026)
+and Board minutes; Rappahannock County [density guidance](https://cms9files.revize.com/rappahannockva/231005%20Rappahannock%20County%20Subdivision%20and%20Zoning%20Max%20Density%20Guidance.pdf).
+- Checked: 2026-12-22, entered by hand in `src/content/growth-nearby.yaml`. The Board minutes are read from a public copy
+  at meetings.cvilledata.org.
+- Terms: facts restated with a link and the document's date.
+
+## Maps, areas and drive times
+
+The Census road, place and boundary data here is public domain.
+
+**Area outlines.** [2020 ZCTA boundaries 1:500k](https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_zcta520_500k.zip) and
+[TIGER/Line 2024 Virginia places](https://www2.census.gov/geo/tiger/TIGER2024/PLACE/tl_2024_51_place.zip).
+- Checked: 2026-11-30. Used for: ZIP 22727 and the Town of Madison (GEOID 5148488) in `data/published/areas.geojson`.
+- Limits: ZCTAs approximate postal ZIPs, and the outline is generalized, so a parcel on the edge may land on the wrong
+  side. TIGERweb REST is not reachable from the build environment.
+
+**Distances.** [Census Gazetteer Files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html).
+- Used for: place points in `data/manual/compare.yaml`.
+- Limits: straight-line miles, not driving routes.
+
+**Drive times to town.** [TIGER/Line 2024 roads, Madison County](https://www2.census.gov/geo/tiger/TIGER2024/ROADS/tl_2024_51113_roads.zip).
+- Checked: 2026-11-30. Used for: estimated minutes to the Town of Madison for 9,301 of 9,602 parcels
+  (`pipeline/drive_times.py`).
+- Limits: an estimate at fixed typical speeds by road class, not a routing service or live traffic, and labeled so on
+  the site. OSRM and Valhalla public routers are not reachable from the build environment.
+
+**Drive times to cities and park entrances.** [TIGER/Line roads](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html),
+[Gazetteer centers](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html) and
+[NPS entrance directions](https://www.nps.gov/shen/planyourvisit/directions.htm).
+- Checked: 2026-12-12. Used for: six city points and four public Skyline Drive entrances, from Madison and Criglersville.
+- Limits: fixed-speed estimates over an undirected 2024 network, without live conditions. Criglersville stands for one
+  Blue Ridge starting point.
+
+## Looked for and not available
+
+Check here before searching again.
+
+| What | Checked | Result |
+|---|---|---|
+| Madison sales after 2024 | 2026-11-30, then monthly by `pipeline/sales_watch.py` | The county's [reassessment](https://www.madisonco.virginia.gov/575/General-Reassessment) and [Real Estate](https://www.madisonco.virginia.gov/574/Real-Estate) pages post nothing newer; reassessments run every six years, last in 2025. The state's [2025 Assessment/Sales Ratio Study](https://tax.am.virginia.gov/sites/default/files/inline-files/2025%20ASRS%20Report.pdf) counts 186 fair-market Madison sales in tax year 2025 (median assessment ratio 91.7%) but lists none. Single sales would need the clerk's land records or a paid feed; neither is reusable here. |
+| Rappahannock parcels (Sperryville, 22740) | 2026-12-21 | None free. VGIN has 0 features for FIPS 51157, and the tax maps were paper as of 2015 ([Rappahannock News](https://www.pressreader.com/usa/rappahannock-news/20150820/281608124174805)). Paid copies exist (Regrid, ReportAll). `parcels: null` in `pipeline/sources.yaml` `region`; lots are placed by their listing's map pin. |
+| Rappahannock sales (Sperryville, 22740) | 2026-12-21 | No per-sale list found. Virginia Tax's [ratio study](https://www.tax.virginia.gov/sites/default/files/inline-files/2023-assessment-sales-ratio-study.pdf) has county ratios only, and broker reports (such as Long & Foster Market Minute) are not reusable. Zillow values and Census figures for ZIP 22740 are loaded instead. |
+| A reusable zoning layer | 2026-11-29 | Only the county's third-party viewer. |
+| FCC broadband map, direct download | 2026-11-29 | Not reachable from the build environment; a licensed compilation is used instead. |
