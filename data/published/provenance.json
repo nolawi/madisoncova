@@ -383,6 +383,17 @@
     "usgs_3dep",
     "vgin_parcels"
    ]
+  },
+  {
+   "data_through": "2026-08-25",
+   "dataset": "soils",
+   "imported_at": "2026-12-27T23:42:09Z",
+   "rows": 9613,
+   "source_sha256": "db522a46a60c77986d19786bdb151b81704d4930beb4bd9e06f6642ff272f296",
+   "sources": [
+    "usda_soils",
+    "vgin_parcels"
+   ]
   }
  ]
 }

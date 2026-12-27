@@ -5,7 +5,7 @@ import { source } from '../site/sources';
 import { landForSaleList, landForSaleSchema } from './land-for-sale';
 
 /** Who confirms each item of a parcel's checklist, for parcels with no listing. */
-const CONFIRM = ['planning', 'vdhDistrict', 'clerk', 'fema', 'topo', 'building', 'vofMap', 'revenue'];
+const CONFIRM = ['planning', 'vdhDistrict', 'clerk', 'fema', 'topo', 'soilSurvey', 'building', 'vofMap', 'revenue'];
 
 export function parcelsData(base: string, url: string) {
   const parcels = load('parcels');
@@ -23,7 +23,7 @@ export function parcelsData(base: string, url: string) {
   for (const l of forSale?.listings ?? []) (forSaleByParcel[l.parcel] ??= []).push(lot(l));
   return {
     captions: { lot: captionFor('checklist-lot'), parcel: captionFor('checklist-parcel'), gentle: slope?.meta.gentle_under ?? 15 },
-    parcels, flood: load('flood'), slope, history, forSale, forSaleByParcel,
+    parcels, flood: load('flood'), slope, soils: load('soils'), history, forSale, forSaleByParcel,
     forSaleLd: forSale && landForSaleSchema(forSale, url, parcels?.parcels),
     confirm: Object.fromEntries(CONFIRM.map((k) => { const s = source(k); return [k, { label: s.label ?? s.name, url: s.url }]; })),
   };

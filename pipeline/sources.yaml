@@ -104,6 +104,21 @@ sources:
     gentle_under: 15       # percent: a rise of 15 feet over 100
     min_rows: 8500
 
+  usda_soils:
+    title: USDA NRCS soil survey (SSURGO), septic tank absorption field ratings
+    owner: USDA Natural Resources Conservation Service
+    url: https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest
+    landing_page: https://websoilsurvey.nrcs.usda.gov/app/
+    format: JSON (Soil Data Access queries sent by POST)
+    cadence: yearly (each fall)
+    poll_every: weekly
+    reuse_status: public-domain
+    geography: parcel
+    dataset: soils
+    survey_area: VA113    # Madison County
+    rule: ENG - Septic Tank Absorption Fields
+    min_rows: 9000
+
   zillow_zhvi_county:
     title: Zillow Home Value Index (ZHVI), all homes, smoothed, seasonally adjusted, county
     owner: Zillow Research

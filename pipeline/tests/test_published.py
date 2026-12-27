@@ -48,6 +48,7 @@ ONE_ROW_PER_RECORD = [
     ("population_region", "counties"),
     ("regional_drive", "routes"),
     ("slope", "parcels"),
+    ("soils", "parcels"),
 ]
 
 # Yearly series that must have no gaps: [file stem, key of the list].
@@ -145,6 +146,7 @@ def test_parcel_ids_join_across_parcels_areas_drive_and_the_map():
     assert set(_load("areas.json")["parcels"]) == parcels
     assert set(_load("drive.json")["parcels"]) <= parcels
     assert set(_load("slope.json")["parcels"]) <= parcels
+    assert set(_load("soils.json")["parcels"]) <= parcels
     outlines = {f["properties"]["id"] for f in _load("parcels.geojson")["features"]}
     assert outlines == parcels
 

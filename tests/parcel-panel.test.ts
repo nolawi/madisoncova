@@ -54,6 +54,15 @@ describe('parcel detail panel', () => {
     expect(html(rec)).not.toContain('Slope');
   });
 
+  it('says how the soil map rates a parcel for septic, naming only the ratings it has', () => {
+    const html = (s?: Rec['s'], l: Lot | null = null) => checklistHtml({ id: '21-75', rec: { ...rec, g: 64, s }, lot: l, sales: [] }, confirm, '/sales/', captions);
+    expect(html([52, 40, 0])).toMatch(/Slope[\s\S]*Soil for septic[\s\S]*Rated 52% very limited, 40% somewhat limited, 8% not rated for[\s\S]*Acreage/);
+    expect(html([0, 100, 0])).toContain('Rated all somewhat limited for');
+    expect(html([0, 0, 0])).toContain('Not rated: mostly rock land or water');
+    expect(html([52, 40, 0], lot)).toContain('Soil for septic');
+    expect(html()).not.toContain('Soil for septic');
+  });
+
   it("uses a lot's own checklist, adding county sales only when it has a Madison parcel", () => {
     const found = { id: '21-75', rec, lot, sales: [] };
     expect(checklistHtml(found, confirm, '/sales/', captions)).toMatch(/Perc test[\s\S]*Past sales[\s\S]*Price history/);

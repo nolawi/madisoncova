@@ -55,6 +55,7 @@ sources:
   vgin: { name: "Virginia Geographic Information Network", url: "https://vgin.vdem.virginia.gov/", note: "Statewide parcel outlines" }
   usgs3dep: { name: "USGS 3D Elevation Program", url: "https://www.usgs.gov/3d-elevation-program", note: "The elevation data behind each parcel's slope" }
   topo: { name: "USGS National Map viewer", label: "USGS National Map (contour lines)", url: "https://apps.nationalmap.gov/viewer/", note: "Contour lines and hillshade for any spot" }
+  soilSurvey: { name: "USDA Web Soil Survey", url: "https://websoilsurvey.nrcs.usda.gov/app/", note: "The soil map behind each parcel's septic rating" }
   shenDirections: { name: "National Park Service entrance directions", url: "https://www.nps.gov/shen/planyourvisit/directions.htm", note: "The four public vehicle entrances to Skyline Drive" }
   shen: { name: "Shenandoah National Park", url: "https://www.nps.gov/shen/index.htm", note: "National Park Service" }
 
