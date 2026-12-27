@@ -8,7 +8,7 @@ meta:
   collection: developments
   title: Growth and developments in Madison County
   source_url: https://www.madisonco.virginia.gov/AgendaCenter
-  checked: "2026-11-29"
+  checked: "2026-12-27"
 places:
   - id: mcva-fishback-road-neighborhood
     name: Fishback Road neighborhood (proposed, 331 homes)
@@ -27,16 +27,18 @@ places:
       acres: 222.85
       units: 331
       tax_map: ["40-20", "40-21", "40-25", "40-28B", "40-28D", "40-32E", "40-33C", "40-19A"]
-      last_checked: "2026-12-18"
+      last_checked: "2026-12-27"
       timeline:
         - { date: "2022-01-06", event: "Earlier rezoning approved", body: "County letter in the February 21, 2024 Planning Commission packet: on January 5, 2022 the Planning Commission and Board approved rezoning about 9 acres of parcel 40-20 from R-1 to R-3 and about 3 acres to business use.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_02212024-136" }
         - { date: "2026-12-01", event: "Pre-application review scheduled", body: "Exploratory meeting of the Preliminary Development Review Committee on three related rezonings: M-1/R-1 to R-4 (7.58 acres, 80 townhouses), R-1 to R-3 (35.74 acres, 103 houses on 8,000 sq ft lots) and R-3 to R-1 (28.52 acres, 19 houses on 1.5-acre lots).", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12012026-489" }
         - { date: "2026-12-16", event: "Rezoning application pending", body: "The Planning Commission agenda lists a rezoning application from Madison Land Holdings as pending referral from the Preliminary Development Review Committee.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504" }
+        - { date: "2026-12-08", event: "Staff ask for corrections", body: "The December planning report says staff found discrepancies in the rezoning boundaries, acreages and home counts, asked the Rapidan Service Authority about water and sewer capacity, and want more review of access from Fishback Road and U.S. 29.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492" }
     tags: [housing, town-of-madison, water-and-sewer]
     sources:
       - { title: "Planning Commission agenda packet, December 16, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504", accessed: "2026-12-18", reuse: public record; facts restated }
       - { title: "Preliminary Development Review Committee agenda packet, December 1, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12012026-489", accessed: "2026-11-29", reuse: public record; facts restated }
       - { title: "Planning Commission agenda packet, February 21, 2024", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_02212024-136", accessed: "2026-11-29", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, December 8, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492", accessed: "2026-12-27", reuse: public record; facts restated }
     status: verified
   - id: mcva-r3-r4-zoning-amendments
     name: New R-4 district and stricter R-3 rules (countywide)
@@ -71,19 +73,21 @@ places:
     summary: >-
       The county's long-range land-use plan, which sets the growth areas around the Town of Madison where denser
       housing and public utilities are expected. It replaced the plan adopted in 2019; the county posts it as
-      adopted May 7, 2025.
+      adopted May 7, 2025. Staff are drafting an amendment on sewer service along U.S. 29.
     development:
       kind: comprehensive plan
       status: adopted
       scope: countywide
-      last_checked: "2026-11-29"
+      last_checked: "2026-12-27"
       timeline:
         - { date: "2025-04-08", event: "Public hearing scheduled", body: "Zoning report: the public hearing for adoption was scheduled for May 7, 2025.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_04082025-292" }
         - { date: "2025-05-07", event: "Adopted", url: "https://www.madisonco.virginia.gov/DocumentCenter/View/741/Comprehensive-Plan---Adopted-572025-PDF" }
+        - { date: "2026-12-08", event: "Sewer amendment drafted", body: "The December planning report describes draft language on sewer service along U.S. 29 between Courthouse Mountain Road and Wolftown-Hood Road, and on reserving capacity for businesses and future schools.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492" }
     tags: [planning]
     sources:
       - { title: "Madison County: Comprehensive Plan (adopted May 7, 2025)", url: "https://www.madisonco.virginia.gov/397/Comprehensive-Plan", accessed: "2026-11-29", reuse: public record; facts restated }
       - { title: "Board of Supervisors agenda packet, April 8, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_04082025-292", accessed: "2026-11-29", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, December 8, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492", accessed: "2026-12-27", reuse: public record; facts restated }
     status: verified
   - id: mcva-hoover-ridge-park
     name: Hoover Ridge Park and the Thompson Center
@@ -152,19 +156,21 @@ places:
       development they want in the county.
     development:
       kind: industrial rezonings
-      status: approved
+      status: under-construction
       case: RZ-08-21-24, RZ-04-25-01
       applicant: Madison Wood Preservers, Inc.
       tax_map: ["39-95", "39-96", "39-98"]
-      last_checked: "2026-11-29"
+      last_checked: "2026-12-27"
       timeline:
         - { date: "2024-10-08", event: "Parcel 39-95 rezoning approved", body: "Minutes in this packet record approval of RZ-08-21-24; a later staff report dates the vote to October 2, 2024.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_10082024-234" }
         - { date: "2025-04-16", event: "Parcels 39-96 and 39-98 (R-2 to M-2) reviewed", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_04162025-296" }
         - { date: "2025-06-24", event: "Parcels 39-96 and 39-98 rezoning approved", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06242025-321" }
+        - { date: "2026-10-13", event: "Building inspections under way", body: "County inspection log lists new commercial construction for the company on Frontage Road in September 2026.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_10132026-480" }
     tags: [industry, jobs]
     sources:
       - { title: "Planning Commission agenda packet, April 16, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_04162025-296", accessed: "2026-11-29", reuse: public record; facts restated }
       - { title: "Board of Supervisors agenda packet, June 24, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06242025-321", accessed: "2026-11-29", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, October 13, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_10132026-480", accessed: "2026-12-27", reuse: public record; facts restated }
     status: verified
   - id: mcva-verizon-tower-frontage-road
     name: Wireless tower on North Frontage Road
@@ -198,19 +204,21 @@ places:
       of Orange Road, built by Country View Homes. Offices are allowed by right there, so only a site plan was needed.
     development:
       kind: commercial site plan
-      status: under-construction
+      status: built
       case: SP-01-09-25
       applicant: Anabaptist Healthshare
       tax_map: ["48-8C"]
-      last_checked: "2026-11-29"
+      last_checked: "2026-12-27"
       timeline:
         - { date: "2025-03-05", event: "Staff recommended approval", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03052025-276" }
         - { date: "2025-03-25", event: "Site plan approved", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03252025-285" }
-        - { date: "2026-11-10", event: "Building inspections under way", body: "County inspection log lists permanent electric service inspections in October 2026.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_11102026-486" }
+        - { date: "2026-09-08", event: "Final building inspection passed", body: "County inspection log lists the final building, electrical, plumbing and mechanical inspections as passed on August 21, 2026.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09082026-499" }
+        - { date: "2026-11-10", event: "Permanent power inspected", body: "County inspection log lists permanent electric service inspections in October 2026.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_11102026-486" }
     tags: [commercial, jobs, us-29]
     sources:
       - { title: "Planning Commission agenda packet, March 5, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03052025-276", accessed: "2026-11-29", reuse: public record; facts restated }
       - { title: "Board of Supervisors agenda packet, March 25, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03252025-285", accessed: "2026-11-29", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, September 8, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09082026-499", accessed: "2026-12-27", reuse: public record; facts restated }
     status: verified
   - id: mcva-self-storage-of-madison-addition
     name: Self-Storage of Madison addition
@@ -511,18 +519,20 @@ places:
       Agricultural (A-1) and Conservation (C-1) districts under the county's ADU rules (Article 22), with a new ADU
       having to meet the setbacks for a main house. County staff screened about 4,800 smaller parcels (A-1 under
       6 acres, C-1 under 20 acres) that could gain the option; these are screening counts, not verified eligible
-      lots, and each site still needs approvable water, septic and access. A public hearing is planned.
+      lots, and each site still needs approvable water, septic and access. A public hearing is set for January 6, 2027.
     development:
       kind: zoning ordinance amendment
       status: under-review
       case: ZOA-10-26-01
       scope: countywide
-      last_checked: "2026-12-18"
+      last_checked: "2026-12-27"
       timeline:
         - { date: "2026-12-16", event: "Draft for ADUs by right in A-1 and C-1", body: "Minutes in this packet record that on November 18 the Planning Commission asked for a draft allowing ADUs by right with main-house setbacks, dropped a proposed 1.5-acre minimum and planned a public hearing. The revised draft and staff parcel screening (3,986 A-1 parcels under 6 acres, 858 C-1 under 20 acres) are in the same packet.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504" }
+        - { date: "2026-12-08", event: "Public hearing set", body: "The December planning report schedules the hearing for the January 6 joint meeting of the Planning Commission and the Board of Supervisors.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492" }
     tags: [housing, zoning, land]
     sources:
       - { title: "Planning Commission agenda packet, December 16, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504", accessed: "2026-12-18", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, December 8, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492", accessed: "2026-12-27", reuse: public record; facts restated }
     status: verified
   - id: mcva-sewer-plant-upgrade
     name: Town sewer plant upgrade and water and sewer planning
@@ -530,22 +540,26 @@ places:
     access: public
     location: { precision: community, community: Madison }
     summary: >-
-      The Rapidan Service Authority's sewer plant serving the Town of Madison area is being upgraded with a grant
-      reported to cover 90% of the cost. Supervisors made a water and sewer timeline, a service-area policy and a
-      sewer plant completion date FY26 goals, since denser housing near town depends on public utilities.
+      Work has started on upgrading the Rapidan Service Authority sewer plant that serves the Town of Madison area. The
+      county expects room for about 400 more homes or their equivalent (EDUs) around 2028, and is looking at reserving
+      about 190 of them for businesses. Denser housing near town depends on public sewer.
     development:
       kind: public utilities
       status: in-progress
       scope: site
-      last_checked: "2026-11-29"
+      last_checked: "2026-12-27"
       timeline:
         - { date: "2024-08-13", event: "Grant reported", body: "Minutes in this packet record a report that a 90% grant was approved to upgrade the sewer plant.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08132024-218" }
         - { date: "2025-02-27", event: "Board goals set", body: "FY26 goals: water and sewer project timeline by June 30, 2026; service area and connection policy; sewer plant completion timeline.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Minutes/_02272025-274" }
+        - { date: "2026-06-09", event: "Site plan approved", body: "The June planning report says the treatment plant site plan was recently approved.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-496" }
+        - { date: "2026-09-08", event: "Construction started; capacity outlined", body: "The September building report says work has started. Minutes in the same packet record about 400 additional EDUs expected around 2028, with a new outfall to the Robinson River, and a possible reserve of about 190 for non-residential use that is not yet policy.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09082026-499" }
     tags: [water-and-sewer, public-project, town-of-madison]
     sources:
       - { title: "Board of Supervisors minutes, February 27, 2025", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Minutes/_02272025-274", accessed: "2026-11-29", reuse: public record; facts restated }
       - { title: "Board of Supervisors agenda packet, August 13, 2024", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_08132024-218", accessed: "2026-11-29", reuse: public record; facts restated }
-    status: needs-check
+      - { title: "Board of Supervisors agenda packet, September 8, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_09082026-499", accessed: "2026-12-27", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, June 9, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-496", accessed: "2026-12-27", reuse: public record; facts restated }
+    status: verified
   - id: mcva-technology-zone-study
     name: Technology zone and data center research (countywide)
     type: development
@@ -565,4 +579,96 @@ places:
     tags: [economic-development, data-centers]
     sources:
       - { title: "Board of Supervisors agenda packet, March 26, 2024", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_03262024-149", accessed: "2026-11-29", reuse: public record; facts restated }
+    status: verified
+  - id: mcva-crooked-run-nature-retreat
+    name: Crooked Run Nature Retreat (proposed event venue and distillery)
+    type: development
+    access: private
+    location: { precision: parcel, tax_map: ["33-53"] }
+    summary: >-
+      Proposed event venue, short-term lodging and small distillery on 16.9 wooded acres across the Culpeper
+      County line, 13.2 of them in Madison. County staff say the uses together need more land than the Madison
+      side has, and that a distillery is not yet an allowed use in the Agricultural (A-1) district.
+    development:
+      kind: special use permit (event venue, lodging and distillery)
+      status: under-review
+      acres: 16.94
+      tax_map: ["33-53"]
+      last_checked: "2026-12-27"
+      timeline:
+        - { date: "2026-12-01", event: "Preliminary review", body: "Staff report to the Preliminary Development Review Committee: the venue and lodging need a special use permit, the distillery needs its own zoning decision, and a scaled plan, acreage exhibit and traffic plan are requested.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12012026-489" }
+        - { date: "2026-12-16", event: "Pending at the Planning Commission", body: "The agenda lists the distillery on parcel 33-53 as pending referral from the Preliminary Development Review Committee.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504" }
+    tags: [tourism, events, lodging]
+    sources:
+      - { title: "Preliminary Development Review Committee agenda packet, December 1, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12012026-489", accessed: "2026-12-27", reuse: public record; facts restated }
+      - { title: "Planning Commission agenda packet, December 16, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504", accessed: "2026-12-27", reuse: public record; facts restated }
+    status: verified
+  - id: mcva-madison-mills-cooking-school
+    name: Madison Mills cooking school and general store
+    type: development
+    access: mixed
+    location: { precision: parcel, tax_map: ["66-5", "66-5B"] }
+    summary: >-
+      The former Gilliams store and farmhouse at Madison Mills has a special use permit to become a small school
+      for cooking, craft and gardening classes with a general store. A $23,334 state brownfields grant pays
+      toward the environmental study that comes before the sale and any cleanup.
+    development:
+      kind: special use permit (private school and general store)
+      status: approved
+      case: SU-04-26-01
+      tax_map: ["66-5", "66-5B"]
+      last_checked: "2026-12-27"
+      timeline:
+        - { date: "2026-06-09", event: "Board of Supervisors approved", body: "Minutes in this packet record a 4-1 vote, with limits on outdoor amplified music and lighting.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-496" }
+        - { date: "2026-10-13", event: "Grant application", body: "The Board packet explains the state brownfields grant: the purchase depends on an environmental review, and the local match is private.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_10132026-480" }
+        - { date: "2026-11-10", event: "Grant awarded", body: "The economic development report says the state approved $23,334 for a Phase II environmental assessment and asbestos and lead paint surveys.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_11102026-486" }
+    tags: [historic-reuse, tourism]
+    sources:
+      - { title: "Board of Supervisors agenda packet, June 9, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_06092026-496", accessed: "2026-12-27", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, October 13, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_10132026-480", accessed: "2026-12-27", reuse: public record; facts restated }
+      - { title: "Board of Supervisors agenda packet, November 10, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_11102026-486", accessed: "2026-12-27", reuse: public record; facts restated }
+    status: verified
+  - id: mcva-sign-ordinance
+    name: Sign ordinance replacement (proposed, countywide)
+    type: development
+    access: public
+    location: { precision: withheld, note: Applies countywide. }
+    summary: >-
+      The county plans to replace its sign rules (Article 12) with new standards for size, height, lighting and
+      placement on private property, along roads and on county land. A public hearing is set for January 6,
+      2027.
+    development:
+      kind: zoning ordinance amendment
+      status: under-review
+      case: ZOA-05-26-01
+      scope: countywide
+      last_checked: "2026-12-27"
+      timeline:
+        - { date: "2026-12-08", event: "Public hearing set", body: "The December planning report schedules the hearing for the January 6 joint meeting of the Planning Commission and the Board of Supervisors.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492" }
+        - { date: "2026-12-16", event: "Eighth workshop", body: "The Planning Commission agenda lists the draft for another workshop before the hearing.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504" }
+    tags: [zoning, business]
+    sources:
+      - { title: "Board of Supervisors agenda packet, December 8, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492", accessed: "2026-12-27", reuse: public record; facts restated }
+      - { title: "Planning Commission agenda packet, December 16, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504", accessed: "2026-12-27", reuse: public record; facts restated }
+    status: verified
+  - id: mcva-rural-services-ordinance
+    name: Rural services and contractor businesses (proposed, countywide)
+    type: development
+    access: public
+    location: { precision: withheld, note: Applies countywide. }
+    summary: >-
+      The Board of Supervisors asked the Planning Commission to consider letting small, low-impact service and
+      contracting businesses operate in rural areas by special use permit. A subcommittee is writing the draft.
+    development:
+      kind: zoning ordinance amendment
+      status: under-review
+      case: ZOA-11-25-01
+      scope: countywide
+      last_checked: "2026-12-27"
+      timeline:
+        - { date: "2026-12-08", event: "Draft in subcommittee", body: "The December planning report says a Planning Commission subcommittee is developing the ordinance on home occupations and rural services.", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492" }
+    tags: [zoning, business, land]
+    sources:
+      - { title: "Board of Supervisors agenda packet, December 8, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12082026-492", accessed: "2026-12-27", reuse: public record; facts restated }
+      - { title: "Planning Commission agenda packet, December 16, 2026", url: "https://www.madisonco.virginia.gov/AgendaCenter/ViewFile/Agenda/_12162026-504", accessed: "2026-12-27", reuse: public record; facts restated }
     status: verified
