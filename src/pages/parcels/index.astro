@@ -7,12 +7,14 @@ import { parkKey } from '../../lib/pages/maps';
 import { parcelsData } from '../../lib/pages/parcels';
 import LandLots from '../../components/LandLots.astro';
 import { getPage } from '../../lib/site/collections';
+import { REGISTRY } from '../../lib/site/sections';
 import { linkText, source, sources } from '../../lib/site/sources';
 import { CHECKLIST } from '../../lib/site/checklist';
 
 const base = import.meta.env.BASE_URL;
 const { parcels, flood, history, forSale, forSaleLd, forSaleByParcel, confirm, captions } = parcelsData(base, new URL(Astro.url.pathname, Astro.site).toString());
 const fm = parcels?.meta.flood;
+const { maps } = REGISTRY;
 const page = await getPage('parcels');
 ---
 <Base title={page.data.title} description={page.data.description}
@@ -46,8 +48,8 @@ const page = await getPage('parcels');
       <div id="parcel-result" aria-live="polite"></div>
       <div id="parcel-map" class="map" data-park-label={parkKey().label} role="region" aria-label="Map of the selected parcel outline and FEMA special flood hazard areas" aria-describedby="parcel-map-help" hidden></div>
       <details class="parcel-map-key" id="parcel-map-key" hidden>
-        <summary>Map key</summary>
-        <p class="stat-label" id="parcel-map-help">Orange outline = selected parcel; blue = FEMA Special Flood Hazard Area; grey lines = other parcels; shaded dark green = {parkKey().legend}; dark line = county boundary. Keyboard: arrow keys pan, + and − zoom.</p>
+        <summary>{maps.about}</summary>
+        <p class="stat-label" id="parcel-map-help">{parkKey().parcelKey} {maps.keyboard} {maps.credit}</p>
       </details>
       <div id="parcel-check"></div>
     </section>

@@ -3,6 +3,7 @@
 import { edgeZips, load, loadGeo } from '../data';
 import { areaOf, bbox } from '../figures/areas';
 import { fmtN, listNames } from '../figures/format';
+import { fill } from '../site/page-words';
 import { REGISTRY } from '../site/sections';
 import { PARK, WEST } from '../../scripts/map-style';
 
@@ -29,7 +30,7 @@ export function mapFocus() {
     bounds: bbox(zip.geometry),
     names: { town: name('town'), west: name('west'), east: name('east'), other: name('other') },
     areaOf: (lon: number, lat: number): AreaId => areaOf(outlines, lon, lat),
-    legend: `Centered on ZIP ${areas.meta.zip} (dashed outline), with the ${name('town')} shaded.`,
+    legend: fill(REGISTRY.maps.frame, { zip: areas.meta.zip, town: name('town') })!,
     /** The tinted region toward the Blue Ridge, one shape across county lines; null before it is built. */
     west: ridge ? {
       label: name('west'), acres, color: WEST.light.swatch, darkColor: WEST.dark.swatch,
@@ -48,10 +49,10 @@ export function tagPoints<F extends { properties: Record<string, unknown>; geome
 
 /**
  * Shenandoah National Park as federal land: the label drawn on the shaded area and the legend line under the
- * maps, from src/content/sections.yaml, with swatch colors that match the map's fill.
+ * maps (`parcelKey`: the parcel map's whole key), from src/content/sections.yaml, with swatch colors that match the map's fill.
  */
 export function parkKey() {
   const { label, legend } = REGISTRY.maps.park;
   // The swatch is the fill as it looks on the map (blended over the base), not the raw fill color.
-  return { label, legend, color: PARK.light.swatch, darkColor: PARK.dark.swatch };
+  return { label, legend, parcelKey: fill(REGISTRY.maps.parcel, { park: legend })!, color: PARK.light.swatch, darkColor: PARK.dark.swatch };
 }

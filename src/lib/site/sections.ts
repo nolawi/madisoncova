@@ -8,6 +8,7 @@ import { hasSource, sources, type SourceDef } from './sources';
 
 const Path = z.string().regex(/^([a-z0-9-]+\/)+$/, 'a path like "growth/" (no leading slash, trailing slash)');
 const Image = z.object({ kicker: z.string(), title: z.string(), sub: z.string(), alt: z.string() }).strict();
+const Text = z.string().min(1);
 const Section = z.object({
   path: Path,
   key: z.string().regex(/^[a-z0-9-]+$/),
@@ -34,7 +35,10 @@ const Registry = z.object({
     zipLink: z.string().min(1),
     jumps: z.array(z.object({ anchor: z.string().regex(/^[a-z][a-z0-9-]*$/), label: z.string().min(1) }).strict()),
   }).strict(),
-  maps: z.object({ park: z.object({ label: z.string().min(1), legend: z.string().min(1) }).strict() }).strict(),
+  maps: z.object({
+    about: Text, frame: Text, faded: Text, insideOnly: Text, lotsOutside: Text, select: Text, parcel: Text, keyboard: Text, zoom: Text, credit: Text,
+    park: z.object({ label: z.string().min(1), legend: z.string().min(1) }).strict(),
+  }).strict(),
   menu: z.array(Path),
   pages: z.record(z.string(), z.string()).default({}),
 }).strict().superRefine((r, ctx) => {
