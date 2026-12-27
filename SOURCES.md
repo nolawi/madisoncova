@@ -51,6 +51,12 @@ from the county [reassessment page](https://www.madisonco.virginia.gov/575/Gener
 - Terms: public domain.
 - Limits: a map indication only, not a flood determination.
 
+**Slope.** [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program), 1/3 arc-second (about 10 m) tile n39w079.
+- Checked: 2026-12-27 (tile published 2025-05-12). Used for: the share of each parcel under 15% slope on the parcel
+  lookup (9,483 parcels; 148 under about a quarter acre have no figure).
+- Terms: public domain.
+- Limits: a map indication, not a site evaluation. Says nothing about soil or septic.
+
 **Zoning.** [Zoning Map & Ordinances](https://www.madisonco.virginia.gov/402/Zoning-Map-Ordinances) and the
 [County WebGIS](https://www.webgis.net/va/Madison/).
 - Checked: 2026-11-29. Used for: links only. The ordinance is on Municode.

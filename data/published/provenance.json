@@ -372,6 +372,17 @@
    "sources": [
     "census_price_uc"
    ]
+  },
+  {
+   "data_through": "2025-05-12",
+   "dataset": "slope",
+   "imported_at": "2026-12-27T22:26:01Z",
+   "rows": 9483,
+   "source_sha256": "0779fcb7f31c6208efbebc5bffc0263e05e5da8e8f06823d8929b24cca2052a1",
+   "sources": [
+    "usgs_3dep",
+    "vgin_parcels"
+   ]
   }
  ]
 }

@@ -13,16 +13,16 @@ import { linkText, sources } from '../../lib/site/sources';
 import { CHECKLIST } from '../../lib/site/checklist';
 
 const base = import.meta.env.BASE_URL;
-const { parcels, flood, history, forSale, forSaleLd, forSaleByParcel, confirm, captions } = parcelsData(base, new URL(Astro.url.pathname, Astro.site).toString());
+const { parcels, flood, slope, history, forSale, forSaleLd, forSaleByParcel, confirm, captions } = parcelsData(base, new URL(Astro.url.pathname, Astro.site).toString());
 const fm = parcels?.meta.flood;
 const { maps } = REGISTRY;
 const page = await getPage('parcels');
 const { section } = page;
-const details = section('details', { effective: fm?.effective && fmtDate(fm.effective) });
+const details = section('details', { effective: fm?.effective && fmtDate(fm.effective), gentle: slope?.meta.gentle_under });
 ---
 <Base title={page.data.title} description={page.data.description}
   schema={forSaleLd ? [forSaleLd] : []}
-  datasets={[{ name: 'Madison County, Virginia parcel outlines and FEMA flood zones', description: 'Mapped parcel outlines and acreage by tax map ID, with the FEMA special flood hazard zones that touch each parcel and its verified sales.', basedOn: sources('vgin', 'nfhl', 'salesData') }]}
+  datasets={[{ name: 'Madison County, Virginia parcel outlines and FEMA flood zones', description: 'Mapped parcel outlines and acreage by tax map ID, with the FEMA special flood hazard zones that touch each parcel and its verified sales.', basedOn: sources('vgin', 'nfhl', 'usgs3dep', 'salesData') }]}
   related={page.related}>
   <h1>{page.data.heading}</h1>
   <Intro parts={page.intro} />
@@ -75,6 +75,7 @@ const details = section('details', { effective: fm?.effective && fmtDate(fm.effe
 
   <Provenance meta={parcels?.meta} sourceIds={['vgin_parcels']} />
   <Provenance meta={flood?.meta} sourceIds={['fema_nfhl']} />
+  <Provenance meta={slope?.meta} sourceIds={['usgs_3dep']} />
   <p class="provenance"><Words parts={details.note} /></p>
 
   <script type="application/json" id="parcel-sales" set:html={JSON.stringify(history)} />

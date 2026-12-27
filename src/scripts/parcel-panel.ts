@@ -3,14 +3,14 @@
 import { fmtDate, usd } from '../lib/figures/format';
 import { esc } from './html';
 
-export interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number }
+export interface Rec { c: [number, number]; a: number | null; f?: string[]; fs?: number; /** Percent of the parcel with a gentle slope. */ g?: number }
 interface Sale { date: string | null; price: number | null; n: number; id: string }
 export type Hist = Record<string, Sale[]>;
 interface Row { check: string; known: string; ok: boolean; confirm: { label: string; url: string } | null; html?: boolean }
 export interface Lot { n: number; pin: [number, number] | null; mapped: string | null; onParcel: boolean; where: string | null; address: string; price: string; acres: string; perAcre: string; listed: string | null; url: string; note: string | null; land: string | null; caution: string | null; why: string | null; since: string | null; history: string[]; checklist: Row[] }
 export type ForSale = Record<string, Lot[]>;
 /** The checklist's caption for a lot for sale and for any other parcel (src/content/captions.yaml). */
-export interface Captions { lot: string; parcel: string }
+export interface Captions { lot: string; parcel: string; /** What counts as a gentle slope, in percent (slope.json). */ gentle: number }
 export type Confirm = Record<string, { label: string; url: string }>;
 
 /** One looked-up parcel and what the page knows about it. */
@@ -21,6 +21,21 @@ function checkTable(rows: Row[], caption: string): string {
   return `<table class="lot-check"><caption>${esc(caption)}</caption>
     <thead><tr><th scope="col">Check</th><th scope="col">What we know</th><th scope="col">Confirm with</th></tr></thead>
     <tbody>${rows.map((r) => `<tr class="${r.ok ? 'is-known' : 'is-ask'}"><th scope="row"><span class="lot-check-mark" aria-hidden="true">${r.ok ? '✓' : '?'}</span>${esc(r.check)}</th><td>${r.html ? r.known : esc(r.known)}</td><td>${r.confirm ? `<a href="${esc(r.confirm.url)}" rel="noopener">${esc(r.confirm.label)}</a>` : 'The listing agent'}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/** How much of the parcel is gently sloped, from the elevation map. Null for a parcel with no figure. */
+function slopeRow(rec: Rec, gentle: number, confirm: Confirm): Row | null {
+  if (rec.g === undefined) return null;
+  const share = rec.g === 0 ? 'Almost none' : rec.g === 100 ? 'Nearly all' : `About ${rec.g}%`;
+  return { check: 'Slope', ok: true, confirm: confirm.topo ?? null,
+    known: `${share} of the parcel has a slope under ${gentle}% (USGS elevation map, not a site evaluation)` };
+}
+
+/** The rows with `row` placed right after the flood zone, or last when there is no flood row. */
+function afterFlood(rows: Row[], row: Row | null): Row[] {
+  if (!row) return rows;
+  const at = rows.findIndex((r) => r.check === 'Flood zone');
+  return at < 0 ? [...rows, row] : [...rows.slice(0, at + 1), row, ...rows.slice(at + 1)];
 }
 
 /** Map IDs close to what was typed: same start first, then the same ignoring dashes. */
@@ -78,6 +93,6 @@ export function checklistHtml({ id: q, rec: r, lot, sales }: Found, confirm: Con
     ask('Conservation easement', 'vofMap', 'Not checked: look the parcel up on the VOF map'),
     ask('Taxes', 'revenue', 'Ask the Commissioner of the Revenue, and about land use taxation'),
   ];
-  return checkTable([...(lot?.checklist ?? plain), ...(lot?.pin ? [] : [salesRow])], lot ? captions.lot : captions.parcel) +
+  return checkTable([...afterFlood(lot?.checklist ?? plain, slopeRow(r, captions.gentle, confirm)), ...(lot?.pin ? [] : [salesRow])], lot ? captions.lot : captions.parcel) +
     (lot && lot.history.length > 1 ? `<details class="lot-history"><summary>Price history</summary><ol>${lot.history.map((h) => `<li>${esc(h)}</li>`).join('')}</ol></details>` : '');
 }

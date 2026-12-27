@@ -3,7 +3,7 @@ import { checklistHtml, notFoundHtml, suggest, summaryHtml, type Confirm, type L
 
 const rec: Rec = { c: [-78.3, 38.4], a: 12.5 };
 const confirm: Confirm = { clerk: { label: 'Circuit Court Clerk', url: 'https://example.com/clerk' } };
-const captions = { lot: 'Lot checklist', parcel: 'Parcel checklist' };
+const captions = { lot: 'Lot checklist', parcel: 'Parcel checklist', gentle: 15 };
 const lot: Lot = {
   n: 1, pin: null, mapped: null, onParcel: false, where: null, address: '1 <b>Ridge</b> Rd', price: '$100,000', acres: '12', perAcre: '$8,333 an acre',
   listed: null, url: 'https://example.com/lot', note: null, land: null, caution: null, why: null, since: null, history: ['$110,000', '$100,000'],
@@ -44,6 +44,14 @@ describe('parcel detail panel', () => {
     expect(html).toContain('None on the parcel (FEMA map)');
     expect(html).toContain('Circuit Court Clerk');
     expect(html).toContain('<caption>Parcel checklist</caption>');
+  });
+
+  it('says how much of a parcel is gently sloped, after the flood zone, and nothing without a figure', () => {
+    const html = (r: Rec, l: Lot | null = null) => checklistHtml({ id: '21-75', rec: r, lot: l, sales: [] }, confirm, '/sales/', captions);
+    expect(html({ ...rec, g: 64 })).toMatch(/Flood zone[\s\S]*Slope[\s\S]*About 64% of the parcel has a slope under 15%[\s\S]*Acreage/);
+    expect(html({ ...rec, g: 0 })).toContain('Almost none of the parcel');
+    expect(html({ ...rec, g: 64 }, lot)).toContain('About 64% of the parcel');
+    expect(html(rec)).not.toContain('Slope');
   });
 
   it("uses a lot's own checklist, adding county sales only when it has a Madison parcel", () => {
