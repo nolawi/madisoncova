@@ -1,18 +1,10 @@
 // The homepage's verified land sales: the county, ZIP 22727 and the land toward the Blue Ridge side by side.
-import { z } from 'astro/zod';
 import type { Dataset } from '../../data';
-import { readYaml } from '../../data/files';
 import { fmtDate, fmtN, usd } from '../../figures/format';
 import { landSaleHighlights } from '../../figures/land-sales';
 import { pricePerAcre } from '../../figures/sales';
+import { HOME_WORDS } from '../../site/home-words';
 import { source } from '../../site/sources';
-
-const landSalesText = z.string().min(1);
-const landSalesCopy = readYaml('src/content/home-land-sales.yaml', z.object({
-  heading: landSalesText, county: landSalesText, zip: landSalesText, focus: landSalesText, latest: landSalesText,
-  count: landSalesText, median: landSalesText, thin: landSalesText, empty: landSalesText, browse: landSalesText,
-  source: landSalesText, coverage: landSalesText, limitations: landSalesText, unknown: landSalesText,
-}));
 
 export function homeLandSales(
   base: string,
@@ -20,7 +12,7 @@ export function homeLandSales(
   areas: Parameters<typeof landSaleHighlights>[1],
   span: string,
 ) {
-  const copy = landSalesCopy;
+  const copy = HOME_WORDS.landSales;
   const headings = { '': copy.county, zip: copy.zip, west: copy.focus };
   const scopes = landSaleHighlights(sales.transactions, areas).map((scope) => ({
     area: scope.area,

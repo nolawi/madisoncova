@@ -42,6 +42,8 @@ The comment at the top of each YAML file explains its fields. This table only sa
 | `src/content/sections.yaml` | the words shared by all four maps (`maps`), notices such as "Not available yet" (`notices`), and the site map: menu, breadcrumbs, homepage hub, footer, sharing image (`npm run og` after changing `image`), each section's `official` sources |
 | `src/content/sources.yaml` | every outside link, once, by key. Pages refer to keys; a URL typed into a page fails `tests/sources.test.ts`. |
 | `src/content/pitch.yaml` | homepage title, description, heading and the "Why build here" block. Its figures are computed. |
+| `src/content/home.yaml` | words for the homepage's vacant land sales, population, and broadband and schools blocks. The broadband and school facts carry one `checked` date. |
+| `src/content/regional-drive.yaml` | "Drive times to cities and park entrances" on the ZIP page, and its tile on the homepage. The minutes are computed. |
 | `src/content/land.yaml` | the land section after the pitch: words and source keys only; figures from `src/lib/figures/land.ts` |
 | `src/content/build.yaml` | "What gets built here": words and up to six example estates, re-checked monthly |
 | `src/content/land-for-sale.yaml` | "Land for sale now: 3 to 20 acres" in the land section and on `/parcels/`: search links, and lots entered by hand each month. The build fails on a lot outside the acreage range or the area. |
