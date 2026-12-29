@@ -24,21 +24,28 @@ if ! git diff --quiet HEAD~1 HEAD -- pipeline/sources.yaml; then
   { cat .cache/reports/sales-watch.md; echo; cat /tmp/refresh-body.md; } > /tmp/refresh-body2.md
   mv /tmp/refresh-body2.md /tmp/refresh-body.md
 fi
-if ! gh pr view "$BR" --json number >/dev/null 2>&1; then
+# The branch name is reused every week, so look for an open PR only: `gh pr view "$BR"` also finds last week's merged one.
+open_pr() { gh pr list --head "$BR" --base main --state open --limit 1 --json number --jq '.[0].number // empty'; }
+PR=$(open_pr)
+if [ -z "$PR" ]; then
   gh pr create --base main --head "$BR" --title "Data refresh $(date -u +%Y-%m-%d)" --body-file /tmp/refresh-body.md
+  PR=$(open_pr)
+fi
+if [ -z "$PR" ]; then
+  echo "::error::refresh: no open PR for $BR"
+  exit 1
 fi
 # PRs opened with GITHUB_TOKEN do not trigger CI by themselves; dispatch it on the branch head.
 gh workflow run ci.yml --ref "$BR"
 if [ "$SWITCHED" = 1 ]; then
-  gh pr edit "$BR" --body-file /tmp/refresh-body.md || true
+  gh pr edit "$PR" --body-file /tmp/refresh-body.md || true
   echo "refresh: county sales source switched; PR left for review"
   exit 0
 fi
 # Odd source values (pipeline/odd_values.py) are listed in the PR text; a person checks them and merges.
 if ! python -m pipeline.report_summary --odd; then
-  gh pr edit "$BR" --body-file /tmp/refresh-body.md || true
-  gh pr merge "$BR" --disable-auto || true
+  gh pr edit "$PR" --body-file /tmp/refresh-body.md || true
   echo "::warning::refresh: odd source values; PR left for review"
   exit 0
 fi
-sh scripts/merge_refresh_pr.sh "$BR" "$(git rev-parse HEAD)"
+sh scripts/merge_refresh_pr.sh "$PR" "$BR" "$(git rev-parse HEAD)"

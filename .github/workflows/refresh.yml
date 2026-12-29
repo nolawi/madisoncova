@@ -135,7 +135,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          open=$(gh issue list --state open --search 'Data refresh failed in:title' --json number --jq '.[0].number // empty')
+          # GitHub's search is loose (it once matched, and closed, another ticket about the refresh), so check the title too.
+          open=$(gh issue list --state open --search 'Data refresh failed in:title' --json number,title --jq '[.[] | select(.title | startswith("Data refresh failed ("))][0].number // empty')
           if [ "${{ job.status }}" != success ]; then
             mkdir -p .cache/reports
             printf 'The data refresh on %s did not finish, so the site keeps its last data.\n\n- [What went wrong](%s)\n- If a pull request from `refresh/auto` is open, its checks failed: fix it there or leave it for the next run.\n' "$(date -u +%Y-%m-%d)" "$RUN_URL" > .cache/reports/refresh-failed.md
